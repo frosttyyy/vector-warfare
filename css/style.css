@@ -1884,3 +1884,54 @@ select.xs-native{position:absolute!important;width:1px!important;height:1px!impo
 .ln20 b{color:var(--amber2);letter-spacing:.06em;text-transform:uppercase;font-size:11px}
 .ln20.off{border-style:dashed;border-color:var(--line2);background:none}
 .btn.small.on{border-color:var(--amber);color:var(--amber2)}
+/* v2.0.3: Skills view switch, Foundry Atlas map, Reactor Core tree */
+.skseg20{display:flex;gap:2px;margin:4px 0 14px;border-bottom:1px solid var(--line)}
+.skseg20 button{position:relative;padding:9px 18px 8px;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font:inherit;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:color .12s,border-color .12s,background .12s}
+.skseg20 button:hover{color:var(--text);background:linear-gradient(0deg,#f2b33d0d,transparent)}
+.skseg20 button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+.skseg20 button.on{color:var(--amber2);border-bottom-color:var(--amber)}
+.skseg20 small{margin-left:6px;font-size:10px;color:var(--dim);letter-spacing:0}
+.skseg20 .adot{position:absolute;top:7px;right:6px}
+.sk7.skv-atlas>.tlegend,.sk7.skv-atlas>.sk7body,.sk7.skv-atlas>.tnote,.sk7.skv-atlas>.cmdr18,.sk7.skv-atlas>.ascdash,
+.sk7.skv-foundry>.cmdr18,.sk7.skv-foundry>.ascdash,
+.sk7.skv-command>.tlegend,.sk7.skv-command>.sk7body,.sk7.skv-command>.tnote,.sk7.skv-command>.ascdash,
+.sk7.skv-cores>.tlegend,.sk7.skv-cores>.sk7body,.sk7.skv-cores>.tnote,.sk7.skv-cores>.cmdr18{display:none}
+.sk7.skv-command>.cmdr18,.sk7.skv-cores>.ascdash{margin-top:0;animation:in19 .18s ease-out}
+.atlw20{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;animation:in19 .18s ease-out}
+@container (max-width:1150px){.atlw20{grid-template-columns:minmax(0,1fr)}}
+.atlmap20{position:relative;height:min(68vh,720px);min-height:420px;border:1px solid var(--line);background:radial-gradient(circle at 50% 50%,#1b1a16 0,#101213 55%,#0b0d0e 100%);overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+.atlmap20.drag{cursor:grabbing}
+.atlmap20::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 39px,#ffffff05 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#ffffff05 39px 40px)}
+.atl20svg{width:100%;height:100%;display:block}
+.atlbar20{position:absolute;top:8px;left:8px;z-index:2;display:flex;gap:4px}
+.atlbar20 .btn{min-width:30px}
+.ae20 line{stroke:#2b2f2f;stroke-width:3;stroke-linecap:round}
+.ae20 line.open{stroke:#5a5a4c}
+.ae20 line.plan{stroke:#f2b33d;stroke-dasharray:6 6;animation:dash20 .6s linear infinite}
+.ae20 line.lit{stroke:#f2b33d;stroke-width:4}
+@keyframes dash20{to{stroke-dashoffset:-12}}
+.an20{cursor:pointer;color:#6c6f68}
+.an20 circle,.an20 polygon{fill:#151819;stroke:#3a3e3c;stroke-width:2.5;transition:fill .12s,stroke .12s}
+.an20.k-notable circle{stroke-width:3.5}
+.an20.k-key polygon{stroke-width:4;fill:#1a1614}
+.an20.k-hub circle{fill:#221b10;stroke:var(--amber);stroke-width:4}
+.an20.k-hub{color:var(--amber2)}
+.an20.reach circle,.an20.reach polygon{stroke:var(--sc)}
+.an20.can circle,.an20.can polygon{stroke:var(--sc);fill:#1d1c17}
+.an20.plan circle,.an20.plan polygon{stroke:var(--amber2);fill:#2a2314}
+.an20.on{color:#191512}
+.an20.on circle,.an20.on polygon{fill:var(--sc);stroke:#fff0c0}
+.an20.sel circle,.an20.sel polygon{stroke:#fff;stroke-width:4}
+.an20:hover circle,.an20:hover polygon{stroke:#fff0c0}
+.an20.can,.an20.reach{color:var(--sc)}
+.an20 .ic{pointer-events:none}
+.as20{fill:var(--sc);font-size:22px;font-weight:900;letter-spacing:.22em;text-anchor:middle;opacity:.55;pointer-events:none}
+.atlside20 .att20{display:flex;flex-wrap:wrap;gap:5px}
+.at20{display:inline-block;padding:3px 8px;border:1px solid var(--line2);font-size:11px;color:var(--text);background:#121516}
+.at20.key{border-color:#f2b33d77;color:var(--amber2);background:linear-gradient(90deg,#f2b33d1a,transparent);font-weight:800;letter-spacing:.04em}
+.at20.off{color:var(--dim);border-style:dashed}
+.ai20{border-left:3px solid var(--sc)}
+.core20 .sk7body{margin-top:12px}
+.snode7.sel{outline:2px solid var(--amber2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ae20 line.plan{animation:none}.atlw20,.sk7.skv-command>.cmdr18,.sk7.skv-cores>.ascdash{animation:none}}
+body.nomotion .ae20 line.plan,body.nomotion .atlw20{animation:none}

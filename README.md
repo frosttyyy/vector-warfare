@@ -76,7 +76,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.0.2 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
+| v2.0.3 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
 | v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
 | v1.8.4 | `v1.8-content-overhaul` | [vector-warfare-v1.8-content-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.8-content-overhaul.zip) |
 | v1.7.0 | `v1.7-sss-tree-forge` | [vector-warfare-v1.7-sss-tree-forge.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.7-sss-tree-forge.zip) |
@@ -100,7 +100,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
+- [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
 - [v1.9.4](#v194-update) · [v1.9.3](#v193-update) · [v1.9.2](#v192-update) · [v1.9.1](#v191-update) · [v1.9.0](#v190-update)
 - [v1.8.4](#v184-update) · [v1.8.3](#v183-update) · [v1.8.2](#v182-update) · [v1.8.1](#v181-update) · [v1.8.0](#v180-update)
 - [v1.7.0](#v170-update) · [v1.6.0](#v160-update) · [v1.5.0](#v150-update)
@@ -108,6 +108,31 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.0.3 Update
+
+A much bigger skill tree, stronger capstones and a rebuilt Core tree.
+
+**Foundry Atlas**
+- **New passive web:** the Skills screen has a new Foundry Atlas with 132 nodes in six sectors: Gunnery, Ordnance, Mobility, Armour, Reactor and Logistics. Each sector has small nodes, four notables and a keystone at the end.
+- **Free pathing:** you can take any node that touches the start or a node you already own. Lanes cross inside each sector, and bridges connect neighbouring sectors, so builds can mix themes.
+- **Path planning:** hovering a node shows the shortest path to it and what it costs. One click takes the whole path.
+- **Refunds:** you can refund any node that nothing else depends on, or reset the whole Atlas for free.
+- **Shared points:** the Atlas uses the same Perk Points as the Foundry tree (one per account level).
+- **Keystones:** Fire Superiority (Overcrit converts 50% faster, more crit damage, less fire rate), Saturation Doctrine (stronger and wider explosions, weaker other hits), Ghost Protocol (dodge, and bonus damage after dashing or dodging, less Max Hull), Bastion Hull (much more Hull and damage reduction, a single hit takes at most 20% of your Max Hull, slower movement), Cascade Reactor (longer statuses and bonus damage per status on the target, less area) and Quartermaster General (more Scrap, XP, drop quality and a free reroll).
+
+**Capstones**
+- **Sovereign Fire-Control:** now +30% damage, +50% crit damage and +10% Overcrit chance.
+- **Singularity Reactor:** now +30% area, and +25% damage to targets with a status and +25% damage over time on top of its old effects.
+- **Juggernaut Chassis:** now +35% Max Hull, +10% damage reduction and +15% damage. Once per run, a lethal hit leaves you at 30% Hull instead.
+- **Keystones:** Apex Fire-Control adds +6% fire rate, Zero-Point Feedback adds +10% effect duration and Tactical Salvage Protocol adds +6% Max Hull.
+
+**Reactor Core**
+- **Rebuilt Core tree:** Core Ascension now spends Cores on the Reactor Core tree. It has three foundations (damage, Hull and salvage), six second-tier nodes (crit, commander damage, dodge, regeneration, Mythic drops and starting level), three capstones you choose between (Overdrive, Bastion and Harvest) and a 20-rank Core Mastery.
+- **Refund:** every Core you had invested in the old tree was refunded.
+
+**Skills screen**
+- **Views:** the Skills screen now switches between Atlas, Foundry, Command and Cores instead of stacking everything on one long page.
 
 ### v2.0.2 Update
 
