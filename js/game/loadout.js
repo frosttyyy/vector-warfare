@@ -249,7 +249,7 @@
   // ---------- item factories ----------
   L.maybeSet = it => {
     if (!it || it.slot === 'weapon' || it.slot === 'charm' || it.set || it.unique) return it;
-    if (it.rarity === 'mythic') { const u = Object.keys(LL.UNIQUES).find(k => LL.UNIQUES[k].slot === it.slot); if (u && Math.random() < LL.UNIQUE_CHANCE) { it.unique = u; it.name = LL.UNIQUES[u].name; return it; } }
+    if (it.rarity === 'mythic') { const u = LL.V16 ? LL.V16.pickUnique(it.slot) : Object.keys(LL.UNIQUES).find(k => LL.UNIQUES[k].slot === it.slot); if (u && Math.random() < LL.UNIQUE_CHANCE) { it.unique = u; it.name = LL.UNIQUES[u].name; return it; } }
     if (Math.random() < (LL.SET_CHANCE[it.rarity] || 0)) { // v1.2: the set's home mode weights it 3×
       const mode = G.state !== 'menu' ? G.mode : null;
       const k = Object.keys(LL.SETS)[U.weighted(Object.keys(LL.SETS).map((s, i) => [i, mode && (LL.SETS[s].mode || []).includes(mode) ? 3 : 1]))];

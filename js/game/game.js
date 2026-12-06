@@ -72,7 +72,7 @@
       critMul: 2 + m.critMul + g.critdmg + 0.1 * L('sensor'),
       elite: g.elite + (G.mods.has('executioner') ? 0.4 : 0),
       range: 1 + 0.08 * L('optics') + g.range,
-      pickup: 90 * (1 + g.pickup + 0.3 * L('magnet') + m.pickup),
+      pickup: 120 * (1 + g.pickup + 0.3 * L('magnet') + m.pickup),
       xpMul: (1 + 0.04 * L('magnet')) * G.diff.xp ** 0.25,
       maxHp: Math.round((100 + g.hp + 15 * L('mesh') + m.hp) * m.hpMul),
       armor: Math.min(0.75, g.armor + 0.02 * L('mesh') + m.armor),
@@ -251,10 +251,10 @@
       const dx = P.x - g.x, dy = P.y - g.y, d = Math.hypot(dx, dy) || 1;
       if (!g.mag && d < R) g.mag = true;
       if (g.mag) {
-        const sp = 260 + (g.sp = (g.sp || 0) + dt * 900);
+        const sp = 380 + (g.sp = (g.sp || 0) + dt * 1400); // v1.6: faster pull
         g.x += dx / d * sp * dt; g.y += dy / d * sp * dt;
       }
-      if (d < P.r + 10) { onCollect(g); list[i] = list[list.length - 1]; list.pop(); }
+      if (d < P.r + 14) { onCollect(g); list[i] = list[list.length - 1]; list.pop(); }
     }
   }
   G.updatePickups = dt => {

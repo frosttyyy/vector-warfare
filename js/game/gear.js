@@ -137,7 +137,7 @@
   };
 
   Gear.designYield = it => 1 + LL.RARITIES.indexOf(it.rarity) * 2;
-  // v1.1 Relic Forge currencies: salvaging S-Grade blueprints yields Solar + Void Cores (SS-Grade refunds half its forge cost)
+  // v1.1 Relic Forge currencies: salvaging S-Grade blueprints yields Divine + Void Cores (SS-Grade refunds half its forge cost)
   Gear.coreYield = it => {
     const g = LL.Grade.of(it), ri = LL.RARITIES.indexOf(it.rarity), lv = it.lvl || 0;
     if (g === 's') return { solar: 1 + ri, voidc: 1 + Math.floor(ri / 2) + Math.floor(lv / 10) };

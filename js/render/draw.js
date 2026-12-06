@@ -414,15 +414,33 @@
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
 
+  // v1.6: tiered XP orbs (value bands), larger and tier-coloured: shard, prism, hex cell, star core, solar core
+  const GEM_T = [
+    { max: 1.5, s: 4.2, glow: '#9fe06b', fill: '#e4ffc8', rim: '#6fbf3a', n: 4 },
+    { max: 4, s: 5.4, glow: '#6fb7ff', fill: '#dcefff', rim: '#3a86d8', n: 4 },
+    { max: 12, s: 6.6, glow: '#f2b33d', fill: '#fff1c8', rim: '#c98a1c', n: 6 },
+    { max: 40, s: 8, glow: '#e8483a', fill: '#ffd8cc', rim: '#b8301f', n: 6 },
+    { max: Infinity, s: 9.6, glow: '#ffd36b', fill: '#fffbe8', rim: '#e8a23a', n: 8 }
+  ];
+  R.gemTier = v => { for (const t of GEM_T) if (v <= t.max) return t; return GEM_T[4]; };
+  R.drawGem = g => {
+    const T = R.gemTier(g.v), k = GEM_T.indexOf(T), s = T.s, a = (k < 2 ? Math.PI / 4 : G.time * (0.8 + k * 0.4)) + g.x * 0.01;
+    ctx.save(); ctx.translate(g.x, g.y + Math.sin(G.time * 4 + g.y * 0.05) * (g.mag ? 0 : 1.2)); ctx.rotate(a);
+    ctx.beginPath();
+    for (let i = 0; i < T.n * (k >= 4 ? 2 : 1); i++) { const ang = i / (T.n * (k >= 4 ? 2 : 1)) * Math.PI * 2, r = k >= 4 && i % 2 ? s * 0.55 : s; ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r); }
+    ctx.closePath(); ctx.fillStyle = T.rim; ctx.fill();
+    ctx.scale(0.62, 0.62); ctx.fillStyle = T.fill; ctx.fill();
+    ctx.restore();
+  };
   function drawPickups() {
     ctx.globalCompositeOperation = 'lighter';
-    for (const g of G.gems) { if (!G.vis(g.x, g.y, 20)) continue; const s = g.v > 4 ? 7 : g.v > 1 ? 5 : 3.5; FX.drawGlow(ctx, PAL.xp, g.x, g.y, s * 4); }
+    for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; const T = R.gemTier(g.v); FX.drawGlow(ctx, T.glow, g.x, g.y, T.s * (4.2 + 0.6 * Math.sin(G.time * 5 + g.x))); } // v1.6 tiered orbs
     for (const d of G.drops) {
       const col = d.type === 'gear' ? PAL.rarity[d.item.rarity] : d.type === 'heal' ? PAL.heal : PAL.scrap;
       FX.drawGlow(ctx, col, d.x, d.y, d.type === 'gear' ? 46 + Math.sin(G.time * 6) * 6 : 20);
     }
     ctx.globalCompositeOperation = 'source-over';
-    for (const g of G.gems) { if (!G.vis(g.x, g.y, 20)) continue; const s = g.v > 4 ? 4 : g.v > 1 ? 3 : 2; ctx.fillStyle = '#dfffc0'; ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.PI / 4); ctx.fillRect(-s, -s, s * 2, s * 2); ctx.restore(); }
+    for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; R.drawGem(g); }
     for (const d of G.drops) {
       if (d.type === 'gear') {
         ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(G.time * 1.5);

@@ -25,7 +25,7 @@
   LL.SS_GEAR_FORGE = { solar: 16, voidc: 16, scrap: 9000 }; // + one unequipped Mythic of the same slot
   Object.assign(LL.CRATES.sgrade, { desc: 'Military-grade. Epic+ within 10, Mythic within 40, S-Grade weapon 6% per pull, guaranteed within 90 (wishlist applies).' });
   Object.assign(LL.CRATES.vault, { desc: 'Epic+ only. Mythic within 12 pulls; S-Grade 14% per pull, shares the 90-pull guarantee.' });
-  // Solar / Void Cores: S-Grade salvage yields less; SS gear refunds half its own forge cost
+  // Divine / Void Cores: S-Grade salvage yields less; SS gear refunds half its own forge cost
   Gear.coreYield = it => {
     const g = LL.Grade.of(it), ri = RI(it.rarity), lv = it.lvl || 0;
     if (g === 's') return { solar: 1 + Math.floor(ri * 0.75), voidc: 1 + Math.floor(ri / 3) + Math.floor(lv / 15) };
@@ -79,7 +79,7 @@
   // =====================================================================================================
   // C. SS-Grade equipment: one forged SS piece per gear slot (Mythic rarity + SS grade, 12.5× curve, Lv.100, E/V tracks)
   // =====================================================================================================
-  // E track (Solar): +6% to every base stat per rank. V track (Void): +15% to the piece's SS power per rank.
+  // E track (Divine): +6% to every base stat per rank. V track (Void): +15% to the piece's SS power per rank.
   LL.SS_GEAR = {
     vx21: { slot: 'core', name: 'VX-21 Furnace Heart', cls: 'Fusion Reactor Core', kit: ['overclock', 'overcharge', 'static'],
       desc: a => 'Every 14s the reactor vents: 4s of Furnace Overdrive (+' + Math.round(35 * a) + '% damage, +25% fire rate) opened by a 260px thermal shock for ' + Math.round(140 * a) + '% ATK that Scorches.' },
@@ -104,7 +104,7 @@
     const g = LL.SS_GEAR[id], a = S().account, c = LL.SS_GEAR_FORGE; if (!g) return { ok: false, why: 'Unknown pattern' };
     const base = S().inventory.find(i => i.id === baseId);
     if (!base || base.slot !== g.slot || base.rarity !== 'mythic' || base.ssg || Gear.isEquipped(S(), base.id)) return { ok: false, why: 'Needs an unequipped Mythic ' + LL.SLOT_NAME[g.slot] };
-    if ((a.solar || 0) < c.solar || (a.voidc || 0) < c.voidc || a.scrap < c.scrap) return { ok: false, why: 'Need ' + c.solar + ' Solar, ' + c.voidc + ' Void, ' + U.fmt(c.scrap) + ' Scrap' };
+    if ((a.solar || 0) < c.solar || (a.voidc || 0) < c.voidc || a.scrap < c.scrap) return { ok: false, why: 'Need ' + c.solar + ' Divine, ' + c.voidc + ' Void, ' + U.fmt(c.scrap) + ' Scrap' };
     return { ok: true, base };
   };
   V.forgeGear = (id, baseId) => {
@@ -145,7 +145,7 @@
   LL.SET_TARGET_SHARE = 0.5; // a targeted set takes half of every set roll; the rest uses the home-mode weights
   L.maybeSet = it => {
     if (!it || it.slot === 'weapon' || it.slot === 'charm' || it.set || it.unique || it.ssg) return it;
-    if (it.rarity === 'mythic') { const u = Object.keys(LL.UNIQUES).find(k => LL.UNIQUES[k].slot === it.slot); if (u && Math.random() < LL.UNIQUE_CHANCE) { it.unique = u; it.name = LL.UNIQUES[u].name; return it; } }
+    if (it.rarity === 'mythic') { const u = LL.V16 ? LL.V16.pickUnique(it.slot) : Object.keys(LL.UNIQUES).find(k => LL.UNIQUES[k].slot === it.slot); if (u && Math.random() < LL.UNIQUE_CHANCE) { it.unique = u; it.name = LL.UNIQUES[u].name; return it; } }
     if (Math.random() < (LL.SET_CHANCE[it.rarity] || 0)) {
       const ids = Object.keys(LL.SETS), tgt = S() && S().crates.setTarget, mode = G.state !== 'menu' ? G.mode : null;
       const k = tgt && LL.SETS[tgt] && Math.random() < LL.SET_TARGET_SHARE ? tgt : ids[U.weighted(ids.map((s, i) => [i, mode && (LL.SETS[s].mode || []).includes(mode) ? 3 : 1]))];
