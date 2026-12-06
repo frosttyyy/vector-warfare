@@ -258,7 +258,7 @@
   const baseHost = P.hostiles;
   const sectorCard = sc => '<div class="ccard" style="--bc:' + sc.floor.accent + '"><div class="cch"><span class="ccic num" style="color:' + sc.floor.accent + ';font:800 15px/1 var(--mono)">' + sc.num + '</span><div><b>' + esc(sc.name) + '</b><small class="cls">' + (sc.tier ? 'Endgame · ' + esc(sc.hazardName) : 'Standard') + '</small></div></div>' +
     '<p>' + esc(sc.desc) + (sc.hazardTxt ? ' ' + esc(sc.hazardTxt) : '') + '</p>' +
-    kt([['Recommended', fmt(sc.rec) + (sc.tier === 6 ? '+' : '')], ['Hostile Hull', '×' + sc.hp], ['Loot', '×' + sc.reward], ['Commanders', [...new Set(sc.bosses || [])].map(id => { const b = LL.BOSSES.find(x => x.id === id); return b ? esc(b.name.replace(/^.*"(.*)"$/, '$1')) : id; }).join(', ')]]) + '</div>';
+    kt([['Recommended', fmt(sc.rec) + (sc.tier === 9 ? '+' : '')], ['Hostile Hull', '×' + sc.hp], ['Loot', '×' + sc.reward], ['Commanders', [...new Set(sc.bosses || [])].map(id => { const b = LL.BOSSES.find(x => x.id === id); return b ? esc(b.name.replace(/^.*"(.*)"$/, '$1')) : id; }).join(', ')]]) + '</div>';
   P.hostiles = () => sec('Sectors', 'Sectors 04–06 run segmented commanders (armor gates at 75 / 50 / 25%), Adaptive Frequency Shields and active skills 1–4.') + '<div class="cgrid">' + LL.SECTORS.map(sectorCard).join('') + '</div>' +
     sec('Endgame Mechanics') + '<div class="cgrid">' +
     [['Segmented Armor Gates', 'Damage stops at each 25% gate. The commander Phase-Shifts for 1.2 s: invulnerable, clears every status on it, and escalates its attack pattern.'],

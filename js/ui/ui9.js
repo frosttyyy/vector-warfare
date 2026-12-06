@@ -98,4 +98,23 @@
     else if (r.raid && r.raid.cycles > 0) h.textContent = 'Raid Extracted · ' + r.raid.cycles + ' Cycle' + (r.raid.cycles > 1 ? 's' : '');
     else if (r.endless && r.cap && r.wave > r.cap) h.textContent = (r.kind === 'extract' ? 'Endless Extraction' : 'Endless Run Ended') + ' · Wave ' + r.wave;
   };
+
+  // ---------- v1.8 Tier 2: Dungeon pick modal (Requisition Cache, Elite Den, Black Market, Reinforced Bulkheads) ----------
+  UI.showAugPick = () => {
+    const G = LL.G, dg = G.dg, pk = dg && dg.pick; if (!pk) return;
+    const esc = UI.h.esc, aug = dg.aug || {};
+    const TITLE = { cache: 'Requisition Cache', elite: 'Elite Den Spoils', market: 'Black Market', bulkheads: 'Bulkhead Requisition' };
+    const cards = pk.opts.map((o, i) => {
+      if (pk.kind === 'market') return '<button class="card aug18' + (o.ok ? '' : ' locked') + '" data-act="shrinePick" data-id="' + i + '"' + (o.ok ? '' : ' disabled') + '><div class="kind">' + (i + 1) + ' · Contraband</div><div class="name">' + esc(o.name) + '</div><div class="desc">' + esc(o.desc) + '</div><div class="acost' + (o.ok ? '' : ' short') + '">' + o.cost + ' run Scrap</div></button>';
+      const a = LL.AUGMENTS[o.aug], n = aug[o.aug] || 0;
+      const pips = Array.from({ length: a.max }, (_, k) => '<i class="' + (k < n ? 'on' : k === n ? 'nx' : '') + '"></i>').join('');
+      return '<button class="card aug18" data-act="shrinePick" data-id="' + i + '"><div class="kind">' + (i + 1) + ' · ' + esc(a.tag) + '</div><div class="name">' + esc(a.name) + '</div><div class="desc">' + esc(a.desc) + '</div><div class="apips">' + pips + '</div></button>';
+    }).join('');
+    const held = Object.entries(aug).filter(([, n]) => n).map(([k, n]) => '<span class="achip">' + esc(LL.AUGMENTS[k].name) + (n > 1 ? ' <b>×' + n + '</b>' : '') + '</span>').join('');
+    const cond = LL.C18.cond();
+    UI.h.show('<div class="frame wide aug18f"><div class="row spread"><h2>' + TITLE[pk.kind] + '</h2><div class="acct">Run scrap <b>' + G.run.scrap + '</b>' + (pk.left > 1 ? ' · Picks left <b>' + pk.left + '</b>' : '') + '</div></div>' +
+      (cond && !cond.none ? '<p class="note"><b class="fcond">' + esc(cond.name) + '</b> ' + esc(cond.desc) + '</p>' : '<p class="note">Run Augments last until the expedition ends and stack up to their cap.</p>') +
+      '<div class="cards shrine3">' + cards + '</div>' + (held ? '<div class="aheld">' + held + '</div>' : '') +
+      '<div class="row" style="margin-top:12px"><button class="btn" data-act="shrineLeave">' + (pk.kind === 'market' ? 'Leave the market (Esc)' : 'Skip (Esc)') + '</button></div></div>');
+  };
 })(window.LL);

@@ -1570,3 +1570,17 @@ select.xs-native{position:absolute!important;width:1px!important;height:1px!impo
 .raidx .xc.risk b{color:#ff6a4a}
 .ddiffs{grid-template-columns:repeat(5,minmax(0,1fr))}
 @container (max-width:900px){.ddiffs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* v1.8 Tier 2 — dungeon augment / market cards */
+.aug18{position:relative}
+.aug18 .apips{display:flex;gap:5px;margin-top:10px}
+.aug18 .apips i{width:18px;height:5px;background:#2a2620;clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+.aug18 .apips i.on{background:var(--amber,#f2a83b)}
+.aug18 .apips i.nx{background:#f2c14e;animation:apip 1s ease-in-out infinite alternate}
+@keyframes apip{from{opacity:.45}to{opacity:1}}
+.aug18 .acost{margin-top:10px;font:700 12px/1 var(--mono);color:#f2c14e;letter-spacing:.04em}
+.aug18 .acost.short{color:#c8323a}
+.aug18f .aheld{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.aug18f .achip{font:600 11px/1 var(--mono);padding:5px 8px;background:#1c1916;border-left:2px solid #f2a83b;color:#d9d2c4}
+.aug18f .fcond{color:#ff8a3d;text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+@media(prefers-reduced-motion:reduce){.aug18 .apips i.nx{animation:none}}
+.rtiers{grid-template-columns:repeat(5,minmax(0,1fr))}

@@ -220,7 +220,7 @@
     dmg *= (1 - G.stats.armor) * (LL.Status.pHas('corroded') ? 1.2 : 1) * (G.dg && G.dg.pacts.brittle ? 1.25 : 1);
     // v1.0 fairness: no single hostile hit can remove more than a fixed share of max HP (Medium 25% → Cataclysmic 45%)
     dmg *= LL.Loadout.dmgTakenMul(deb);
-    dmg = Math.min(dmg, P.maxHp * (LL.HIT_CAP[LL.Save.data.settings.difficulty] || 0.3) + (P.shield || 0));
+    dmg = Math.min(dmg, P.maxHp * (LL.hitCap ? LL.hitCap() : (LL.HIT_CAP[LL.Save.data.settings.difficulty] || 0.3)) + (P.shield || 0)); // v1.8: LL.hitCap scales with armor
     const hadShield = P.shield > 0.01; LL.Loadout.onHurt();
     if (deb) LL.Status.pApply(deb[0], deb[1]);
     P.calm = 0;

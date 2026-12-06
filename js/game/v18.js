@@ -14,7 +14,10 @@
   D.extinction = { name: 'Extinction', hp: 18, spd: 1.24, spawn: 2.0, dmg: 2.3, boss: 6.5, armor: 0.5, hostArmor: 0.24, grow: 0.06, elite: 0.13, scrap: 4, xp: 2.9, luck: 2.6,
     desc: 'Above Cataclysmic. 24× hostile Hull, 24% plating, hulls grow 6% per wave, and Threat Lock: hostiles scale to your live Power and every hit removes at least 9% Max Hull (armor counts at half).' };
   LL.DIFF_GATES.extinction = { clear: 'cataclysm', power: 400000 };
-  LL.HIT_CAP.extinction = 0.5;
+  // v1.8 (Frost: "I die in a few hits but crush the enemies"): the per-hit cap was 45–50% of Max Hull on the top tiers, so two
+  // or three hits killed regardless of armor. New caps are lower and armor shrinks them further (DR counts at half).
+  Object.assign(LL.HIT_CAP, { standard: 0.2, veteran: 0.22, overdrive: 0.24, cataclysm: 0.26, extinction: 0.28 });
+  LL.hitCap = () => { const c = LL.HIT_CAP[LL.Save.data.settings.difficulty] || 0.3, a = (G.stats && G.stats.armor) || 0; return c * (1 - U.clamp(a, 0, 0.9) * 0.5); };
   if (LL.V13) {
     if (!LL.V13.endgame.includes('extinction')) LL.V13.endgame.push('extinction');
     LL.V13.bossAdapt.extinction = 1.1;
@@ -82,7 +85,7 @@
   V.hpA = () => (G.v18 && G.mode !== 'dungeon' ? G.v18.hpA : 1);
   // hit floor: post-mitigation share of Max Hull a hostile hit always removes (armor counts at half against it)
   V.FLOOR = { extinction: 0.09, cataclysm: 0.035 };
-  V.IFRAME = { extinction: 0.25, cataclysm: 0.35 }; // base 0.5s
+  V.IFRAME = { extinction: 0.32, cataclysm: 0.4 }; // base 0.5s
   V.hitFloor = () => {
     if (G.mode === 'dungeon' && dk() !== 'extinction') return 0;
     let f = V.FLOOR[dk()] || 0;
