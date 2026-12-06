@@ -1864,3 +1864,23 @@ select.xs-native{position:absolute!important;width:1px!important;height:1px!impo
 #raid-clock{transition:border-color .2s,color .2s,background .2s}
 #raid-clock.warn{background:linear-gradient(90deg,#f2b33d1a,#0d0f10)}
 @media (prefers-reduced-motion:reduce){.bsum19,.bcol19,.atile19.eq,.sn19.can,.sn19.lit,.dsx19 li,.dmode.rush19:hover .dmic{animation:none}}
+/* v2.0.2: artifact rack + Links */
+.rack20{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rk20{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;border:1px dashed var(--line2);background:#121516;color:var(--dim);text-align:left;cursor:pointer;transition:border-color .12s,background .12s,transform .08s}
+.rk20:hover{border-color:var(--amber);background:#171b1c}
+.rk20:active{transform:translateY(1px)}
+.rk20:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.rk20.on{border-style:solid;border-color:var(--line);color:var(--text)}
+.rk20.on.pri{border-color:#f2b33d88;background:linear-gradient(135deg,#f2b33d14,#121516 60%)}
+.rk20>span:last-child{display:flex;flex-direction:column;min-width:0}
+.rk20 small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.rk20 b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk20 i{font-style:normal;font-size:10px;color:var(--amber2)}
+.rk20-e{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line2);flex:none}
+.rk20-e svg{width:14px;height:14px}
+.rk20 .art19-pl{flex:none}
+.links20{display:flex;flex-wrap:wrap;gap:6px}
+.ln20{display:inline-flex;gap:6px;align-items:baseline;padding:4px 10px;border:1px solid #f2b33d55;background:linear-gradient(90deg,#f2b33d1a,transparent);font-size:11px;color:var(--dim)}
+.ln20 b{color:var(--amber2);letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.ln20.off{border-style:dashed;border-color:var(--line2);background:none}
+.btn.small.on{border-color:var(--amber);color:var(--amber2)}

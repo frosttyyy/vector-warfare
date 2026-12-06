@@ -76,7 +76,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.0.1 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
+| v2.0.2 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
 | v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
 | v1.8.4 | `v1.8-content-overhaul` | [vector-warfare-v1.8-content-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.8-content-overhaul.zip) |
 | v1.7.0 | `v1.7-sss-tree-forge` | [vector-warfare-v1.7-sss-tree-forge.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.7-sss-tree-forge.zip) |
@@ -100,7 +100,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
+- [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
 - [v1.9.4](#v194-update) · [v1.9.3](#v193-update) · [v1.9.2](#v192-update) · [v1.9.1](#v191-update) · [v1.9.0](#v190-update)
 - [v1.8.4](#v184-update) · [v1.8.3](#v183-update) · [v1.8.2](#v182-update) · [v1.8.1](#v181-update) · [v1.8.0](#v180-update)
 - [v1.7.0](#v170-update) · [v1.6.0](#v160-update) · [v1.5.0](#v150-update)
@@ -108,6 +108,34 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.0.2 Update
+
+Weapon reworks, new status effects and the artifact rack.
+
+**Weapons**
+- **Ion Beacon:** reworked into an orbital strike. It marks the ground and drops tungsten rods from orbit. Each impact explodes and sends out a shockwave that stuns enemies and leaves them Concussed.
+- **Solstice Kinetic Barrage:** the evolved Ion Beacon walks a salvo of rods from you onto the target, then drops one heavy Kinetic Lance with a larger blast and a longer stun.
+- **Cryo-Chem Sprayer:** now sprays constantly in a much wider and longer cone. Chill lasts longer and builds Frost until the target Freezes, with a small chance to Stun on every tick.
+- **Absolute-Zero Torrent:** now inflicts Frostburn on everything it touches.
+- **Repulsor Shock-Wave and Bastion Field Emitter:** much more damage, and hits leave enemies Concussed.
+- **Arc-Welder Coil:** much more damage.
+- **Prism Lance Array:** much more damage, and hits Shred.
+- **Tri-Burst Carbine, Ripper Saw-Storm, Seeker Micro-Pod, Hellstorm Cluster Barrage, Mag-Spike Launcher and Hydra Ordnance Array:** more damage.
+
+**Status effects**
+- **Frostburn:** cold damage over time that burns 50% harder on Chilled or Frozen targets.
+- **Stunned:** the target cannot move or attack. Commanders cannot be stunned and are Staggered instead.
+- **Staggered:** commanders take 15% more damage.
+- **Concussed:** the target moves 25% slower and takes 10% more damage.
+- **Shredded:** the target takes 3% more damage per stack, up to 10 stacks.
+
+**Artifacts**
+- **Stronger artifacts:** every artifact effect is twice as strong.
+- **Artifact rack:** you can now equip three artifacts, one primary and two support. Support artifacts work at 70% strength. Racked artifacts cannot be dismantled.
+- **Links:** pairing artifact kinds opens a Link bonus, shown under the rack. Kill Chain (Crit and Crit Damage), Cyclic Overdrive (Attack and Fire Rate), Iron Juggernaut (Attack and Damage Reduction), Suppression Net (Crit and Fire Rate), Counter-Battery (Crit Damage and Damage Reduction), Steady Aim (Crit and Damage Reduction), Breach Charge (Attack and Crit Damage), Marksman Feed (Attack and Crit), Hot Barrels (Fire Rate and Crit Damage) and Rolling Fortress (Fire Rate and Damage Reduction).
+- **Doubled Down and Full Spectrum:** two artifacts of the same kind are both 25% stronger. Three different kinds give +6% damage and +6% damage reduction.
+- **Equip Best:** now also fills the two support slots.
 
 ### v2.0.1 Update
 

@@ -8,7 +8,7 @@
   UI.h14 = {};
 
   // ---------------- Equip Best ----------------
-  const SLOTN = { weapon: 'Primary', core: 'Core', plating: 'Plating', thruster: 'Thruster', gauntlets: 'Gauntlets', optics: 'Optics', secondary: 'Secondary', charms: 'Talismans', artifact: 'Artifact' };
+  const SLOTN = { weapon: 'Primary', core: 'Core', plating: 'Plating', thruster: 'Thruster', gauntlets: 'Gauntlets', optics: 'Optics', secondary: 'Secondary', charms: 'Talismans', artifact: 'Artifact', rack: 'Support artifacts' };
   A.equipBest = () => {
     const before = M.power(M.preRunStats()), ch = V.equipBest(), after = M.power(M.preRunStats());
     play(ch.length ? 'equip' : 'deny');
@@ -59,5 +59,36 @@
     }
     return r;
   };
+  // ---------------- v2.0.2: artifact rack (1 primary + 2 support) and Links ----------------
+  const A20 = LL.A20, B = LL.B19;
+  I.add('plus20', '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>');
+  const plate = a => { const d = B.ARTS[a.id]; return '<span class="art19-pl r-' + a.r + '" style="--ac:' + d.col + '">' + I.svg(d.icon) + '</span>'; };
+  UI.rackHTML = () => {
+    const p = B.eqArt(), r = A20.rack(), inv = B.d().inv, links = A20.links();
+    const slot = (a, lab, i) => '<button class="rk20' + (a ? ' on' : '') + (i < 0 ? ' pri' : '') + '" data-act="' + (a ? 'artSel' : 'rackHint') + '" data-id="' + (a ? a.u : '') + '">' +
+      (a ? plate(a) : '<span class="rk20-e">' + I.svg('plus20') + '</span>') + '<span><small>' + lab + '</small><b>' + (a ? esc(B.ARTS[a.id].name) : 'Empty') + '</b>' +
+      (a ? '<i>' + B.KIND[B.ARTS[a.id].kind] + (i < 0 ? '' : ' · 70%') + '</i>' : '') + '</span></button>';
+    const sup = [0, 1].map(i => { const u = r[i], a = u && inv.find(x => x.u === u); return slot(a, 'Support ' + (i + 1), i); }).join('');
+    const ln = [...links].map(k => A20.LINKS[k]).filter(Boolean).map(l => '<span class="ln20"><b>' + esc(l.name) + '</b>' + esc(l.txt) + '</span>').join('');
+    return '<div class="rack20">' + slot(p, 'Primary', -1) + sup + '</div><div class="links20">' + (ln || '<span class="ln20 off">Pair two artifact kinds to open a Link. Crit with Crit Damage, Fire Rate with Attack, Damage Reduction with anything.</span>') + '</div>';
+  };
+  if (UI.buildTabHTML) {
+    const baseBT = UI.buildTabHTML;
+    UI.buildTabHTML = (...a) => {
+      let h = baseBT(...a);
+      h = h.replace('<label class="cap">Artifact · 1 equipped</label>', '<label class="cap">Artifact rack · 3 slots</label>');
+      const i = h.indexOf('<div class="ains19'); if (i >= 0) h = h.slice(0, i) + UI.rackHTML() + h.slice(i);
+      const m = h.match(/data-act="artEquip" data-id="([^"]+)"/);
+      if (m) {
+        const u = m[1], on = A20.rack().includes(u);
+        h = h.replace(/(<button class="btn small[^"]*" data-act="artLv")/, '<button class="btn small' + (on ? ' on' : '') + '" data-act="rackToggle" data-id="' + esc(u) + '">' + (on ? 'Remove support' : 'Equip as support') + '</button>$1');
+        if (on) h = h.replace('<span class="aeq19">EQUIPPED</span>', '').replace(/(<span class="akind19">[^<]*<\/span>)/, '$1<span class="aeq19">SUPPORT</span>').replace(/(data-act="artDis" data-id="[^"]+")/, '$1 disabled');
+      }
+      return h;
+    };
+  }
+  A.rackToggle = el => { if (A20.rackToggle(el.dataset.id)) play('equip'); else play('deny'); UI.showArmory(); };
+  A.rackHint = () => { play('ui'); UI.toast('Pick an artifact below, then choose Equip or Equip as support'); };
+
   if (document.body && document.body.classList && LL.Save.data) document.body.classList.toggle('nomotion', S().settings.motion === false);
 })(window.LL);
