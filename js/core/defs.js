@@ -621,10 +621,10 @@
 
   // ---- SS-Grade (forged only; Mythic rarity, two upgrade tracks) ----
   Object.assign(W, {
-    sovereign: { id: 'sovereign', name: 'VX-00 Sovereign', cls: 'Solar/Void Dual-Blade', short: 'VX0', sgrade: true, ss: true, grade: 'ss', pair: 'sensor', evo: 'meridian', color: '#fff1b8', color2: '#ff4d6d', speed: 1700, range: 560,
-      desc: 'Two independent floating blades. Solar (E-track) sweeps a wide 260px crescent every 1.1s; Void (V-track) launches a piercing energy lance every 1.8s.',
+    sovereign: { id: 'sovereign', name: 'VX-00 Sovereign', cls: 'Divine/Void Dual-Blade', short: 'VX0', sgrade: true, ss: true, grade: 'ss', pair: 'sensor', evo: 'meridian', color: '#fff1b8', color2: '#ff4d6d', speed: 1700, range: 560,
+      desc: 'Two independent floating blades. Divine (E-track) sweeps a wide 260px crescent every 1.1s; Void (V-track) launches a piercing energy lance every 1.8s.',
       lv: [null, { dmg: 48, cd: 1.1, cd2: 1.8, n: 1 }, { dmg: 55, cd: 1.05, cd2: 1.7, n: 1 }, { dmg: 63, cd: 1.0, cd2: 1.6, n: 2 }, { dmg: 72, cd: 0.95, cd2: 1.5, n: 2 }, { dmg: 84, cd: 0.9, cd2: 1.35, n: 3 }],
-      lvText: ['', 'Solar crescent + Void lance.', '+ATK, faster.', '2 Void lances.', '+ATK, faster.', '3 Void lances.'] },
+      lvText: ['', 'Divine crescent + Void lance.', '+ATK, faster.', '2 Void lances.', '+ATK, faster.', '3 Void lances.'] },
     cataclysm: { id: 'cataclysm', name: 'VX-09 Cataclysm', cls: 'Thermobaric/Arc Siege Core', short: 'VX9', sgrade: true, ss: true, grade: 'ss', pair: 'capacitor', evo: 'zerohour', color: '#ff4d6d', color2: '#fff1b8', speed: 300, range: 640,
       desc: 'Launches a 100px plasma sphere every 4.2s (280% ATK on impact) that chains 75% ATK lightning across 5 enemies in flight, then collapses into a 210px implosion and a 300% ATK blast.',
       lv: [null, { dmg: 48, cd: 4.2, n: 1, chain: 5 }, { dmg: 55, cd: 4.0, n: 1, chain: 5 }, { dmg: 63, cd: 3.8, n: 1, chain: 6 }, { dmg: 72, cd: 3.6, n: 2, chain: 6 }, { dmg: 84, cd: 3.4, n: 2, chain: 7 }],
@@ -632,7 +632,7 @@
   });
   Object.assign(E, {
     meridian: { id: 'meridian', name: 'Zero-Meridian Cross-Cut', short: 'ZMC', base: 'sovereign', color: '#fff1b8', color2: '#ff4d6d', dmg: 96, cd: 0.9, cd2: 1.3, n: 3, speed: 1900, range: 640,
-      desc: 'Both blades converge on one target; a Solar + Void hit within 1s detonates in a 200px combined blast, and every 3rd cycle carves an X-shaped cross-screen slash.' },
+      desc: 'Both blades converge on one target; a Divine + Void hit within 1s detonates in a 200px combined blast, and every 3rd cycle carves an X-shaped cross-screen slash.' },
     zerohour: { id: 'zerohour', name: 'Zero-Hour Payload', short: 'ZHP', base: 'cataclysm', color: '#ff4d6d', color2: '#fff1b8', dmg: 96, cd: 3.4, n: 2, chain: 8, speed: 320, range: 700,
       desc: 'Twin plasma spheres chain lightning across 8 targets, collapse into 280px implosions and leave a thermobaric fire field.' }
   });

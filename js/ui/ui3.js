@@ -32,15 +32,15 @@
     const ev = it.ev || { e: 0, v: 0 }, r = ev[k] | 0, costs = k === 'e' ? LL.SS_TRACK.solarCost : LL.SS_TRACK.voidCost, can = LL.Forge.canTrack(it, k);
     const nodes = costs.map((c, i) => {
       const done = i < r, next = i === r, cls = done ? ' done' : next ? (can ? ' next ok' : ' next') : '';
-      return '<button class="anode' + cls + '"' + (next && can ? ' data-act="ssTrack" data-id="' + it.id + ':' + k + '"' : ' disabled') + ' title="' + (done ? 'Installed' : c + (k === 'e' ? ' Solar' : ' Void') + ' Cores') + '"><b>' + (k === 'e' ? 'E' : 'V') + (i + 1) + '</b><small>' + (done ? 'ONLINE' : c + (k === 'e' ? ' SOL' : ' VOID')) + '</small></button>' + (i < 4 ? '<i class="alink' + (done ? ' on' : '') + '"></i>' : '');
+      return '<button class="anode' + cls + '"' + (next && can ? ' data-act="ssTrack" data-id="' + it.id + ':' + k + '"' : ' disabled') + ' title="' + (done ? 'Installed' : c + (k === 'e' ? ' Divine' : ' Void') + ' Cores') + '"><b>' + (k === 'e' ? 'E' : 'V') + (i + 1) + '</b><small>' + (done ? 'ONLINE' : c + (k === 'e' ? ' SOL' : ' VOID')) + '</small></button>' + (i < 4 ? '<i class="alink' + (done ? ' on' : '') + '"></i>' : '');
     }).join('');
-    const desc = k === 'e' ? 'Per rank: +12% Solar damage, +5% area. E5 adds a reverse follow-up strike.' : 'Per rank: +12% Void damage, +chain reach. V5 adds one extra Void projectile.';
-    return '<div class="atrack ' + (k === 'e' ? 'sol' : 'vd') + '"><div class="atrack-h"><b>' + (k === 'e' ? 'Solar Track' : 'Void Track') + '</b><span>' + (k === 'e' ? 'E' : 'V') + r + ' / 5</span></div><div class="anodes">' + nodes + '</div><small class="note">' + desc + '</small></div>';
+    const desc = (LL.SS_TRACK_TXT || {})[k] || '';
+    return '<div class="atrack ' + (k === 'e' ? 'sol' : 'vd') + '"><div class="atrack-h"><b>' + (k === 'e' ? 'Divine Track' : 'Void Track') + '</b><span>' + (k === 'e' ? 'E' : 'V') + r + ' / 5</span></div><div class="anodes">' + nodes + '</div><small class="note">' + desc + '</small></div>';
   };
   UI.forgeTabHTML = () => {
     const sv = S(), a = sv.account, c = LL.SS_FORGE, ok = LL.Forge.canForge();
     const ing = (label, cls, have, need, note) => '<div class="ingr ' + cls + '"><span class="ingr-ic"></span><div><label>' + label + '</label><b class="' + (have >= need ? 'okc' : 'noc') + '">' + U.fmt(have) + '<small> / ' + U.fmt(need) + '</small></b>' + meter(have, need, cls) + '<small class="note">' + note + '</small></div></div>';
-    const matrix = '<div class="fmatrix">' + ing('Solar Cores', 'sol', a.solar || 0, c.solar, 'Salvage S-Grade blueprints') + '<span class="fop">+</span>' + ing('Void Cores', 'vd', a.voidc || 0, c.voidc, 'Salvage S-Grade blueprints') + '<span class="fop">+</span>' + ing('Scrap', 'scr', a.scrap, c.scrap, 'Runs, salvage, Scrap Caches') + '<span class="fop">' + I.svg('arrow') + '</span>' +
+    const matrix = '<div class="fmatrix">' + ing('Divine Cores', 'sol', a.solar || 0, c.solar, 'Salvage S-Grade blueprints') + '<span class="fop">+</span>' + ing('Void Cores', 'vd', a.voidc || 0, c.voidc, 'Salvage S-Grade blueprints') + '<span class="fop">+</span>' + ing('Scrap', 'scr', a.scrap, c.scrap, 'Runs, salvage, Scrap Caches') + '<span class="fop">' + I.svg('arrow') + '</span>' +
       '<div class="ingr out' + (ok ? ' ready' : '') + '"><span class="gtag ss">SS-GRADE</span><b>Mythic Weapon</b><small class="note">12.5× curve · Lv.100 · E1–E5 / V1–V5</small></div></div>';
     const opts = LL.SS_WEAPONS.map(id => { const wd = LL.WEAPONS[id], ev = LL.EVOLVED[wd.evo]; return '<div class="fcard" style="--bc:' + wd.color + '"><span class="g">' + I.weapon(id) + '</span><div class="fcard-b"><div class="badges"><span class="rtag rt-mythic">MYTHIC</span><span class="gtag ss">SS-GRADE</span></div><b>' + esc(wd.name) + '</b><small class="cls">' + esc(wd.cls || '') + '</small><p>' + esc(wd.desc) + '</p><small class="note">Evolves with ' + esc(LL.PASSIVES[wd.pair].name) + ' into ' + esc(ev.name) + '.</small></div><button class="btn primary" data-act="ssForge" data-id="' + id + '"' + (ok ? '' : ' disabled') + '>Forge</button></div>'; }).join('');
     const yrow = r => { const y = LL.Gear.coreYield({ slot: 'weapon', grade: 's', rarity: r, lvl: 0 }); return '<tr><td><span class="rtag mini rt-' + r + '">' + LL.RARITY_TAG[r] + '</span></td><td class="num sol">+' + y.solar + '</td><td class="num vd">+' + y.voidc + '</td></tr>'; };
@@ -50,8 +50,8 @@
     const ssList = ss.length ? ss.map(it => '<div class="sscard"><div class="sshead"><span class="g">' + I.item(it) + '</span><div><b class="r-ss">' + esc(it.name) + '</b>' + UI.badges(it, true) + '<small class="note">Lv.' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + (LL.Gear.isEquipped(sv, it.id) ? ' · EQUIPPED' : '') + '</small></div></div>' + nodeRow(it, 'e') + nodeRow(it, 'v') + '</div>').join('') : '<div class="note">Forge an SS-Grade weapon to unlock its Astral Upgrade Nodes.</div>';
     return '<div class="ftab"><div class="fcol"><label class="cap">Forge Recipe</label>' + matrix + '<div class="fcards">' + opts + '</div>' +
       '<label class="cap">Astral Upgrade Nodes</label>' + ssList + '</div>' +
-      '<div class="fcol side"><label class="cap">Core Supply</label><p class="note">Solar and Void Cores come only from salvaging S-Grade weapon blueprints. Higher rarity pays more Solar; every 10 blueprint levels adds +1 Void. Salvaging an SS-Grade weapon refunds half its forge cost.</p>' +
-      '<table class="ytab"><thead><tr><th>S-Grade blueprint</th><th>Solar</th><th>Void</th></tr></thead><tbody>' + LL.RARITIES.map(yrow).join('') + '</tbody></table>' +
+      '<div class="fcol side"><label class="cap">Core Supply</label><p class="note">Divine and Void Cores come only from salvaging S-Grade weapon blueprints. Higher rarity pays more Divine; every 10 blueprint levels adds +1 Void. Salvaging an SS-Grade weapon refunds half its forge cost.</p>' +
+      '<table class="ytab"><thead><tr><th>S-Grade blueprint</th><th>Divine</th><th>Void</th></tr></thead><tbody>' + LL.RARITIES.map(yrow).join('') + '</tbody></table>' +
       '<label class="cap">Salvage for Cores</label><div class="slist">' + salvList + '</div></div></div>';
   };
   UI.setsTabHTML = () => {
@@ -83,7 +83,7 @@
       const it = S().inventory.find(i => i.id === el.dataset.id); if (!it || LL.Gear.isEquipped(S(), it.id)) { LL.Audio.play('deny'); return; }
       const y = LL.Gear.coreYield(it), v = LL.Gear.salvage(S(), it.id);
       if (!v) { UI.toast('You must keep at least one weapon'); LL.Audio.play('deny'); return; }
-      LL.Save.save(); LL.Audio.play('forge'); UI.toast('+' + y.solar + ' Solar, +' + y.voidc + ' Void, +' + v + ' Scrap'); UI.showArmory();
+      LL.Save.save(); LL.Audio.play('forge'); UI.toast('+' + y.solar + ' Divine, +' + y.voidc + ' Void, +' + v + ' Scrap'); UI.showArmory();
     }
   });
 
@@ -159,7 +159,7 @@
     show('<div class="frame wide crates2"><div class="row spread"><h2>Supply Crates</h2><div class="cbal"><span>Scrap <b>' + U.fmt(acc.scrap) + '</b></span><span>Keys <b class="r-legendary">' + acc.keys + '</b></span><button class="btn small" data-act="testSpin" title="Free demo of the roulette strip. Nothing is banked.">Test Roulette Spin</button></div></div>' + grant +
       '<div class="wish2"><div><label class="cap">S-Grade Wishlist</label><small class="note">' + Math.round(LL.WISHLIST_SHARE * 100) + '% of S-Grade results from S-Grade and Apex Vault crates become your pick. Click again to clear.</small></div><div class="wcards">' + wish + '</div></div>' +
       '<div class="cbanners">' + banner('field') + banner('sgrade') + banner('ordnance') + banner('vault') + '</div>' +
-      '<p class="note" style="margin-top:12px">Keys come from commander kills, first-time sector clears and every 5th swarm cleared. Salvage S-Grade blueprints in the Relic Forge tab for Solar and Void Cores.</p></div>', '', true);
+      '<p class="note" style="margin-top:12px">Keys come from commander kills, first-time sector clears and every 5th swarm cleared. Salvage S-Grade blueprints in the Relic Forge tab for Divine and Void Cores.</p></div>', '', true);
   };
   A.testSpin = () => {
     const d = LL.CRATES.sgrade, r = LL.RARITIES[U.weighted(LL.RARITIES.map((k, i) => [i, d.odds[k] || 0]))];

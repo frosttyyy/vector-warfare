@@ -55,7 +55,7 @@
     return { items, designs };
   };
 
-  // ---------- v1.1 Relic Forge: SS-Grade weapons are forged (never dropped) from Solar + Void Cores ----------
+  // ---------- v1.1 Relic Forge: SS-Grade weapons are forged (never dropped) from Divine + Void Cores ----------
   const F = LL.Forge = {};
   F.cost = () => LL.SS_FORGE;
   F.canForge = () => { const a = S().account, c = LL.SS_FORGE; return (a.solar || 0) >= c.solar && (a.voidc || 0) >= c.voidc && a.scrap >= c.scrap && S().inventory.length < LL.Gear.INV_CAP; };
@@ -67,7 +67,7 @@
     S().inventory.push(it); LL.Save.save();
     return it;
   };
-  // track: 'e' (Solar, paid in Solar Cores) or 'v' (Void, paid in Void Cores)
+  // track: 'e' (Divine, paid in Divine Cores) or 'v' (Void, paid in Void Cores)
   F.trackCost = (it, track) => {
     if (!it || LL.Grade.of(it) !== 'ss') return null;
     const ev = it.ev || (it.ev = { e: 0, v: 0 }), r = ev[track] | 0;

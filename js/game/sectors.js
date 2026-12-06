@@ -433,7 +433,7 @@
     const luck = G.run.mult * (1 + G.wave / 12), mi = Math.random() < L.mythic ? 4 : L.gearMin;
     G.drops.push({ type: 'gear', x: e.x - 30, y: e.y + 20, item: LL.Gear.make(LL.Gear.rollRarity(luck, mi)), mag: true });
     if (LL.TechParts) LL.TechParts.dropFromBoss(L.parts);
-    LL.UI.toast('Endgame cache: +' + n + ' Solar, +' + v + ' Void Cores');
+    LL.UI.toast('Endgame cache: +' + n + ' Divine, +' + v + ' Void Cores');
   };
 })(window.LL);
 

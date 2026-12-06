@@ -104,7 +104,7 @@
     G.pImmune = inside ? 0.15 : Math.max(0, G.pImmune - dt);
   }
 
-  // ---------- sweeps (K-9 Maelstrom crescents, VX-00 Solar blade) ----------
+  // ---------- sweeps (K-9 Maelstrom crescents, VX-00 Divine blade) ----------
   // a sweep is a rotating plasma blade: it travels a0 -> a1 (radians, either direction) over T and hits each enemy once.
   function sweep(o) { G.sweeps.push(Object.assign({ t: 0, hit: new Set(), cur: o.a0, follow: true }, o)); }
   const ease = k => 1 - Math.pow(1 - k, 2.2);
@@ -265,14 +265,14 @@
     const face = G.lastAim !== null && G.lastAim !== undefined ? G.lastAim : P.face, nx = -Math.sin(face), ny = Math.cos(face);
     w.solar = { x: P.x + nx * 34 + Math.cos(w.bob * 3) * 3, y: P.y + ny * 34 + Math.sin(w.bob * 3) * 3 };
     w.voidb = { x: P.x - nx * 34 + Math.cos(w.bob * 3 + 2) * 3, y: P.y - ny * 34 + Math.sin(w.bob * 3 + 2) * 3 };
-    // Solar blade (E-track): wide crescent
+    // Divine blade (E-track): wide crescent
     const ang = Wp.ready(w, dt, s.cd, range);
     if (ang !== null) {
       w.cyc = (w.cyc || 0) + 1; w.flip = !w.flip;
-      const dir = w.flip ? 1 : -1, R = 260 * G.stats.area * (1 + 0.05 * E), dmg = 1.8 * A * (1 + 0.12 * E), span = 2.6;
+      const dir = w.flip ? 1 : -1, R = 260 * G.stats.area * (1 + 0.05 * E), dmg = 1.8 * A * (1 + 0.2 * E), span = 2.6; // v1.6: E/V +20% per rank
       const t = w.evo ? G.findTarget(P.x, P.y, range) : null;
-      if (t) { const a0 = Math.random() * TAU; sweep({ follow: false, x: t.x, y: t.y, a0, a1: a0 + dir * TAU, R: R * 0.7, T: 0.26, dmg, col: '#fff1b8', status: ['scorch', 2, 1], onHit: e => svMark(e, 'svS', A), width: 30 }); } // converging strike on the target
-      else sweep({ a0: ang - dir * span / 2, a1: ang + dir * span / 2, R, T: 0.22, dmg, col: '#fff1b8', status: ['scorch', 2, 1], onHit: e => svMark(e, 'svS', A), width: 36 });
+      if (t) { const a0 = Math.random() * TAU; sweep({ follow: false, x: t.x, y: t.y, a0, a1: a0 + dir * TAU, R: R * 0.7, T: 0.26, dmg, col: '#fff1b8', status: ['scorch', 2, 1], onHit: e => { svMark(e, 'svS', A); if (E >= 3) LL.Status.apply(e, 'rupture', 4, 2); }, width: 30 }); } // converging strike on the target
+      else sweep({ a0: ang - dir * span / 2, a1: ang + dir * span / 2, R, T: 0.22, dmg, col: '#fff1b8', status: ['scorch', 2, 1], onHit: e => { svMark(e, 'svS', A); if (E >= 3) LL.Status.apply(e, 'rupture', 4, 2); }, width: 36 });
       if (E >= 5) sweep({ a0: ang + Math.PI + dir * span / 2, a1: ang + Math.PI - dir * span / 2, R: R * 0.7, T: 0.22, delay: 0.1, dmg: dmg * 0.6, col: '#fff1b8', onHit: e => svMark(e, 'svS', A), width: 24 });
       if (w.evo && w.cyc % 3 === 0 && t) { // cross-screen X slash
         for (const off of [Math.PI / 4, -Math.PI / 4]) {
@@ -294,8 +294,8 @@
         const n = s.n + (V >= 5 ? 1 : 0), t = w.evo ? G.findTarget(P.x, P.y, range) : null, src = w.voidb;
         for (let i = 0; i < n; i++) {
           const aa = t ? Math.atan2(t.y - src.y, t.x - src.x) + (i - (n - 1) / 2) * 0.05 : a + (i - (n - 1) / 2) * 0.1, sp = s.speed * G.stats.projSpd;
-          const sh = Wp.mkShot(src.x, src.y, aa, sp, 2.4 * A * (1 + 0.12 * V), range * 1.3 / sp, 6, 99, '#ff4d6d', 'lance', G.rollCrit());
-          sh.evo = true; sh.src = 'sovereign'; sh.onHit = (q, e) => svMark(e, 'svV', A); G.shots.push(sh);
+          const sh = Wp.mkShot(src.x, src.y, aa, sp, 2.4 * A * (1 + 0.2 * V), range * 1.3 / sp, 6, 99, '#ff4d6d', 'lance', G.rollCrit());
+          sh.evo = true; sh.src = 'sovereign'; sh.onHit = (q, e) => { svMark(e, 'svV', A); if (V >= 3) LL.Status.apply(e, 'shock', 3); }; G.shots.push(sh);
         }
         FX.ring(src.x, src.y, '#ff4d6d', 4, 40, 0.2, 3); G.shake(2, a + Math.PI); play('voidlance');
       }
@@ -309,8 +309,8 @@
     for (let i = 0; i < s.n; i++) {
       const a = ang + (i - (s.n - 1) / 2) * 0.35, sp = s.speed * G.stats.projSpd;
       G.spheres.push({ x: P.x + Math.cos(a) * 30, y: P.y + Math.sin(a) * 30, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: range / sp, r: 50, t: 0, chainT: 0.25,
-        state: 'fly', A, dmg: 2.8 * A, chain: (s.chain || 5) + Math.floor(V / 2), chainDmg: 0.75 * A * (1 + 0.1 * V), implR: (w.evo ? 280 : 210) * G.stats.area * (1 + 0.05 * E),
-        blast: 3 * A * (1 + 0.12 * E), evo: w.evo, ct: 0 });
+        state: 'fly', A, dmg: 2.8 * A, chain: (s.chain || 5) + Math.floor(V / 2), chainDmg: 1.1 * A * (1 + 0.2 * V), implR: (w.evo ? 280 : 210) * G.stats.area * (1 + 0.05 * E),
+        blast: 4 * A * (1 + 0.2 * E), evo: w.evo, ct: 0, E3: E >= 3, V3: V >= 3 });
     }
     FX.cone(P.x, P.y, ang, 0.6, '#ff4d6d', 14, 1.4); G.shake(5, ang + Math.PI); play('cataclysm');
   };
@@ -318,7 +318,7 @@
     const hit = new Set(); let cx = sp.x, cy = sp.y;
     for (let k = 0; k < sp.chain; k++) {
       const n = Wp.nearest(cx, cy, k ? 240 : 300, hit); if (!n) break;
-      hit.add(n); FX.arc(cx, cy, n.x, n.y, '#fff1b8', 0.16, 8); strike(n, sp.chainDmg, { kind: 'evo', status: ['shock', 2] }); cx = n.x; cy = n.y;
+      hit.add(n); FX.arc(cx, cy, n.x, n.y, '#fff1b8', 0.16, 8); strike(n, sp.chainDmg, { kind: 'evo', status: ['shock', sp.V3 ? 3 : 2] }); if (sp.E3) LL.Status.apply(n, 'rupture', 4, 2); cx = n.x; cy = n.y;
     }
     if (hit.size) play('zap');
   }
@@ -327,7 +327,7 @@
       const sp = G.spheres[i]; sp.t += dt; G.tpCtx = sp.tp || null; // v1.4 Tech-Part attribution
       if (sp.state === 'fly') {
         sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt;
-        if ((sp.chainT -= dt) <= 0) { sp.chainT = 0.5; sphereChain(sp); }
+        if ((sp.chainT -= dt) <= 0) { sp.chainT = 0.3; sphereChain(sp); } // v1.6: 0.5s -> 0.3s
         let impact = sp.life <= 0 || sp.x < G.B.x0 + 40 || sp.y < G.B.y0 + 40 || sp.x > G.B.x1 - 40 || sp.y > G.B.y1 - 40;
         for (const e of G.query(sp.x, sp.y, sp.r + 40)) if (!e.dead && U.dist2(sp.x, sp.y, e.x, e.y) < (sp.r + e.r) ** 2) { strike(e, sp.dmg, { kind: 'evo', blast: true }); impact = true; break; }
         if (impact) { sp.state = 'collapse'; sp.ct = 0; play('implode'); FX.ring(sp.x, sp.y, '#ff4d6d', sp.implR, 10, 0.55, 5); }

@@ -143,17 +143,19 @@
   const baseGlyph = UI.glyph;
   UI.glyph = k => TG[k] ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + TG[k] + '</svg>' : baseGlyph(k);
   // layout in a 1000 × 640 coordinate box: 6 columns (2 per branch), rows 0..3
-  const POS = n => n.b === 'core' ? [500, 52] : [((n.b * 2 + n.c + 0.5) / 6) * 1000, [52, 190, 345, 510][n.row]];
+  const POS = n => n.b === 'core' ? [500, 52] : [((n.b * 2 + n.c + 0.5) / 6) * 1000, (LL.TREE_ROWS || [52, 190, 345, 510])[n.row]];
+  const TH = () => (LL.TREE_ROWS || [0, 0, 0, 510]).slice(-1)[0] + 130; // v1.6: tree height follows the row table
   const curTxt = (n, r) => { if (!r) return 'Not invested'; if (!n.per) return 'Online'; const m = /^([+\-])?(\d+(?:\.\d+)?)(%?)\s*(.*)$/.exec(n.desc); if (!m) return 'Rank ' + r; let rest = m[4];
     const m2 = /^(.*?),\s*([+\-])(\d+(?:\.\d+)?)(%?)\s*(.*)$/.exec(rest); if (m2) rest = m2[1] + ', ' + m2[2] + (Math.round(+m2[3] * r * 10) / 10) + m2[4] + ' ' + m2[5];
     return (m[1] || '+') + (Math.round(+m[2] * r * 10) / 10) + m[3] + ' ' + rest; };
   function card(n) {
     const r = LL.Save.rank(n.id), can = M.canRank(n.id), mx = r >= n.max, open = T.reqMet(n), [x, y] = POS(n);
-    const cls = 'tnode' + (n.key ? ' key' : '') + (n.b === 'core' ? ' core' : '') + (mx ? ' max' : r ? ' part' : '') + (open ? '' : ' lock') + (can ? ' can' : '');
-    const why = mx ? 'Maxed' : !open ? T.reqText(n) : can ? 'Invest · ' + T.cost(n) + ' pt' + (T.cost(n) > 1 ? 's' : '') : 'Needs ' + T.cost(n) + ' free point' + (T.cost(n) > 1 ? 's' : '');
+    const ex = T.exclTaken && T.exclTaken(n);
+    const cls = 'tnode' + (n.key ? ' key' : '') + (n.doc ? ' doc' : '') + (ex ? ' excl' : '') + (n.b === 'core' ? ' core' : '') + (mx ? ' max' : r ? ' part' : '') + (open ? '' : ' lock') + (can ? ' can' : '');
+    const why = mx ? (n.doc ? 'Doctrine active' : 'Maxed') : ex ? 'Other Doctrine chosen · Full Respec to swap' : !open ? T.reqText(n) : can ? 'Invest · ' + T.cost(n) + ' pt' + (T.cost(n) > 1 ? 's' : '') : 'Needs ' + T.cost(n) + ' free point' + (T.cost(n) > 1 ? 's' : '');
     return '<button class="' + cls + '" style="left:' + (x / 10) + '%;top:' + y + 'px" data-act="rank" data-id="' + n.id + '"' + (can ? '' : ' aria-disabled="true"') + ' title="' + esc(n.name + ' — ' + n.desc + (n.per ? ' per rank' : '') + '. ' + why) + '">' +
       '<span class="tnh"><span class="sic">' + UI.glyph(n.id) + '</span><b>' + esc(n.name) + '</b><span class="srank num">' + r + '<small>/' + n.max + '</small></span></span>' +
-      (n.key ? '<span class="tkd">' + esc(n.desc) + '</span>' : '<span class="tkd">' + esc(curTxt(n, r)) + (n.per && !mx ? '<em> · ' + esc(n.desc.split(',')[0]) + '/rank</em>' : '') + '</span>') +
+      (n.key || n.doc ? '<span class="tkd">' + esc(n.desc) + '</span>' : '<span class="tkd">' + esc(curTxt(n, r)) + (n.per && !mx ? '<em> · ' + esc(n.desc.split(',')[0]) + '/rank</em>' : '') + '</span>') +
       (n.max > 1 ? seg(r, n.max) : '') + '<span class="tcost">' + esc(why) + '</span></button>';
   }
   function links() {
@@ -167,7 +169,7 @@
         out += '<path class="' + cls + '" d="M' + x1 + ' ' + (y1 + 40) + 'V' + my + 'H' + x2 + 'V' + (y2 - 4) + '"/>';
       }
     }
-    return '<svg class="tlinks" viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true">' + out + '</svg>';
+    return '<svg class="tlinks" viewBox="0 0 1000 ' + TH() + '" preserveAspectRatio="none" aria-hidden="true">' + out + '</svg>';
   }
   UI.showSkills = () => {
     G.state = 'menu'; UI.tab = 'skills';
@@ -176,12 +178,12 @@
     const heads = LL.TREE_BRANCHES.map((b, i) => { const ids = LL.SKILLS.filter(n => n.b === i), inv = ids.reduce((a, n) => a + LL.Save.rank(n.id) * T.cost(n), 0), mx = ids.reduce((a, n) => a + n.max * T.cost(n), 0), k = LL.Save.rank(b.key) > 0;
       return '<div class="tbh' + (k ? ' on' : '') + '" style="left:' + (i * 100 / 3) + '%"><span class="num">' + b.num + '</span><b>' + b.name + '</b><small class="num">' + inv + ' / ' + mx + '</small></div>'; }).join('');
     const logs = log.map(n => { const r = LL.Save.rank(n.id), can = M.canRank(n.id), mx = r >= n.max;
-      return '<button class="tlog' + (mx ? ' max' : r ? ' part' : '') + (T.reqMet(n) ? '' : ' lock') + '" data-act="rank" data-id="' + n.id + '"' + (can ? '' : ' aria-disabled="true"') + ' title="' + esc(n.desc + ' per rank') + '"><span class="sic">' + UI.glyph(n.id) + '</span><span class="tln"><b>' + esc(n.name) + '</b><small>' + esc(curTxt(n, r)) + '</small></span><span class="srank num">' + r + '<small>/' + n.max + '</small></span></button>'; }).join('');
+      return '<button class="tlog' + (mx ? ' max' : r ? ' part' : '') + (T.reqMet(n) ? '' : ' lock') + '" data-act="rank" data-id="' + n.id + '"' + (can ? '' : ' aria-disabled="true"') + ' title="' + esc(n.desc + ' per rank') + '"><span class="sic">' + UI.glyph(n.id) + '</span><span class="tln"><b>' + esc(n.name) + '</b><small>' + esc(n.desc) + ' per rank</small><em>' + esc(r ? 'Now: ' + curTxt(n, r) : 'Not invested') + '</em></span><span class="srank num">' + r + '<small>/' + n.max + '</small></span></button>'; }).join('');
     const note = sv.grants.v14treeNote ? '<div class="tnote"><b>Foundry Skill Tree rebuilt.</b> Every point you had invested was refunded. Spend them on the new branches.<button class="btn small" data-act="treeNoteOk">Got it</button></div>' : '';
     show('<div class="frame wide sk3 sk4"><div class="dhead"><h2>Foundry Skill Tree</h2><div class="skpts"><div class="dpow"><label>Perk Points</label><b class="num" style="color:var(--green)">' + free + '<small> / ' + tot + '</small></b></div>' +
-      '<div class="skmeter"><div class="mtr"><i style="width:' + (tot ? Math.min(100, spent / tot * 100) : 0) + '%"></i></div><small class="note">' + spent + ' invested · 1 point per account level · tier II nodes cost 2, keystones 4</small></div>' +
+      '<div class="skmeter"><div class="mtr"><i style="width:' + (tot ? Math.min(100, spent / tot * 100) : 0) + '%"></i></div><small class="note">' + spent + ' invested · 1 point per account level · tier II and Doctrines cost 2 (one Doctrine per branch), keystones 4, Mastery 1</small></div>' +
       '<button class="btn small danger" data-act="respec"' + (spent ? '' : ' disabled') + '>Full Respec</button></div></div>' + note +
-      '<div class="tscroll"><div class="ttree">' + heads + links() + tree.map(card).join('') + '</div></div>' +
+      '<div class="tscroll"><div class="ttree" style="height:' + TH() + 'px">' + heads + links() + tree.map(card).join('') + '</div></div>' +
       '<label class="cap" style="margin-top:14px">Field Logistics <small class="note">· requires Central Ignition</small></label><div class="tlogs">' + logs + '</div>' +
       UI.ascDash() + '<div class="row" style="margin-top:16px"><button class="btn" data-act="menu">Back</button></div></div>', '', true);
   };
@@ -197,12 +199,13 @@
   const UI = LL.UI;
   if (typeof document === 'undefined' || !document.createElement) return;
   let open = null;
-  const close = () => { if (open) { open.classList.remove('open'); open.querySelector('.xsb').setAttribute('aria-expanded', 'false'); open = null; } };
+  // v1.6: the open list is moved to <body> (clip-path on panels clips even fixed children) and returned on close
+  const close = () => { if (open) { const l = open._list; l.classList.remove('show', 'up'); open.appendChild(l); open.classList.remove('open'); open.querySelector('.xsb').setAttribute('aria-expanded', 'false'); open = null; } };
   function build(sel) {
     if (sel.dataset.xs) return; sel.dataset.xs = '1'; sel.classList.add('xs-native'); sel.tabIndex = -1;
     const box = document.createElement('div'); box.className = 'xsel';
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xsb'; btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
-    const list = document.createElement('div'); list.className = 'xsl'; list.setAttribute('role', 'listbox');
+    const list = document.createElement('div'); list.className = 'xsl'; list.setAttribute('role', 'listbox'); box._list = list;
     const label = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = '<span>' + LL.U.esc(o ? o.text : '') + '</span><i></i>'; };
     const pick = i => {
       if (i < 0 || i >= sel.options.length) return;
@@ -218,7 +221,10 @@
       e.stopPropagation();
       if (open === box) return close();
       close(); open = box; box.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
-      const r = btn.getBoundingClientRect(); box.classList.toggle('up', r.bottom + 260 > window.innerHeight && r.top > 260);
+      // v1.6: the list is position:fixed at the button so chamfered (clip-path) panels can't cut it off
+      const r = btn.getBoundingClientRect(), up = r.bottom + 260 > window.innerHeight && r.top > 260;
+      Object.assign(list.style, { left: r.left + 'px', width: Math.max(r.width, 180) + 'px', top: up ? '' : (r.bottom + 3) + 'px', bottom: up ? (window.innerHeight - r.top + 3) + 'px' : '' });
+      box.classList.toggle('up', up); list.classList.toggle('up', up); document.body.appendChild(list); list.classList.add('show');
       const cur = list.children[sel.selectedIndex]; if (cur) list.scrollTop = cur.offsetTop - 60;
       LL.Audio.play('ui');
     });
@@ -230,9 +236,11 @@
   }
   UI.enhanceSelects = rootEl => { if (rootEl && rootEl.querySelectorAll) rootEl.querySelectorAll('select:not([data-xs])').forEach(build); };
   document.addEventListener('click', close);
+  document.addEventListener('scroll', e => { if (open && !open._list.contains(e.target)) close(); }, true);
+  window.addEventListener('resize', close);
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { close(); e.stopPropagation(); } }, true);
   const scr = document.getElementById('screens');
-  if (scr && typeof MutationObserver !== 'undefined') new MutationObserver(() => { close(); UI.enhanceSelects(scr); }).observe(scr, { childList: true, subtree: true });
+  if (scr && typeof MutationObserver !== 'undefined') new MutationObserver(() => { if (open && !scr.contains(open)) { open._list.remove(); open = null; } UI.enhanceSelects(scr); }).observe(scr, { childList: true, subtree: true });
 })(window.LL);
 
 // ================= v1.4 P3 — Codex: Tech-Part Mods tab, Sectors & Bosses tab =================
@@ -259,12 +267,3 @@
       .map(([n, t]) => '<div class="ccard boss" style="--bc:var(--red)"><div class="cch"><span class="ccic" style="color:var(--red)">' + UI.glyph('boss') + '</span><div><b>' + n + '</b></div></div><p>' + t + '</p></div>').join('') + '</div>' + baseHost();
 })(window.LL);
 
-// ================= v1.4 P3 — Armory character side: operator plate replaces the v0.x hex doll =================
-(function (LL) {
-  const UI = LL.UI;
-  UI.dollHTML = (op, sv) => {
-    const eq = LL.GEAR_SLOTS.filter(s => sv.armory.equipped && sv.armory.equipped[s]).length, tot = LL.GEAR_SLOTS.length;
-    const ticks = Array.from({ length: tot }, (_, i) => { const a = -90 + i * 360 / tot, on = i < eq; return '<i class="' + (on ? 'on' : '') + '" style="transform:rotate(' + a + 'deg) translateX(58px)"></i>'; }).join('');
-    return '<div class="oplate" style="--oc:' + op.color + '"><div class="opring">' + ticks + '</div><div class="ophex">' + UI.opIcon(op.id) + '</div><span class="opfill num">' + eq + '/' + tot + '</span></div>';
-  };
-})(window.LL);

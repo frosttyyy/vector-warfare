@@ -14,7 +14,7 @@
     if (prev && UI.cur) UI.scrolls[UI.cur] = prev.scrollTop;
     const top = keepScroll && UI.cur === id ? UI.scrolls[id] || 0 : 0;
     const menu = G.state === 'menu'; UI.chrome(menu);
-    root().innerHTML = '<div class="screen ' + cls + (menu ? ' docked' : '') + '">' + html + '</div>';
+    root().innerHTML = '<div class="screen ' + cls + (menu ? ' docked' : '') + (UI.cur === id && root().firstChild ? ' same' : '') + '">' + html + '</div>'; // v1.6: same-screen re-render skips the entrance animation
     const scr = root().firstChild;
     if (scr && top) { scr.scrollTop = top; requestAnimationFrame(() => { if (root().firstChild === scr) scr.scrollTop = top; }); }
     if (scr) scr.addEventListener('scroll', () => { UI.scrolls[id] = scr.scrollTop; }, { passive: true });
@@ -96,8 +96,9 @@
       '<div class="tb-item"><label>Scrap</label><b title="' + a.scrap + '">' + U.fmt(a.scrap) + '</b></div>' +
       '<div class="tb-item"><label>Keys</label><b style="color:var(--legendary)">' + a.keys + '</b></div>' +
       '<div class="tb-item"><label>Designs</label><b style="color:var(--rare)">' + a.designs + '</b></div>' +
-      '<div class="tb-item"><label>Solar</label><b style="color:var(--ss1)">' + (a.solar || 0) + '</b></div>' +
+      '<div class="tb-item"><label>Divine</label><b style="color:var(--ss1)">' + (a.solar || 0) + '</b></div>' +
       '<div class="tb-item"><label>Void</label><b style="color:var(--ss2)">' + (a.voidc || 0) + '</b></div>' +
+      (a.solaris ? '<div class="tb-item"><label>Solaris</label><b style="color:#e8183a">' + a.solaris + '</b></div>' : '') + // v1.6
       '<button class="tb-gear" data-act="settings" title="Settings">⚙</button>';
     const free = LL.Save.perkTotal() - LL.Save.perkSpent();
     $('dock').innerHTML = [['deploy', 'Deploy'], ['armory', 'Armory'], ['crates', 'Crates'], ['skills', 'Skills' + (free ? ' ●' : '')], ['codex', 'Codex']]
@@ -230,7 +231,7 @@
     return '<div class="detail"><div class="big ' + UI.rarityClass(it) + '">' + esc(it.name) + ' <span class="note">+' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + '</span></div>' + UI.badges(it) + (LL.Gear.isNamed(it) ? '<span class="hcraft">HANDCRAFTED KIT</span>' : '') + setInfo +
       '<div class="note"><span class="' + rc(it.rarity) + '">' + LL.RARITY_NAME[it.rarity] + '</span>' + (g ? ' · ' + LL.GRADES[g].name : '') + ' ' + LL.SLOT_NAME[it.slot] + ' · ×' + LL.Grade.mul(it).toFixed(2) + ' stats · roll ' + it.roll + '%' + (eq ? ' · <b style="color:var(--green)">EQUIPPED</b>' : '') + '</div>' +
       (wd ? '<div class="note" style="margin-top:4px">' + (g ? '<b style="color:var(--legendary)">' + (wd.cls ? wd.cls + '. ' : '') + 'Equip-only: enters in-run drafts only as your Primary Weapon.</b><br>' : '') + wd.desc + '<br><span class="mod">Tier perk:</span> ' + LL.WEAPON_TIER_PERKS[it.rarity] +
-        (g === 'ss' ? '<br><span class="mod">Tracks:</span> Solar E' + ((it.ev && it.ev.e) || 0) + '/5 · Void V' + ((it.ev && it.ev.v) || 0) + '/5' : '') + '</div>' + LL.Drafts.recipeHTML(it.weapon) : '') +
+        (g === 'ss' ? '<br><span class="mod">Tracks:</span> Divine E' + ((it.ev && it.ev.e) || 0) + '/5 · Void V' + ((it.ev && it.ev.v) || 0) + '/5' : '') + '</div>' + LL.Drafts.recipeHTML(it.weapon) : '') +
       '<ul>' + compareHTML(it) + '</ul>' +
       it.mods.map(m => '<div class="mod">◆ ' + LL.MODS[m].name + ' — <span style="color:#c8c6bc">' + LL.MODS[m].desc + '</span></div>').join('') +
       '<div class="row" style="margin-top:10px">' +
@@ -358,6 +359,7 @@
       '</div></div><div class="row" style="margin-top:16px"><button class="btn" data-act="back">Back</button></div></div>', '', true);
   };
 
+  UI.onSetting = el => onSetting(el); // v1.6: segmented buttons call this directly
   function onSetting(el) {
     const st = S().settings, as = st.autoSalvage, k = el.dataset.set;
     if (k === 'aim') st.aimMode = el.value;

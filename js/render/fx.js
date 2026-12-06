@@ -133,13 +133,16 @@
   };
   FX.updateNums = dt => { for (const n of FX.nums) if (n.life > 0) { n.life -= dt; n.y += n.vy * dt; n.vy *= 0.93; } };
   FX.drawNums = ctx => {
-    ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
     for (const n of FX.nums) {
       if (n.life <= 0) continue;
       const k = n.life / n.max, crit = n.type === 'crit';
       ctx.globalAlpha = Math.min(1, k * 2);
-      ctx.font = (crit ? 'bold 17px ' : 'bold 12px ') + 'Bahnschrift, Arial Narrow, sans-serif';
-      ctx.strokeText(n.v, n.x, n.y); ctx.fillStyle = FX.NUM_COL[n.type]; ctx.fillText(n.v, n.x, n.y);
+      // v1.6: larger numbers with a short pop on spawn; big hits read bigger
+      const age = n.max - n.life, pop = age < 0.09 ? 1 + 0.35 * (1 - age / 0.09) : 1, sz = (crit ? 24 : 16) * pop * (n.v >= 1e4 ? 1.15 : 1);
+      ctx.font = 'bold ' + Math.round(sz) + 'px Bahnschrift, Arial Narrow, sans-serif';
+      const txt = n.v >= 1e6 ? (n.v / 1e6).toFixed(1) + 'M' : n.v >= 1e4 ? (n.v / 1e3).toFixed(1) + 'k' : n.v;
+      ctx.strokeText(txt, n.x, n.y); ctx.fillStyle = FX.NUM_COL[n.type]; ctx.fillText(txt, n.x, n.y);
     }
     ctx.globalAlpha = 1;
   };

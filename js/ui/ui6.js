@@ -97,23 +97,23 @@
   // =============================== Relic Forge tab: SS weapons + SS equipment ===============================
   const meter = (have, need, cls) => '<div class="mtr ' + (cls || '') + '"><i style="width:' + Math.min(100, have / Math.max(1, need) * 100) + '%"></i></div>';
   const TRACK_TXT = {
-    weapon: { e: 'Per rank: +12% Solar damage, +5% area. E5 adds a reverse follow-up strike.', v: 'Per rank: +12% Void damage, +chain reach. V5 adds one extra Void projectile.' },
+    weapon: { e: 'Per rank: +12% Divine damage, +5% area. E5 adds a reverse follow-up strike.', v: 'Per rank: +12% Void damage, +chain reach. V5 adds one extra Void projectile.' },
     gear: { e: 'Per rank: +6% to every base stat of this piece.', v: 'Per rank: +15% to this piece\'s SS power.' }
   };
   const nodeRow = (it, k) => {
     const ev = it.ev || { e: 0, v: 0 }, r = ev[k] | 0, costs = k === 'e' ? LL.SS_TRACK.solarCost : LL.SS_TRACK.voidCost, can = LL.Forge.canTrack(it, k);
     const nodes = costs.map((c, i) => {
       const done = i < r, next = i === r, cls = done ? ' done' : next ? (can ? ' next ok' : ' next') : '';
-      return '<button class="anode' + cls + '"' + (next && can ? ' data-act="ssTrack" data-id="' + it.id + ':' + k + '"' : ' disabled') + ' title="' + (done ? 'Installed' : c + (k === 'e' ? ' Solar' : ' Void') + ' Cores') + '"><b>' + (k === 'e' ? 'E' : 'V') + (i + 1) + '</b><small>' + (done ? 'ONLINE' : c + (k === 'e' ? ' SOL' : ' VOID')) + '</small></button>' + (i < 4 ? '<i class="alink' + (done ? ' on' : '') + '"></i>' : '');
+      return '<button class="anode' + cls + '"' + (next && can ? ' data-act="ssTrack" data-id="' + it.id + ':' + k + '"' : ' disabled') + ' title="' + (done ? 'Installed' : c + (k === 'e' ? ' Divine' : ' Void') + ' Cores') + '"><b>' + (k === 'e' ? 'E' : 'V') + (i + 1) + '</b><small>' + (done ? 'ONLINE' : c + (k === 'e' ? ' SOL' : ' VOID')) + '</small></button>' + (i < 4 ? '<i class="alink' + (done ? ' on' : '') + '"></i>' : '');
     }).join('');
-    return '<div class="atrack ' + (k === 'e' ? 'sol' : 'vd') + '"><div class="atrack-h"><b>' + (k === 'e' ? 'Solar Track' : 'Void Track') + '</b><span>' + (k === 'e' ? 'E' : 'V') + r + ' / 5</span></div><div class="anodes">' + nodes + '</div><small class="note">' + TRACK_TXT[it.slot === 'weapon' ? 'weapon' : 'gear'][k] + '</small></div>';
+    return '<div class="atrack ' + (k === 'e' ? 'sol' : 'vd') + '"><div class="atrack-h"><b>' + (k === 'e' ? 'Divine Track' : 'Void Track') + '</b><span>' + (k === 'e' ? 'E' : 'V') + r + ' / 5</span></div><div class="anodes">' + nodes + '</div><small class="note">' + (LL.Grade.isSSS && LL.Grade.isSSS(it) ? LL.SSS_TXT : it.slot === 'weapon' ? (LL.SS_TRACK_TXT || TRACK_TXT.weapon) : TRACK_TXT.gear)[k] + '</small></div>';
   };
   UI.ssgBase = UI.ssgBase || {};
   UI.forgeTabHTML = () => {
     const sv = S(), a = sv.account, c = LL.SS_FORGE, cg = LL.SS_GEAR_FORGE, ok = LL.Forge.canForge(), fv = UI.forgeView || 'weapon';
     const ing = (label, cls, have, need, note) => '<div class="ingr ' + cls + '"><span class="ingr-ic"></span><div><label>' + label + '</label><b class="' + (have >= need ? 'okc' : 'noc') + '">' + fmt(have) + '<small> / ' + fmt(need) + '</small></b>' + meter(have, need, cls) + '<small class="note">' + note + '</small></div></div>';
     const cc = fv === 'gear' ? cg : c;
-    const matrix = '<div class="fmatrix">' + ing('Solar Cores', 'sol', a.solar || 0, cc.solar, 'S-Grade salvage, Sector 04–06 caches') + '<span class="fop">+</span>' + ing('Void Cores', 'vd', a.voidc || 0, cc.voidc, 'S-Grade salvage, Sector 04–06 caches') + '<span class="fop">+</span>' + ing('Scrap', 'scr', a.scrap, cc.scrap, fv === 'gear' ? 'Plus one unequipped Mythic of the slot' : 'Runs, salvage, Scrap Caches') + '<span class="fop">' + I.svg('arrow') + '</span>' +
+    const matrix = '<div class="fmatrix">' + ing('Divine Cores', 'sol', a.solar || 0, cc.solar, 'S-Grade salvage, Sector 04–06 caches') + '<span class="fop">+</span>' + ing('Void Cores', 'vd', a.voidc || 0, cc.voidc, 'S-Grade salvage, Sector 04–06 caches') + '<span class="fop">+</span>' + ing('Scrap', 'scr', a.scrap, cc.scrap, fv === 'gear' ? 'Plus one unequipped Mythic of the slot' : 'Runs, salvage, Scrap Caches') + '<span class="fop">' + I.svg('arrow') + '</span>' +
       '<div class="ingr out' + (fv === 'gear' ? '' : ok ? ' ready' : '') + '"><span class="gtag ss">SS-GRADE</span><b>' + (fv === 'gear' ? 'Mythic Equipment' : 'Mythic Weapon') + '</b><small class="note">12.5× curve · Lv.100 · E1–E5 / V1–V5</small></div></div>';
     const view = '<div class="fview"><button class="chipb' + (fv === 'weapon' ? ' on' : '') + '" data-act="forgeView" data-id="weapon">' + I.slot('weapon') + ' Weapons</button><button class="chipb' + (fv === 'gear' ? ' on' : '') + '" data-act="forgeView" data-id="gear">' + I.slot('plating') + ' Equipment <span class="newtag">NEW</span></button></div>';
     let cards;
@@ -140,8 +140,8 @@
       : '<div class="note">Forge an SS-Grade ' + (fv === 'gear' ? 'equipment piece' : 'weapon') + ' to unlock its Astral Upgrade Nodes.</div>';
     return '<div class="ftab"><div class="fcol">' + view + '<label class="cap">Forge Recipe</label>' + matrix + '<div class="fcards">' + cards + '</div>' +
       '<label class="cap">Astral Upgrade Nodes</label>' + ssList + '</div>' +
-      '<div class="fcol side"><label class="cap">Core Supply</label><p class="note">Solar and Void Cores come from salvaging S-Grade weapon blueprints and from Sector 04–06 commander caches. Salvaging any SS-Grade piece refunds half its forge cost.</p>' +
-      '<table class="ytab"><thead><tr><th>S-Grade blueprint</th><th>Solar</th><th>Void</th></tr></thead><tbody>' + LL.RARITIES.map(yrow).join('') + '</tbody></table>' +
+      '<div class="fcol side"><label class="cap">Core Supply</label><p class="note">Divine and Void Cores come from salvaging S-Grade weapon blueprints and from Sector 04–06 commander caches. Salvaging any SS-Grade piece refunds half its forge cost.</p>' +
+      '<table class="ytab"><thead><tr><th>S-Grade blueprint</th><th>Divine</th><th>Void</th></tr></thead><tbody>' + LL.RARITIES.map(yrow).join('') + '</tbody></table>' +
       '<label class="cap">Salvage for Cores</label><div class="slist">' + salvList + '</div></div></div>';
   };
 
