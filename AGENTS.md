@@ -64,6 +64,7 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 
 ## 7. Working rules
 - **Anti-rewrite:** targeted edits; extend through wrappers and `UI.h`/`UI.A`. Do not regenerate core simulation files, rename `LL`, change the stack or restructure folders without permission.
+- **README and changelog (Frost, 2026-12-06):** `README.md` holds the About section, the install guide, controls, the version and download table, the full changelog and the open known issues. Every shipped checkpoint adds a `### v1.x.y Update` section at the top of the changelog (minor version = release, patch = checkpoint; never "Tier" or "P1" in repo text), written in full rather than condensed, player-facing, with consistent sentence case, grammar and `**Label:** sentence.` bullets. Update the version table and Known issues at the same time. Repo commits and PR text never include a Claude session link or `Claude-Session` trailers.
 - **Bug triage:** fix only Critical/Major (crash, softlock, wall clipping, save corruption, broken core loop). Log Minor/Medium issues in the hand-off as `[Area | Issue | Expected | Cause | Fix]`.
 - **Verification:** `node --check` on changed files; Node VM smoke harness for logic. No headless browser runs unless the user asks.
 - **Delivery:** zip as `vector-warfare-v1.2.zip` containing `vector-warfare/AGENTS.md` and `vector-warfare/v1.2/`.
