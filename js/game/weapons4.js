@@ -137,7 +137,7 @@
   };
   function updateHorizon(dt) {
     for (let i = G.wells.length - 1; i >= 0; i--) {
-      const wl = G.wells[i]; if (!wl.eh) continue;
+      const wl = G.wells[i]; if (!wl.eh) continue; G.tpCtx = wl.tp || null; // v1.4 Tech-Part attribution
       wl.t += dt;
       if (wl.state === 'fly') {
         const k = Math.min(1, wl.t / wl.fly); wl.x = U.lerp(wl.sx, wl.tx, k); wl.y = U.lerp(wl.sy, wl.ty, k);
@@ -215,7 +215,7 @@
   function scorchPool(x, y, r, dps, t) { let n = 0; for (const q of G.pools) if (q.src === 'ion') n++; if (n < 34) G.pools.push({ src: 'ion', x, y, r, t, max: t, dps, tick: 0, color: '#ffb347' }); }
   function updateIons2(dt) {
     for (let i = G.ions.length - 1; i >= 0; i--) {
-      const b = G.ions[i]; if (b.kind !== 'conv' && b.kind !== 'sol2') continue;
+      const b = G.ions[i]; if (b.kind !== 'conv' && b.kind !== 'sol2') continue; G.tpCtx = b.tp || null; // v1.4 Tech-Part attribution
       b.t += dt; b.tick -= dt; b.rot += dt * (b.kind === 'conv' ? 1.6 : 2.4);
       if (b.kind === 'conv') {
         const n = Wp.nearest(b.x, b.y, 260); if (n) { const dx = n.x - b.x, dy = n.y - b.y, d = Math.hypot(dx, dy) || 1; b.x += dx / d * 60 * dt; b.y += dy / d * 60 * dt; }
@@ -288,5 +288,5 @@
   // ---------------- per-frame ----------------
   function updateLasers(dt) { for (let i = G.lasers.length - 1; i >= 0; i--) if ((G.lasers[i].t -= dt) <= 0) G.lasers.splice(i, 1); }
   const baseUpdate = Wp.update;
-  Wp.update = dt => { baseUpdate(dt); updateHorizon(dt); updateIons2(dt); updateLasers(dt); for (let i = G.pylons.length - 1; i >= 0; i--) if (!G.weapons.includes(G.pylons[i].w)) G.pylons.splice(i, 1); };
+  Wp.update = dt => { baseUpdate(dt); G.tpCtx = null; updateHorizon(dt); updateIons2(dt); G.tpCtx = null; updateLasers(dt); for (let i = G.pylons.length - 1; i >= 0; i--) if (!G.weapons.includes(G.pylons[i].w)) G.pylons.splice(i, 1); };
 })(window.LL);

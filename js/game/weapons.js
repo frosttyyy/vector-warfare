@@ -28,10 +28,13 @@
   Wp.custom = {}; // id -> update(w, dt); registered by weapons2.js
   Wp.update = dt => {
     for (const w of G.weapons) {
+      G.tpCtx = w; // v1.4 Tech-Part attribution: hits / blasts / objects created during this weapon's update belong to it
       if (Wp.custom[w.id]) Wp.custom[w.id](w, dt);
       else if (w.id === 'orbit') updateOrbit(w, dt); else updateGun(w, dt);
     }
+    G.tpCtx = null;
     updateShots(dt);
+    G.tpCtx = null;
   };
 
   function updateGun(w, dt) {
@@ -113,7 +116,7 @@
   Wp.chain = (from, dmg, n) => chain(from, dmg, n);
   Wp.updateOrbit = (w, dt) => updateOrbit(w, dt);
   function mkShot(x, y, ang, speed, dmg, life, r, pierce, color, kind, crit) {
-    return { x, y, px: x, py: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, life, r, pierce, hits: pierce > 0 ? new Set() : null, color, kind, crit, src: null };
+    return { x, y, px: x, py: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dmg, life, r, pierce, hits: pierce > 0 ? new Set() : null, color, kind, crit, src: null, tp: G.tpCtx || null };
   }
   function spawnShot(w, st, ang, range, spMul = 1, ox = 0, oy = 0) {
     const P = G.player, key = Wp.key(w), sp = st.speed * spMul * G.stats.projSpd;
@@ -129,7 +132,7 @@
   function updateShots(dt) {
     const S = G.shots;
     for (let i = S.length - 1; i >= 0; i--) {
-      const s = S[i];
+      const s = S[i]; G.tpCtx = s.tp || null;
       s.px = s.x; s.py = s.y;
       if (s.trk) { // light tracking (Tri-Burst)
         if (!s.tgt || s.tgt.dead || (s.rt = (s.rt || 0) - dt) <= 0) { s.rt = 0.15; s.tgt = Wp.nearest(s.x, s.y, 300); }

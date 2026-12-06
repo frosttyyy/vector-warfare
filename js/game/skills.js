@@ -24,9 +24,11 @@
   };
   // rebuild slot list from evolved weapons (order of evolution), dungeon only
   K.sync = () => {
-    if (G.mode !== 'dungeon') { K.slots = []; return; }
+    if (!K.active()) { K.slots = []; return; }
     for (const w of G.weapons) { const ev = LL.WEAPONS[w.id].evo; if (w.evo && !w.mythic && K.DEF[ev] && !K.slots.some(s => s.ev === ev) && K.slots.length < 4) K.slots.push({ ev, wid: w.id, cd: 0 }); }
   };
+  // v1.4: active skills run in Dungeons and in the endgame Sectors 04–06 (frequency shields, Null Architect lockdown)
+  K.active = () => G.mode === 'dungeon' || !!(G.sector && G.sector.tier >= 4);
   K.reset = () => { K.slots = []; };
   K.update = dt => { K.sync(); for (const s of K.slots) s.cd = Math.max(0, s.cd - dt); };
   K.use = i => {

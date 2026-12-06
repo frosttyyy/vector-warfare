@@ -1,11 +1,12 @@
-// VECTOR WARFARE v1.2 — localStorage persistence (v12 schema) + JSON export/import (vector-warfare-save.json)
+// VECTOR WARFARE v1.4 — localStorage persistence (v14 schema; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
 (function (LL) {
-  const KEY = 'vectorwarfare.save.v12', LEGACY_KEYS = ['vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.2: new key; older keys are read once and left untouched as backups
+  const KEY = 'vectorwarfare.save.v14', LEGACY_KEYS = ['vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
   const U = LL.U;
 
   const defaults = () => ({
-    v: 12,
-    grants: { v12: false, v12Seen: false },
+    v: 14,
+    grants: { v12: false, v12Seen: false, v14tree: false, v14Seen: true },
+    techparts: { inv: [], sockets: {}, seq: 0 },
     account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0 },
     armory: { weapon: 'pulse', operator: 'deadeye', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null }, charms: [] },
     crates: { pityEpic: 0, pityMythic: 0, pityVault: 0, pityS: 0, opened: 0, wishlist: null },
@@ -33,7 +34,7 @@
   function sanitize(raw) {
     const d = U.deepMerge(defaults(), raw && typeof raw === 'object' ? raw : {});
     const fromV = +d.v || 3;
-    d.v = 12; // v3–v11 saves migrate via deepMerge defaults + the versioned blocks below
+    d.v = 14; // v3–v12 saves migrate via deepMerge defaults + the versioned blocks below (v13 skipped)
     if (!Array.isArray(d.inventory)) d.inventory = [];
     d.inventory = d.inventory.filter(validItem).map(it => Object.assign({ lvl: 0, mods: [], roll: 50, name: 'Salvaged Part' }, it, { mods: (it.mods || []).filter(m => LL.MODS[m]) }));
     // v5: stats must belong to the item's slot pool (v4 Cores had Crit -> becomes Cooldown Reduction); level capped by rarity
@@ -89,6 +90,7 @@
     if (!d.unlocks || !Array.isArray(d.unlocks.operators)) d.unlocks = { operators: [] };
     d.unlocks.operators = [...new Set(d.unlocks.operators.map(o => LL.OPERATOR_REMAP[o] || o))].filter(o => LL.OPERATORS[o]);
     for (const o of ['deadeye', 'vulcan']) if (!d.unlocks.operators.includes(o)) d.unlocks.operators.push(o);
+    if (LL.Tree) LL.Tree.raw = d.skills; // v1.4: lets the v14 migration tell whether the old tree had points to refund
     const sk = {}; let spent = 0;
     if (d.skills && typeof d.skills === 'object') for (const n of LL.SKILLS) { const r = U.clamp(Math.floor(+d.skills[n.id] || 0), 0, n.max); if (r) { sk[n.id] = r; spent += r; } }
     d.skills = sk;
@@ -154,6 +156,9 @@
     if (!d.grants || typeof d.grants !== 'object') d.grants = { v12: false, v12Seen: false };
     if (d.grants.v12 !== true) { d.grants.v12 = true; d.grants.v12Seen = false; d.account.scrap += LL.STARTER_GRANT.scrap; d.account.keys += LL.STARTER_GRANT.keys; }
     d.grants.v12Seen = d.grants.v12Seen === true;
+    // v14: Tech-Part inventory + weapon-class sockets
+    if (LL.TechParts) LL.TechParts.sanitize(d);
+    if (LL.Tree) LL.Tree.migrate(d);
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';

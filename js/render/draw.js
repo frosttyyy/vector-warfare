@@ -82,7 +82,7 @@
     g.lineWidth = 4;
     for (const k of [0.25, 0.75]) { g.beginPath(); g.moveTo(G.W * k, 80); g.lineTo(G.W * k, G.H - 80); g.stroke(); g.beginPath(); g.moveTo(80, G.H * k); g.lineTo(G.W - 80, G.H * k); g.stroke(); }
     g.fillStyle = F.mark; g.font = 'bold 64px Bahnschrift, Arial Narrow, sans-serif'; g.textAlign = 'center';
-    const L = { foundry: ['BAY 07', 'BAY 08', 'BAY 11', 'BAY 12', 'LOADING ZONE'], cryo: ['COOLANT A', 'COOLANT B', 'VENT 3', 'VENT 4', 'CRYO STAGING'], reactor: ['CORE 1', 'CORE 2', 'FLUX 3', 'FLUX 4', 'CONTAINMENT'] }[sc.id];
+    const L = { foundry: ['BAY 07', 'BAY 08', 'BAY 11', 'BAY 12', 'LOADING ZONE'], cryo: ['COOLANT A', 'COOLANT B', 'VENT 3', 'VENT 4', 'CRYO STAGING'], reactor: ['CORE 1', 'CORE 2', 'FLUX 3', 'FLUX 4', 'CONTAINMENT'], drydock: ['DOCK 4A', 'DOCK 4B', 'BERTH 9', 'BERTH 10', 'MAG-RAIL DECK'], munitions: ['PRESS 2', 'PRESS 5', 'CAST 7', 'CAST 8', 'SLAG RUN'], blacksite: ['VAULT 0', 'VAULT 6', 'CELL 13', 'CELL 21', 'NO ENTRY'] }[sc.id] || ['SECTOR', 'SECTOR', 'SECTOR', 'SECTOR', sc.name.toUpperCase()];
     [[L[0], G.W * 0.25, G.H * 0.25 - 30], [L[1], G.W * 0.75, G.H * 0.25 - 30], [L[2], G.W * 0.25, G.H * 0.75 - 30], [L[3], G.W * 0.75, G.H * 0.75 - 30], [L[4], G.W / 2, G.H / 2 - 340]].forEach(([t, x, y]) => g.fillText(t, x, y));
     g.globalAlpha = 1;
     if (sc.id === 'foundry') { // steel floor grates
@@ -91,6 +91,7 @@
       for (const k of [0.15, 0.5, 0.85]) { g.fillStyle = '#20282a'; g.fillRect(60, G.H * k - 14, G.W - 120, 28); g.fillStyle = '#3a4648'; g.fillRect(60, G.H * k - 14, G.W - 120, 5); for (let x = 100; x < G.W - 100; x += 160) { g.fillStyle = '#4a5654'; g.fillRect(x, G.H * k - 18, 10, 36); } }
       g.strokeStyle = 'rgba(210,225,220,0.07)'; g.lineWidth = 1;
       for (let i = 0; i < 500; i++) { const x = Math.random() * G.W, y = Math.random() * G.H, a = Math.random() * U.TAU, l = U.rand(10, 40); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    } else if (sc.hazard && LL.Render.floorArt) { LL.Render.floorArt(g, sc); // v1.4 endgame sectors (rail deck / slag channels / anomaly vault)
     } else { // reactor: hot containment grid + rings
       g.strokeStyle = 'rgba(255,106,42,0.10)'; g.lineWidth = 3;
       for (let x = 0; x < G.W; x += 240) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, G.H); g.stroke(); }
@@ -250,6 +251,7 @@
       ctx.fillStyle = '#2a2214'; for (let i = 0; i < 3; i++) { const a = i / 3 * U.TAU; ctx.fillRect(Math.cos(a) * e.r - 3, Math.sin(a) * e.r - 3, 6, 6); }
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, e.r * 0.7, 0, U.TAU); ctx.fill();
       core(0, 0, 2.5, '#f1e7c2');
+    } else if (LL.Render.drawPart && LL.Render.drawPart(ctx, e, col)) { // v1.4 commander components (batteries, barrier pylons, repair totems, decoys)
     } else if (e.boss) {
       const pulse = 0.5 + 0.5 * Math.sin(G.time * 4), hot = e.state === 'aim' || e.state === 'lunge';
       ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, e.color, 0, 0, e.r * 3.4); ctx.globalCompositeOperation = 'source-over';
@@ -288,6 +290,7 @@
         ctx.fillStyle = PAL.hazard; ctx.globalAlpha = 0.7; for (let i = 0; i < 6; i++) ctx.fillRect(-e.r * 0.9 + i * 9, -e.r * 0.95, 5, 8); ctx.globalAlpha = 1;
         if (e.guarded) { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = FX.rgba('#ffd36b', 0.4 + 0.2 * Math.sin(G.time * 8)); ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, 0, e.r + 26, 0, U.TAU); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
         if (e.enraged) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#ff3a1a', 0, 0, e.r * 2.2); ctx.globalCompositeOperation = 'source-over'; }
+      } else if (LL.Render.drawHull && LL.Render.drawHull(ctx, e, col)) { // v1.4 VALIANT / VULCAN-IX / NULL ARCHITECT hull detail
       } else { // toll lance
         ctx.fillStyle = '#3a2c1a'; ctx.fillRect(0, -8, e.r * 1.5, 16); ctx.fillStyle = '#16100a'; ctx.fillRect(e.r * 1.3, -5, e.r * 0.4, 10);
         core(e.r * 1.6, 0, 5, '#f0c84a');
@@ -772,6 +775,7 @@
     const sx = Math.max(0, -ox), sy = Math.max(0, -oy), sw = Math.min(G.W - sx, G.viewW), sh = Math.min(G.H - sy, G.viewH);
     if (sw > 0 && sh > 0) ctx.drawImage(floor, sx, sy, sw, sh, sx, sy, sw, sh);
     drawZones();
+    if (R.drawEndgameUnder) R.drawEndgameUnder(ctx); // v1.4 sector hazards + floor telegraphs
     if (G.dg && G.mode === 'dungeon') LL.Dungeon.drawRoom(ctx);
     drawPools();
     if (LL.Weapons.drawUnder) LL.Weapons.drawUnder(ctx); // v1.1 scorch craters
@@ -785,6 +789,7 @@
     drawOrbs();
     drawShots();
     LL.Weapons.drawSGrade(ctx); LL.Loadout.draw(ctx);
+    if (R.drawEndgameOver) R.drawEndgameOver(ctx); // v1.4 cutter grids, barrier shells, phase shockwaves
     FX.drawAdditive(ctx);
     if (LL.Save.data.settings.damageNumbers) FX.drawNums(ctx);
     ctx.restore();
@@ -811,4 +816,207 @@
     if (!vignette) vignette = buildVignette();
     ctx.drawImage(vignette, 0, 0);
   }
+})(window.LL);
+
+// ================= v1.4 P1 — endgame sector floors, hazards, commander components and hull detail =================
+// Floor art is baked once into the cached sector floor; hazards / telegraphs draw per frame (cached FX.drawGlow sprites, no shadowBlur).
+(function (LL) {
+  const U = LL.U, FX = LL.FX, G = LL.G, PAL = LL.PAL, R = LL.Render;
+  const ARC = '#9fc4e8', MOLTEN = '#ff7a2a', CRIM = '#e8483a', GOLD = '#f0c84a';
+  const polyAt = (c, x, y, n, r, rot) => { c.beginPath(); for (let i = 0; i < n; i++) { const a = (rot || 0) + i / n * U.TAU; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); };
+  const glow = (c, col, x, y, r) => { c.globalCompositeOperation = 'lighter'; FX.drawGlow(c, col, x, y, r); c.globalCompositeOperation = 'source-over'; };
+  // ---------- baked floor art ----------
+  R.floorArt = (g, sc) => {
+    const W = G.W, H = G.H, V = LL.V14;
+    if (sc.hazard === 'rail') {
+      for (let x = 160; x < W; x += 480) { g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x, 60, 26, H - 120); g.fillStyle = 'rgba(255,255,255,0.025)'; g.fillRect(x, 60, 4, H - 120); } // hull ribs
+      for (const f of V.rail.lanes) {
+        const y = H * f, h = V.rail.h;
+        g.fillStyle = '#0c0f11'; g.fillRect(40, y - h / 2, W - 80, h);
+        g.fillStyle = '#20262a'; g.fillRect(40, y - h / 2, W - 80, 6); g.fillRect(40, y + h / 2 - 6, W - 80, 6);
+        g.save(); g.beginPath(); g.rect(40, y - h / 2 - 14, W - 80, 10); g.rect(40, y + h / 2 + 4, W - 80, 10); g.clip();
+        g.strokeStyle = PAL.hazard; g.globalAlpha = 0.55; g.lineWidth = 6; for (let i = 0; i < W; i += 22) { g.beginPath(); g.moveTo(i, y - h / 2 - 16); g.lineTo(i + 20, y + h / 2 + 16); g.stroke(); }
+        g.restore(); g.globalAlpha = 1;
+        for (let x = 90; x < W - 60; x += 120) { g.fillStyle = '#2a3236'; g.fillRect(x, y - 4, 26, 8); g.fillStyle = FX.rgba(ARC, 0.18); g.fillRect(x + 8, y - 2, 10, 4); } // coil studs
+        g.strokeStyle = FX.rgba(ARC, 0.07); g.lineWidth = 2; for (const k of [-0.28, 0.28]) { g.beginPath(); g.moveTo(40, y + h * k); g.lineTo(W - 40, y + h * k); g.stroke(); }
+      }
+    } else if (sc.hazard === 'slag') {
+      for (const f of V.slag.chans) {
+        const x = W * f, w = V.slag.w;
+        g.fillStyle = '#0a0706'; g.fillRect(x - w / 2, 40, w, H - 80);
+        g.fillStyle = '#3a2416'; g.fillRect(x - w / 2 - 6, 40, 6, H - 80); g.fillRect(x + w / 2, 40, 6, H - 80);
+        for (let y = 80; y < H - 60; y += 160) { g.fillStyle = '#21150f'; g.fillRect(x - w / 2, y, w, 8); }
+        for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,122,42,' + U.rand(0.03, 0.09) + ')'; g.beginPath(); g.ellipse(x + U.rand(-w * 0.35, w * 0.35), U.rand(60, H - 60), U.rand(6, 18), U.rand(10, 40), 0, 0, U.TAU); g.fill(); }
+        g.save(); g.beginPath(); g.rect(x - w / 2 - 22, 40, 12, H - 80); g.rect(x + w / 2 + 10, 40, 12, H - 80); g.clip();
+        g.strokeStyle = PAL.hazard; g.globalAlpha = 0.45; g.lineWidth = 5; for (let y = 0; y < H; y += 20) { g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y + 24); g.stroke(); }
+        g.restore(); g.globalAlpha = 1;
+      }
+      for (let i = 0; i < 10; i++) { const x = U.rand(140, W - 260), y = U.rand(140, H - 260); g.strokeStyle = 'rgba(90,58,36,0.35)'; g.lineWidth = 4; g.strokeRect(x, y, 140, 140); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 140, y + 140); g.moveTo(x + 140, y); g.lineTo(x, y + 140); g.stroke(); } // press stamps
+    } else if (sc.hazard === 'rift') {
+      for (let x = 0; x < W; x += 240) for (let y = 0; y < H; y += 240) { g.strokeStyle = 'rgba(232,72,58,0.05)'; g.lineWidth = 2; g.strokeRect(x + 6, y + 6, 228, 228); }
+      for (const [cx, cy, r] of [[W * 0.3, H * 0.3, 210], [W * 0.7, H * 0.7, 260], [W * 0.72, H * 0.28, 150], [W * 0.28, H * 0.72, 170], [W / 2, H / 2, 420]]) {
+        g.strokeStyle = 'rgba(232,72,58,0.13)'; g.lineWidth = 8; g.setLineDash([30, 18]); g.beginPath(); g.arc(cx, cy, r, 0, U.TAU); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = 'rgba(240,200,74,0.06)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r - 18, 0, U.TAU); g.stroke();
+        for (let i = 0; i < 8; i++) { const a = i / 8 * U.TAU; g.fillStyle = 'rgba(232,72,58,0.12)'; g.fillRect(cx + Math.cos(a) * r - 5, cy + Math.sin(a) * r - 5, 10, 10); }
+      }
+      for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(0,0,0,' + U.rand(0.25, 0.5) + ')'; g.fillRect(U.rand(60, W - 200), U.rand(60, H - 60), U.rand(40, 160), U.rand(6, 14)); } // redaction bars
+    }
+  };
+  // ---------- per-frame hazards (under actors) ----------
+  const viewX0 = () => G.cam.x - G.viewW / 2 - 40, viewX1 = () => G.cam.x + G.viewW / 2 + 40, viewY0 = () => G.cam.y - G.viewH / 2 - 40, viewY1 = () => G.cam.y + G.viewH / 2 + 40;
+  function chevrons(c, x0, x1, y, dir, speed, col, a) {
+    c.fillStyle = FX.rgba(col, a); const step = 90, off = ((G.time * speed * dir) % step + step) % step;
+    for (let x = Math.floor(x0 / step) * step + off; x < x1; x += step) { c.beginPath(); c.moveTo(x + dir * 18, y); c.lineTo(x - dir * 8, y - 22); c.lineTo(x - dir * 2, y); c.lineTo(x - dir * 8, y + 22); c.closePath(); c.fill(); }
+  }
+  R.drawEndgameUnder = c => {
+    const hz = G.hz, P = G.player;
+    if (G.tpFrost) for (const f of G.tpFrost) { const k = Math.min(1, f.t / 0.6), gr = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); gr.addColorStop(0, 'rgba(220,234,228,' + (0.28 * k) + ')'); gr.addColorStop(1, 'rgba(220,234,228,0)'); c.fillStyle = gr; c.beginPath(); c.arc(f.x, f.y, f.r, 0, U.TAU); c.fill(); } // Cryo-Vent frost trail
+    if (hz && hz.kind === 'rail') for (const l of hz.lanes) {
+      if (l.st === 'idle') continue;
+      const warn = l.st === 'warn', y0 = l.y - l.h / 2, a = warn ? 0.06 + 0.06 * Math.sin(G.time * 18) : 0.12;
+      c.fillStyle = FX.rgba(ARC, a); c.fillRect(viewX0(), y0, viewX1() - viewX0(), l.h);
+      chevrons(c, viewX0(), viewX1(), l.y, l.dir, warn ? 60 : 520, warn ? PAL.hazard : ARC, warn ? 0.5 : 0.35);
+      if (!warn) { c.strokeStyle = FX.rgba(ARC, 0.5); c.lineWidth = 2; for (const k of [-0.5, 0.5]) { c.beginPath(); c.moveTo(viewX0(), l.y + l.h * k); c.lineTo(viewX1(), l.y + l.h * k); c.stroke(); } }
+    }
+    if (hz && hz.kind === 'slag') for (const ch of hz.chans) {
+      if (ch.st === 'idle') continue;
+      const x0 = ch.x - ch.w / 2, y0 = viewY0(), hgt = viewY1() - y0;
+      if (ch.st === 'warn') {
+        const k = 1 - ch.t / LL.V14.slag.warn;
+        c.fillStyle = FX.rgba(PAL.telegraph, 0.08 + 0.1 * k + 0.06 * Math.sin(G.time * 16)); c.fillRect(x0, y0, ch.w, hgt);
+        c.fillStyle = FX.rgba(MOLTEN, 0.35); c.fillRect(x0, y0, ch.w * k, hgt); // fill sweep shows time to surge
+        c.strokeStyle = FX.rgba(PAL.telegraph, 0.9); c.lineWidth = 2; c.setLineDash([12, 8]); c.lineDashOffset = -G.time * 40; c.strokeRect(x0, y0, ch.w, hgt); c.setLineDash([]);
+      } else {
+        const gr = c.createLinearGradient(x0, 0, x0 + ch.w, 0); gr.addColorStop(0, '#5a1a0c'); gr.addColorStop(0.3, '#ff6a2a'); gr.addColorStop(0.5, '#ffd07a'); gr.addColorStop(0.7, '#ff6a2a'); gr.addColorStop(1, '#5a1a0c');
+        c.fillStyle = gr; c.globalAlpha = 0.85; c.fillRect(x0, y0, ch.w, hgt); c.globalAlpha = 1;
+        c.strokeStyle = 'rgba(40,10,4,0.55)'; c.lineWidth = 3;
+        for (let y = Math.floor(y0 / 70) * 70 + (G.time * 120) % 70; y < y0 + hgt; y += 70) { c.beginPath(); c.moveTo(x0 + 10, y); c.quadraticCurveTo(ch.x, y + 18, x0 + ch.w - 10, y); c.stroke(); }
+        c.globalCompositeOperation = 'lighter'; for (let y = Math.floor(y0 / 160) * 160; y < y0 + hgt; y += 160) FX.drawGlow(c, MOLTEN, ch.x, y + 80, ch.w * 1.1); c.globalCompositeOperation = 'source-over';
+      }
+    }
+    if (hz && hz.kind === 'rift') for (const r of hz.rifts) {
+      const k = Math.min(1, r.t / r.T), rad = 70 + 50 * k;
+      c.fillStyle = FX.rgba(CRIM, 0.08 + 0.12 * k); c.beginPath(); c.arc(r.x, r.y, rad, 0, U.TAU); c.fill();
+      c.strokeStyle = FX.rgba(CRIM, 0.9); c.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { const a0 = G.time * (2 + i) + i * 2.1; c.beginPath(); c.arc(r.x, r.y, rad * (0.45 + i * 0.25), a0, a0 + 2.2); c.stroke(); }
+      c.strokeStyle = '#ffe2c8'; c.lineWidth = 3; c.beginPath(); c.arc(r.x, r.y, rad + 8, -Math.PI / 2, -Math.PI / 2 + U.TAU * k); c.stroke();
+      if (r.done) glow(c, CRIM, r.x, r.y, rad * 1.6 * Math.max(0, 1 - (r.t - r.T) / 1.2));
+      else { c.fillStyle = '#0a0606'; c.beginPath(); c.ellipse(r.x, r.y, 10 + 26 * k, 4 + 6 * k, G.time * 0.6, 0, U.TAU); c.fill(); c.strokeStyle = GOLD; c.lineWidth = 1.5; c.stroke(); }
+    }
+    // cutter-grid telegraphs
+    if (G.cutters) for (const cu of G.cutters) {
+      if (cu.t > cu.T) continue;
+      const k = cu.t / cu.T; c.strokeStyle = FX.rgba(MOLTEN, 0.35 + 0.4 * k); c.lineWidth = 2; c.setLineDash([16, 10]); c.lineDashOffset = -G.time * 60;
+      c.beginPath(); if (cu.ax === 'x') { c.moveTo(cu.p, viewY0()); c.lineTo(cu.p, viewY1()); } else { c.moveTo(viewX0(), cu.p); c.lineTo(viewX1(), cu.p); } c.stroke(); c.setLineDash([]);
+      c.fillStyle = FX.rgba(MOLTEN, 0.8); const s = Math.sign(cu.v);
+      for (let i = 0; i < 6; i++) { const q = (cu.ax === 'x' ? viewY0() : viewX0()) + (i + 0.5) * ((cu.ax === 'x' ? G.viewH : G.viewW) + 80) / 6; c.save(); if (cu.ax === 'x') { c.translate(cu.p + s * 12, q); c.rotate(s > 0 ? 0 : Math.PI); } else { c.translate(q, cu.p + s * 12); c.rotate(s > 0 ? Math.PI / 2 : -Math.PI / 2); } c.beginPath(); c.moveTo(8, 0); c.lineTo(-4, -6); c.lineTo(-4, 6); c.closePath(); c.fill(); c.restore(); }
+    }
+    // phase-shift shockwave telegraph
+    if (G.shocks) for (const s of G.shocks) {
+      const k = s.t / s.T;
+      c.fillStyle = FX.rgba(CRIM, 0.05 + 0.1 * k); c.beginPath(); c.arc(s.x, s.y, s.r, 0, U.TAU); c.fill();
+      c.strokeStyle = FX.rgba('#fff4d6', 0.8); c.lineWidth = 3; c.setLineDash([14, 10]); c.lineDashOffset = G.time * 50; c.beginPath(); c.arc(s.x, s.y, s.r, 0, U.TAU); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = FX.rgba(CRIM, 0.9); c.lineWidth = 4; c.beginPath(); c.arc(s.x, s.y, s.r * k, 0, U.TAU); c.stroke();
+    }
+    if (G.blinkTel) { const b = G.blinkTel, k = Math.min(1, b.t / b.T); c.strokeStyle = FX.rgba(CRIM, 0.85); c.lineWidth = 2; c.setLineDash([8, 6]); c.beginPath(); c.arc(b.x, b.y, b.r * (1.6 - 0.6 * k), 0, U.TAU); c.stroke(); c.setLineDash([]); polyAt(c, b.x, b.y, 8, b.r * 0.6, G.time); c.strokeStyle = FX.rgba(GOLD, 0.5 * k); c.stroke(); }
+    if (G.gflip && G.gflip.boss) {
+      const g = G.gflip, b = g.boss, pull = g.t < g.pull, rr = 120 + ((G.time * (pull ? -260 : 260)) % 240 + 240) % 240;
+      c.strokeStyle = FX.rgba(pull ? CRIM : GOLD, 0.6); c.lineWidth = 3; c.beginPath(); c.arc(b.x, b.y, rr, 0, U.TAU); c.stroke();
+      c.strokeStyle = FX.rgba(pull ? CRIM : GOLD, 0.25); c.beginPath(); c.arc(b.x, b.y, rr + 120, 0, U.TAU); c.stroke();
+      if (P) { c.strokeStyle = FX.rgba(pull ? CRIM : GOLD, 0.45); c.lineWidth = 2; c.setLineDash([6, 8]); c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(P.x, P.y); c.stroke(); c.setLineDash([]); }
+    }
+  };
+  // ---------- per-frame overlays (above actors) ----------
+  R.drawEndgameOver = c => {
+    if (G.cutters) for (const cu of G.cutters) {
+      if (cu.t <= cu.T) continue;
+      const fade = Math.min(1, (cu.T + cu.dur - cu.t) / 0.3);
+      c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = FX.rgba(MOLTEN, 0.55 * fade); c.lineWidth = cu.w * 2.2;
+      c.beginPath(); if (cu.ax === 'x') { c.moveTo(cu.p, viewY0()); c.lineTo(cu.p, viewY1()); } else { c.moveTo(viewX0(), cu.p); c.lineTo(viewX1(), cu.p); } c.stroke();
+      c.strokeStyle = FX.rgba('#fff4d6', 0.9 * fade); c.lineWidth = 3; c.stroke();
+      const P = G.player; if (P) FX.drawGlow(c, MOLTEN, cu.ax === 'x' ? cu.p : P.x, cu.ax === 'x' ? P.y : cu.p, 60);
+      c.globalCompositeOperation = 'source-over';
+    }
+    const b = G.boss;
+    for (const o of G.enemies) {
+      if (o.dead || !o.parent || o.parent.dead) continue;
+      if (o.type === 'fpylon' || o.type === 'totem') {
+        const col = o.type === 'fpylon' ? ARC : MOLTEN;
+        c.strokeStyle = FX.rgba(col, 0.35 + 0.25 * Math.sin(G.time * 9 + o.x)); c.lineWidth = o.type === 'totem' ? 3 : 2; c.setLineDash(o.type === 'totem' ? [10, 6] : []); c.lineDashOffset = -G.time * 40;
+        c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(o.parent.x, o.parent.y); c.stroke(); c.setLineDash([]);
+      }
+    }
+    if (b && !b.dead) {
+      if (b.freq) {
+        const r = b.r + 44; c.globalCompositeOperation = 'lighter';
+        c.strokeStyle = FX.rgba(ARC, 0.45 + 0.15 * Math.sin(G.time * 6)); c.lineWidth = 3; polyAt(c, b.x, b.y, 12, r, G.time * 0.4); c.stroke();
+        c.strokeStyle = FX.rgba(ARC, 0.2); c.lineWidth = 9; c.beginPath(); c.arc(b.x, b.y, r - 6, 0, U.TAU); c.stroke();
+        c.globalCompositeOperation = 'source-over';
+      }
+      if (b.nullT > G.time) {
+        const r = b.r + 60 + 6 * Math.sin(G.time * 10); c.fillStyle = 'rgba(10,4,4,0.35)'; c.beginPath(); c.arc(b.x, b.y, r, 0, U.TAU); c.fill();
+        c.strokeStyle = FX.rgba(CRIM, 0.9); c.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i / 12 * U.TAU - G.time * 1.4; c.beginPath(); c.arc(b.x, b.y, r, a, a + 0.25); c.stroke(); }
+      }
+      if (b.phInv > G.time) { glow(c, '#fff4d6', b.x, b.y, b.r * 2.2); c.strokeStyle = 'rgba(255,244,214,0.8)'; c.lineWidth = 2; polyAt(c, b.x, b.y, 8, b.r + 26, -G.time * 2); c.stroke(); }
+      if (b.exposedT > G.time && Math.sin(G.time * 22) > 0) { c.strokeStyle = FX.rgba(GOLD, 0.8); c.lineWidth = 2; polyAt(c, b.x, b.y, 8, b.r + 12, 0); c.stroke(); }
+    }
+  };
+  // ---------- commander components (ctx already translated to the unit) ----------
+  R.drawPart = (c, e, col) => {
+    if (e.type === 'battery') {
+      c.rotate(e.ang); c.fillStyle = '#16130c'; c.fillRect(-e.r, -e.r * 0.8, e.r * 1.6, e.r * 1.6);
+      c.fillStyle = col; c.fillRect(-e.r + 3, -e.r * 0.8 + 3, e.r * 1.6 - 6, e.r * 1.6 - 6);
+      c.fillStyle = '#2a2016'; for (const s of [-1, 1]) c.fillRect(0, s * 6 - 3, e.r * 1.3, 6);
+      glow(c, '#ffb04a', e.r * 1.2, 0, 10); c.fillStyle = PAL.hazard; c.fillRect(-e.r + 4, -e.r * 0.8 + 4, 4, e.r * 1.6 - 8);
+      return true;
+    }
+    if (e.type === 'fpylon') {
+      c.rotate(G.time * 2); c.fillStyle = '#10161a'; polyAt(c, 0, 0, 6, e.r + 3, 0); c.fill();
+      c.fillStyle = col; polyAt(c, 0, 0, 6, e.r - 1, 0); c.fill(); c.fillStyle = '#10161a'; polyAt(c, 0, 0, 6, e.r * 0.5, Math.PI / 6); c.fill();
+      glow(c, ARC, 0, 0, e.r * 1.6); return true;
+    }
+    if (e.type === 'totem') {
+      c.fillStyle = '#1a120c'; c.fillRect(-e.r * 0.7, -e.r * 1.1, e.r * 1.4, e.r * 2.2);
+      c.fillStyle = col; c.fillRect(-e.r * 0.55, -e.r * 0.95, e.r * 1.1, e.r * 1.9);
+      c.fillStyle = '#1a120c'; for (let i = -1; i <= 1; i++) c.fillRect(-e.r * 0.55, i * e.r * 0.5 - 2, e.r * 1.1, 4);
+      glow(c, MOLTEN, 0, -e.r * 0.9, 12 + 4 * Math.sin(G.time * 8));
+      if (e.tshield > 0) { c.strokeStyle = FX.rgba('#ffd36b', 0.35 + 0.5 * e.tshield / e.tshieldMax); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, e.r + 12, 0, U.TAU); c.stroke(); }
+      return true;
+    }
+    if (e.type === 'decoy') {
+      const fl = 0.55 + 0.25 * Math.sin(G.time * 13 + e.flank * 7);
+      c.globalAlpha = fl; c.rotate(e.ang);
+      c.fillStyle = '#151110'; polyAt(c, 0, 0, 8, e.r + 8, G.time * 0.25); c.fill();
+      c.fillStyle = col; polyAt(c, 0, 0, 8, e.r, 0); c.fill(); c.fillStyle = '#2a1d18'; polyAt(c, 0, 0, 8, e.r * 0.72, Math.PI / 8); c.fill();
+      c.strokeStyle = FX.rgba(CRIM, 0.8); c.lineWidth = 2; c.setLineDash([4, 6]); c.beginPath(); c.arc(0, 0, e.r + 14, 0, U.TAU); c.stroke(); c.setLineDash([]);
+      c.globalAlpha = 1; glow(c, CRIM, 0, 0, e.r * 0.5); return true;
+    }
+    return false;
+  };
+  // ---------- commander hull detail (ctx rotated to the commander's facing; base octagon already drawn) ----------
+  R.drawHull = (c, e, col) => {
+    if (e.bossId === 'valiant') { // warship hull: long deck, bridge tower, twin main guns
+      c.fillStyle = '#1c1812'; c.beginPath(); c.moveTo(e.r * 1.35, 0); c.lineTo(e.r * 0.6, -e.r * 0.62); c.lineTo(-e.r * 1.05, -e.r * 0.56); c.lineTo(-e.r * 1.05, e.r * 0.56); c.lineTo(e.r * 0.6, e.r * 0.62); c.closePath(); c.fill();
+      c.fillStyle = col; c.beginPath(); c.moveTo(e.r * 1.25, 0); c.lineTo(e.r * 0.55, -e.r * 0.5); c.lineTo(-e.r * 0.95, -e.r * 0.45); c.lineTo(-e.r * 0.95, e.r * 0.45); c.lineTo(e.r * 0.55, e.r * 0.5); c.closePath(); c.fill();
+      c.fillStyle = '#2a2016'; c.fillRect(-e.r * 0.35, -e.r * 0.22, e.r * 0.5, e.r * 0.44); // bridge
+      for (const x of [e.r * 0.55, e.r * 0.2]) { c.fillStyle = '#16120c'; c.beginPath(); c.arc(x, 0, e.r * 0.16, 0, U.TAU); c.fill(); c.fillRect(x, -4, e.r * 0.45, 8); }
+      c.fillStyle = PAL.hazard; c.globalAlpha = 0.7; for (let i = 0; i < 7; i++) c.fillRect(-e.r * 0.9 + i * 10, e.r * 0.36, 5, 7); c.globalAlpha = 1;
+      const g = e.guarded ? '#ffd36b' : '#ff5a2a'; glow(c, g, -e.r * 0.1, 0, e.r * (e.guarded ? 0.4 : 0.7)); // reactor bridge: dim while batteries hold
+      return true;
+    }
+    if (e.bossId === 'vulcan9') { // forge overlord: crucible core, twin cutter arms, exhaust stacks
+      c.fillStyle = '#2a1a12'; polyAt(c, 0, 0, 10, e.r * 0.6, G.time * 0.5); c.fill();
+      for (const s of [-1, 1]) { c.fillStyle = '#3a241c'; c.save(); c.rotate(s * (0.5 + 0.15 * Math.sin(G.time * 3))); c.fillRect(e.r * 0.2, -7, e.r * 1.05, 14); c.restore(); glow(c, MOLTEN, Math.cos(s * 0.5) * e.r * 1.25, Math.sin(s * 0.5) * e.r * 1.25, 14); }
+      for (let i = 0; i < 3; i++) { const y = (i - 1) * e.r * 0.4; c.fillStyle = '#16100c'; c.fillRect(-e.r * 1.05, y - 6, e.r * 0.35, 12); glow(c, '#ffb04a', -e.r * 1.05, y, 8 + 3 * Math.sin(G.time * 10 + i)); }
+      glow(c, MOLTEN, 0, 0, e.r * 0.8); return true;
+    }
+    if (e.bossId === 'nullarch') { // null architect: fractured prism core, orbiting blades
+      c.fillStyle = '#0c0a0a'; polyAt(c, 0, 0, 3, e.r * 0.8, G.time * 0.7); c.fill(); c.strokeStyle = GOLD; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#120808'; polyAt(c, 0, 0, 3, e.r * 0.8, G.time * 0.7 + Math.PI); c.fill(); c.strokeStyle = CRIM; c.stroke();
+      for (let i = 0; i < 4; i++) { const a = -G.time * 1.6 + i * U.TAU / 4; c.save(); c.rotate(a); c.fillStyle = '#2a1212'; c.fillRect(e.r * 0.85, -3, e.r * 0.45, 6); c.restore(); }
+      glow(c, CRIM, 0, 0, e.r * 0.9); return true;
+    }
+    return false;
+  };
 })(window.LL);

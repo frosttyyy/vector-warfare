@@ -5,8 +5,8 @@
   const play = (n, a) => LL.Audio.play(n, a);
   const nb = [];
 
-  const scaleHp = () => LL.Meta.hpScale(G.wave, G.run.pushes) * G.diff.hp * (1 + (G.diff.grow || 0) * (G.wave - 1)) * (G.dg ? G.dg.hpMul : 1); // v1.3: per-wave growth on Extreme/Cataclysmic
-  const scaleDmg = () => (1 + 0.07 * (G.wave - 1)) * (G.diff.dmg || 1) * (G.dg ? G.dg.dmgMul : 1);
+  const scaleHp = () => LL.Meta.hpScale(G.wave, G.run.pushes) * G.diff.hp * (1 + (G.diff.grow || 0) * (G.wave - 1)) * (G.dg ? G.dg.hpMul : 1) * (G.sector && G.sector.tier && (G.mode === 'sector' || G.mode === 'swarm') ? G.sector.hp : 1); // v1.3: per-wave growth on Extreme/Cataclysmic · v1.4: Sector 04–06 hulls (Sector Ops / Swarm only)
+  const scaleDmg = () => (1 + 0.07 * (G.wave - 1)) * (G.diff.dmg || 1) * (G.dg ? G.dg.dmgMul : 1) * ((G.sector && G.sector.dmg) || 1); // v1.4: endgame sectors hit harder
 
   E.make = (type, x, y) => {
     const d = LL.ENEMIES[type], hp = d.hp * scaleHp();
@@ -110,6 +110,7 @@
     juggernaut: [['salvo', 1.4], ['charge', 0.6], ['fan', 0.8]], carrier: [['drones', 0.8], ['laser', 1.3], ['fan', 0.8]], colossus: [['spiralring', 1.2], ['slamzones', 1], ['ring', 0.6]],
     crucible: [['ring', 1], ['salvo', 1], ['laser', 1], ['fan', 0.8], ['summon', 0.6]] };
   const ACTS2 = { warden: [['spiral', 1.3], ['summon', 0.6]], toll: [['frenzy', 1.2]], juggernaut: [['barrage', 1.2], ['repylon', 0.5]], carrier: [['laser4', 1.4]], colossus: [['cross', 1.4]], crucible: [['laser4', 1.2], ['spiralring', 1.1], ['slamzones', 0.9], ['barrage', 0.8]] };
+  E.ACTS = ACTS; E.ACTS2 = ACTS2; // v1.4: exposed so later blocks can register commander attack pools
 
   function bossUpdate(e, dt, d, dx, dy) {
     const P = G.player;
@@ -127,7 +128,7 @@
       e.ang += U.clamp(U.angDiff(e.ang, Math.atan2(dy, dx)), -1.5 * dt, 1.5 * dt);
       e.cool -= dt * (e.enraged ? 1 / LL.RAID.enrageCadence : 1);
       if (e.cool <= 0) {
-        const pool = e.acts || ACTS[e.bossId].concat(e.phase === 2 ? ACTS2[e.bossId] : []);
+        const pool = e.acts || ACTS[e.bossId].concat(e.phase === 2 ? ACTS2[e.bossId] : [], E.segActs ? E.segActs(e) : []); // v1.4: armor-segment escalation
         e.act = U.weighted(pool); e.actT = 0; e.sub = 0; e.spin = Math.random() * U.TAU;
       }
       return;
@@ -192,7 +193,7 @@
       case 'slamzones':
         if (e.sub < 3 && e.actT > e.sub * 0.8) { const off = e.sub % 2 ? 130 : 0; for (let gx = -2; gx <= 2; gx++) for (let gy = -2; gy <= 2; gy++) if (Math.random() < 0.55) E.groundBlast(P.x + gx * 260 + off, P.y + gy * 260 + off, 130, 1.5, e.dmg); e.sub++; play('siren'); }
         if (e.actT > 3.6) done(1.1); break;
-      default: done(1);
+      default: if (!(E.customAct && E.customAct(e, dt, d, dx, dy, done))) done(1); // v1.4: endgame commander acts
     }
   }
 

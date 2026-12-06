@@ -38,7 +38,7 @@
   };
   function updateWells(dt) {
     for (let i = G.wells.length - 1; i >= 0; i--) {
-      const wl = G.wells[i]; if (wl.eh) continue; // Event Horizon well is driven by weapons4.js
+      const wl = G.wells[i]; if (wl.eh) continue; G.tpCtx = wl.tp || null; // v1.4 Tech-Part attribution // Event Horizon well is driven by weapons4.js
       wl.t += dt;
       if (wl.state === 'fly') {
         const k = Math.min(1, wl.t / wl.fly);
@@ -198,5 +198,5 @@
   function updateBolts(dt) { for (let i = G.bolts.length - 1; i >= 0; i--) if ((G.bolts[i].t -= dt) <= 0) G.bolts.splice(i, 1); }
 
   const baseUpdate = Wp.update;
-  Wp.update = dt => { baseUpdate(dt); updateWells(dt); updateBolts(dt); };
+  Wp.update = dt => { baseUpdate(dt); G.tpCtx = null; updateWells(dt); updateBolts(dt); };
 })(window.LL);

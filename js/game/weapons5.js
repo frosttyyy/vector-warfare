@@ -68,7 +68,7 @@
   };
   function updateRifts(dt) {
     for (let i = G.rifts.length - 1; i >= 0; i--) {
-      const r = G.rifts[i]; r.t += dt;
+      const r = G.rifts[i]; r.t += dt; G.tpCtx = r.tp || null; // v1.4 Tech-Part attribution
       if (r.t >= r.T) {
         hurtIn(r.x, r.y, r.r, r.dmg, { kind: 'evo', status: ['grav', 3, 1] });
         FX.ring(r.x, r.y, '#c8d6ff', 8, r.r * 1.4, 0.35, 5); FX.burst(r.x, r.y, '#c8d6ff', 16, 1.6, 0.4, 2); play('detonate');
@@ -91,7 +91,7 @@
   };
   function updatePShells(dt) {
     for (let i = G.pshells.length - 1; i >= 0; i--) {
-      const m = G.pshells[i]; m.t += dt;
+      const m = G.pshells[i]; m.t += dt; G.tpCtx = m.tp || null; // v1.4 Tech-Part attribution
       if (m.t >= m.T) {
         G.blast(m.x, m.y, m.r, m.dmg, m.orbital ? '#ff5a1f' : '#ff7a2a', m.orbital, ['scorch', 3, 1.2]);
         let n = 0; for (const q of G.pools) if (q.src === 'napalm') n++;
@@ -103,7 +103,7 @@
   }
 
   const baseUpdate = Wp.update;
-  Wp.update = dt => { baseUpdate(dt); voidBubble(dt); updateCrescents(dt); updateRifts(dt); updatePShells(dt); if (G.rifts.length > 40) G.rifts.splice(0, G.rifts.length - 40); if (G.pshells.length > 60) G.pshells.splice(0, G.pshells.length - 60); };
+  Wp.update = dt => { baseUpdate(dt); G.tpCtx = null; voidBubble(dt); updateCrescents(dt); updateRifts(dt); updatePShells(dt); if (G.rifts.length > 40) G.rifts.splice(0, G.rifts.length - 40); if (G.pshells.length > 60) G.pshells.splice(0, G.pshells.length - 60); };
 
   // ---------- rendering hooks (called from draw.js) ----------
   Wp.drawSGrade = ctx => {
