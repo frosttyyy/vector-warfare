@@ -77,7 +77,7 @@
   };
   // Scaling Scrap card: wave, push depth, Field Salvage; difficulty/sector/Salvage Rights apply when banked
   D.scrapValue = () => Math.round(25 * (1 + 0.15 * (G.wave - 1)) * (1 + 0.25 * G.run.pushes) * (G.syn.has('fieldsalvage') ? 1.35 : 1));
-  D.scrapBanked = () => Math.round(D.scrapValue() * G.diff.scrap * G.meta.scrapMul * G.sector.reward);
+  D.scrapBanked = () => Math.round(D.scrapValue() * (LL.V15 ? LL.V15.runScrapMul() : G.diff.scrap * G.sector.reward) * G.meta.scrapMul);
   // v1.2 Universal Auto-Draft: configurable priority rules (settings.autoPri order, settings.autoOff disables a rule)
   D.RULES = {
     evo: 'Weapon Evolutions',

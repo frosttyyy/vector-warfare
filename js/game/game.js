@@ -489,7 +489,7 @@
   G.endRun = kind => {
     const save = LL.Save.data, R = G.run;
     const fullXp = Math.round((G.kills * 1.2 + (G.wave - 1) * 18 + R.bossKills * 150) * G.diff.xp * G.sector.reward);
-    R.scrap = Math.round(R.scrap * G.diff.scrap * G.meta.scrapMul * G.sector.reward);
+    R.scrap = Math.round(R.scrap * (LL.V15 ? LL.V15.runScrapMul() : G.diff.scrap * G.sector.reward) * G.meta.scrapMul); // v1.5: compressed top-end Scrap
     const pr = save.progress, sp = pr.sectors[G.sector.id] = pr.sectors[G.sector.id] || { best: 0, cleared: false };
     if (G.mode !== 'raid') sp.best = Math.max(sp.best || 0, G.wave);
     if (G.mode === 'swarm') pr.swarmBest = Math.max(pr.swarmBest || 0, G.wave);
@@ -499,7 +499,7 @@
     let report;
     if (kind === 'extract') {
       // collect any loot still on the floor
-      for (const d of G.drops) { if (d.type === 'gear') R.gear.push(d.item); else if (d.type === 'scrap') R.scrap += Math.round(d.v * G.diff.scrap * G.meta.scrapMul); }
+      for (const d of G.drops) { if (d.type === 'gear') R.gear.push(d.item); else if (d.type === 'scrap') R.scrap += Math.round(d.v * (LL.V15 ? LL.V15.runScrapMul() : G.diff.scrap) * G.meta.scrapMul); }
       const bank = LL.Gear.bank(save, R.gear);
       save.account.scrap += R.scrap;
       report = { kind, xp: fullXp, scrap: R.scrap, bank, lost: [] };
@@ -533,7 +533,7 @@
   G.raidPayout = () => {
     const save = LL.Save.data, T = G.raid.tier, b = G.raid.boss, won = !!G.raid.won;
     const frac = won ? 1 : U.clamp(1 - b.hp / b.max, 0, 1);
-    const out = { won, frac, tier: T, scrap: Math.round(350 * T.reward * (0.25 + frac)), designs: Math.round(4 * T.reward * frac) + (won ? 4 + 2 * T.id : 0),
+    const out = { won, frac, tier: T, scrap: Math.round(350 * T.reward * (0.25 + frac) * ((LL.ECON15 && LL.ECON15.raid) || 1)), designs: Math.round(4 * T.reward * frac) + (won ? 4 + 2 * T.id : 0),
       keys: won ? 2 + 2 * T.id : Math.floor(frac * 1.5 * T.reward), items: [] };
     const n = won ? 2 + T.id : Math.floor(frac * 3), minIdx = Math.max(1, T.minRarity - (won ? 0 : 1));
     for (let i = 0; i < n; i++) out.items.push(Math.random() < 0.35 ? LL.Gear.makeWeapon(LL.Gear.rollRarity(T.reward * G.diff.luck, minIdx)) : LL.Gear.make(LL.Gear.rollRarity(T.reward * G.diff.luck, minIdx)));

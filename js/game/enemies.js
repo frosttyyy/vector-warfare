@@ -448,7 +448,7 @@
   const baseAdapt = E.bossAdapt;
   E.bossAdapt = () => {
     const d = dk(); if (!V.endgame.includes(d)) return baseAdapt();
-    const k = LL.Meta.power(G.stats) / Math.max(1, LL.Meta.threatV(G.wave, G.run.pushes));
+    const k = LL.Meta.power(G.stats) / Math.max(1, (LL.Meta.threatVL || LL.Meta.threatV)(G.wave, G.run.pushes)); // v1.5: gameplay keeps the v1.3 threat; the readout is recalibrated
     return k > 1 ? Math.min(V.bossCap, Math.pow(k, 1.25 * V.bossAdapt[d])) : 1;
   };
   const baseBoss = E.spawnBoss;

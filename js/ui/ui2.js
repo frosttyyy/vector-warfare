@@ -103,9 +103,11 @@
   // ================= Armory: 3 columns =================
   function setTrackerHTML() {
     const c = LL.Loadout.setCounts(), eq = LL.Loadout.equippedItems();
-    return '<div class="settrk"><label class="cap">Set Tracker</label>' + Object.entries(LL.SETS).map(([k, d]) => {
+    const tgt = S().crates.setTarget, shown = Object.entries(LL.SETS).filter(([k]) => cnt(c, k) || tgt === k); // v1.5: 7 sets, so only live / targeted sets are listed
+    if (!shown.length) return '<div class="settrk"><label class="cap">Set Tracker</label><div class="note">No set pieces equipped. Browse all ' + Object.keys(LL.SETS).length + ' sets and pick a drop target in <button class="linkb" data-act="armTab" data-id="sets">Sets &amp; Uniques</button>.</div></div>';
+    return '<div class="settrk"><label class="cap">Set Tracker</label>' + shown.map(([k, d]) => {
       const n = cnt(c, k), pips = Object.keys(d.pieces).map(sl => { const on = eq.some(it => it.slot === sl && it.set === k); return '<span class="stpip' + (on ? ' on' : '') + '" title="' + esc(d.pieces[sl]) + '">' + I.slot(sl) + '</span>'; }).join('');
-      return '<div class="strow' + (n ? ' live' : '') + '" style="--sc:' + d.color + '"><div class="sthead"><span class="stic">' + I.svg('set_' + d.icon + '_core') + '</span><b>' + esc(d.name) + '</b><span class="stn">' + n + '/5</span></div><div class="stpips">' + pips + '</div>' +
+      return '<div class="strow' + (n ? ' live' : '') + '" style="--sc:' + d.color + '"><div class="sthead"><span class="stic">' + I.svg('set_' + d.icon + '_core') + '</span><b>' + esc(d.name) + (tgt === k ? ' <span class="tgtpip">TARGET</span>' : '') + '</b><span class="stn">' + n + '/5</span></div><div class="stpips">' + pips + '</div>' +
         '<div class="stb' + (n >= 2 ? ' on' : '') + '"><span class="pc">2-PC</span>' + esc(d.b2) + '</div><div class="stb' + (n >= 4 ? ' on' : '') + '"><span class="pc">4-PC</span>' + esc(d.b4) + '</div></div>';
     }).join('') + '</div>';
   }
@@ -150,7 +152,7 @@
     const colL = '<div class="a3 a3-l"><label class="cap">Loadout</label><div class="paperdoll"><div class="col">' + ['weapon', 'core', 'plating'].map(slotHTML).join('') + '</div><div class="doll">' + (UI.dollHTML ? UI.dollHTML(op, sv) : doll) + '<div class="opname">' + op.name + '<small>' + op.rig + '</small></div></div><div class="col">' + ['thruster', 'gauntlets', 'optics'].map(slotHTML).join('') + '</div></div>' +
       '<div class="totals v14"><div class="tk-atk"><label>ATK</label><b>' + atk + '</b></div><div class="tk-hp"><label>HP</label><b>' + st.maxHp + '</b></div><div class="tk-spd"><label>SPD</label><b>' + spd + '</b></div><div class="tk-crit"><label>CRIT</label><b>' + Math.round(st.crit * 100) + '%</b></div><div class="tk-pow"><label>POWER</label><b>' + LL.U.fmt(LL.Meta.power(st)) + '</b></div></div>' +
       rackHTML(true) + setTrackerHTML() + '</div>';
-    const colM = '<div class="a3 a3-m"><label class="cap">Inspector</label>' + (UI.armMode === 'fuse' ? fusionHTML() : detailHTML(sel) + perksHTML(sel)) + (sel && gradeOf(sel) === 'ss' ? '<button class="btn small" data-act="armTab" data-id="forge">Open Relic Forge: Solar / Void tracks</button>' : '') + '</div>';
+    const colM = '<div class="a3 a3-m"><label class="cap">Inspector</label>' + (UI.armMode === 'fuse' ? fusionHTML() : detailHTML(sel) + perksHTML(sel) + (UI.h.extraInspector ? UI.h.extraInspector(sel) : '')) + (sel && gradeOf(sel) === 'ss' ? '<button class="btn small" data-act="armTab" data-id="forge">Open Relic Forge: Solar / Void tracks</button>' : '') + '</div>';
     const colR = '<div class="a3 a3-r"><div class="row spread"><label class="cap">Inventory</label><div class="row" style="gap:6px"><button class="btn small' + (UI.armMode === 'fuse' ? ' primary' : '') + '" data-act="armMode" data-id="' + (UI.armMode === 'fuse' ? 'gear' : 'fuse') + '">Fusion</button><button class="btn small" data-act="fuseAll"' + (fusable >= 3 ? '' : ' disabled') + ' title="Fuses unequipped Common and Rare items in triples; equipped gear is never used">Fuse All C/R</button></div></div>' +
       '<div class="row filt">' + filt + '</div><div class="note" style="margin:6px 0">' + sv.inventory.length + '/' + LL.Gear.INV_CAP + ' items · Designs ' + sv.account.designs + '</div>' +
       '<div class="grid">' + (list.length ? list.map(tileHTML).join('') : '<div class="note">Nothing here. Open Supply Crates or extract with loot.</div>') + '</div></div>';
