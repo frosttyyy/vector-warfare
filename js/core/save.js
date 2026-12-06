@@ -167,6 +167,7 @@
     if (LL.V17) LL.V17.sanitize(d); // v1.7: twin fusion, auto-fit setting, tree refund, field crate removal
     if (LL.V18) LL.V18.sanitize(d);
     if (LL.A18) LL.A18.sanitize(d); // v1.8 Tier 3: secondary / ultimate slots, Overdrive designs, auto-fuse, sort
+    if (LL.T18) LL.T18.sanitize(d); // v1.8 Tier 4: Command Ranks (account.cmd)
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';

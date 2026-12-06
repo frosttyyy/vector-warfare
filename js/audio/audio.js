@@ -167,9 +167,12 @@
     sentry: () => gate('sentry', .1) && (noise({ ft: 'lowpass', f: 900, f2: 200, t: .14, v: .14 }), tone({ type: 'square', f: 160, f2: 90, t: .1, v: .07, lp: 900 }), tone({ type: 'triangle', f: 880, f2: 1320, t: .08, v: .04, delay: .1 })),
     calib: () => gate('calib', .1) && (tone({ type: 'triangle', f: 660, f2: 990, t: .09, v: .05 }), tone({ type: 'square', f: 1320, t: .05, v: .03, delay: .08, lp: 3000 }), noise({ ft: 'bandpass', f: 4200, t: .05, v: .05, q: 4, delay: .02 })),
     target: () => gate('target', .1) && (tone({ type: 'sine', f: 520, t: .07, v: .06 }), tone({ type: 'sine', f: 780, t: .1, v: .05, delay: .06 })),
-    mapping: () => gate('mapping', .25) && (tone({ type: 'sine', f: 1460, f2: 1380, t: .18, v: .035 }), tone({ type: 'sine', f: 2190, t: .1, v: .02, delay: .09 }))
+    mapping: () => gate('mapping', .25) && (tone({ type: 'sine', f: 1460, f2: 1380, t: .18, v: .035 }), tone({ type: 'sine', f: 2190, t: .1, v: .02, delay: .09 })),
+    // v1.8: boss telegraph warning (gated so dense patterns read as one cue), Command Rank purchase
+    tele: () => gate('tele18', .35) && (tone({ type: 'square', f: 640, t: .06, v: .03, lp: 2200 }), tone({ type: 'square', f: 480, t: .08, v: .03, delay: .09, lp: 2200 })),
+    cmdrank: () => gate('cmdrank', .08) && ([392, 523, 659].forEach((f, i) => tone({ type: 'triangle', f, t: .16, v: .05, delay: i * .05 })), noise({ ft: 'bandpass', f: 3400, t: .06, v: .04, q: 4, delay: .12 }))
   };
-  const STEADY = new Set(['calib', 'target', 'mapping', 'lock', 'socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
+  const STEADY = new Set(['tele', 'cmdrank', 'calib', 'target', 'mapping', 'lock', 'socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
   A.play = (name, arg) => {
     if (!A.ctx || !S[name]) return;
     const k = STEADY.has(name) ? 0.25 : 1;

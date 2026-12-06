@@ -136,4 +136,31 @@
     const t = Math.max(0, R.t), on = R.ovT > 0 || (R.beacon && R.beacon.t > 0);
     out.push(chip(def.col, I.svg('ult_' + u.ult), def.name.split(' ')[0], on ? 'ACTIVE' : t < 0.3 ? 'READY' : Math.ceil(t) + 's', 1 - t / def.cd, on || t < 0.3));
   };
+
+  // ---------- Skill tree v1.8: glyphs for the row-4 Legendary nodes, Command Ranks panel ----------
+  const sg = (d, w) => '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  const GL18 = {
+    b_pen: sg('M3 12h12', 2.2) + sg('M13 7l7 5-7 5z', 1.7) + sg('M6 8v8', 1.4),
+    b_over: sg('M3 17l5-5 4 3 8-9', 1.9) + sg('M15 6h5v5', 1.7) + '<circle cx="5" cy="19" r="1.6" fill="currentColor"/>',
+    r_casc: '<circle cx="7" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="16" r="3" fill="currentColor"/>' + sg('M9 9l2 4M15 9l-2 4', 1.4),
+    r_link: sg('M4 10h8l2-3h6M4 16h8l2-3h6', 1.7) + sg('M8 10v6', 1.4),
+    h_refl: sg('M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z', 1.6) + sg('M8 13l3-4 2 3 3-4', 1.8),
+    h_adr: sg('M3 12h4l2-5 3 10 2-6 2 3h5', 1.9)
+  };
+  const baseGlyph = UI.glyph;
+  UI.glyph = k => GL18[k] ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + GL18[k] + '</svg>' : baseGlyph(k);
+  const T18 = LL.T18;
+  const cmdHTML = () => {
+    const d = T18.data(), rk = T18.ranks(), c = T18.cost(), tot = T18.total(), pct = Math.min(100, d.xp / c * 100);
+    const cards = Object.keys(T18.TRACKS).map(k => { const t = T18.TRACKS[k], ok = d.xp >= c;
+      return '<button class="cmd18' + (ok ? ' can' : '') + '" style="--cc:' + t.col + '" data-act="cmdBuy" data-id="' + k + '"' + (ok ? '' : ' aria-disabled="true"') + ' title="' + esc(t.desc) + ' per rank"><span class="ck">' + esc(t.name) + '</span><b class="num">' + rk[k] + '</b><small>' + esc(t.desc) + '</small></button>'; }).join('');
+    return '<section class="cmdr18"><div class="cmh"><div><h3>Command Ranks</h3><small class="note">Uncapped. Every point of account XP from runs also fills Command XP; each rank costs 9% more than the last.</small></div>' +
+      '<div class="cmx"><label>Next rank</label><b class="num">' + fmt(Math.floor(d.xp)) + '<small> / ' + fmt(c) + '</small></b><div class="mtr"><i style="width:' + pct.toFixed(1) + '%"></i></div><small class="note">' + tot + ' ranks owned</small></div>' +
+      '<button class="btn small danger" data-act="cmdRespec"' + (tot ? '' : ' disabled') + ' title="Refunds every Command XP spent">Reset ranks</button></div><div class="cmgrid">' + cards + '</div></section>';
+  };
+  UI.cmdRanksHTML = cmdHTML;
+  const baseSkills = UI.showSkills;
+  UI.showSkills = () => { baseSkills(); const host = $q('.sk7 .ascdash'); if (host && host.insertAdjacentHTML) host.insertAdjacentHTML('beforebegin', cmdHTML()); };
+  UI.A.cmdBuy = el => { if (T18.buy(el.dataset.id)) play('cmdrank'); else play('deny'); UI.showSkills(); };
+  UI.A.cmdRespec = () => { const n = T18.respec(); if (n) { play('ui'); UI.toast('Command Ranks reset: ' + fmt(n) + ' XP refunded'); } UI.showSkills(); };
 })(window.LL);

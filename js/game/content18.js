@@ -83,7 +83,7 @@
   //   · missile {x,y,a,spd,turn,life}. Each fires once after T seconds (wave / missile move and hit on contact).
   // =====================================================================================================
   LL.LIST_CAPS.tele18 = 90;
-  C.tele = o => { if (!G.tele18) G.tele18 = []; if (G.tele18.length >= 90) return null; const t = Object.assign({ t: 0, T: 1, dur: 0.18, fired: false, col: '#ff5a3a' }, o); G.tele18.push(t); return t; };
+  C.tele = o => { if (!G.tele18) G.tele18 = []; if (G.tele18.length >= 90) return null; const t = Object.assign({ t: 0, T: 1, dur: 0.18, fired: false, col: '#ff5a3a' }, o); G.tele18.push(t); if (t.dmg !== 0 && G.state === 'run') play('tele'); return t; };
   const segD2 = (px, py, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1, t = U.clamp(((px - x1) * dx + (py - y1) * dy) / l2, 0, 1); return U.dist2(px, py, x1 + dx * t, y1 + dy * t); };
   C.inside = (t, P) => {
     const pr = P.r * 0.7;
