@@ -72,14 +72,14 @@
   LL.Meta.bonus = () => {
     const b = baseBonus();
     // v1.3 formula read old ids; recompute the tree part on top of a clean base (dmg/crit/hp/armor/dashcd/pickup ids no longer exist, so they read 0)
-    b.dmg += 0.03 * r('ignite') + 0.04 * r('velo');
-    b.hp += 10 * r('ignite') + 12 * r('plate');
-    b.armor += 0.01 * r('plate');
-    b.crit += 0.02 * r('lethal'); b.critMul += 0.1 * r('lethal');
-    b.rate += 0.05 * r('multi');
-    b.cdr += 0.04 * r('cool');
-    b.move += 0.03 * r('vector'); b.dashcd += 0.05 * r('vector');
-    b.pickup += 0.02 * r('magnet'); // base bonus already adds 0.10/rank for the kept 'magnet' id
+    b.dmg += 0.03 * r('ignite') + 0.05 * r('velo'); // v1.7 per-rank values raised (ranks capped at 3 / 2 / 1 by node tier)
+    b.hp += 10 * r('ignite') + 15 * r('plate');
+    b.armor += 0.015 * r('plate');
+    b.crit += 0.03 * r('lethal'); b.critMul += 0.15 * r('lethal');
+    b.rate += 0.07 * r('multi');
+    b.cdr += 0.05 * r('cool');
+    b.move += 0.04 * r('vector'); b.dashcd += 0.07 * r('vector');
+    b.pickup += 0.05 * r('magnet'); b.scrapMul *= 1 + 0.02 * r('scrap'); b.luck *= 1 + 0.02 * r('luck'); // base bonus already adds 0.10/rank for the kept 'magnet' id
     if (r('salvage')) b.scrapMul *= 1.25;
     b.tree = { velo: r('velo'), shred: r('shred'), radius: r('radius'), potency: r('potency'), drone: r('drone'), regen: r('regen'), magnet: r('magnet'), apex: !!r('apex'), zpf: !!r('zpf'), salvage: !!r('salvage') };
     return b;
@@ -88,11 +88,11 @@
   G.recalc = initial => {
     baseRecalc(initial);
     const t = G.meta && G.meta.tree; if (!t) return;
-    G.stats.projSpd *= 1 + 0.05 * t.velo;
-    G.stats.area *= 1 + 0.06 * t.radius;
-    G.stats.dur *= (1 + 0.04 * t.radius) * (1 + 0.06 * t.potency);
-    G.stats.burnMul = (G.stats.burnMul || 1) * (1 + 0.1 * t.potency);
-    G.stats.xpMul *= 1 + 0.03 * t.magnet;
+    G.stats.projSpd *= 1 + 0.06 * t.velo;
+    G.stats.area *= 1 + 0.07 * t.radius;
+    G.stats.dur *= (1 + 0.05 * t.radius) * (1 + 0.08 * t.potency);
+    G.stats.burnMul = (G.stats.burnMul || 1) * (1 + 0.15 * t.potency);
+    G.stats.xpMul *= 1 + 0.04 * t.magnet;
   };
   // Armor Shred / Drone Overclock / Apex overdrive window
   const DRONE = new Set(['drone', 'field']);
@@ -100,8 +100,8 @@
   G.hurtEnemy = (e, dmg, o = {}) => {
     const t = G.meta && G.meta.tree;
     if (t && e && !e.dead) {
-      if (t.shred && (e.boss || e.elite || (e.affix && e.affix.length))) dmg *= 1 + 0.05 * t.shred;
-      if (t.drone && G.tpCtx && (LL.WEAPON_FAM[G.tpCtx.id] || []).some(f => DRONE.has(f))) dmg *= 1 + 0.08 * t.drone;
+      if (t.shred && (e.boss || e.elite || (e.affix && e.affix.length))) dmg *= 1 + 0.07 * t.shred;
+      if (t.drone && G.tpCtx && (LL.WEAPON_FAM[G.tpCtx.id] || []).some(f => DRONE.has(f))) dmg *= 1 + 0.12 * t.drone;
       if (G.apexT > 0) dmg *= 1.4;
     }
     return baseHurt(e, dmg, o);
@@ -111,7 +111,7 @@
   St.update = (e, dt) => {
     const t = G.meta && G.meta.tree;
     if (!t || !t.potency || !St.has(e, 'bleed')) return baseStUpd(e, dt);
-    const d0 = G.stats.dmg; G.stats.dmg = d0 * (1 + 0.1 * t.potency);
+    const d0 = G.stats.dmg; G.stats.dmg = d0 * (1 + 0.15 * t.potency);
     try { baseStUpd(e, dt); } finally { G.stats.dmg = d0; }
   };
   // Status duration (Status Potency) + Zero-Point Feedback refunds
@@ -119,7 +119,7 @@
   St.apply = (e, kind, dur, n) => {
     const t = G.meta && G.meta.tree;
     if (!e || e.dead) return baseApply(e, kind, dur, n);
-    if (t && t.potency) dur *= 1 + 0.06 * t.potency;
+    if (t && t.potency) dur *= 1 + 0.08 * t.potency;
     baseApply(e, kind, dur, n);
     if (t && t.zpf && G.state === 'run' && G.zpfBudget >= 0.06) {
       G.zpfBudget -= 0.06;
@@ -149,7 +149,7 @@
     G.apexT = Math.max(0, (G.apexT || 0) - dt);
     G.zpfBudget = Math.min(1.5, (G.zpfBudget || 0) + 1.5 * dt);
     if (LL.Status.pHas('corroded')) return;
-    if (t.regen) { const cap = P.maxHp * 0.1; if (P.shield < cap) P.shield = Math.min(cap, P.shield + 0.6 * t.regen * dt); }
+    if (t.regen) { const cap = P.maxHp * 0.1; if (P.shield < cap) P.shield = Math.min(cap, P.shield + 0.8 * t.regen * dt); }
     if (t.salvage) {
       let gain = P.xp - xp0; for (let l = l0; l < P.lvl; l++) gain += G.xpNeed(l);
       const cap = P.maxHp * 0.25; if (gain > 0 && P.shield < cap) P.shield = Math.min(cap, P.shield + 0.25 * gain);

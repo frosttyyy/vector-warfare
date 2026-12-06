@@ -166,7 +166,7 @@
     if (e.boss && e.v12 && !e.mini && !e.lieutenant) dmg = LL.Enemies.bossGate(e, dmg); // v1.2 commander durability gates
     const dealt = Math.min(dmg, Math.max(0, e.hp));
     e.hp -= dmg; e.flash = 0.07;
-    if (LL.Save.data.settings.damageNumbers) FX.num(e.x, e.y - e.r, dmg, o.crit ? 'crit' : o.kind || 'norm', e);
+    if (LL.Save.data.settings.damageNumbers) FX.num(e.x, e.y - e.r, dmg, o.overcrit ? 'over' : o.crit ? 'crit' : o.kind || 'norm', e);
     if (o.crit && G.mods.has('siphon') && !LL.Status.pHas('corroded') && G.player.shield < G.player.maxHp * 0.3) G.player.shield = Math.min(G.player.maxHp * 0.3, G.player.shield + 1); // never trims overcharge above the cap
     if (o.kx) { const kb = e.boss ? 0.08 : e.heavy ? 0.45 : 1; e.kbx += o.kx * kb; e.kby += o.ky * kb; }
     if (o.ignite || (o.canIgnite && Math.random() < G.stats.ignite)) { e.burnT = 2.6; e.burn = Math.max(e.burn || 0, (5 + G.wave * 0.8) * G.stats.dmg); }

@@ -43,7 +43,7 @@
     if (un.has('starless')) off *= 1.22; if (un.has('titan')) off *= 1.15; if (un.has('apex01')) { off *= 1.12; def *= 1.12; } if (un.has('seraphim')) { off *= 1.08; def *= 1.1; }
     off *= 1 + 0.12 * L.charmV(ch, 'wartag') + 0.04 * L.charmV(ch, 'capacitor') + 0.03 * L.charmV(ch, 'salvager');
     def *= 1 + 0.08 * L.charmV(ch, 'siphon') + 0.08 * L.charmV(ch, 'glacial') + 0.1 * L.charmV(ch, 'trauma');
-    const g = LL.Grade.of(wi); if (g === 's') wep *= 1.3; else if (g === 'ss') wep *= 1.6;
+    const g = LL.Grade.fam(wi); if (g === 's') wep *= 1.3; else if (g === 'ss') wep *= 1.6;
     const op = LL.Meta.operator().id;
     if (op === 'deadeye') off *= 1.06; else if (op === 'vulcan') off *= 1.08; else if (op === 'bulwark') def *= 1.1; else if (op === 'spectre') { off *= 1.04; def *= 1.08; }
     return { off, def, wep };

@@ -565,14 +565,25 @@
   // SS-Grade: forged endgame family (Mythic rarity), fixed 12.5× curve, Lv.100, E1–E5 / V1–V5 tracks.
   LL.GRADES = {
     s: { name: 'S-Grade', mulBonus: 1.18, lvlBonus: 10, color: '#d9a227' },
-    ss: { name: 'SS-Grade', mul: 12.5, maxLvl: 100, color: '#fff1b8', color2: '#ff4d6d' }
+    ss: { name: 'SS-Grade', mul: 12.5, maxLvl: 100, color: '#fff1b8', color2: '#ff4d6d' },
+    // v1.7: SSS is a real grade tier (Mythic rarity, SS family: E/V tracks, Lv.100, equip-only). ×1.35 on the SS curve.
+    sss: { name: 'SSS-Grade', mul: 12.5 * 1.35, maxLvl: 100, color: '#e8183a', color2: '#7a1f5c' }
   };
   LL.SS_TRACK = { max: 5, solarCost: [4, 6, 9, 13, 18], voidCost: [4, 6, 9, 13, 18] };
   LL.SS_FORGE = { solar: 14, voidc: 10, scrap: 6000 };
   LL.Grade = {
-    of: it => it && (it.grade === 'ss' || it.grade === 's') ? it.grade : (it && it.slot === 'weapon' && LL.WEAPONS[it.weapon] && LL.WEAPONS[it.weapon].ss ? 'ss' : it && it.slot === 'weapon' && LL.WEAPONS[it.weapon] && LL.WEAPONS[it.weapon].sgrade ? 's' : null),
-    mul: it => { const g = LL.Grade.of(it); return g === 'ss' ? LL.GRADES.ss.mul : LL.RARITY_MUL[it.rarity] * (g === 's' ? LL.GRADES.s.mulBonus : 1); },
-    maxLvl: it => { const g = LL.Grade.of(it); return g === 'ss' ? LL.GRADES.ss.maxLvl : LL.RARITY_MAXLVL[it.rarity] + (g === 's' ? LL.GRADES.s.lvlBonus : 0); }
+    // v1.7: of() returns 's' | 'ss' | 'sss' | null. fam() folds SSS into the SS family (tracks, forge, salvage, runtime amp).
+    of: it => {
+      if (!it) return null;
+      if (it.grade === 's' || it.grade === 'ss' || it.grade === 'sss') return it.grade;
+      const wd = it.slot === 'weapon' && LL.WEAPONS[it.weapon];
+      return wd ? (wd.sss ? 'sss' : wd.ss ? 'ss' : wd.sgrade ? 's' : null) : null;
+    },
+    fam: it => { const g = LL.Grade.of(it); return g === 'sss' ? 'ss' : g; },
+    isSS: it => { const g = LL.Grade.of(it); return g === 'ss' || g === 'sss'; },
+    isSSS: it => LL.Grade.of(it) === 'sss',
+    mul: it => { const g = LL.Grade.of(it); return g === 'ss' || g === 'sss' ? LL.GRADES[g].mul : LL.RARITY_MUL[it.rarity] * (g === 's' ? LL.GRADES.s.mulBonus : 1); },
+    maxLvl: it => { const g = LL.Grade.of(it); return g === 'ss' || g === 'sss' ? LL.GRADES[g].maxLvl : LL.RARITY_MAXLVL[it.rarity] + (g === 's' ? LL.GRADES.s.lvlBonus : 0); }
   };
 
   // ---- Deployment Portal: organic XP model (enemy counts × shard value, swarm rushes, commander bounties) ----

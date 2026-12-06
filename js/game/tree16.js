@@ -53,8 +53,8 @@
     if (r('d_prec')) b.cdr += 0.1;
     if (r('d_fort')) { b.hpMul *= 1.15; b.armor += 0.04; b.move -= 0.06; }
     if (r('d_intc')) { b.move += 0.1; b.dashcd += 0.12; b.hpMul *= 0.92; }
-    b.dmg += 0.015 * r('m_bal'); b.crit += 0.005 * r('m_bal');
-    b.hpMul *= 1 + 0.02 * r('m_hul');
+    b.dmg += 0.04 * r('m_bal'); b.crit += 0.015 * r('m_bal'); // v1.7: Masteries are Rare 2-rank nodes
+    b.hpMul *= 1 + 0.05 * r('m_hul');
     b.t16 = { sustain: !!r('d_sustain'), over: !!r('d_over'), prec: !!r('d_prec'), mrea: r('m_rea'), mhul: r('m_hul') };
     return b;
   };
@@ -65,7 +65,7 @@
     if (t.sustain) G.stats.projSpd *= 1.06;
     if (t.over) { G.stats.area *= 1.15; G.stats.dur *= 1.2; }
     if (t.prec) G.stats.area *= 0.9;
-    G.stats.area *= 1 + 0.015 * t.mrea; G.stats.dur *= 1 + 0.02 * t.mrea;
+    G.stats.area *= 1 + 0.05 * t.mrea; G.stats.dur *= 1 + 0.06 * t.mrea;
   };
   const DRONE = new Set(['drone', 'field']);
   const baseHurt = G.hurtEnemy;
@@ -80,7 +80,7 @@
   G.updatePickups = dt => {
     basePick(dt);
     const t = G.meta && G.meta.t16, P = G.player;
-    if (t && t.mhul && !LL.Status.pHas('corroded')) { const cap = P.maxHp * 0.1; if (P.shield < cap) P.shield = Math.min(cap, P.shield + 0.15 * t.mhul * dt); }
+    if (t && t.mhul && !LL.Status.pHas('corroded')) { const cap = P.maxHp * 0.1; if (P.shield < cap) P.shield = Math.min(cap, P.shield + 0.4 * t.mhul * dt); }
   };
 
   // ---------------- Core Ascension tree ----------------

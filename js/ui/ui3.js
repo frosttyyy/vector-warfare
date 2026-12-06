@@ -46,7 +46,7 @@
     const yrow = r => { const y = LL.Gear.coreYield({ slot: 'weapon', grade: 's', rarity: r, lvl: 0 }); return '<tr><td><span class="rtag mini rt-' + r + '">' + LL.RARITY_TAG[r] + '</span></td><td class="num sol">+' + y.solar + '</td><td class="num vd">+' + y.voidc + '</td></tr>'; };
     const salv = sv.inventory.filter(it => LL.Grade.of(it) === 's' && !LL.Gear.isEquipped(sv, it.id)).sort((x, y) => RI(x.rarity) - RI(y.rarity));
     const salvList = salv.length ? salv.map(it => { const y = LL.Gear.coreYield(it); return '<div class="srow"><span class="g">' + I.item(it) + '</span><div><b class="' + UI.rarityClass(it) + '">' + esc(it.name) + ' +' + it.lvl + '</b>' + UI.badges(it, true) + '</div><span class="num sol">+' + y.solar + '</span><span class="num vd">+' + y.voidc + '</span><button class="btn small danger" data-act="forgeSalvage" data-id="' + it.id + '">Salvage</button></div>'; }).join('') : '<div class="note">No unequipped S-Grade blueprints. S-Grade crates (12% per pull) and the Apex Vault (25%) drop them, with a 50-pull guarantee.</div>';
-    const ss = sv.inventory.filter(it => LL.Grade.of(it) === 'ss');
+    const ss = sv.inventory.filter(it => LL.Grade.isSS(it));
     const ssList = ss.length ? ss.map(it => '<div class="sscard"><div class="sshead"><span class="g">' + I.item(it) + '</span><div><b class="r-ss">' + esc(it.name) + '</b>' + UI.badges(it, true) + '<small class="note">Lv.' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + (LL.Gear.isEquipped(sv, it.id) ? ' · EQUIPPED' : '') + '</small></div></div>' + nodeRow(it, 'e') + nodeRow(it, 'v') + '</div>').join('') : '<div class="note">Forge an SS-Grade weapon to unlock its Astral Upgrade Nodes.</div>';
     return '<div class="ftab"><div class="fcol"><label class="cap">Forge Recipe</label>' + matrix + '<div class="fcards">' + opts + '</div>' +
       '<label class="cap">Astral Upgrade Nodes</label>' + ssList + '</div>' +
@@ -158,8 +158,8 @@
     const grant = sv.grants && sv.grants.v12 && !cr.opened ? '<div class="grant"><b>Starter Supply Grant</b><span>+' + U.fmt(LL.STARTER_GRANT.scrap) + ' Scrap and +' + LL.STARTER_GRANT.keys + ' Keys have been added for the v1.2 roulette crates.</span></div>' : '';
     show('<div class="frame wide crates2"><div class="row spread"><h2>Supply Crates</h2><div class="cbal"><span>Scrap <b>' + U.fmt(acc.scrap) + '</b></span><span>Keys <b class="r-legendary">' + acc.keys + '</b></span><button class="btn small" data-act="testSpin" title="Free demo of the roulette strip. Nothing is banked.">Test Roulette Spin</button></div></div>' + grant +
       '<div class="wish2"><div><label class="cap">S-Grade Wishlist</label><small class="note">' + Math.round(LL.WISHLIST_SHARE * 100) + '% of S-Grade results from S-Grade and Apex Vault crates become your pick. Click again to clear.</small></div><div class="wcards">' + wish + '</div></div>' +
-      '<div class="cbanners">' + banner('field') + banner('sgrade') + banner('ordnance') + banner('vault') + '</div>' +
-      '<p class="note" style="margin-top:12px">Keys come from commander kills, first-time sector clears and every 5th swarm cleared. Salvage S-Grade blueprints in the Relic Forge tab for Divine and Void Cores.</p></div>', '', true);
+      '<div class="cbanners">' + (LL.V17 ? LL.V17.CRATE_ORDER : ['ordnance', 'sgrade', 'vault']).map(banner).join('') + '</div>' +
+      '<p class="note" style="margin-top:12px">Keys come from commander kills, first-time sector clears and every 5th swarm cleared. Salvage S-Grade blueprints in the Forge tab for Divine and Void Cores.</p></div>', '', true);
   };
   A.testSpin = () => {
     const d = LL.CRATES.sgrade, r = LL.RARITIES[U.weighted(LL.RARITIES.map((k, i) => [i, d.odds[k] || 0]))];
