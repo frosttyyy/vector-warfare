@@ -1514,3 +1514,59 @@ select.xs-native{position:absolute!important;width:1px!important;height:1px!impo
 .pkrow .ptier{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--pc)}
 .pkrow b{font-size:12px;letter-spacing:.03em;overflow-wrap:anywhere}
 .pkrow small{grid-column:1/-1;font-size:11px;color:var(--dim);margin-top:2px;line-height:1.35}
+
+/* ===================== v1.8 — HUD rebuild (no clipping at 1M+), larger Hull bar + chips, Power / Threat block, wave cap, endless, Extinction ===================== */
+#hud.v18 #hud-tl{width:min(400px,34vw)}
+#hud-hphead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:3px;white-space:nowrap}
+#hud-oplbl{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--amber2);text-shadow:0 1px 2px #000;overflow:hidden;text-overflow:ellipsis}
+#hud-hpnum{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;color:var(--text);text-shadow:0 1px 3px #000}
+#hud.v18 .hpwrap{height:26px;border-color:#4a3b34;background:linear-gradient(180deg,#140e0d,#0c0909);clip-path:polygon(0 0,100% 0,97% 100%,0 100%);box-shadow:inset 0 1px 0 #ffffff10}
+#hud.v18 #hp-fill{background:linear-gradient(180deg,#ff8a5e 0%,#e8603e 38%,#a8301f 100%);box-shadow:inset 0 -3px 0 #0000003a}
+#hud.v18 #hp-fill::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#0000004d calc(10% - 1px) 10%)}
+#hud.v18 #sh-fill{height:7px;background:linear-gradient(90deg,#ffd36b,#fff1b8);box-shadow:0 0 10px #ffd36b99}
+#hud.v18 #hp-text{display:none}
+#hud.v18 .hpwrap.low{border-color:#ff6a4a}
+#hud.v18 #hud-weapons,#hud.v18 #hud-passives{margin-top:6px}
+/* buff / debuff chips: larger, readable at a glance */
+#hud.v18 #hud-buffs{gap:5px;margin-top:7px;max-width:min(620px,48vw)}
+#hud.v18 .bchip{gap:7px;padding:5px 11px 7px 6px;font-size:12px}
+#hud.v18 .bchip .bic{width:20px;height:20px}#hud.v18 .bchip .bic .ic{width:18px;height:18px}
+#hud.v18 .bchip span{font-size:12px}
+#hud.v18 .bchip em{height:3px}
+#hud.v18 #hud-deb{gap:6px;margin-top:7px}
+#hud.v18 .debb{font-size:12px;padding:5px 10px 6px;min-height:26px}
+/* stat strip: fixed grid, values never re-flow or clip */
+#hud.v18 #hud-tr{display:grid;grid-template-columns:repeat(5,max-content);justify-content:end;gap:4px;max-width:calc(100% - min(440px,38vw));align-items:stretch}
+#hud.v18 #hud-tr .stat{min-width:84px;overflow:hidden}
+#hud.v18 #hud-tr .stat b,#hud.v18 #hud-tr .stat small,#hud.v18 #hud-tr .stat em{white-space:nowrap;font-family:var(--mono);font-variant-numeric:tabular-nums}
+#hud.v18 #hud-tr .stat b{font-size:16px;min-width:5.2ch;display:inline-block}
+#hud.v18 #hud-pt,#hud.v18 #hud-wv{grid-template-columns:auto max-content max-content 1fr;grid-template-rows:auto auto}
+#hud.v18 #hud-pt{grid-column:span 2;min-width:210px}
+#hud.v18 #hud-pt>label,#hud.v18 #hud-wv>label{grid-column:2/5;grid-row:1}
+#hud.v18 #hud-pt>b,#hud.v18 #hud-wv>b{grid-column:2;grid-row:2}
+#hud.v18 #hud-pt #hud-threat,#hud.v18 #hud-wv #hud-wcap{grid-column:3;grid-row:2;align-self:center;margin-left:7px}
+#hud.v18 #hud-pt #hud-threat{font-size:11px;letter-spacing:.12em}
+#hud-tnum,#hud.v18 #hud-wv #hud-timer{grid-column:4;grid-row:2;justify-self:end;align-self:center;font-style:normal;font-size:12px;color:var(--dim);margin-left:8px}
+#hud.v18 #hud-wv b{font-size:19px;color:var(--amber2)}
+#hud-wcap{font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--dim);font-family:var(--mono);white-space:nowrap}
+#hud.locked #hud-pt{border-color:#e8483a;box-shadow:inset 0 0 0 1px #e8483a40,0 0 14px #e8483a2a}
+#hud.ext .hpwrap{border-color:#7a2a22}
+@media (max-width:1180px){#hud.v18 #hud-tr{grid-template-columns:repeat(3,max-content)}#hud.v18 #hud-pt{grid-column:span 3}}
+@media (max-width:820px){#hud.v18 #hud-tr{grid-template-columns:repeat(2,max-content)}#hud.v18 #hud-pt{grid-column:span 2}#hud.v18 #hud-tl{width:46vw}}
+/* Deploy: endless + caps, Extinction card */
+.endl{display:flex;align-items:stretch;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #2a3133}
+.endl .tgl{flex:1}
+.capnote{display:flex;align-items:center;gap:10px;min-width:220px;flex:1;padding:6px 10px;background:#0e1112;border:1px solid #2a3133;border-left:2px solid var(--amber)}
+.endl.on .capnote{border-left-color:#e8483a}
+.capw{font-size:26px;font-weight:800;color:var(--amber2);min-width:2.2ch;text-align:center}
+.endl.on .capw{color:#ff6a4a}
+.capnote small{color:var(--dim);font-size:11px;line-height:1.35}
+.ddiff[data-id="extinction"]{--xa:#e8483a;border-color:#5a2420;background:linear-gradient(160deg,#1c0f0e,#0f0c0c 60%)}
+.ddiff[data-id="extinction"] b{color:#ff6a4a;letter-spacing:.08em}
+.ddiff[data-id="extinction"].on{box-shadow:inset 0 0 0 1px #e8483a,0 0 18px #e8483a33}
+.ddiff[data-id="extinction"]::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:repeating-linear-gradient(135deg,#e8483a 0 8px,#1a0f0e 8px 16px);opacity:.8}
+.ddiff{position:relative}
+.res3.opdone .mhead h2{color:var(--amber2);text-shadow:0 0 18px #f2b33d55}
+.raidx .xc.risk b{color:#ff6a4a}
+.ddiffs{grid-template-columns:repeat(5,minmax(0,1fr))}
+@container (max-width:900px){.ddiffs{grid-template-columns:repeat(3,minmax(0,1fr))}}

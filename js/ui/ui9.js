@@ -1,0 +1,101 @@
+// VECTOR WARFARE v1.8 — UI: HUD rebuild (no clipping at 1M+ values, larger Hull bar and buff chips, Power / Threat block with
+// measured Threat, wave-cap readout), Deploy endless toggle + wave caps, Extinction styling, raid cycle choice, operation
+// complete results. Loads after ui8.js; wraps UI.updateHUD / showMenu / showExtract / showResults.
+(function (LL) {
+  const UI = LL.UI, U = LL.U, G = LL.G, M = LL.Meta, I = LL.Icons, V = LL.V18;
+  const S = () => LL.Save.data, esc = U.esc, fmt = U.fmt;
+  const $ = id => document.getElementById(id);
+
+  // ---------------- HUD ----------------
+  // One writer per value: the base (ui.js) and v1.5 (ui6.js) updaters ran on separate 6-frame counters and wrote the Power
+  // value in two formats (raw 7-digit integer vs "4.81M"), so at 1M+ the readout flickered between widths and the strip
+  // re-flowed and clipped. ui.js now formats through U.fmt; this layer owns the final text and only writes on change.
+  const last = {};
+  const put = (id, v, prop) => { if (last[id] === v) return; const el = $(id); if (!el) return; last[id] = v; if (prop === 'html') el.innerHTML = v; else el.textContent = v; };
+  let built = false;
+  function build() {
+    const hud = $('hud'); if (!hud || !hud.classList) return; built = true;
+    hud.classList.add('v18');
+    const tl = $('hud-tl'), hp = tl && tl.querySelector && tl.querySelector('.hpwrap');
+    if (hp && hp.insertAdjacentHTML && !$('hud-hphead')) hp.insertAdjacentHTML('beforebegin', '<div id="hud-hphead"><b id="hud-oplbl"></b><span id="hud-hpnum"></span></div>');
+    const pt = $('hud-pt') || ($('hud-power') && $('hud-power').parentNode);
+    if (pt && pt.insertAdjacentHTML && !$('hud-tnum')) $('hud-threat').insertAdjacentHTML('afterend', '<em id="hud-tnum"></em>');
+    const wv = $('hud-wave') && $('hud-wave').parentNode;
+    if (wv && wv.insertAdjacentHTML && !$('hud-wcap')) { wv.id = 'hud-wv'; $('hud-wave').insertAdjacentHTML('afterend', '<i id="hud-wcap"></i>'); }
+  }
+  const baseHUD = UI.updateHUD;
+  let fr = 0;
+  UI.updateHUD = () => {
+    baseHUD();
+    if (G.state === 'menu' || !G.player || !G.stats) return;
+    if (!built) build();
+    const P = G.player;
+    put('hud-hpnum', fmt(Math.max(0, P.hp)) + ' / ' + fmt(P.maxHp) + (P.shield > 0.5 ? '  +' + fmt(P.shield) : ''));
+    if (fr++ % 6) return;
+    put('hud-oplbl', (G.op ? G.op.name : '') + '  LV ' + P.lvl);
+    // wave + cap
+    const cap = V.cap(), endless = V.endless();
+    put('hud-wcap', G.dg ? '' : G.mode === 'raid' ? 'CYCLE ' + ((G.v18 ? G.v18.cycle : 0) + 1) : cap ? (endless ? (G.wave > cap ? 'ENDLESS' : '/ ' + cap + ' ∞') : '/ ' + cap) : '');
+    // Power / Threat: same numbers the badge compares
+    const pw = M.power(G.stats);
+    const t = G.mode === 'raid' ? M.raidReadout(M.power(M.preRunStats())).t : M.threatV(G.wave, G.run.pushes);
+    const [tl, tc] = M.threatLabel(pw, t);
+    put('hud-power', fmt(pw)); put('hud-threat', tl); put('hud-tnum', fmt(t));
+    const th = $('hud-threat'); if (th && th.style && last.tc !== tc) { last.tc = tc; th.style.color = tc; }
+    const pt = $('hud-pt'); if (pt && pt.setAttribute) pt.setAttribute('title', 'Power ' + fmt(pw) + ' vs Threat ' + fmt(t) + ' (' + (pw / Math.max(1, t)).toFixed(2) + '×). ' + (V.live() ? 'Threat is measured: Hull the field puts out per second against the damage you deal.' : 'Threat estimate (wave formula' + (G.v18 && G.v18.hpA > 1.01 ? ' × Threat Lock' : '') + ').'));
+    const lock = G.v18 && G.v18.hpA > 1.05;
+    const hud = $('hud'); if (hud && hud.classList) { hud.classList.toggle('locked', !!lock); hud.classList.toggle('ext', S().settings.difficulty === 'extinction'); }
+  };
+  // Threat Lock chip (shown with the class / set chips)
+  const baseBuffs = UI.extraBuffs;
+  UI.extraBuffs = (out, chip) => {
+    if (baseBuffs) baseBuffs(out, chip);
+    const R = G.v18; if (!R) return;
+    if (R.hpA > 1.05) out.push(chip('#e8483a', I.svg('hud_power'), 'THREAT LOCK', '×' + fmt(R.hpA) + ' Hull', Math.min(1, Math.log10(R.hpA) / 4), S().settings.difficulty === 'extinction'));
+    if (V.endless() && V.cap() && G.wave > V.cap()) out.push(chip('#f2c14e', I.svg('hud_wave'), 'ENDLESS', 'W+' + (G.wave - V.cap()), Math.min(1, (G.wave - V.cap()) / 30), true));
+  };
+
+  // ---------------- Deploy: endless toggle + caps ----------------
+  const capTxt = m => m === 'sector' ? 'Runs complete on the wave 30 commander (+6 Keys, +10 Designs, Cores on Extreme+, Scrap ×1.5).' : m === 'swarm' ? 'Runs complete on the wave 50 commander.' : '';
+  const baseMenu = UI.showMenu;
+  UI.showMenu = UI.showPrep = (...a) => {
+    baseMenu(...a);
+    const sv = S(), m = sv.settings.mode, panel = document.querySelector && document.querySelector('#screens .dep3 .dpanel');
+    if (!panel || !panel.insertAdjacentHTML) return;
+    if (m === 'sector' || m === 'swarm') {
+      panel.insertAdjacentHTML('beforeend', '<div class="endl' + (sv.settings.endless ? ' on' : '') + '"><button class="tgl btnlike' + (sv.settings.endless ? ' on' : '') + '" data-act="toggleEndless"><span class="sw"></span><span class="tl"><b>Endless</b><small>No wave cap. Hostiles lock to your live damage output and outscale you a little more every wave; hits floor at 2–12% Max Hull past the cap.</small></span></button>' +
+        '<div class="capnote"><span class="capw num">' + (sv.settings.endless ? '∞' : m === 'sector' ? '30' : '50') + '</span><small>' + (sv.settings.endless ? 'Endless: loot multiplier keeps climbing with every push.' : capTxt(m)) + '</small></div></div>');
+    } else if (m === 'raid') {
+      panel.insertAdjacentHTML('beforeend', '<div class="endl on"><div class="capnote"><span class="capw num">∞</span><small>No limit. Every raid boss you destroy banks its loot (Legendary+ gear, S-Grade blueprint chance, Tech-Parts, Talismans, Cores). Then extract, or start the next Raid Cycle: ×1.3 Hull, ×1.1 damage, the next boss in the roster.</small></div></div>');
+    }
+    if (sv.settings.difficulty === 'extinction') { const d = document.querySelector('#screens .dep3'); if (d && d.classList) d.classList.add('ext'); }
+  };
+  Object.assign(UI.A, {
+    toggleEndless: () => { const st = S().settings; st.endless = !st.endless; LL.Save.save(); LL.Audio.play('click'); UI.showMenu(); }
+  });
+
+  // ---------------- Extract: completed operation, raid cycles ----------------
+  const stat = (l, v, c) => '<div class="stile' + (c ? ' ' + c : '') + '"><label>' + l + '</label><b class="num">' + v + '</b></div>';
+  const baseExtract = UI.showExtract;
+  UI.showExtract = () => {
+    if (G.v18 && G.v18.complete) { G.endRun('extract'); return; }
+    if (G.mode !== 'raid' || !G.v18) return baseExtract();
+    const R = G.run, n = G.v18.cycle, pays = G.v18.raidPays;
+    const sum = V.merge(pays.length ? pays : [{ won: false, frac: 0, tier: G.raid.tier, scrap: 0, designs: 0, keys: 0, items: [], bank: { kept: [], salvaged: [], scrap: 0 } }]);
+    UI.h.show('<div class="frame mid modal3 raidx"><div class="mhead"><h2>Raid Boss Destroyed</h2><span class="note">' + esc(G.raid.tier.name) + ' · Cycle ' + n + ' secured</span></div>' +
+      '<div class="stiles">' + stat('Cycles', n, 'gold') + stat('Raid Scrap', '+' + fmt(sum.scrap)) + stat('Designs', '+' + sum.designs) + stat('Keys', '+' + sum.keys, 'gold') + stat('Loot ×', R.mult.toFixed(2), 'gold') + '</div>' +
+      '<label class="cap">Banked this raid</label><div class="note">' + sum.bank.kept.length + ' items kept' + (sum.bank.salvaged.length ? ', ' + sum.bank.salvaged.length + ' auto-salvaged' : '') + ((R.parts || []).length ? ', ' + R.parts.length + ' Tech-Parts' : '') + '. Everything above is already in your Armory.</div>' +
+      '<div class="xchoice"><button class="xc safe" data-act="extract"><b>Extract</b><small>Leave with every cycle banked.</small></button>' +
+      '<button class="xc risk" data-act="push"><b>Next Raid Cycle</b><small>Next boss in the roster at ×' + Math.pow(V.RAID_CYCLE.hp, n).toFixed(2) + ' Hull, ×' + Math.pow(V.RAID_CYCLE.dmg, n).toFixed(2) + ' damage. Loot ×' + (R.mult * 1.25).toFixed(2) + '. Falling keeps every banked cycle; only the current boss\'s share is partial.</small></button></div></div>', 'soft');
+  };
+  const baseResults = UI.showResults;
+  UI.showResults = r => {
+    const x = G.v18 && G.v18.report; if (x) Object.assign(r, x);
+    baseResults(r);
+    const h = document.querySelector && document.querySelector('#screens .res3 .mhead h2');
+    if (!h) return;
+    if (r.complete) { h.textContent = 'Operation Complete'; const f = h.closest && h.closest('.res3'); if (f && f.classList) { f.classList.add('win', 'opdone'); f.classList.remove('loss'); } }
+    else if (r.raid && r.raid.cycles > 0) h.textContent = 'Raid Extracted · ' + r.raid.cycles + ' Cycle' + (r.raid.cycles > 1 ? 's' : '');
+    else if (r.endless && r.cap && r.wave > r.cap) h.textContent = (r.kind === 'extract' ? 'Endless Extraction' : 'Endless Run Ended') + ' · Wave ' + r.wave;
+  };
+})(window.LL);

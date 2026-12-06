@@ -335,7 +335,7 @@
   // ---------- waves ----------
   G.nextWave = () => {
     // raid: minion scaling stops at a tier cap so long fights can't outscale the player
-    if (G.mode === 'raid' && G.raid && G.wave >= 12 + 4 * G.raid.tier.id) { G.waveT = 0; return; }
+    // v1.8: Boss Raid has no limit (the v0.3.3 minion wave cap 12 + 4·tier is gone; raid cycles escalate, see v18.js)
     G.wave++; G.waveT = 0;
     if (G.mode === 'swarm') G.sm = { state: 'dump', t: 1.2, alive: 0, cleared: G.sm ? G.sm.cleared : 0 };
     if (G.mode !== 'raid' && G.wave % 5 === 0) { G.bossWarn = 2.2; LL.UI.banner(G.wave % LL.APEX.every === 0 ? 'WARNING — APEX COMMANDER' : 'WARNING — HOSTILE COMMANDER', 2.2); play('siren'); }
