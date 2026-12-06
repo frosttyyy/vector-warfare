@@ -361,3 +361,20 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Armory (`.arm20`):** column order is loadout, inventory (widest), then a sticky inspector.
 - **Codex:** new Tier List tab (`UI.tierRows(grade)`; standard weapons and S / SS / SSS Primaries ranked separately; score = bench baseline `V20.TL_BASE` blended toward your logged runs by n / (n + 5); tiers by rank percentile S 12%, A 35%, B 65%, C 88%, D), new Status Effects tab (`A20.STATUS`), sort bars (`UI.cxSort`) on Tier List, Status Effects and Weapons (the Weapons page reorders `LL.WEAPONS` for one render).
 - **Text:** shorter Endless, wave-cap, Raid Cycle and Command Ranks notes.
+### 22.6 v2.0.5 — Hollowline endless front (`js/game/front20.js` = `LL.F20` after tree20.js; Deploy changes in the `ui16.js` showMenu wrapper)
+- **Endless front:** Sector Ops on Hollowline Front (`F20.ID`) is always endless: `V18.endless` is true there, `V18.rho` and `V18.target` use `F20.rho(wave) = 0.6 × 1.035^(wave−1)` (ceiling 10⁴) when it is higher, and `V18.hitFloor` rises 0.3% Max Hull per wave past wave 10 (max 15%). A banner marks every 10th wave. `progress.frontBest` keeps the best wave (written on each new wave and at run end).
+- **Difficulty:** Medium (`standard`) and Hard (`veteran`) are removed on Hollowline (`F20.NO_DIFF`): Deploy drops their cards and moves the selection to Extreme, and `G.newRun` raises a run started there to Extreme. The Endless toggle is replaced by the best-wave note.
+### 22.7 Known unfixed issues (v2.0, minor / medium)
+| Area | Issue | Expected | Cause | Fix |
+|---|---|---|---|---|
+| Build presets | Saved builds skip the support artifact slots | Presets restore `arts.eq2` | `B19.savePreset` predates the rack | Store and restore `arts.eq2` in the preset wrappers |
+| Boss Rush | Raid boss choice screen says "Push Deeper" / raid cycles | Rush wording | `ui9` Extract screen is shared | Branch on `G.rush` in `UI.showExtract` |
+| Mega map | Swarm on Hollowline lacks the +50% spawn boost | Same density in every mode but Dungeon | `R19.MEGA.spawn` only applied on the Sector path | Apply in the Swarm spawner too |
+| Skills | Focal Supernova (Solstice skill) uses the old ion pillars | Tungsten rods | `skills.js` pushes `sol2` into `G.ions` | Queue `G.rods` from the skill |
+| Atlas | Map nodes are mouse / touch only | Keyboard focus and selection | SVG `<g>` nodes are not focusable | `tabindex` + arrow-key walk over `adj` |
+| Readouts | Frostburn / Bleeding missing from boss damage and the tier list | DoT counted | DoT ticks bypass `G.hurtEnemy` and the damage log | Log DoT ticks into `UI.dmgLog` and `V19` boss damage |
+| Hull card | Lifetime blank until a 20 s run on that exact front | Estimate from nearby fronts | Keyed by mode, sector / depth / tier and difficulty | Fall back to the nearest recorded front scaled by difficulty Hull |
+| Rendering | Volume shading tints floor at narrow hostiles' edges | Inside the body only | Radial sprite drawn at body radius | Clip to the body path |
+| Rendering | Commander plates re-seat silently on VULCAN-IX heals | Flash on re-seat | `draw19` only reads the current plate count | Track the previous count, flash on increase |
+| Codex | 8 tabs wrap on narrow windows | One row | Tab row is `flex-wrap` | Scrollable tab strip |
+| Balance | v2.0 numbers from simulation and bench only | Playtested | No browser playtest in this pass | Tune after Frost's feedback |

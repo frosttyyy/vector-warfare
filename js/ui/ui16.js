@@ -150,8 +150,16 @@
   // =====================================================================================================
   const baseMenu = UI.showMenu;
   UI.showMenu = UI.showPrep = (...a) => {
+    const F = LL.F20, sv0 = S();
+    if (F && F.picked() && F.NO_DIFF.includes(sv0.settings.difficulty) && LL.Save.diffUnlocked('overdrive', UI.livePower())) { sv0.settings.difficulty = 'overdrive'; LL.Save.save(); }
     const r = baseMenu(...a), dep = q('.dep3'); if (!dep || !dep.querySelector) return r;
     dep.classList.add('dep20');
+    if (F && F.picked()) { // Hollowline Front: no Medium / Hard, no Endless toggle (always endless), best wave
+      for (const k of F.NO_DIFF) { const c = dep.querySelector('.ddiff[data-id="' + k + '"]'); if (c && c.parentNode) c.parentNode.removeChild(c); }
+      const en = dep.querySelector('.dpanel .endl'); if (en && en.parentNode) en.parentNode.removeChild(en);
+      const pn = dep.querySelector('.dpanel');
+      if (pn && pn.insertAdjacentHTML) pn.insertAdjacentHTML('beforeend', '<div class="endl on front20n"><div class="capnote"><span class="capw num">' + (F.best() || '—') + '</span><small>Endless front. Your best wave on the Hollowline. The field grows 3.5% stronger each wave until it breaks you.</small></div></div>');
+    }
     const main = dep.querySelector('.dmain'), side = dep.querySelector('.dside');
     if (main) {
       const caps = [...main.querySelectorAll(':scope > label.cap')], diffs = main.querySelector('.ddiffs'), secs = main.querySelector('.dsectors'), panel = main.querySelector('.dpanel');
