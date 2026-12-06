@@ -62,7 +62,7 @@
     if (baseBuffs) baseBuffs(out, chip);
     const R = G.v19; if (!R || !G.op) return;
     if (G.op.id === 'vulcan') out.push(V.vent() ? chip('#ffd36b', I.svg('heat19'), 'VENT', 'ALL CRIT', (R.ventT - G.time) / 3.5, true) : chip('#f2a33a', I.svg('heat19'), 'HEAT', Math.round(R.heat) + '%', R.heat / 100, R.heat >= 99));
-    if (G.op.id === 'sapper') out.push(chip('#a3b86c', I.svg('cord19'), R.cord >= 100 ? 'CASCADE' : 'DET-CORD', R.cord >= 100 ? 'DASH' : Math.round(R.cord) + '% · ' + (G.sentries ? G.sentries.length : 0) + '/' + V.SAP.max, R.cord / 100, R.cord >= 100));
+    if (G.op.id === 'sapper') out.push(chip('#a3b86c', I.svg('cord19'), R.cord >= 100 ? 'CASCADE' : 'DET-CORD', R.cord >= 100 ? 'DASH' : Math.round(R.cord) + '% · ' + (G.sentries ? G.sentries.length : 0) + '/' + V.sapMax(), R.cord / 100, R.cord >= 100));
   };
 
   // ---------------- Armory: lock, Fuse All, Terminus tracks ----------------

@@ -113,7 +113,7 @@
     // v6: VFX intensity, game speed, mode/raid/portal selections, raid progress, grounded name remap
     d.settings.vfx = U.clamp(+d.settings.vfx || 1, 0.25, 1);
     d.settings.gameSpeed = [1, 2, 3, 4, 5].includes(+d.settings.gameSpeed) ? +d.settings.gameSpeed : 1;
-    if (!['sector', 'raid', 'swarm', 'dungeon'].includes(d.settings.mode)) d.settings.mode = 'sector';
+    if (!['sector', 'raid', 'swarm', 'dungeon', 'rush'].includes(d.settings.mode)) d.settings.mode = 'sector';
     // v8: Dungeon Expedition progress + depth selection (depth n unlocks after clearing n-1)
     if (!d.progress.dungeon || typeof d.progress.dungeon !== 'object') d.progress.dungeon = { cleared: {}, best: 0 };
     if (!d.progress.dungeon.cleared || typeof d.progress.dungeon.cleared !== 'object') d.progress.dungeon.cleared = {};
@@ -170,6 +170,7 @@
     if (LL.A18) LL.A18.sanitize(d); // v1.8 Tier 3: secondary / ultimate slots, Overdrive designs, auto-fuse, sort
     if (LL.T18) LL.T18.sanitize(d); // v1.8 Tier 4: Command Ranks (account.cmd)
     if (LL.V19) LL.V19.sanitize(d); // v1.9: locks, artifacts, Terminus tracks, new modes
+    if (LL.M19) LL.M19.sanitize(d); // v1.9 Tier 4: Boss Rush best
     if (LL.B19) LL.B19.sanitize(d); // v1.9 Tier 3: artifacts, Operator Specializations, Slot Mastery, build presets
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };

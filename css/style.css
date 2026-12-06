@@ -1804,3 +1804,27 @@ select.xs-native{position:absolute!important;width:1px!important;height:1px!impo
 .stile.art{display:flex;align-items:center;gap:8px}.stile.art label{display:none}.stile.art b{font:700 12px/1.2 var(--font);letter-spacing:.04em}
 @keyframes in19{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ains19{animation:none}.atile19,.sn19{transition:none}.atile19:hover{transform:none}}
+
+/* ================= v1.9 Tier 4 — Boss Rush mode card, mega map slots, raid clock ================= */
+.dmodes{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dmode.rush19 .dmic{color:var(--red)}.dmode.rush19.on{border-color:var(--red)}
+.rushx19{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:10px;border:1px solid #e2503a66;border-left:3px solid var(--red);background:linear-gradient(90deg,#e2503a14,transparent 70%)}
+.rushx19 .rxi svg{width:26px;height:26px;color:var(--red)}.rushx19 b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase}.rushx19 small{color:var(--dim);font-size:12px;line-height:1.4}
+.dsect.mega19{grid-column:span 2;border-color:color-mix(in srgb,var(--sa) 55%,var(--line))}
+.dsect.mega19 .dsnum{font-size:30px}
+.dsect.mega19 .dsart{background-image:repeating-linear-gradient(135deg,#ffb04a10 0 10px,transparent 10px 20px)}
+.dsx19{border:1px dashed #ffb04a66;background:linear-gradient(180deg,#1a1510,#111314);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dsx19.locked{opacity:.6}
+.dsxh{display:flex;align-items:center;gap:8px;color:var(--amber2)}.dsxh svg{width:20px;height:20px}.dsxh b{font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.dsx19 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.dsx19 li{display:grid;grid-template-columns:8px 1fr;column-gap:6px;font-size:11px;line-height:1.35}
+.dsx19 li::before{content:'';width:6px;height:6px;margin-top:4px;background:var(--amber);transform:rotate(45deg);grid-row:span 2}
+.dsx19 li b{font-size:10px;letter-spacing:.1em;text-transform:uppercase}.dsx19 li span{color:var(--dim)}
+@container (max-width:760px){.dsect.mega19{grid-column:auto}}
+#raid-clock{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:2px 8px;border:1px solid var(--line2);font:700 13px/1 var(--mono);color:var(--text);background:#0d0f10}
+#raid-clock svg{width:14px;height:14px;color:var(--amber)}
+#raid-clock.hidden{display:none}
+#raid-clock.warn{border-color:var(--amber);color:var(--amber2)}
+#raid-clock.crit{border-color:var(--red);color:#ff7a5a;animation:clk19 .5s steps(2) infinite}
+@keyframes clk19{50%{background:#e2503a33}}
+@media (prefers-reduced-motion:reduce){#raid-clock.crit{animation:none}}
