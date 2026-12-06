@@ -1,0 +1,158 @@
+// LAST LIGHT v0.3 — procedural Web Audio synth (no audio files)
+(function (LL) {
+  const A = LL.Audio = { ctx: null, master: null, noiseBuf: null, last: {} };
+
+  A.init = () => {
+    if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    A.ctx = new C();
+    const comp = A.ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.15;
+    A.master = A.ctx.createGain();
+    A.master.connect(comp); comp.connect(A.ctx.destination);
+    const len = A.ctx.sampleRate;
+    A.noiseBuf = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
+    const d = A.noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    A.applyVolume();
+  };
+  A.applyVolume = () => {
+    if (!A.master) return;
+    const s = LL.Save.data.settings;
+    A.master.gain.setTargetAtTime(s.muted ? 0 : s.volume * 0.55, A.ctx.currentTime, 0.02);
+  };
+
+  function gate(name, gap) {
+    if (!A.ctx || A.ctx.state !== 'running') return false;
+    const t = A.ctx.currentTime;
+    if (A.last[name] !== undefined && t - A.last[name] < gap) return false;
+    A.last[name] = t; return true;
+  }
+  function env(g, t0, v, atk, dur) {
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  }
+  // v0.3.3 per-play variation: one detune (±6–12%), filter jitter (±18%) and gain jitter (±12%) shared by every voice of a sound
+  let J = { p: 1, f: 1, g: 1 };
+  const jit = (lo, hi) => (Math.random() < 0.5 ? -1 : 1) * (lo + Math.random() * (hi - lo));
+  function tone(o) {
+    const c = A.ctx, t0 = c.currentTime + (o.delay || 0), dur = o.t || 0.1;
+    o = Object.assign({}, o, { f: o.f * J.p, f2: o.f2 && o.f2 * J.p, lp: o.lp && o.lp * J.f, v: (o.v || 0.1) * J.g });
+    const osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || 'square';
+    osc.frequency.setValueAtTime(o.f, t0);
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t0 + dur);
+    env(g, t0, o.v || 0.1, o.atk || 0.003, dur);
+    let node = osc;
+    if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; node.connect(f); node = f; }
+    node.connect(g); g.connect(A.master);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  function noise(o) {
+    const c = A.ctx, t0 = c.currentTime + (o.delay || 0), dur = o.t || 0.15;
+    o = Object.assign({}, o, { f: (o.f || 1200) * J.f, f2: o.f2 && o.f2 * J.f, rate: (o.rate || 1) * J.p, v: (o.v || 0.2) * J.g });
+    const src = c.createBufferSource(); src.buffer = A.noiseBuf;
+    src.playbackRate.value = o.rate || 1;
+    const f = c.createBiquadFilter(); f.type = o.ft || 'lowpass'; f.Q.value = o.q || 0.8;
+    f.frequency.setValueAtTime(o.f || 1200, t0);
+    if (o.f2) f.frequency.exponentialRampToValueAtTime(Math.max(30, o.f2), t0 + dur);
+    const g = c.createGain(); env(g, t0, o.v || 0.2, o.atk || 0.002, dur);
+    src.connect(f); f.connect(g); g.connect(A.master);
+    src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.02);
+  }
+
+  const S = {
+    pulse: () => gate('pulse', .05) && (tone({ type: 'square', f: 920, f2: 240, t: .07, v: .06, lp: 3200 }), noise({ ft: 'highpass', f: 3000, t: .04, v: .05 })),
+    scatter: () => gate('scatter', .08) && (noise({ f: 2200, f2: 260, t: .2, v: .32 }), tone({ type: 'sine', f: 130, f2: 45, t: .18, v: .22 })),
+    tri: () => gate('tri', .05) && tone({ type: 'triangle', f: 1500, f2: 520, t: .05, v: .08 }),
+    orbit: () => gate('orbit', .09) && tone({ type: 'sine', f: 420, f2: 300, t: .04, v: .05 }),
+    helios: () => gate('helios', .05) && (tone({ type: 'sawtooth', f: 1300, f2: 700, t: .045, v: .035, lp: 4200 }), noise({ ft: 'bandpass', f: 5200, t: .03, v: .04, q: 3 })),
+    hellfire: () => gate('hellfire', .1) && (noise({ f: 3000, f2: 160, t: .38, v: .42 }), tone({ type: 'sine', f: 95, f2: 36, t: .34, v: .3 }), noise({ ft: 'bandpass', f: 700, t: .25, v: .12, delay: .04 })),
+    raillance: () => gate('rail', .08) && (tone({ type: 'sawtooth', f: 180, f2: 2600, t: .13, v: .09, lp: 6000 }), noise({ ft: 'highpass', f: 4200, t: .12, v: .1 }), tone({ type: 'sine', f: 70, f2: 40, t: .15, v: .2 })),
+    tesla: () => gate('teslaS', .12) && tone({ type: 'square', f: 2400, f2: 600, t: .05, v: .04 }),
+    zap: () => gate('zap', .04) && (tone({ type: 'square', f: 1800 + Math.random() * 900, f2: 380, t: .06, v: .05 }), noise({ ft: 'highpass', f: 6000, t: .05, v: .05 })),
+    missile: () => gate('missile', .06) && noise({ ft: 'bandpass', f: 900, f2: 2600, t: .14, v: .1, q: 2 }),
+    hit: () => gate('hit', .035) && tone({ type: 'triangle', f: 320, f2: 120, t: .04, v: .05 }),
+    crit: () => gate('crit', .05) && tone({ type: 'square', f: 1700, f2: 1300, t: .04, v: .05 }),
+    block: () => gate('block', .05) && tone({ type: 'triangle', f: 2300, f2: 1900, t: .05, v: .07 }),
+    kill: () => gate('kill', .03) && noise({ ft: 'bandpass', f: 1000, f2: 180, t: .12, v: .14, q: 1.4 }),
+    explosion: (big) => gate('boom', .06) && (noise({ f: big ? 1400 : 900, f2: 60, t: big ? .9 : .45, v: big ? .7 : .4 }), tone({ type: 'sine', f: big ? 80 : 110, f2: 28, t: big ? .8 : .4, v: big ? .5 : .3 })),
+    xp: (chain) => gate('xp', .025) && tone({ type: 'sine', f: 520 * Math.pow(2, Math.min(chain, 24) / 12), t: .07, v: .06 }),
+    pickup: () => gate('pick', .05) && (tone({ type: 'triangle', f: 660, t: .06, v: .08 }), tone({ type: 'triangle', f: 990, t: .08, v: .07, delay: .05 })),
+    levelup: () => [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f, t: .16, v: .12, delay: i * .07 })),
+    evolve: () => {
+      [262, 330, 392, 523, 659, 784].forEach((f, i) => tone({ type: 'sawtooth', f, t: .22, v: .07, delay: i * .06, lp: 2400 }));
+      noise({ ft: 'bandpass', f: 300, f2: 6000, t: .7, v: .15, q: 2 });
+      tone({ type: 'sine', f: 65, t: .9, v: .3, delay: .36 });
+    },
+    siren: () => { for (let i = 0; i < 3; i++) { tone({ type: 'sawtooth', f: 380, f2: 720, t: .45, v: .07, delay: i * .55, lp: 1800 }); } },
+    dash: () => gate('dash', .1) && noise({ ft: 'bandpass', f: 500, f2: 2800, t: .16, v: .18, q: 1.5 }),
+    hurt: () => gate('hurt', .12) && (tone({ type: 'square', f: 170, f2: 55, t: .22, v: .14, lp: 1200 }), noise({ f: 800, f2: 200, t: .15, v: .15 })),
+    shell: () => gate('shell', .15) && tone({ type: 'sine', f: 240, f2: 90, t: .25, v: .12 }),
+    charge: () => gate('charge', .2) && tone({ type: 'sawtooth', f: 90, f2: 300, t: .5, v: .05, lp: 900 }),
+    ui: () => gate('ui', .03) && tone({ type: 'triangle', f: 880, t: .03, v: .06 }),
+    deny: () => gate('ui', .03) && tone({ type: 'square', f: 140, t: .09, v: .06 }),
+    extract: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f, t: .3, v: .1, delay: i * .1 })),
+    singularity: () => gate('sng', .1) && (tone({ type: 'sine', f: 140, f2: 60, t: .35, v: .18 }), noise({ ft: 'bandpass', f: 400, f2: 120, t: .3, v: .1, q: 3 })),
+    horizon: () => gate('sng', .1) && (tone({ type: 'sawtooth', f: 90, f2: 40, t: .5, v: .12, lp: 700 }), tone({ type: 'sine', f: 55, t: .5, v: .2 })),
+    implode: () => gate('imp', .06) && (noise({ ft: 'lowpass', f: 200, f2: 2400, t: .18, v: .3 }), noise({ f: 1600, f2: 60, t: .5, v: .4, delay: .16 }), tone({ type: 'sine', f: 60, f2: 25, t: .5, v: .3, delay: .16 })),
+    arcweld: () => gate('arcw', .06) && (tone({ type: 'sawtooth', f: 2200, f2: 300, t: .09, v: .06, lp: 5000 }), noise({ ft: 'highpass', f: 5000, t: .08, v: .08 })),
+    storm: () => gate('storm', .08) && (noise({ ft: 'highpass', f: 2500, f2: 600, t: .25, v: .2 }), tone({ type: 'square', f: 70, f2: 35, t: .3, v: .12, lp: 600 })),
+    disc: () => gate('disc', .05) && tone({ type: 'triangle', f: 1900, f2: 2600, t: .06, v: .06 }),
+    saw: () => gate('saw', .06) && (tone({ type: 'sawtooth', f: 520 + Math.random() * 80, t: .07, v: .04, lp: 2400 }), noise({ ft: 'bandpass', f: 3500, t: .05, v: .05, q: 4 })),
+    cryo: () => gate('cryo', .09) && noise({ ft: 'highpass', f: 3800, f2: 2600, t: .12, v: .06 }),
+    freeze: () => gate('frz', .06) && (tone({ type: 'triangle', f: 2600, f2: 3400, t: .1, v: .06 }), tone({ type: 'triangle', f: 3900, t: .08, v: .04, delay: .04 })),
+    shatter: () => gate('shat', .05) && (noise({ ft: 'highpass', f: 6000, f2: 2000, t: .18, v: .18 }), tone({ type: 'triangle', f: 3100, f2: 1200, t: .12, v: .06 })),
+    swarm: () => { for (let i = 0; i < 4; i++) tone({ type: 'square', f: 880, t: .08, v: .06, delay: i * .16, lp: 2000 }); noise({ ft: 'bandpass', f: 300, f2: 1400, t: .9, v: .12, q: 2 }); },
+    fuse: () => { noise({ ft: 'bandpass', f: 200, f2: 4000, t: .6, v: .15, q: 2 }); [330, 440, 660, 880].forEach((f, i) => tone({ type: 'triangle', f, t: .2, v: .1, delay: .3 + i * .07 })); },
+    perk: () => [440, 660, 990].forEach((f, i) => tone({ type: 'triangle', f, t: .12, v: .09, delay: i * .05 })),
+    magspike: () => gate('mags', .07) && tone({ type: 'square', f: 1400, f2: 2200, t: .04, v: .04, lp: 4000 }),
+    needle: () => gate('mags', .05) && noise({ ft: 'highpass', f: 5500, t: .03, v: .04 }),
+    ion: () => gate('ion', .1) && (tone({ type: 'sawtooth', f: 900, f2: 180, t: .4, v: .07, lp: 2400 }), noise({ ft: 'bandpass', f: 2000, f2: 400, t: .35, v: .08, q: 2 })),
+    solstice: () => gate('ion', .1) && [200, 300, 400, 600].forEach((f, i) => tone({ type: 'sawtooth', f, f2: f * 2, t: .4, v: .05, delay: i * .12, lp: 3000 })),
+    repulse: () => gate('rep', .1) && (tone({ type: 'sine', f: 180, f2: 60, t: .25, v: .2 }), noise({ ft: 'bandpass', f: 600, f2: 200, t: .25, v: .12, q: 1.5 })),
+    crate: () => noise({ ft: 'bandpass', f: 300, f2: 2400, t: .35, v: .15, q: 2 }),
+    reveal: (ri) => [523, 659, 784, 1047, 1319].slice(0, 2 + ri).forEach((f, i) => tone({ type: ri >= 3 ? 'sawtooth' : 'triangle', f, t: .18, v: .08, delay: i * .06, lp: 3500 })),
+    // ---- v0.3.4 weapon signatures ----
+    gauss: () => gate('gauss', .05) && (tone({ type: 'square', f: 2400, f2: 900, t: .04, v: .05, lp: 5000 }), noise({ ft: 'bandpass', f: 3200, t: .035, v: .05, q: 5 })),
+    railstorm: () => gate('rails', .08) && (tone({ type: 'sawtooth', f: 120, f2: 3400, t: .12, v: .08, lp: 7000 }), noise({ ft: 'highpass', f: 5000, t: .1, v: .08 }), tone({ type: 'sine', f: 55, f2: 35, t: .14, v: .18 })),
+    detonate: () => gate('det', .06) && (noise({ ft: 'bandpass', f: 1800, f2: 200, t: .22, v: .22, q: 2 }), tone({ type: 'square', f: 300, f2: 60, t: .16, v: .1, lp: 1600 })),
+    prism: () => gate('prism', .07) && (tone({ type: 'sine', f: 1800, f2: 2700, t: .09, v: .06 }), tone({ type: 'sine', f: 2700, f2: 4000, t: .07, v: .04, delay: .02 }), tone({ type: 'triangle', f: 900, t: .1, v: .04 })),
+    pylon: () => gate('pyl', .15) && (tone({ type: 'square', f: 140, f2: 280, t: .2, v: .07, lp: 1200 }), noise({ ft: 'highpass', f: 6000, t: .12, v: .06 })),
+    flakburst: () => gate('flakb', .07) && (noise({ f: 2600, f2: 300, t: .25, v: .3 }), tone({ type: 'sine', f: 140, f2: 50, t: .2, v: .2 })),
+    warhead: () => gate('wh', .07) && (tone({ type: 'square', f: 900, f2: 1600, t: .05, v: .045, lp: 3500 }), noise({ ft: 'bandpass', f: 1400, t: .06, v: .05, q: 3 })),
+    hydra: () => gate('hyd', .1) && (noise({ ft: 'bandpass', f: 600, f2: 2400, t: .3, v: .16, q: 1.5 }), tone({ type: 'sawtooth', f: 70, f2: 140, t: .3, v: .07, lp: 800 })),
+    siege: () => gate('sieg', .1) && (noise({ f: 1200, f2: 40, t: 1.0, v: .6 }), tone({ type: 'sine', f: 60, f2: 22, t: .9, v: .45 })),
+    thermal: () => gate('therm', .08) && (noise({ ft: 'lowpass', f: 2400, f2: 120, t: .5, v: .35 }), tone({ type: 'sawtooth', f: 160, f2: 50, t: .4, v: .08, lp: 900 })),
+    gravitize: () => gate('grav', .2) && (tone({ type: 'sine', f: 80, f2: 38, t: .7, v: .25 }), noise({ ft: 'bandpass', f: 220, f2: 90, t: .7, v: .14, q: 4 })),
+    collapse: () => gate('coll', .1) && (noise({ ft: 'lowpass', f: 150, f2: 3200, t: .25, v: .4 }), noise({ f: 2200, f2: 40, t: 1.1, v: .6, delay: .22 }), tone({ type: 'sine', f: 45, f2: 18, t: 1.1, v: .45, delay: .22 })),
+    bastionA: () => gate('bA', .1) && (tone({ type: 'sine', f: 190, f2: 60, t: .25, v: .2 }), noise({ ft: 'bandpass', f: 700, f2: 200, t: .2, v: .12, q: 1.5 })),
+    bastionB: () => gate('bB', .1) && (noise({ ft: 'highpass', f: 4200, f2: 2400, t: .3, v: .12 }), tone({ type: 'triangle', f: 2300, f2: 3100, t: .14, v: .05 })),
+    overload: () => gate('ovl', .1) && (tone({ type: 'sawtooth', f: 2400, f2: 260, t: .2, v: .07, lp: 6000 }), noise({ ft: 'highpass', f: 5200, t: .18, v: .1 })),
+    debuff: () => gate('deb', .25) && (tone({ type: 'square', f: 330, f2: 220, t: .14, v: .06, lp: 1400 }), tone({ type: 'square', f: 220, f2: 150, t: .14, v: .05, delay: .09, lp: 1400 })),
+    // ---- v1.1 S/SS-Grade signatures + roulette ----
+    blackwell: () => gate('bw', .12) && (tone({ type: 'sine', f: 110, f2: 32, t: .9, v: .32 }), noise({ ft: 'bandpass', f: 260, f2: 70, t: .8, v: .18, q: 5 }), noise({ f: 1800, f2: 120, t: .35, v: .3 })),
+    hammer: () => gate('ham', .1) && (noise({ f: 900, f2: 120, t: .4, v: .38 }), tone({ type: 'sine', f: 75, f2: 30, t: .35, v: .32 }), tone({ type: 'square', f: 180, f2: 90, t: .08, v: .05, lp: 900 })),
+    maelstrom: k => gate('mael', .1) && (noise({ ft: 'bandpass', f: k === 2 ? 900 : k ? 2600 : 1600, f2: k ? 600 : 3800, t: .3, v: .22, q: 2.2 }), tone({ type: 'sawtooth', f: k ? 520 : 380, f2: k ? 260 : 900, t: .22, v: .05, lp: 3200 })),
+    ballista: k => gate('bal', .09) && (tone({ type: 'sawtooth', f: k ? 90 : 160, f2: 3800, t: .14, v: .09, lp: 7000 }), noise({ ft: 'highpass', f: 5200, t: .14, v: .1 }), tone({ type: 'triangle', f: 2900, f2: 1800, t: .12, v: .04 })),
+    concuss: () => gate('conc', .1) && (tone({ type: 'sine', f: 220, f2: 70, t: .18, v: .22 }), noise({ ft: 'bandpass', f: 800, f2: 240, t: .2, v: .16, q: 1.4 })),
+    m84det: () => gate('m84', .07) && (noise({ f: 3600, f2: 200, t: .35, v: .34 }), tone({ type: 'square', f: 1400, f2: 300, t: .12, v: .06, lp: 4000 }), tone({ type: 'sine', f: 90, f2: 40, t: .3, v: .26 })),
+    solar: () => gate('sol', .09) && (noise({ ft: 'bandpass', f: 3000, f2: 1200, t: .22, v: .16, q: 2 }), tone({ type: 'triangle', f: 1320, f2: 1760, t: .16, v: .05 })),
+    voidlance: () => gate('vl', .1) && (tone({ type: 'sawtooth', f: 70, f2: 1400, t: .18, v: .08, lp: 2600 }), noise({ ft: 'lowpass', f: 600, f2: 3000, t: .18, v: .16 }), tone({ type: 'sine', f: 55, f2: 40, t: .25, v: .2 })),
+    cataclysm: () => gate('cat', .15) && (tone({ type: 'sawtooth', f: 60, f2: 180, t: .5, v: .1, lp: 1200 }), noise({ ft: 'bandpass', f: 400, f2: 1600, t: .5, v: .2, q: 1.8 }), tone({ type: 'sine', f: 48, f2: 30, t: .6, v: .3 })),
+    orbital: () => gate('orbl', .15) && (tone({ type: 'sine', f: 1800, f2: 400, t: .6, v: .05 }), noise({ ft: 'highpass', f: 3000, f2: 7000, t: .5, v: .08 })),
+    tick: k => gate('tick', .025) && (tone({ type: 'square', f: 900 + 900 * (k || 0), t: .025, v: .045, lp: 5000 }), noise({ ft: 'highpass', f: 6000, t: .015, v: .04 })),
+    land: ri => { [392, 523, 659, 784, 1047, 1319].slice(0, 2 + (ri || 0)).forEach((f, i) => tone({ type: ri >= 3 ? 'sawtooth' : 'triangle', f, t: .22, v: .07, delay: i * .05, lp: 3800 })); if (ri >= 3) noise({ f: 2400, f2: 200, t: .7, v: .25 }), tone({ type: 'sine', f: 70, f2: 35, t: .6, v: .3 }); },
+    forge: () => { noise({ ft: 'bandpass', f: 500, f2: 2600, t: .6, v: .22, q: 2 }); [196, 294, 392, 587].forEach((f, i) => tone({ type: 'sawtooth', f, t: .4, v: .05, delay: .1 + i * .08, lp: 2400 })); tone({ type: 'sine', f: 55, f2: 30, t: .9, v: .35, delay: .1 }); },
+    death: () => { tone({ type: 'sawtooth', f: 300, f2: 40, t: 1.4, v: .15, lp: 900 }); noise({ f: 600, f2: 50, t: 1.2, v: .3 }); }
+  };
+  const STEADY = new Set(['tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
+  A.play = (name, arg) => {
+    if (!A.ctx || !S[name]) return;
+    const k = STEADY.has(name) ? 0.25 : 1;
+    J = { p: 1 + jit(0.06, 0.12) * k, f: 1 + jit(0, 0.18) * k, g: 1 + jit(0, 0.12) * k };
+    try { S[name](arg); } finally { J = { p: 1, f: 1, g: 1 }; }
+  };
+})(window.LL);

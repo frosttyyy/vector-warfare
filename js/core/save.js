@@ -1,0 +1,201 @@
+// VECTOR WARFARE v1.2 — localStorage persistence (v12 schema) + JSON export/import (vector-warfare-save.json)
+(function (LL) {
+  const KEY = 'vectorwarfare.save.v12', LEGACY_KEYS = ['vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.2: new key; older keys are read once and left untouched as backups
+  const U = LL.U;
+
+  const defaults = () => ({
+    v: 12,
+    grants: { v12: false, v12Seen: false },
+    account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0 },
+    armory: { weapon: 'pulse', operator: 'deadeye', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null }, charms: [] },
+    crates: { pityEpic: 0, pityMythic: 0, pityVault: 0, pityS: 0, opened: 0, wishlist: null },
+    progress: { sector: 'foundry', sectors: {}, cleared: {}, bestPower: 0, swarms: 0, raid: { cleared: {}, best: {} }, swarmBest: 0, dungeon: { cleared: {}, best: 0 } },
+    skills: {},
+    unlocks: { operators: ['deadeye', 'vulcan'] },
+    inventory: [],
+    settings: {
+      aimMode: 'auto', volume: 0.7, muted: false, shake: 1, difficulty: 'standard', damageNumbers: true,
+      vfx: 1, gameSpeed: 1, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
+      autoSalvage: {
+        enabled: false,
+        rarities: { common: true, rare: true, epic: false, legendary: false, mythic: false },
+        keepMods: [], keepNames: '', keepRollAbove: 0
+      }
+    },
+    ascension: { cores: 0, count: 0, nodes: {} },
+    stats: { runs: 0, bestWave: 0, kills: 0, extractions: 0, bossKills: 0, raids: 0, raidWins: 0 }
+  });
+
+  function validItem(it) {
+    return it && typeof it.id === 'string' && (LL.GEAR_SLOTS.includes(it.slot) || (it.slot === 'charm' && LL.CHARMS && LL.CHARMS[it.charm])) && LL.RARITIES.includes(it.rarity) && Array.isArray(it.stats) && (it.slot !== 'weapon' || !!LL.WEAPONS[it.weapon]);
+  }
+
+  function sanitize(raw) {
+    const d = U.deepMerge(defaults(), raw && typeof raw === 'object' ? raw : {});
+    const fromV = +d.v || 3;
+    d.v = 12; // v3–v11 saves migrate via deepMerge defaults + the versioned blocks below
+    if (!Array.isArray(d.inventory)) d.inventory = [];
+    d.inventory = d.inventory.filter(validItem).map(it => Object.assign({ lvl: 0, mods: [], roll: 50, name: 'Salvaged Part' }, it, { mods: (it.mods || []).filter(m => LL.MODS[m]) }));
+    // v5: stats must belong to the item's slot pool (v4 Cores had Crit -> becomes Cooldown Reduction); level capped by rarity
+    for (const it of d.inventory) {
+      if (it.slot === 'charm') { it.stats = []; it.lvl = 0; it.name = LL.CHARMS[it.charm].name; continue; } // v9 charms carry no slot stats
+      // v12: retired gravity-well launcher blueprints convert; weapon names always resync to the unified roster (Armory = Codex = HUD)
+      if (it.slot === 'weapon' && LL.WEAPON_ID_REMAP[it.weapon]) it.weapon = LL.WEAPON_ID_REMAP[it.weapon];
+      if (it.slot === 'weapon') it.name = LL.WEAPONS[it.weapon].name;
+      // v11: sets rebuilt (thermo→harbinger, void→sable, arc→conduit; Aegis pieces become standard parts); uniques must be Mythic + matching slot
+      if (it.set && LL.SET_REMAP[it.set]) it.set = LL.SET_REMAP[it.set];
+      if (it.set && !LL.SETS[it.set]) { delete it.set; if (LL.SLOT_NOUN[it.slot]) it.name = LL.MAKERS[(it.id || '').length % LL.MAKERS.length] + ' ' + LL.SLOT_NOUN[it.slot][0]; }
+      if (it.set && LL.SETS[it.set].pieces[it.slot]) it.name = LL.SETS[it.set].pieces[it.slot];
+      if (it.unique && !(LL.UNIQUES[it.unique] && LL.UNIQUES[it.unique].slot === it.slot && it.rarity === 'mythic')) delete it.unique;
+      if (it.unique) { delete it.set; it.name = LL.UNIQUES[it.unique].name; }
+      it.stats = it.stats.filter(st => st && typeof st.k === 'string').map(st => ({ k: it.slot === 'core' && st.k === 'crit' ? 'cdr' : st.k, q: U.clamp(+st.q || 0, 0, 1) }))
+        .filter(st => LL.GEAR_STATS[it.slot].some(g => g[0] === st.k));
+      if (!it.stats.length) it.stats = [{ k: LL.GEAR_STATS[it.slot][0][0], q: 0.5 }];
+      // v11: Equipment Grade is separate from Rarity. S-Grade = S weapon blueprints (any rarity); SS-Grade = forged, always Mythic, E/V tracks.
+      const wd = it.slot === 'weapon' && LL.WEAPONS[it.weapon];
+      if (wd && wd.ss) { it.grade = 'ss'; it.rarity = 'mythic'; const ev = it.ev && typeof it.ev === 'object' ? it.ev : {}; it.ev = { e: U.clamp(Math.floor(+ev.e || 0), 0, 5), v: U.clamp(Math.floor(+ev.v || 0), 0, 5) }; }
+      else if (wd && wd.sgrade) { it.grade = 's'; delete it.ev; }
+      else { delete it.grade; delete it.ev; }
+      it.lvl = U.clamp(Math.floor(+it.lvl || 0), 0, LL.Grade.maxLvl(it));
+    }
+    // v5: weapon blueprints. Old saves get a Common blueprint of their previously chosen weapon; everyone keeps a Common Pulse Rifle.
+    if (!d.inventory.some(i => i.slot === 'weapon')) {
+      const want = fromV < 5 && LL.WEAPONS[raw && raw.armory && raw.armory.weapon] ? raw.armory.weapon : 'pulse';
+      for (const wid of new Set(['pulse', want])) { const it = LL.Gear.makeWeapon('common', wid); d.inventory.unshift(it); if (wid === want) d.armory.equipped.weapon = it.id; }
+    }
+    const ids = new Set(d.inventory.map(i => i.id));
+    for (const s of LL.GEAR_SLOTS) if (d.armory.equipped[s] && !ids.has(d.armory.equipped[s])) d.armory.equipped[s] = null;
+    if (!LL.WEAPONS[d.armory.weapon]) d.armory.weapon = 'pulse';
+    for (const sl of LL.GEAR_SLOTS) { const it = d.inventory.find(i => i.id === d.armory.equipped[sl]); if (it && it.slot !== sl) d.armory.equipped[sl] = null; }
+    if (!d.armory.equipped.weapon) d.armory.equipped.weapon = d.inventory.find(i => i.slot === 'weapon').id;
+    d.account.keys = Math.max(0, Math.floor(+d.account.keys || 0)); d.account.designs = Math.max(0, Math.floor(+d.account.designs || 0));
+    for (const k of ['pityEpic', 'pityMythic', 'pityVault', 'pityS', 'opened']) d.crates[k] = Math.max(0, Math.floor(+d.crates[k] || 0));
+    if (!LL.S_WEAPONS.includes(d.crates.wishlist)) d.crates.wishlist = null;
+    for (const k of ['solar', 'voidc']) d.account[k] = Math.max(0, Math.floor(+d.account[k] || 0));
+    if (!LL.SECTORS.some(x => x.id === d.progress.sector)) d.progress.sector = 'foundry';
+    if (typeof d.progress.sectors !== 'object' || !d.progress.sectors) d.progress.sectors = {};
+    if (typeof d.progress.cleared !== 'object' || !d.progress.cleared) d.progress.cleared = {};
+    // v11: classes rebuilt — old ids map onto the new archetypes
+    if (LL.OPERATOR_REMAP[d.armory.operator]) d.armory.operator = LL.OPERATOR_REMAP[d.armory.operator];
+    if (!LL.OPERATORS[d.armory.operator]) d.armory.operator = 'deadeye';
+    if (!LL.DIFFICULTIES[d.settings.difficulty]) d.settings.difficulty = 'standard';
+    d.settings.damageNumbers = d.settings.damageNumbers !== false;
+    // v10: render scale (25–400% in 25% steps), glow quality, damage-number mode, FPS counter
+    d.settings.renderScale = U.clamp(Math.round((+d.settings.renderScale || 1) * 4) / 4, 0.25, 4);
+    if (!['low', 'medium', 'high'].includes(d.settings.glowQ)) d.settings.glowQ = 'high';
+    if (!['on', 'crits', 'off'].includes(d.settings.dmgNums)) d.settings.dmgNums = d.settings.damageNumbers ? 'on' : 'off';
+    if (d.settings.damageNumbers === false && d.settings.dmgNums === 'on') d.settings.dmgNums = 'off'; // pre-v10 'off' toggle survives the default fill
+    d.settings.damageNumbers = d.settings.dmgNums !== 'off'; d.settings.showFps = d.settings.showFps === true;
+    if (!d.unlocks || !Array.isArray(d.unlocks.operators)) d.unlocks = { operators: [] };
+    d.unlocks.operators = [...new Set(d.unlocks.operators.map(o => LL.OPERATOR_REMAP[o] || o))].filter(o => LL.OPERATORS[o]);
+    for (const o of ['deadeye', 'vulcan']) if (!d.unlocks.operators.includes(o)) d.unlocks.operators.push(o);
+    const sk = {}; let spent = 0;
+    if (d.skills && typeof d.skills === 'object') for (const n of LL.SKILLS) { const r = U.clamp(Math.floor(+d.skills[n.id] || 0), 0, n.max); if (r) { sk[n.id] = r; spent += r; } }
+    d.skills = sk;
+    if (!['auto', 'autofire', 'manual'].includes(d.settings.aimMode)) d.settings.aimMode = 'auto';
+    const as = d.settings.autoSalvage;
+    if (!Array.isArray(as.keepMods)) as.keepMods = [];
+    as.keepMods = as.keepMods.filter(m => LL.MODS[m]);
+    if (typeof as.keepNames !== 'string') as.keepNames = '';
+    as.keepRollAbove = U.clamp(+as.keepRollAbove || 0, 0, 100);
+    d.account.level = Math.max(1, Math.floor(+d.account.level || 1));
+    d.account.xp = Math.max(0, +d.account.xp || 0);
+    d.account.scrap = Math.max(0, Math.floor(+d.account.scrap || 0));
+    if (spent > d.account.level) d.skills = {}; // corrupted/over-spent tree -> full refund
+    d.settings.volume = U.clamp(+d.settings.volume, 0, 1);
+    d.settings.shake = U.clamp(+d.settings.shake, 0, 1);
+    // v6: VFX intensity, game speed, mode/raid/portal selections, raid progress, grounded name remap
+    d.settings.vfx = U.clamp(+d.settings.vfx || 1, 0.25, 1);
+    d.settings.gameSpeed = [1, 2, 3].includes(+d.settings.gameSpeed) ? +d.settings.gameSpeed : 1;
+    if (!['sector', 'raid', 'swarm', 'dungeon'].includes(d.settings.mode)) d.settings.mode = 'sector';
+    // v8: Dungeon Expedition progress + depth selection (depth n unlocks after clearing n-1)
+    if (!d.progress.dungeon || typeof d.progress.dungeon !== 'object') d.progress.dungeon = { cleared: {}, best: 0 };
+    if (!d.progress.dungeon.cleared || typeof d.progress.dungeon.cleared !== 'object') d.progress.dungeon.cleared = {};
+    // v9: charm rack — only owned charm items, no duplicates, max 3
+    if (!Array.isArray(d.armory.charms)) d.armory.charms = [];
+    d.armory.charms = [...new Set(d.armory.charms)].filter(id => d.inventory.some(i => i.id === id && i.slot === 'charm')).slice(0, 3);
+    if (!d.ascension || typeof d.ascension !== 'object') d.ascension = { cores: 0, count: 0, nodes: {} };
+    d.ascension.cores = Math.max(0, Math.floor(+d.ascension.cores || 0)); d.ascension.count = Math.max(0, Math.floor(+d.ascension.count || 0));
+    if (!d.ascension.nodes || typeof d.ascension.nodes !== 'object') d.ascension.nodes = {};
+    for (const k of Object.keys(d.ascension.nodes)) if (!LL.Ascend.NODES[k]) delete d.ascension.nodes[k]; else d.ascension.nodes[k] = Math.max(0, Math.min(LL.Ascend.NODES[k].max, Math.floor(+d.ascension.nodes[k] || 0)));
+    if (Object.values(d.ascension.nodes).reduce((a, b) => a + b, 0) > d.ascension.cores) d.ascension.nodes = {}; // over-spent -> refund
+    d.progress.dungeon.best = Math.max(0, Math.floor(+d.progress.dungeon.best || 0)); // infinite floors
+    d.settings.depth = U.clamp(Math.floor(+d.settings.depth || 1), 1, 5);
+    if (d.settings.depth > 1 && !d.progress.dungeon.cleared[d.settings.depth - 1]) d.settings.depth = 1;
+    for (const k of ['brittle', 'overclock', 'scarcity']) d.settings.pacts[k] = d.settings.pacts[k] === true;
+    // v7: draft QoL toggles, swarm-mode record
+    d.settings.autoPickMaxed = d.settings.autoPickMaxed !== false; d.settings.autoDraftPortal = d.settings.autoDraftPortal !== false;
+    d.progress.swarmBest = Math.max(0, Math.floor(+d.progress.swarmBest || 0));
+    d.settings.raidTier = U.clamp(Math.floor(+d.settings.raidTier || 0), 0, LL.RAID_TIERS.length - 1);
+    d.settings.portalWave = LL.PORTAL_WAVES.includes(+d.settings.portalWave) ? +d.settings.portalWave : 1;
+    if (!d.progress.raid || typeof d.progress.raid !== 'object') d.progress.raid = { cleared: {}, best: {} };
+    for (const k of ['cleared', 'best']) if (!d.progress.raid[k] || typeof d.progress.raid[k] !== 'object') d.progress.raid[k] = {};
+    d.progress.bestPower = Math.max(0, +d.progress.bestPower || 0);
+    for (const it of d.inventory) {
+      if (LL.NAME_REMAP[it.name]) it.name = LL.NAME_REMAP[it.name];
+      for (const [a, b] of Object.entries(LL.NAME_PART_REMAP)) if (it.name.includes(a)) it.name = it.name.replace(a, b);
+    }
+    // v12: decoupled Base Resolution / Render Scale / UI Scale; universal auto-draft priorities
+    const st = d.settings;
+    if (!['native', 'snap', 'custom'].includes(st.resMode)) st.resMode = 'native';
+    st.resW = U.clamp(Math.round(+st.resW || 1920), 640, 7680); st.resH = U.clamp(Math.round(+st.resH || 1080), 360, 4320);
+    st.uiScale = U.clamp(Math.round((+st.uiScale || 1) * 20) / 20, 0.75, 1.5);
+    st.autoDraft = st.autoDraft === true;
+    const RULES = ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'];
+    st.autoPri = Array.isArray(st.autoPri) ? [...new Set(st.autoPri.filter(r => RULES.includes(r)))] : [];
+    for (const r of RULES) if (!st.autoPri.includes(r)) st.autoPri.push(r);
+    const off = {}; if (st.autoOff && typeof st.autoOff === 'object') for (const r of RULES) if (st.autoOff[r] === true) off[r] = true; st.autoOff = off;
+    if (!(LL.WEAPONS[st.prefW] && !LL.WEAPONS[st.prefW].sgrade && !LL.WEAPONS[st.prefW].retired)) st.prefW = null;
+    if (!LL.PASSIVES[st.prefP]) st.prefP = null;
+    // v12: handcrafted named gear (fixed kits, Unique stat floor) + slot-locked modifier pools for standard gear. Idempotent.
+    for (const it of d.inventory) if (it.slot !== 'charm') { LL.Gear.handcraft(it, false); it.roll = LL.Gear.rollOf(it); }
+    // v12: one-time Starter Supply Grant so the roulette crates can be tested immediately
+    if (!d.grants || typeof d.grants !== 'object') d.grants = { v12: false, v12Seen: false };
+    if (d.grants.v12 !== true) { d.grants.v12 = true; d.grants.v12Seen = false; d.account.scrap += LL.STARTER_GRANT.scrap; d.account.keys += LL.STARTER_GRANT.keys; }
+    d.grants.v12Seen = d.grants.v12Seen === true;
+    // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
+    const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
+    if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';
+    if (d.settings.raidTier > 0 && !d.progress.raid.cleared[d.settings.raidTier - 1]) d.settings.raidTier = 0;
+    return d;
+  }
+
+  const Save = LL.Save = {
+    data: null,
+    load() {
+      let raw = null;
+      try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
+      if (!raw) for (const k of LEGACY_KEYS) { try { raw = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { raw = null; } if (raw) break; } // migrate LAST LIGHT / v1.0 saves
+      this.data = sanitize(raw);
+      return this.data;
+    },
+    save() {
+      try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { /* storage unavailable: keep in memory */ }
+    },
+    exportJSON() {
+      const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'vector-warfare-save.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    },
+    importJSON(text) {
+      const parsed = JSON.parse(text); // throws on bad JSON -> caller reports
+      if (!parsed || typeof parsed !== 'object' || !parsed.account) throw new Error('Not a Vector Warfare save');
+      this.data = sanitize(parsed);
+      this.save();
+    },
+    reset() { this.data = sanitize(null); this.save(); },
+    acctXpNeed(lvl) { return Math.round(120 * Math.pow(lvl, 1.35)); },
+    // Perk points: 1 per account level (retroactive), minus ranks spent
+    perkTotal() { return this.data.account.level; },
+    perkSpent() { return Object.values(this.data.skills).reduce((a, b) => a + b, 0); },
+    rank(id) { return this.data.skills[id] || 0; },
+    sectorUnlocked(id) { const sc = LL.sector(id); return !sc.unlock || !!(this.data.progress.sectors[sc.unlock] && this.data.progress.sectors[sc.unlock].cleared); },
+    depthUnlocked(n) { return n === 1 || !!this.data.progress.dungeon.cleared[n - 1]; },
+    raidUnlocked(t) { return t === 0 || !!this.data.progress.raid.cleared[t - 1]; },
+    diffUnlocked(id, power) { const g = LL.DIFF_GATES[id]; return !g || !!this.data.progress.cleared[g.clear] || Math.max(power || 0, this.data.progress.bestPower) >= g.power; },
+    opUnlocked(id) { const o = LL.OPERATORS[id]; return this.data.unlocks.operators.includes(id) || this.data.account.level >= o.unlockLv; }
+  };
+})(window.LL);

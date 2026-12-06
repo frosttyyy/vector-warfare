@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vector Warfare v1.2</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="xpbar"><i id="xp-fill"></i><span id="hud-lvl">LV 1</span></div>
+  <div id="hud-tl">
+    <div class="hpwrap"><div id="hp-fill"></div><div id="sh-fill"></div><span id="hp-text"></span></div>
+    <div id="hud-weapons"></div>
+    <div id="hud-passives"></div>
+    <div id="hud-syn"></div>
+    <div id="hud-deb"></div>
+    <div id="hud-dg"></div>
+  </div>
+  <div id="hud-tr">
+    <div class="stat"><label>Wave</label><b id="hud-wave">1</b><small id="hud-timer"></small></div>
+    <div class="stat"><label>Kills</label><b id="hud-kills">0</b></div>
+    <div class="stat"><label>Scrap</label><b id="hud-scrap">0</b></div>
+    <div class="stat"><label>Gear</label><b id="hud-gear">0</b></div>
+    <div class="stat"><label>Power · Threat</label><b id="hud-power">0</b><small id="hud-threat"></small></div>
+    <div class="stat" id="hud-mult-wrap"><label>Loot ×</label><b id="hud-mult">1.00</b></div>
+    <button class="stat" id="hud-speed" data-act="speed" title="Game speed (F)"></button>
+    <button class="stat" id="hud-auto" data-act="autoDraftToggle" title="Auto-Draft (G)"></button>
+  </div>
+  <div id="bossbar" class="hidden"><span id="boss-name"></span><div class="track"><i id="boss-fill"></i></div><small id="boss-phase"></small></div>
+  <div id="banner"></div>
+  <div id="debedge"></div>
+  <div id="skillbar"></div>
+  <div id="hud-hint">WASD move · Space dash · F speed · G auto-draft · P pause · Tab codex · 1–6 draft</div>
+</div>
+
+<div id="topbar" class="hidden"></div>
+<div id="screens"></div>
+<div id="dock" class="hidden"></div>
+<div id="toast"></div>
+<div id="fps" class="hidden"></div>
+
+<script src="js/core/util.js"></script>
+<script src="js/core/defs.js"></script>
+<script src="js/core/save.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/game/gear.js"></script>
+<script src="js/game/meta.js"></script>
+<script src="js/game/crates.js"></script>
+<script src="js/game/ascension.js"></script>
+<script src="js/audio/audio.js"></script>
+<script src="js/render/fx.js"></script>
+<script src="js/game/game.js"></script>
+<script src="js/game/status.js"></script>
+<script src="js/game/weapons.js"></script>
+<script src="js/game/weapons2.js"></script>
+<script src="js/game/weapons3.js"></script>
+<script src="js/game/weapons4.js"></script>
+<script src="js/game/weapons5.js"></script>
+<script src="js/game/arsenal.js"></script>
+<script src="js/game/dungeon.js"></script>
+<script src="js/game/affix.js"></script>
+<script src="js/game/skills.js"></script>
+<script src="js/game/loadout.js"></script>
+<script src="js/game/enemies.js"></script>
+<script src="js/game/drafts.js"></script>
+<script src="js/render/draw.js"></script>
+<script src="js/ui/icons.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/ui/ui2.js"></script>
+<script src="js/ui/ui3.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
