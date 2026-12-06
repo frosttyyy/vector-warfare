@@ -76,7 +76,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.0.3 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
+| v2.0.4 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
 | v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
 | v1.8.4 | `v1.8-content-overhaul` | [vector-warfare-v1.8-content-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.8-content-overhaul.zip) |
 | v1.7.0 | `v1.7-sss-tree-forge` | [vector-warfare-v1.7-sss-tree-forge.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.7-sss-tree-forge.zip) |
@@ -100,7 +100,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
+- [v2.0.4](#v204-update) · [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
 - [v1.9.4](#v194-update) · [v1.9.3](#v193-update) · [v1.9.2](#v192-update) · [v1.9.1](#v191-update) · [v1.9.0](#v190-update)
 - [v1.8.4](#v184-update) · [v1.8.3](#v183-update) · [v1.8.2](#v182-update) · [v1.8.1](#v181-update) · [v1.8.0](#v180-update)
 - [v1.7.0](#v170-update) · [v1.6.0](#v160-update) · [v1.5.0](#v150-update)
@@ -108,6 +108,40 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.0.4 Update
+
+A full UI pass: Hull readouts, pop-ups, Deploy, Armory, Codex and animations.
+
+**Health bars**
+- **Your Hull bar:** shows a large percentage of Hull left and how long you would last under the fire you are taking right now.
+- **Boss bar:** larger percentage and a time-to-kill estimate based on your current damage.
+- **Floating bars:** mini-bosses, lieutenants, elites and heavies have clearer bars with a damage trail and quarter marks. Named bosses also show their percentage left.
+- **Outside a match:** Deploy and the Armory show a Hull card with Hull, damage reduction, effective Hull and your expected lifetime on the selected front, measured from your own recent runs there.
+
+**Pop-ups**
+- **Cursor pop-ups:** hovering anything with extra detail opens a styled card that follows your cursor. You can turn it off in Settings > Gameplay > Interface.
+
+**Deploy**
+- **New layout:** difficulty sits at the top with larger cards, raid tiers and mode options follow, and sectors run along a scrolling front line.
+- **Launch column:** the readout, your Primary, your Secondary and the Hull card sit above a much larger Launch button.
+
+**Armory**
+- **New layout:** your loadout is on the left, the inventory takes the wide middle column and the item inspector stays in view on the right.
+
+**Codex**
+- **Tier List:** a weapon tier list that starts from measured damage and shifts toward your own results after every run. S, SS and SSS Primaries are ranked separately.
+- **Status Effects:** a page listing every status effect and what it does.
+- **Sorting:** the Tier List, Status Effects and Weapons pages can be sorted.
+
+**Animations**
+- **Tab changes:** switching tabs drops the current screen away and pushes the new one up, quickly.
+- **Actions:** every button has a press response, selections pulse, and Launch has its own send-off.
+- **Extinction:** selecting Extinction plays an impact animation with its own sound.
+- **Motion setting:** Settings > Gameplay > Interface turns screen and action animations off.
+
+**Text**
+- **Shorter notes:** the Endless, wave cap, Raid Cycle and Command Ranks notes are shorter and plainer.
 
 ### v2.0.3 Update
 

@@ -154,7 +154,7 @@
     const d = T18.data(), rk = T18.ranks(), c = T18.cost(), tot = T18.total(), pct = Math.min(100, d.xp / c * 100);
     const cards = Object.keys(T18.TRACKS).map(k => { const t = T18.TRACKS[k], ok = d.xp >= c;
       return '<button class="cmd18' + (ok ? ' can' : '') + '" style="--cc:' + t.col + '" data-act="cmdBuy" data-id="' + k + '"' + (ok ? '' : ' aria-disabled="true"') + ' title="' + esc(t.desc) + ' per rank"><span class="ck">' + esc(t.name) + '</span><b class="num">' + rk[k] + '</b><small>' + esc(t.desc) + '</small></button>'; }).join('');
-    return '<section class="cmdr18"><div class="cmh"><div><h3>Command Ranks</h3><small class="note">Uncapped. Every point of account XP from runs also fills Command XP; each rank costs 9% more than the last.</small></div>' +
+    return '<section class="cmdr18"><div class="cmh"><div><h3>Command Ranks</h3><small class="note">Filled by the account XP you earn in runs. Each rank costs 9% more than the last.</small></div>' +
       '<div class="cmx"><label>Next rank</label><b class="num">' + fmt(Math.floor(d.xp)) + '<small> / ' + fmt(c) + '</small></b><div class="mtr"><i style="width:' + pct.toFixed(1) + '%"></i></div><small class="note">' + tot + ' ranks owned</small></div>' +
       '<button class="btn small danger" data-act="cmdRespec"' + (tot ? '' : ' disabled') + ' title="Refunds every Command XP spent">Reset ranks</button></div><div class="cmgrid">' + cards + '</div></section>';
   };
@@ -196,7 +196,7 @@
         cx.sec('Dungeon Expedition', 'Run Augments carry down every floor. Floor Conditions start at Depth II.') + '<div class="cgrid sm4">' +
         Object.values(LL.AUGMENTS).map(a => card('var(--amber)', UI.glyph('status'), a.name, 'Augment · max ' + a.max, a.desc)).join('') +
         Object.values(LL.FLOOR_CONDS).map(c => card('var(--hazard)', UI.glyph('status'), c.name, 'Floor Condition', c.desc)).join('') + '</div>' +
-        cx.sec('Command Ranks', 'Uncapped account progression on the Skills screen. Account XP from runs also fills Command XP.') + '<div class="cgrid sm4">' +
+        cx.sec('Command Ranks', 'Account progression on the Skills screen, filled by the account XP you earn in runs.') + '<div class="cgrid sm4">' +
         Object.values(LL.T18.TRACKS).map(t => card(t.col, UI.glyph('status'), t.name, 'Per rank', t.desc)).join('') + '</div>';
     }; }
   }

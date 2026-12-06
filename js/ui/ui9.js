@@ -57,17 +57,17 @@
   };
 
   // ---------------- Deploy: endless toggle + caps ----------------
-  const capTxt = m => m === 'sector' ? 'Runs complete on the wave 30 commander (+6 Keys, +10 Designs, Cores on Extreme+, Scrap ×1.5).' : m === 'swarm' ? 'Runs complete on the wave 50 commander.' : '';
+  const capTxt = m => m === 'sector' ? 'Ends on the wave 30 commander. +6 Keys, +10 Designs, Scrap ×1.5.' : m === 'swarm' ? 'Ends on the wave 50 commander.' : '';
   const baseMenu = UI.showMenu;
   UI.showMenu = UI.showPrep = (...a) => {
     baseMenu(...a);
     const sv = S(), m = sv.settings.mode, panel = document.querySelector && document.querySelector('#screens .dep3 .dpanel');
     if (!panel || !panel.insertAdjacentHTML) return;
     if (m === 'sector' || m === 'swarm') {
-      panel.insertAdjacentHTML('beforeend', '<div class="endl' + (sv.settings.endless ? ' on' : '') + '"><button class="tgl btnlike' + (sv.settings.endless ? ' on' : '') + '" data-act="toggleEndless"><span class="sw"></span><span class="tl"><b>Endless</b><small>No wave cap. Hostiles lock to your live damage output and outscale you a little more every wave; hits floor at 2–12% Max Hull past the cap.</small></span></button>' +
-        '<div class="capnote"><span class="capw num">' + (sv.settings.endless ? '∞' : m === 'sector' ? '30' : '50') + '</span><small>' + (sv.settings.endless ? 'Endless: loot multiplier keeps climbing with every push.' : capTxt(m)) + '</small></div></div>');
+      panel.insertAdjacentHTML('beforeend', '<div class="endl' + (sv.settings.endless ? ' on' : '') + '"><button class="tgl btnlike' + (sv.settings.endless ? ' on' : '') + '" data-act="toggleEndless"><span class="sw"></span><span class="tl"><b>Endless</b><small>Waves keep coming and scale to your damage output.</small></span></button>' +
+        '<div class="capnote"><span class="capw num">' + (sv.settings.endless ? '∞' : m === 'sector' ? '30' : '50') + '</span><small>' + (sv.settings.endless ? 'Loot multiplier climbs with each push.' : capTxt(m)) + '</small></div></div>');
     } else if (m === 'raid') {
-      panel.insertAdjacentHTML('beforeend', '<div class="endl on"><div class="capnote"><span class="capw num">∞</span><small>No limit. Every raid boss you destroy banks its loot (Legendary+ gear, S-Grade blueprint chance, Tech-Parts, Talismans, Cores). Then extract, or start the next Raid Cycle: ×1.3 Hull, ×1.1 damage, the next boss in the roster.</small></div></div>');
+      panel.insertAdjacentHTML('beforeend', '<div class="endl on"><div class="capnote"><span class="capw num">∞</span><small>Raid Cycles: bank each boss, then extract or fight the next one.</small></div></div>');
     }
     if (sv.settings.difficulty === 'extinction') { const d = document.querySelector('#screens .dep3'); if (d && d.classList) d.classList.add('ext'); }
   };
