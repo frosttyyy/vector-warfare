@@ -27,7 +27,7 @@
   const baseNew = G.newRun;
   G.newRun = (...a) => { log.clear(); return baseNew(...a); };
   UI.dmgLog = () => log;
-  const fmtK = n => LL.U.fmt(n); // v1.10.0: shared suffix formatter (T, Qa, Qi …)
+  const fmtK = n => LL.U.fmt(n); // v2.0.0: shared suffix formatter (T, Qa, Qi …)
   UI.dmgReportHTML = () => {
     const rows = [...log.entries()].filter(([, m]) => m.d > 0).sort((a, b) => b[1].d - a[1].d);
     if (!rows.length) return '<p class="note">No damage dealt yet.</p>';

@@ -1,7 +1,7 @@
-// VECTOR WARFARE v1.10.0 — numbers, Threat, Overcrit, Command Ranks, SS drops, auto-equip, density, BASELINE, upgrades (LL.V110).
+// VECTOR WARFARE v2.0.0 — numbers, Threat, Overcrit, Command Ranks, SS drops, auto-equip, density, BASELINE, upgrades (LL.V20).
 // Loads after modes19.js, before drafts.js.
 (function (LL) {
-  const V = LL.V110 = {}, G = LL.G, U = LL.U, M = LL.Meta, L = LL.Loadout, Gear = LL.Gear, FX = LL.FX, E = LL.Enemies;
+  const V = LL.V20 = {}, G = LL.G, U = LL.U, M = LL.Meta, L = LL.Loadout, Gear = LL.Gear, FX = LL.FX, E = LL.Enemies;
   const S = () => LL.Save.data, RI = r => LL.RARITIES.indexOf(r), play = (n, a) => LL.Audio.play(n, a);
   const opId = () => (M.operator ? M.operator().id : '');
 
@@ -30,7 +30,7 @@
   const isBoss = e => e && !e.dead && e.boss && !e.mini && !e.lieutenant && !e.attached;
   V.defMargin = () => { const P = G.player, R = G.v18; if (!P || !R || !P.maxHp) return 1; return U.clamp(P.maxHp * 0.08 / Math.max(R.inc || 0, 1e-6), 0.25, 4); };
   V.bossThreat = () => {
-    const b = G.boss, R = G.v110; if (!isBoss(b) || !R || !G.stats) return null;
+    const b = G.boss, R = G.v20; if (!isBoss(b) || !R || !G.stats) return null;
     if (R.bRef !== b) { R.bRef = b; R.bT0 = G.time; }
     const el = G.time - R.bT0, rc = G.raid && G.raid.limit ? G.raid.left : null;
     const left = rc !== null && rc !== undefined ? Math.max(3, rc) : Math.max(8, V.CMD_TTK - el);
@@ -45,7 +45,7 @@
   M.threatV = (wave, pushes = 0) => {
     if (G.state && G.state !== 'menu' && G.stats && wave === G.wave) {
       const bt = V.bossThreat();
-      if (bt) { G.v110.lastBK = bt.k; return Math.max(1, Math.round(bt.pw / bt.k)); }
+      if (bt) { G.v20.lastBK = bt.k; return Math.max(1, Math.round(bt.pw / bt.k)); }
     }
     return baseTV(wave, pushes);
   };
@@ -54,7 +54,7 @@
     if (!G.stats) return { p: 0, t: 1 };
     const p = M.power(G.stats);
     if (G.mode === 'dungeon') return { p, t: Math.max(1, baseTV(G.wave, (G.run && G.run.pushes) || 0)) };
-    const raw = Math.max(1, M.threatV(G.wave, (G.run && G.run.pushes) || 0)), R = G.v110;
+    const raw = Math.max(1, M.threatV(G.wave, (G.run && G.run.pushes) || 0)), R = G.v20;
     if (!R) return { p, t: raw };
     // log-space smoothing (τ 1.5s) so phase guards and burst windows do not flip the label every frame
     const dtT = Math.max(0, (G.time || 0) - (R.tT || 0)); R.tT = G.time || 0;
@@ -74,25 +74,25 @@
   // fight lasts ρ × the raid clock (Extinction 0.55, Cataclysmic 0.4). Hull only ever goes up; the share already removed stays.
   V.RAID_RHO = { extinction: 0.55, cataclysm: 0.4 };
   V.raidLock = () => {
-    const b = G.boss, R = G.v110, rho = V.RAID_RHO[S().settings.difficulty];
+    const b = G.boss, R = G.v20, rho = V.RAID_RHO[S().settings.difficulty];
     if (!rho || !isBoss(b) || !b.raid || !R || !G.raid || !G.raid.limit) return;
     const el = G.time - (R.bRef === b ? R.bT0 : G.time);
-    if (el < 6 || el < (b.v110L || 0) || el > rho * G.raid.limit * 0.8) return;
-    b.v110L = el + 4; // re-check every 4s: run levels keep raising DPS during the fight
+    if (el < 6 || el < (b.v20L || 0) || el > rho * G.raid.limit * 0.8) return;
+    b.v20L = el + 4; // re-check every 4s: run levels keep raising DPS during the fight
     const dps = LL.V19 && LL.V19.bossDps ? LL.V19.bossDps() : 0; if (dps <= 0) return;
     const want = rho * G.raid.limit - el, ttk = b.hp / dps;
     if (want <= 5 || ttk >= want) return;
     const f = Math.min(1e6, want / Math.max(0.5, ttk));
     b.hp *= f; b.max *= f; for (const p of G.enemies) if (p.parent === b && !p.dead) { p.hp *= f; p.max *= f; }
     // most late-game hits sit on the 5%-of-Max-Hull per-hit cap, so the cap share shrinks by the same factor (floor 0.02%)
-    b.v110cap = Math.max(0.0002, (b.v110cap || LL.BOSS_V12.hitCap) / f);
+    b.v20cap = Math.max(0.0002, (b.v20cap || LL.BOSS_V12.hitCap) / f);
     R.raidLockF = (R.raidLockF || 1) * f; if (V.DEBUG) console.log('raidLock', el.toFixed(1), 'want', want.toFixed(1), 'ttk', ttk.toFixed(1), 'f', f.toFixed(2));
   };
 
   const baseGate = E.bossGate;
   E.bossGate = (e, dmg) => {
-    if (!e || !e.v110cap) return baseGate(e, dmg);
-    const B = LL.BOSS_V12, c = B.hitCap; B.hitCap = Math.min(c, e.v110cap);
+    if (!e || !e.v20cap) return baseGate(e, dmg);
+    const B = LL.BOSS_V12, c = B.hitCap; B.hitCap = Math.min(c, e.v20cap);
     try { return baseGate(e, dmg); } finally { B.hitCap = c; }
   };
 
@@ -184,32 +184,32 @@
   M.bonus = () => { const b = baseBonus(); if (b.opId === 'baseline') { b.move = (b.move || 0) + V.BASE.move; b.dashcd = (b.dashcd || 0) + V.BASE.dash; b.hpMul = (b.hpMul || 1) * (1 - V.BASE.hull); } return b; };
   V.isBase = () => G.op && G.op.id === 'baseline';
   V.dodgeChance = () => {
-    let c = 0; const P = G.player, R = G.v110; if (!P || !R) return 0;
+    let c = 0; const P = G.player, R = G.v20; if (!P || !R) return 0;
     if (V.isBase()) { const sp = Math.hypot(P.vx || 0, P.vy || 0), full = G.stats ? G.stats.move * 0.8 : 200; c += sp >= full ? V.BASE.dodgeMove : V.BASE.dodge; }
     if (R.servoT > G.time) c += 0.2;
     if (G.b20 && G.b20.dodge) c += G.b20.dodge;
     return Math.min(0.75, c);
   };
-  V.momMul = () => { const R = G.v110; return R && R.momT > G.time ? 1 + V.BASE.mom * R.mom : 1; };
+  V.momMul = () => { const R = G.v20; return R && R.momT > G.time ? 1 + V.BASE.mom * R.mom : 1; };
 
   // =====================================================================================================
   // G. Damage hooks (Mastery, BASELINE, Momentum). Outer wrappers.
   // =====================================================================================================
   const baseHurt = G.hurtEnemy;
   G.hurtEnemy = (e, dmg, o = {}) => {
-    if (e && !e.dead && G.state === 'run' && G.stats && G.v110) {
+    if (e && !e.dead && G.state === 'run' && G.stats && G.v20) {
       const P = G.player;
       dmg *= V.momMul();
       if (V.mastered('thermite') && e.burnT > 0) dmg *= 1.2;
       if (V.mastered('optics') && P && U.dist2(P.x, P.y, e.x, e.y) > 350 * 350) dmg *= 1.25;
       if (V.mastered('sensor')) { if (o.crit && e.snsT > G.time) dmg *= 1.15; if (o.crit) e.snsT = G.time + 3; }
-      if (V.mastered('tank') && o.kind === 'cryo' && LL.V110S) LL.V110S.apply(e, 'frostburn', 3, dmg * 0.05);
+      if (V.mastered('tank') && o.kind === 'cryo' && LL.V20S) LL.V20S.apply(e, 'frostburn', 3, dmg * 0.05);
     }
     return baseHurt(e, dmg, o);
   };
   const baseDmgP = G.damagePlayer;
   G.damagePlayer = (dmg, fx, fy, deb) => {
-    const P = G.player, R = G.v110;
+    const P = G.player, R = G.v20;
     if (P && R && dmg > 0 && !(P.inv > 0) && !(P.dashT > 0)) {
       if (Math.random() < V.dodgeChance()) {
         P.inv = Math.max(P.inv, 0.25); R.dodges++;
@@ -223,7 +223,7 @@
   };
   const baseDash = L.onDash;
   L.onDash = (...a) => {
-    const r = baseDash ? baseDash(...a) : undefined, R = G.v110, P = G.player;
+    const r = baseDash ? baseDash(...a) : undefined, R = G.v20, P = G.player;
     if (R && P) {
       if (V.mastered('servo')) R.servoT = G.time + 1.5;
       if (V.isBase()) {
@@ -238,7 +238,7 @@
   if (baseGem) L.onGem = (...a) => { const r = baseGem(...a); if (V.mastered('magnet') && G.player) G.heal ? G.heal(G.player.maxHp * 0.002) : null; return r; };
   // coil mastery: every 8th volley of each weapon fires twice (cooldown refund)
   const baseVol = L.onVolley;
-  L.onVolley = w => { baseVol(w); if (w && V.mastered('coil')) { w.v110n = (w.v110n || 0) + 1; if (w.v110n % 8 === 0) w.cdT = Math.min(w.cdT || 0, 0.05); } };
+  L.onVolley = w => { baseVol(w); if (w && V.mastered('coil')) { w.v20n = (w.v20n || 0) + 1; if (w.v20n % 8 === 0) w.cdT = Math.min(w.cdT || 0, 0.05); } };
 
   // =====================================================================================================
   // H. Enemy density (+50% spawn rate everywhere but Dungeon; field cap 320, mega map 480). Swarm dumps 1.5× larger.
@@ -249,7 +249,7 @@
     baseWaves(dt);
     if (G.mode === 'dungeon' || G.mode === 'swarm' || G.rush || G.extractDelay > 0 || G.state !== 'run') return;
     const bossWave = G.mode !== 'raid' && G.wave % 5 === 0, ramp = bossWave ? 0.3 : 0.8 + 0.5 * (G.waveT / G.waveLen);
-    const R = G.v110; if (!R) return;
+    const R = G.v20; if (!R) return;
     R.spAcc += (2.0 + G.wave * 0.6 + G.run.pushes * 0.8) * ramp * G.diff.spawn * (G.mode === 'raid' ? LL.RAID.spawnMul : 1) * V.DENSITY.extra * dt;
     const cap = LL.M19 && LL.M19.isMega && LL.M19.isMega() ? V.DENSITY.capMega : V.DENSITY.cap;
     while (R.spAcc >= 1) { R.spAcc -= 1; if (G.enemies.length < cap) E.spawnWaveEnemy(); }
@@ -285,7 +285,7 @@
       items = items.map(it => { if (it && !LL.Grade.of(it) && Math.random() < rate) { const s = V.makeSS(it); if (s) { ss.push(s); return null; } } return it; }).filter(Boolean);
       if (ss.length) {
         for (const s of ss) save.inventory.push(s);
-        G.v110 && (G.v110.ssFound = (G.v110.ssFound || []).concat(ss));
+        G.v20 && (G.v20.ssFound = (G.v20.ssFound || []).concat(ss));
         LL.UI.banner('SS-GRADE ' + (LL.SLOT_NAME[ss[0].slot] || 'TALISMAN').toUpperCase() + ' RECOVERED', 2.4); play('evolve');
         const r = baseBank(save, items); r.kept = ss.concat(r.kept || []); return r;
       }
@@ -360,7 +360,7 @@
   const baseEnd = G.endRun;
   G.endRun = (...a) => {
     const r = baseEnd(...a);
-    try { if (S().settings.autoEquip) { const c = V.equipBest(); if (c.length) G.v110.autoEq = c; } } catch (err) { console.warn('auto-equip', err); }
+    try { if (S().settings.autoEquip) { const c = V.equipBest(); if (c.length) G.v20.autoEq = c; } } catch (err) { console.warn('auto-equip', err); }
     V.recordRun();
     return r;
   };
@@ -391,7 +391,7 @@
   // =====================================================================================================
   const baseNew = G.newRun;
   G.newRun = (...a) => {
-    G.v110 = { bRef: null, bT0: 0, lastBK: 0, spAcc: 0, mom: 0, momT: 0, dodges: 0, dashCh: V.BASE.charges - 1, chT: 0, wipeT: 0, servoT: 0, meshT: 0, ssFound: [], autoEq: null };
+    G.v20 = { bRef: null, bT0: 0, lastBK: 0, spAcc: 0, mom: 0, momT: 0, dodges: 0, dashCh: V.BASE.charges - 1, chT: 0, wipeT: 0, servoT: 0, meshT: 0, ssFound: [], autoEq: null };
     const r = baseNew(...a);
     if (G.mode === 'swarm' && G.diff) G.diff = Object.assign({}, G.diff, { spawn: G.diff.spawn * V.DENSITY.swarm });
     return r;
@@ -399,7 +399,7 @@
   const baseUpd = G.update;
   G.update = dt => {
     baseUpd(dt);
-    const R = G.v110, P = G.player; if (!R || G.state !== 'run' || !P) return;
+    const R = G.v20, P = G.player; if (!R || G.state !== 'run' || !P) return;
     if (G.boss) { V.bossThreat(); V.raidLock(); }
     if (R.quick) { R.quick = false; P.dashCd = Math.min(P.dashCd, 0.3); } // a banked charge: next dash after 0.3s (the base dash set the full cooldown after onDash)
     if (V.isBase() && R.dashCh < V.BASE.charges - 1) { R.chT -= dt; if (R.chT <= 0) { R.dashCh++; R.chT = R.dashCh < V.BASE.charges - 1 ? G.stats.dashCd : 0; } }

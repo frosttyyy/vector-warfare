@@ -354,7 +354,7 @@
       '<div class="opt">Game speed ' + [1, 2, 3].map(n => '<label style="margin-left:8px"><input type="radio" name="spd" data-set="speed" value="' + n + '"' + ((st.gameSpeed || 1) === n ? ' checked' : '') + '> ' + n + '×</label>').join('') + ' <span class="note">(F in-run)</span></div>' +
       '<h3>Save Data</h3><div class="row"><button class="btn small" data-act="export">Export JSON</button><button class="btn small" data-act="import">Import JSON</button><input type="file" id="importFile" accept=".json,application/json" class="hidden">' +
       '<button class="btn small danger" data-act="resetSave">' + (UI.resetArm ? 'Click again to wipe' : 'Reset save') + '</button></div>' +
-      '<p class="note">Saves automatically to this browser (localStorage).</p></div><div>' +
+      '<p class="note">Saves automatically on this device.</p></div><div>' +
       '<h3>Smart Auto-Salvage</h3><label class="opt"><input type="checkbox" data-set="asOn"' + (as.enabled ? ' checked' : '') + '> <b>Enable auto-salvage on extraction</b></label>' +
       '<div class="note">Salvage these rarities:</div><div class="chips" style="margin:6px 0 10px">' + rar + '</div>' +
       '<div class="note"><b style="color:var(--amber2)">Exceptions — always KEEP items that…</b></div>' +
@@ -599,12 +599,7 @@
   };
   function importFile(input) {
     const f = input.files && input.files[0]; if (!f) return;
-    const rd = new FileReader();
-    rd.onload = () => {
-      try { LL.Save.importJSON(rd.result); LL.Audio.applyVolume(); UI.toast('Save imported'); }
-      catch (err) { UI.toast('Import failed: ' + err.message); }
-      UI.showSettings();
-    };
-    rd.readAsText(f);
+    LL.Platform.readFile(f).then(text => { LL.Save.importJSON(text); LL.Audio.applyVolume(); UI.toast('Save imported'); }) // v2.0.1: file access through LL.Platform
+      .catch(err => UI.toast('Import failed: ' + err.message)).then(() => UI.showSettings());
   }
 })(window.LL);

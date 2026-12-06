@@ -171,7 +171,7 @@
     // v1.8: boss telegraph warning (gated so dense patterns read as one cue), Command Rank purchase
     tele: () => gate('tele18', .35) && (tone({ type: 'square', f: 640, t: .06, v: .03, lp: 2200 }), tone({ type: 'square', f: 480, t: .08, v: .03, delay: .09, lp: 2200 })),
     cmdrank: () => gate('cmdrank', .08) && ([392, 523, 659].forEach((f, i) => tone({ type: 'triangle', f, t: .16, v: .05, delay: i * .05 })), noise({ ft: 'bandpass', f: 3400, t: .06, v: .04, q: 4, delay: .12 })),
-    // v1.10: dodge whiff, Equip Best, tungsten rod (descent whistle + impact), Frostburn, Stun, tab swipe, Extinction select, Atlas node, tier change
+    // v2.0: dodge whiff, Equip Best, tungsten rod (descent whistle + impact), Frostburn, Stun, tab swipe, Extinction select, Atlas node, tier change
     dodge: () => gate('dodge', .12) && (noise({ ft: 'bandpass', f: 1800, f2: 5200, t: .12, v: .09, q: 2 }), tone({ type: 'sine', f: 900, f2: 1400, t: .08, v: .03 })),
     equip: () => gate('equip', .1) && (tone({ type: 'square', f: 220, f2: 140, t: .06, v: .06, lp: 1400 }), tone({ type: 'triangle', f: 880, t: .08, v: .05, delay: .05 }), tone({ type: 'triangle', f: 1320, t: .1, v: .04, delay: .1 })),
     rodfall: () => gate('rodfall', .18) && tone({ type: 'sine', f: 2600, f2: 380, t: .42, v: .035 }),

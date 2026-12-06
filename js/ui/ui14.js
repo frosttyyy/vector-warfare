@@ -1,7 +1,7 @@
-// VECTOR WARFARE v1.10 — UI for the v1.10 systems. Loads after ui13.js.
-// v1.10.0: Equip Best button, auto-equip / popup / motion settings, Results tiles (SS found, auto-equip, Raid Lock, dodges).
+// VECTOR WARFARE v2.0 — UI for the v2.0 systems. Loads after ui13.js.
+// v2.0.0: Equip Best button, auto-equip / popup / motion settings, Results tiles (SS found, auto-equip, Raid Lock, dodges).
 (function (LL) {
-  const UI = LL.UI, G = LL.G, U = LL.U, M = LL.Meta, I = LL.Icons, A = UI.A, V = LL.V110;
+  const UI = LL.UI, G = LL.G, U = LL.U, M = LL.Meta, I = LL.Icons, A = UI.A, V = LL.V20;
   const S = () => LL.Save.data, esc = U.esc, fmt = U.fmt, play = (n, a) => LL.Audio.play(n, a);
   const $ = id => document.getElementById(id), root = () => $('screens');
   const q = sel => { const r = root(); return r && r.querySelector ? r.querySelector(sel) : null; };
@@ -44,11 +44,11 @@
     return baseSet2 ? baseSet2(k, el, st) : false;
   };
 
-  // ---------------- Results: v1.10.0 tiles ----------------
+  // ---------------- Results: v2.0.0 tiles ----------------
   const tile = UI.h4.stat;
   const baseRes = UI.showResults;
   UI.showResults = (...a) => {
-    const r = baseRes(...a), R = G.v110, grid = q('.stiles');
+    const r = baseRes(...a), R = G.v20, grid = q('.stiles');
     if (R && grid && grid.insertAdjacentHTML) {
       const add = [];
       if (R.ssFound && R.ssFound.length) add.push(tile('SS recovered', R.ssFound.map(i => esc(i.name)).join(', '), 'ss'));

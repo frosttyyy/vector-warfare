@@ -76,7 +76,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v1.10.0 (newest) | `v1.10-overhaul` | [vector-warfare-v1.10-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.10-overhaul.zip) |
+| v2.0.1 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
 | v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
 | v1.8.4 | `v1.8-content-overhaul` | [vector-warfare-v1.8-content-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.8-content-overhaul.zip) |
 | v1.7.0 | `v1.7-sss-tree-forge` | [vector-warfare-v1.7-sss-tree-forge.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.7-sss-tree-forge.zip) |
@@ -100,7 +100,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v1.10.0](#v1100-update)
+- [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
 - [v1.9.4](#v194-update) · [v1.9.3](#v193-update) · [v1.9.2](#v192-update) · [v1.9.1](#v191-update) · [v1.9.0](#v190-update)
 - [v1.8.4](#v184-update) · [v1.8.3](#v183-update) · [v1.8.2](#v182-update) · [v1.8.1](#v181-update) · [v1.8.0](#v180-update)
 - [v1.7.0](#v170-update) · [v1.6.0](#v160-update) · [v1.5.0](#v150-update)
@@ -109,7 +109,22 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
 
-### v1.10.0 Update
+### v2.0.1 Update
+
+Version rename and desktop readiness.
+
+**Versions**
+- **v2.0:** this overhaul is now numbered v2.0. The patch released as v1.10.0 is v2.0.0, and the download folder, zip and branch use the v2.0 name.
+
+**Desktop readiness**
+- **One platform layer:** saving, loading, save export and import, fullscreen, focus loss and the first-click sound unlock now go through a single platform module. A future desktop version can swap that one module without touching the game.
+- **Safer start-up:** the game waits for your save to finish loading before it draws the first screen. If the save cannot be read, the game starts a fresh profile and leaves the stored save untouched.
+- **Fully offline:** the game makes no network requests and uses no external fonts, images or sounds.
+
+**Text**
+- **Save Data:** Settings > Save Data now says your save is kept on this device.
+
+### v2.0.0 Update
 
 Numbers, Threat and progression.
 

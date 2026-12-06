@@ -53,7 +53,7 @@
   V.want = (pw, wave, pushes) => {
     const tgt = V.target(wave); if (!tgt) return 1;
     const t = Math.max(1, baseTV(wave, pushes || 0));
-    return U.clamp(Math.pow(Math.max(1, pw / (tgt * t)), 1.25), 1, 1e30); // v1.10.0: cap 1e7 → 1e30
+    return U.clamp(Math.pow(Math.max(1, pw / (tgt * t)), 1.25), 1, 1e30); // v2.0.0: cap 1e7 → 1e30
   };
   // Closed loop on what actually happens, because the Power rating is only a proxy for DPS: every 0.5s compare the damage
   // you deal (each hit counted up to three full Hulls of its target, so overkill shows but a single nuke cannot inflate it)
@@ -78,7 +78,7 @@
     if (G.boss && !G.boss.dead) return; // commander up: few spawns, hold the current lock
     if (G.mode !== 'dungeon' && V.target(G.wave)) {
       want = R.age < 3 || R.hull <= 0 ? V.want(R.pw, G.wave, G.run.pushes) : Math.max(1, V.rho(G.wave) * R.dps / R.hull);
-      want = U.clamp(want, 1, 1e30); // v1.10.0: Threat Lock was pinned at ×100M Hull (cap 1e8 → 1e30)
+      want = U.clamp(want, 1, 1e30); // v2.0.0: Threat Lock was pinned at ×100M Hull (cap 1e8 → 1e30)
     }
     const k = 1 - Math.exp(-step / 1.5); // ease in log space so a burst of drafts never spikes the next spawn
     R.hpA = Math.exp(Math.log(R.hpA) + (Math.log(want) - Math.log(R.hpA)) * k);

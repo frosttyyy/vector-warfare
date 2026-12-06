@@ -141,7 +141,7 @@
       // v1.6: larger numbers with a short pop on spawn; big hits read bigger
       const age = n.max - n.life, pop = age < 0.09 ? 1 + 0.35 * (1 - age / 0.09) : 1, sz = (over ? 28 + 3 * (n.oc || 1) : crit ? 24 : 16) * pop * (n.v >= 1e4 ? 1.15 : 1);
       ctx.font = 'bold ' + Math.round(sz) + 'px Bahnschrift, Arial Narrow, sans-serif';
-      const txt = typeof n.v === 'string' ? n.v : n.v >= 1e4 ? LL.U.fmt(n.v) : n.v; // v1.10.0: shared suffix formatter; text tags (DODGE) pass through
+      const txt = typeof n.v === 'string' ? n.v : n.v >= 1e4 ? LL.U.fmt(n.v) : n.v; // v2.0.0: shared suffix formatter; text tags (DODGE) pass through
       if (over) { // v1.9: OVERCRIT X1 … X5 tag above the number; higher tiers burn hotter
         const oc = n.oc || 1, ts = Math.round(11 + oc), ty = n.y - sz * 0.78;
         ctx.font = '900 ' + ts + 'px Bahnschrift, Arial Narrow, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,0,4,0.9)';
