@@ -246,27 +246,28 @@
   // Overdrive Barrage vents at full Heat: for its 3.5s every hit is a crit and Overcrit chance +20%.
   // =====================================================================================================
   V.HEAT = { gain: 3.2, cool: 28, idle: 1.2, crit: 0.15, cdmg: 0.45, ocVent: 0.2 };
+  V.sk = () => 0; // v1.9 Tier 3: build keys (Operator Specializations, artifact synergies), replaced by build19.js
   LL.OPERATORS.vulcan.desc = '+25% ATK, +20% Fire Rate, +8% Crit Rate, +35% Crit Damage, +1 projectile on every 4th volley. −10% Max Hull.';
   LL.OPERATORS.vulcan.trait = 'Heat: every Primary volley heats the barrels (max 100): up to +15% crit chance and +45% crit damage. Every 15 kills triggers Overdrive Barrage (3.5s of +50% fire rate, 1.6× projectiles); at full Heat it vents: every hit crits and Overcrit chance +20%.';
   const baseBonus = M.bonus;
   M.bonus = () => { const b = baseBonus(); if (b.opId === 'vulcan') { b.crit += 0.08; b.critMul += 0.35; } return b; };
   V.heatK = () => (G.v19 && opId() === 'vulcan' ? G.v19.heat / 100 : 0);
   V.vent = () => !!(G.v19 && G.v19.ventT > G.time);
-  G.rollCrit = () => V.vent() || Math.random() < G.stats.crit + V.HEAT.crit * V.heatK();
+  G.rollCrit = () => V.vent() || Math.random() < G.stats.crit + V.HEAT.crit * (1 + V.sk('heat')) * V.heatK();
   const baseVol = L.onVolley;
-  L.onVolley = w => { baseVol(w); const R = G.v19; if (R && w === G.weapons[0] && opId() === 'vulcan') { R.heat = Math.min(100, R.heat + V.HEAT.gain); R.heatT = G.time; } };
+  L.onVolley = w => { baseVol(w); const R = G.v19; if (R && w === G.weapons[0] && opId() === 'vulcan') { R.heat = Math.min(100, R.heat + V.HEAT.gain * (1 + V.sk('heatGain'))); if (R.heat >= 99) R.hot = 1; R.heatT = G.time; } };
   const baseUpd = L.update;
   L.update = dt => {
     baseUpd(dt);
     const R = G.v19, ld = G.ld; if (!R || opId() !== 'vulcan') return;
-    if (G.time - R.heatT > V.HEAT.idle) R.heat = Math.max(0, R.heat - V.HEAT.cool * dt);
-    if (ld && ld.od > 3.4 && R.heat >= 99 && !(R.ventT > G.time)) { R.ventT = G.time + 3.5; R.heat = 40; const P = G.player; FX.ring(P.x, P.y, '#ffd36b', P.r, 200, 0.45, 7); play('overcrit', 3); }
+    if (G.time - R.heatT > V.HEAT.idle + V.sk('heatHold')) R.heat = Math.max(R.hot ? Math.min(R.heat, V.sk('heatFloor')) : 0, R.heat - V.HEAT.cool * dt);
+    if (ld && ld.od > 3.4 && R.heat >= 99 && !(R.ventT > G.time)) { R.ventT = G.time + 3.5; R.heat = Math.max(40, R.hot ? V.sk('heatFloor') : 0); if (V.onVent) V.onVent(); const P = G.player; FX.ring(P.x, P.y, '#ffd36b', P.r, 200, 0.45, 7); play('overcrit', 3); }
   };
   const PK = LL.Perks17;
-  if (PK) { const baseEx = PK.ocExcess; PK.ocExcess = st => baseEx(st) + (st === G.stats && V.vent() ? V.HEAT.ocVent : 0); }
+  if (PK) { const baseEx = PK.ocExcess; PK.ocExcess = st => baseEx(st) + (st === G.stats && V.vent() ? V.HEAT.ocVent + (V.sk('slag') ? 0.15 : 0) : 0); }
   // crit damage from Heat: applied to crit hits only, relative to the build's Crit Damage
   const baseMod = L.modHit;
-  L.modHit = (e, dmg, o) => { dmg = baseMod(e, dmg, o); const k = V.heatK(); if (k > 0 && o && o.crit && G.stats) dmg *= (G.stats.critMul + V.HEAT.cdmg * k) / G.stats.critMul; return dmg; };
+  L.modHit = (e, dmg, o) => { dmg = baseMod(e, dmg, o); const k = V.heatK(); if (k > 0 && o && o.crit && G.stats) dmg *= (G.stats.critMul + V.HEAT.cdmg * (1 + V.sk('heat')) * k) / G.stats.critMul; return dmg; };
   const basePow = L.powerMods;
   L.powerMods = sv => { const p = basePow(sv); if (M.operator().id === 'vulcan') p.off *= 1.12; else if (M.operator().id === 'sapper') p.off *= 1.1; return p; };
 
@@ -283,6 +284,8 @@
   if (LL.OP_PROFILE) LL.OP_PROFILE.sapper = [4, 2, 2, 5];
   // damage reference = one Primary hit (never the measured DPS: sentries feeding their own reference would run away)
   const sapRef = () => { const w = G.weapons && G.weapons[0], d = w && G.weaponDef(w), lv = d && (d.lv ? d.lv[Math.max(1, Math.min(5, w.lv))] : d); return Math.max(20, (lv && lv.dmg) || 20) * (G.stats ? G.stats.dmg : 1) * (w && w.evo ? 1.25 : 1) * 8; };
+  V.hitRef = () => sapRef() / 8;
+  V.sapMax = () => V.SAP.max + Math.round(V.sk('sapN'));
   const baseBonus2 = M.bonus;
   M.bonus = () => { const b = baseBonus2(); if (b.opId === 'sapper') b.rate += 0.05; return b; };
   const baseApply = L.applyStats;
@@ -294,24 +297,24 @@
     baseAfter(e, o);
     const R = G.v19; if (!R || !o || !o.blast || opId() !== 'sapper') return;
     if (e && !e.dead && LL.Status && Math.random() < 0.35) LL.Status.apply(e, 'rupture', 3, 1);
-    R.cord = Math.min(100, R.cord + (e && e.dead ? V.SAP.cordKill : V.SAP.cordHit));
+    R.cord = Math.min(100, R.cord + (e && e.dead ? V.SAP.cordKill : V.SAP.cordHit) * (1 + V.sk('cord')));
   };
   const V15 = LL.V15;
   if (V15 && V15.sapDash) {
     const sentry = P => ({ x: P.x, y: P.y, t: V.SAP.life, T: V.SAP.life, cd: 0.25, a: P.face || 0, born: G.time });
     V15.sapDetonate = (s, k, r) => {
       const R = (r || V.SAP.detR) * G.stats.area; FX.ring(s.x, s.y, '#a3b86c', 8, R, 0.4, 6); FX.ring(s.x, s.y, '#ffd36b', 4, R * 0.6, 0.3, 3);
-      G.blast(s.x, s.y, R, sapRef() * (k || V.SAP.det), '#d9a23a', true); G.shake(4);
+      G.blast(s.x, s.y, R, sapRef() * (k || V.SAP.det) * (1 + V.sk('sapDet')), '#d9a23a', true); G.shake(4);
     };
     V15.sapDash = P => {
       const R = G.v19;
       if (R && R.cord >= 100) {
         R.cord = 0; const n = Math.max(1, G.sentries.length);
         for (const s of G.sentries.splice(0)) V15.sapDetonate(s, V.SAP.casc, V.SAP.cascR);
-        for (let i = 0; i < Math.min(V.SAP.max, n); i++) { const a = i / Math.max(1, n) * U.TAU, s = sentry(P); s.x += Math.cos(a) * 60; s.y += Math.sin(a) * 60; G.sentries.push(s); }
+        for (let i = 0; i < Math.min(V.sapMax(), n); i++) { const a = i / Math.max(1, n) * U.TAU, s = sentry(P); s.x += Math.cos(a) * 60; s.y += Math.sin(a) * 60; G.sentries.push(s); }
         FX.ring(P.x, P.y, '#ffd36b', P.r, 260, 0.5, 8); G.shake(8); LL.UI.banner('DEMOLITION CASCADE', 1.0); play('explosion', true); return;
       }
-      if (G.sentries.length >= V.SAP.max) V15.sapDetonate(G.sentries.shift());
+      if (G.sentries.length >= V.sapMax()) V15.sapDetonate(G.sentries.shift());
       G.sentries.push(sentry(P)); play('sentry'); FX.ring(P.x, P.y, '#a3b86c', 6, 60, 0.3, 3);
     };
     V15.sapTick = dt => {
@@ -321,7 +324,7 @@
         const t = LL.Weapons.nearest(s.x, s.y, 600); if (t) s.a = Math.atan2(t.y - s.y, t.x - s.x);
         if ((s.cd -= dt) <= 0 && t) {
           s.cd = V.SAP.cd;
-          const m = LL.Weapons.mkShot(s.x + Math.cos(s.a) * 16, s.y + Math.sin(s.a) * 16, s.a, 1250, sapRef() * V.SAP.shot, 0.6, 3.6, 0, '#d9c27a', 'missile', G.rollCrit());
+          const m = LL.Weapons.mkShot(s.x + Math.cos(s.a) * 16, s.y + Math.sin(s.a) * 16, s.a, 1250, sapRef() * V.SAP.shot * (1 + V.sk('sap')), 0.6, 3.6, 0, '#d9c27a', 'missile', G.rollCrit());
           m.blastR = V.SAP.burst * G.stats.area; m.boomCol = '#d9a23a'; G.shots.push(m); s.kick = 0.08;
         }
         if (s.kick > 0) s.kick -= dt;

@@ -170,6 +170,7 @@
     if (LL.A18) LL.A18.sanitize(d); // v1.8 Tier 3: secondary / ultimate slots, Overdrive designs, auto-fuse, sort
     if (LL.T18) LL.T18.sanitize(d); // v1.8 Tier 4: Command Ranks (account.cmd)
     if (LL.V19) LL.V19.sanitize(d); // v1.9: locks, artifacts, Terminus tracks, new modes
+    if (LL.B19) LL.B19.sanitize(d); // v1.9 Tier 3: artifacts, Operator Specializations, Slot Mastery, build presets
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';
