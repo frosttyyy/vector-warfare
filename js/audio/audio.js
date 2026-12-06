@@ -76,6 +76,7 @@
     missile: () => gate('missile', .06) && noise({ ft: 'bandpass', f: 900, f2: 2600, t: .14, v: .1, q: 2 }),
     hit: () => gate('hit', .035) && tone({ type: 'triangle', f: 320, f2: 120, t: .04, v: .05 }),
     crit: () => gate('crit', .05) && tone({ type: 'square', f: 1700, f2: 1300, t: .04, v: .05 }),
+    overcrit: () => gate('ocrit', .07) && (tone({ type: 'square', f: 2300, f2: 1500, t: .05, v: .045, lp: 5200 }), tone({ type: 'triangle', f: 3100, f2: 2600, t: .07, v: .03, delay: .035 }), noise({ ft: 'highpass', f: 5200, t: .05, v: .05 })), // v1.7 Overcrit: brighter double-tick above the crit tick
     block: () => gate('block', .05) && tone({ type: 'triangle', f: 2300, f2: 1900, t: .05, v: .07 }),
     kill: () => gate('kill', .03) && noise({ ft: 'bandpass', f: 1000, f2: 180, t: .12, v: .14, q: 1.4 }),
     explosion: (big) => gate('boom', .06) && (noise({ f: big ? 1400 : 900, f2: 60, t: big ? .9 : .45, v: big ? .7 : .4 }), tone({ type: 'sine', f: big ? 80 : 110, f2: 28, t: big ? .8 : .4, v: big ? .5 : .3 })),

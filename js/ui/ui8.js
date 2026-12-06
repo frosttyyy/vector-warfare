@@ -183,6 +183,17 @@
   const cmdSection = () => { const c = V.cmdCounts(); return '<label class="cap" style="margin-top:14px">Command Sets <small class="note">· counted from equipped SS-Grade gear and Mythic Uniques</small></label><div class="cmdgrid">' + Object.keys(LL.CMD_SETS).map(k => cmdRow(k, c[k], false)).join('') + '</div>'; };
   const baseSets = UI.setsTabHTML;
   if (baseSets) UI.setsTabHTML = () => cmdSection() + baseSets();
+  // Codex: Overcrit and the 4 perk tiers per gear slot
+  const perkCodex = () => {
+    if (!LL.Perks17) return '';
+    const tiers = [['Minor', 'Rare', 'var(--rare)'], ['Signature', 'Epic', 'var(--epic)'], ['Tactical', 'Legendary', 'var(--legendary)'], ['Apex', 'Mythic', 'var(--mythic)']];
+    const card = k => { const P = LL.SLOT_PERKS[k], get = [P.minor, P.sig, P.tac, P.apex];
+      return '<div class="ccard pk17" style="--bc:var(--amber)"><div class="cch"><span class="ccic" style="color:var(--amber)">' + I.svg('slot_' + k) + '</span><div><b>' + esc((LL.SLOT_NAME && LL.SLOT_NAME[k]) || k) + '</b><small class="cls">slot perks</small></div></div>' +
+        tiers.map((t, i) => get[i] ? '<div class="pkrow" style="--pc:' + t[2] + '"><span class="ptier">' + t[1] + '</span><b>' + esc(get[i].name) + '</b><small>' + esc(i === 0 ? get[i].desc(1) + ' Scales ×1.25 / ×1.5 / ×2 at Epic / Legendary / Mythic.' : i === 1 ? get[i].desc(1) + ' Mythic non-Unique: Awakened ×1.5.' : get[i].desc()) + '</small></div>' : '').join('') + '</div>'; };
+    return UI.cx.sec('Overcrit', 'Crit chance above 100% is not wasted.') +
+      '<div class="cgrid sm"><div class="ccard sm" style="--bc:#ff4a5a"><div class="cch"><span class="ccic" style="color:#ff4a5a">' + I.svg('sensor') + '</span><div><b>Overcrit</b><small class="cls">second crit roll</small></div></div><p>Every crit rolls again for Overcrit. Chance = crit chance above 100% (×1.5 with Overwatch Lattice) + flat Overcrit chance (DEADEYE +10%, Breaker Overcrit +15%). An Overcrit multiplies the crit again by Crit Damage × (1 + Overcrit damage). Shown as large crimson numbers with a sharper tick.</p></div></div>' +
+      UI.cx.sec('Slot Perks', 'Every gear slot carries 4 perk tiers, unlocked by rarity. Existing items gain them automatically.') + '<div class="cgrid">' + LL.PERK_SLOTS.map(card).join('') + '</div>';
+  };
   const P = UI.codexPages;
   if (P && P.gear) {
     const baseGear = P.gear;
@@ -194,7 +205,7 @@
       return h + UI.cx.sec('Command Sets', 'Bonuses count equipped SS-Grade gear and Mythic Uniques instead of set-tagged drops.') + '<div class="cgrid">' + Object.keys(LL.CMD_SETS).map(k => '<div class="ccard" style="--bc:' + LL.CMD_SETS[k].color + '">' + cmdRow(k, V.cmdCounts()[k], false) + '</div>').join('') + '</div>' +
         UI.cx.sec('Handcrafted & Twin Fusion', 'Mythic Uniques, set pieces, named kits and SS / SSS items are Handcrafted: fixed kits and quality floors.') +
         '<div class="cgrid sm"><div class="ccard sm" style="--bc:var(--amber)"><div class="cch"><span class="ccic" style="color:var(--amber)">' + I.svg('servo') + '</span><div><b>Twin Fusion</b><small class="cls">2 of a kind</small></div></div><p>Fuse two copies of the same piece (same weapon, or the same set / Unique / SS pattern, same rarity and grade). The better copy keeps the best roll of each stat +10% quality, gains +' + Math.round(V.TWIN_STAT * 100) + '% base stats and one extra modifier per Twin rank, up to Twin ' + RN[V.TWIN_MAX] + '. An equipped copy is always the one kept.</p></div>' +
-        '<div class="ccard sm" style="--bc:var(--ss1)"><div class="cch"><span class="ccic" style="color:var(--ss1)">' + I.svg('arrow') + '</span><div><b>Astral respec</b><small class="cls">per item</small></div></div><p>Every SS / SSS piece can reset its Divine and Void tracks in the Forge. All Cores spent on that piece are refunded.</p></div></div>';
+        '<div class="ccard sm" style="--bc:var(--ss1)"><div class="cch"><span class="ccic" style="color:var(--ss1)">' + I.svg('arrow') + '</span><div><b>Astral respec</b><small class="cls">per item</small></div></div><p>Every SS / SSS piece can reset its Divine and Void tracks in the Forge. All Cores spent on that piece are refunded.</p></div></div>' + perkCodex();
     };
   }
 
@@ -227,6 +238,10 @@
     if (G.nmAsc && G.nmAscT > G.time && ASC) out.push(chip('#e8183a', I.svg('nullmeridian'), 'ASCENDANT', '×' + G.nmAsc + ' · +' + Math.round(G.nmAsc * ASC.dmg * 100) + '%', G.nmAsc / ASC.max, G.nmAsc >= ASC.max));
     if (G.op && G.op.id === 'spectre' && G.phaseT > G.time) out.push(chip(G.op.color, UI.opIcon('spectre'), 'PHASE STRIKE', '+35%', (G.phaseT - G.time) / 2, true));
     if (G.cmd && G.cmd.vxcmd >= 4) out.push(G.cmdUpT > G.time ? chip('#ff4d6d', I.svg('ssg_vx32'), 'UPLINK', '+30% rate', (G.cmdUpT - G.time) / 3, true) : chip('#ff4d6d', I.svg('ssg_vx32'), 'UPLINK', Math.ceil(G.cmdUpN || 0) + 's', 1 - (G.cmdUpN || 0) / 10));
+    const pm = G.perks || {}, ld = G.ld || {};
+    if (pm.plating && pm.plating.apex) out.push(ld.latUntil > G.time ? chip('#c9a24a', I.svg('slot_plating'), 'LATTICE', '−20% dmg', (ld.latUntil - G.time) / 2, true) : chip('#c9a24a', I.svg('slot_plating'), 'LATTICE', ld.latReady > G.time ? Math.ceil(ld.latReady - G.time) + 's' : 'READY', ld.latReady > G.time ? 1 - (ld.latReady - G.time) / 6 : 1, false));
+    if (pm.thruster && pm.thruster.apex && ld.wakeT > G.time) out.push(chip('#7fb2d8', I.svg('slot_thruster'), 'AFTERBURN', '+25%', (ld.wakeT - G.time) / 2, true));
+    if (G.stats && LL.Perks17 && LL.Perks17.ocChance(G.stats) > 0) out.push(chip('#ff4a5a', I.svg('sensor'), 'OVERCRIT', Math.round(LL.Perks17.ocChance(G.stats) * 100) + '% · ×' + LL.Perks17.ocMul(G.stats).toFixed(1), LL.Perks17.ocChance(G.stats), false));
     if (G.cmd && G.cmd.triad) out.push(chip('#e8183a', I.svg('nullmeridian'), 'TRIAD', G.cmd.triad + '/3', G.cmd.triad / 3, G.cmd.triad >= 3));
   };
 

@@ -1503,3 +1503,14 @@ select.xs-native{position:absolute!important;width:1px!important;height:1px!impo
 @media (prefers-reduced-motion:reduce){.snode7.can .sn-ic,.snode7.t-mythic.max .sn-ic,.bchip,.gp-sss>b,.gp-ss>b{animation:none!important}}
 .tribbon.sss{background:linear-gradient(90deg,#7a1f5c,#e8183a 50%,#7a1f5c);color:#ffe3ea}
 .tile .tzb{position:absolute;right:3px;top:13px;font:900 8px/1 var(--font);letter-spacing:.06em;padding:2px 3px;color:#16120a;background:var(--amber)}
+
+/* ---- v1.7: Overcrit + 4-tier slot perks ---- */
+.perk.mnr{border-left-color:var(--rare)}
+.perk.apx{border-left-color:var(--mythic);background:linear-gradient(90deg,#24100f,#101314 72%)}
+.perk.apx .ptier{color:#ff8a8a}
+.lsr.oc b{color:#ff6a74}
+.ccard.pk17{display:flex;flex-direction:column;gap:6px}
+.pkrow{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;border-left:3px solid var(--pc);background:#0e1112;padding:5px 8px;min-width:0}
+.pkrow .ptier{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--pc)}
+.pkrow b{font-size:12px;letter-spacing:.03em;overflow-wrap:anywhere}
+.pkrow small{grid-column:1/-1;font-size:11px;color:var(--dim);margin-top:2px;line-height:1.35}

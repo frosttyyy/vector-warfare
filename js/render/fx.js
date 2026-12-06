@@ -122,27 +122,27 @@
   // ---- floating damage numbers (fixed pool, no allocation per hit) ----
   const NUM_N = 96; FX.nums = []; FX.ni = 0;
   for (let i = 0; i < NUM_N; i++) FX.nums.push({ life: 0 });
-  FX.NUM_COL = { norm: '#d8d2c0', crit: '#ffd36b', burn: '#ff8a3d', cryo: '#c9ddd2', evo: '#ffb347', bleed: '#d8404a' };
+  FX.NUM_COL = { norm: '#d8d2c0', crit: '#ffd36b', burn: '#ff8a3d', cryo: '#c9ddd2', evo: '#ffb347', bleed: '#d8404a', over: '#ff4a5a' }; // v1.7: Overcrit
   FX.num = (x, y, v, type, tgt) => {
-    const md = LL.Save.data.settings.dmgNums; if (md === 'off' || (md === 'crits' && type !== 'crit')) return;
+    const md = LL.Save.data.settings.dmgNums; if (md === 'off' || (md === 'crits' && type !== 'crit' && type !== 'over')) return;
     if (tgt) for (const m of FX.nums) if (m.life > m.max - 0.15 && m.tgt === tgt && m.type === (FX.NUM_COL[type] ? type : 'norm')) { m.v += Math.round(v); m.x = x; return; }
     if (v < 1) return;
     const n = FX.nums[FX.ni = (FX.ni + 1) % NUM_N]; n.tgt = tgt || null;
     n.x = x + (Math.random() - 0.5) * 16; n.y = y; n.v = Math.round(v); n.type = FX.NUM_COL[type] ? type : 'norm';
-    n.max = n.life = type === 'crit' ? 0.8 : 0.55; n.vy = type === 'crit' ? -90 : -60;
+    const hi = type === 'crit' || type === 'over'; n.max = n.life = type === 'over' ? 0.95 : hi ? 0.8 : 0.55; n.vy = type === 'over' ? -110 : hi ? -90 : -60;
   };
   FX.updateNums = dt => { for (const n of FX.nums) if (n.life > 0) { n.life -= dt; n.y += n.vy * dt; n.vy *= 0.93; } };
   FX.drawNums = ctx => {
     ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
     for (const n of FX.nums) {
       if (n.life <= 0) continue;
-      const k = n.life / n.max, crit = n.type === 'crit';
+      const k = n.life / n.max, over = n.type === 'over', crit = over || n.type === 'crit';
       ctx.globalAlpha = Math.min(1, k * 2);
       // v1.6: larger numbers with a short pop on spawn; big hits read bigger
-      const age = n.max - n.life, pop = age < 0.09 ? 1 + 0.35 * (1 - age / 0.09) : 1, sz = (crit ? 24 : 16) * pop * (n.v >= 1e4 ? 1.15 : 1);
+      const age = n.max - n.life, pop = age < 0.09 ? 1 + 0.35 * (1 - age / 0.09) : 1, sz = (over ? 30 : crit ? 24 : 16) * pop * (n.v >= 1e4 ? 1.15 : 1);
       ctx.font = 'bold ' + Math.round(sz) + 'px Bahnschrift, Arial Narrow, sans-serif';
       const txt = n.v >= 1e6 ? (n.v / 1e6).toFixed(1) + 'M' : n.v >= 1e4 ? (n.v / 1e3).toFixed(1) + 'k' : n.v;
-      ctx.strokeText(txt, n.x, n.y); ctx.fillStyle = FX.NUM_COL[n.type]; ctx.fillText(txt, n.x, n.y);
+      if (over) { ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(40,0,8,0.85)'; } ctx.strokeText(txt, n.x, n.y); if (over) { ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; } ctx.fillStyle = FX.NUM_COL[n.type]; ctx.fillText(txt, n.x, n.y);
     }
     ctx.globalAlpha = 1;
   };

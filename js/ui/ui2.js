@@ -114,9 +114,11 @@
   function perksHTML(it) {
     if (!it || !LL.SLOT_PERKS[it.slot]) return '';
     const P = LL.SLOT_PERKS[it.slot], have = LL.Loadout.itemPerks(it), ri = RI(it.rarity);
-    const rows = have.map(p => '<div class="perk' + (p.tier === 'Mythic Unique' ? ' uq' : p.tier === 'Tactical' ? ' tac' : '') + '"><span class="ptier">' + p.tier + '</span><b>' + esc(p.name) + '</b><small>' + esc(p.desc) + '</small></div>');
+    const rows = have.map(p => '<div class="perk' + (p.tier === 'Mythic Unique' ? ' uq' : p.tier === 'Tactical' ? ' tac' : p.tier === 'Minor' ? ' mnr' : p.tier === 'Apex' ? ' apx' : '') + '"><span class="ptier">' + p.tier + '</span><b>' + esc(p.name) + '</b><small>' + esc(p.desc) + '</small></div>');
+    if (ri < 1 && P.minor) rows.push('<div class="perk lock"><span class="ptier">Rare</span><b>' + esc(P.minor.name) + '</b><small>Unlocks at Rare rarity.</small></div>');
     if (ri < 2) rows.push('<div class="perk lock"><span class="ptier">Epic</span><b>' + esc(P.sig.name) + '</b><small>Unlocks at Epic rarity.</small></div>');
     if (ri < 3) rows.push('<div class="perk lock"><span class="ptier">Legendary</span><b>' + esc(P.tac.name) + '</b><small>Unlocks at Legendary rarity.</small></div>');
+    if (ri < 4 && P.apex) rows.push('<div class="perk lock"><span class="ptier">Mythic</span><b>' + esc(P.apex.name) + '</b><small>Unlocks at Mythic rarity.</small></div>');
     return '<div class="perks"><label class="cap">Slot Perks</label>' + rows.join('') + '</div>';
   }
   const pips = n => '<span class="evp">' + [0, 1, 2, 3, 4].map(i => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';

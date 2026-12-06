@@ -7,7 +7,7 @@
     const op = LL.Meta.operator(), row = (k, v, cls) => '<div class="lsr' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b class="num">' + v + '</b></div>';
     const off = st.offMul || 1, def = st.defMul || 1, wep = st.wepMul || 1;
     return '<section class="lsheet"><div class="lsh"><label class="cap">Loadout Sheet</label><small>' + esc(op.name) + ' · ' + esc(op.rig) + '</small></div>' +
-      '<div class="lsg"><div class="lscol"><h4>Offense</h4>' + row('Damage', '×' + st.dmg.toFixed(2)) + row('Fire rate', '×' + st.rate.toFixed(2)) + row('Crit chance', Math.round(st.crit * 100) + '%') + row('Crit damage', '×' + st.critMul.toFixed(2)) + row('Cooldown recovery', pct(st.cdr)) + '</div>' +
+      '<div class="lsg"><div class="lscol"><h4>Offense</h4>' + row('Damage', '×' + st.dmg.toFixed(2)) + row('Fire rate', '×' + st.rate.toFixed(2)) + row('Crit chance', Math.round(st.crit * 100) + '%') + row('Crit damage', '×' + st.critMul.toFixed(2)) + (LL.Perks17 ? row('Overcrit', Math.round(LL.Perks17.ocChance(st) * 100) + '% · ×' + LL.Perks17.ocMul(st).toFixed(2), 'oc') : '') + row('Cooldown recovery', pct(st.cdr)) + '</div>' +
       '<div class="lscol"><h4>Defense</h4>' + row('Max Hull', st.maxHp) + row('Damage reduction', Math.round(st.armor * 100) + '%') + row('Regen', (g.regen || 0).toFixed(1) + '/s') + row('Move', pct(g.move + b.move)) + row('Pickup radius', pct(g.pickup + b.pickup)) + '</div></div>' +
       '<div class="lsmods"><span>Power multipliers</span><i class="num">OFF ×' + off.toFixed(2) + '</i><i class="num">DEF ×' + def.toFixed(2) + '</i><i class="num">WPN ×' + wep.toFixed(2) + '</i></div></section>';
   };
