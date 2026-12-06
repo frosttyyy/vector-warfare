@@ -98,7 +98,7 @@
         '<button class="btn small" data-act="tpMerge" data-id="' + sel.id + '" data-r="' + sel.r + '"' + (TP.mergeable(sel.id, sel.r) ? '' : ' disabled') + '>' + (next ? 'Merge 3 → ' + LL.RARITY_NAME[next] + ' (' + cnt + '/3)' : 'Top tier') + '</button>' +
         '<button class="btn small" data-act="tpSalv" data-id="' + sel.u + '"' + (at ? ' disabled' : '') + '>Salvage · ' + TP.SALVAGE[sel.r] + ' Scrap</button></div></div>';
     }
-    const colR = '<div class="a3 tpr"><div class="row spread"><label class="cap">Parts</label><span class="note num">' + d.inv.length + '/' + TP.CAP + '</span></div>' +
+    const colR = '<div class="a3 tpr"><div class="row spread"><label class="cap">Parts</label><span class="note num">' + d.inv.length + '</span></div>' +
       '<div class="row filt">' + chip('fits', 'Fits') + chip('all', 'All') + LL.TP_SOCKETS.map(k => chip(k, I.svg('sock_' + k))).join('') + '</div>' +
       '<div class="tpgrid">' + (shown.length ? shown.map(p => '<button class="tptile' + (sel && sel.u === p.u ? ' on' : '') + (TP.where(p.u) ? ' eq' : '') + (TP.fits(p.id, wid) ? '' : ' nofit') + '" data-act="tpSel" data-id="' + p.u + '" title="' + esc(LL.TECH_PARTS[p.id].name) + '">' + partPlate(p) + (TP.where(p.u) ? '<em>IN</em>' : '') + '</button>').join('')
         : '<p class="note">No parts here. Tech-Parts drop from Sector 04–06 commanders, Dungeon Sanctums and Supply Crates (bonus roll).</p>') + '</div>' +

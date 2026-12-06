@@ -269,7 +269,7 @@
       '<div class="totals"><div><label>ATK</label><b>' + atk + '</b></div><div><label>HP</label><b>' + st.maxHp + '</b></div><div><label>SPD</label><b>' + spd + '</b></div><div><label>CRIT</label><b>' + Math.round(st.crit * 100) + '%</b></div><div><label>POWER</label><b style="color:var(--amber2)">' + LL.Meta.power(st) + '</b></div></div>' +
       (UI.armMode === 'fuse' ? fusionHTML() : detailHTML(sel)) + '</div>' +
       '<div class="arm-right"><div class="row spread"><div class="row" style="gap:4px">' + filt + '</div><div class="row" style="gap:6px"><button class="btn small' + (UI.armMode === 'fuse' ? ' primary' : '') + '" data-act="armMode" data-id="' + (UI.armMode === 'fuse' ? 'gear' : 'fuse') + '">Fusion</button><button class="btn small" data-act="fuseAll"' + (fusable >= 3 ? '' : ' disabled') + ' title="Fuses unequipped Common and Rare items in triples; equipped gear is never used">Fuse All Common/Rare</button></div></div>' +
-      '<div class="note" style="margin:6px 0">' + sv.inventory.length + '/' + LL.Gear.INV_CAP + ' items · Designs ' + sv.account.designs + ' (upgrade weapons)</div>' +
+      '<div class="note" style="margin:6px 0">' + sv.inventory.length + ' items · Designs ' + sv.account.designs + ' (upgrade weapons)</div>' +
       '<div class="grid">' + (list.length ? list.map(tileHTML).join('') : '<div class="note">Nothing here. Open Supply Crates or extract with loot.</div>') + '</div></div>' +
       '</div></div>', '', true);
   };

@@ -72,6 +72,7 @@
     const step = R.acc; R.acc = 0;
     const kk = 1 - Math.exp(-step / 3);
     R.dps += (R.dmgAcc / step - R.dps) * kk; R.hull += (R.hullAcc / step - R.hull) * kk; R.dmgAcc = 0; R.hullAcc = 0;
+    R.inc = (R.inc || 0) + (((R.incAcc || 0) / step) - (R.inc || 0)) * kk; R.incAcc = 0; // Hull + shield you lose per second (after armor)
     R.pw = M.power(G.stats);
     let want = 1;
     if (G.boss && !G.boss.dead) return; // commander up: few spawns, hold the current lock
@@ -133,7 +134,9 @@
     // pre-mitigation value whose post-armor result is f · Max Hull · (1 − armor/2): armor still helps, at half strength
     if (f > 0 && G.player && G.stats && dmg > 0) { const a = U.clamp(G.stats.armor || 0, 0, 0.9); dmg = Math.max(dmg, f * G.player.maxHp * (1 - a * 0.5) / (1 - a)); }
     const P = G.player, inv0 = P ? P.inv : 0, iv = V.IFRAME[dk()];
+    const h0 = P ? P.hp + (P.shield || 0) : 0;
     const r = baseDmgP(dmg, fx, fy, deb);
+    if (P && G.v18) G.v18.incAcc = (G.v18.incAcc || 0) + Math.max(0, h0 - P.hp - (P.shield || 0));
     // shorter post-hit invulnerability on the top tiers, so a crowd that reaches you keeps hitting (dash i-frames unchanged)
     if (iv && P && G.mode !== 'dungeon' && inv0 < 0.5 && P.inv === 0.5) P.inv = iv;
     return r;
@@ -147,7 +150,13 @@
   // (or while a commander holds the field) the formula value × Threat Lock^0.8 is shown.
   V.live = () => {
     const R = G.v18; if (!R || R.age < 5 || R.hull <= 0 || R.dps <= 0) return null;
-    return R.dps / (R.hull * R.hpA);
+    // v1.8 (Frost: "threat should focus on damage, DPS and Hull"): two margins, combined as a geometric mean.
+    // Offense = your DPS ÷ the Hull the field puts out per second. Defense = 8% of your Max Hull per second ÷ the Hull you are
+    // actually losing per second (capped 0.25–4, so taking no damage at most doubles the combined margin).
+    const off = R.dps / (R.hull * R.hpA), P = G.player;
+    const def = P && P.maxHp ? U.clamp(P.maxHp * 0.08 / Math.max(R.inc || 0, 1e-6), 0.25, 4) : 1;
+    R.off = off; R.def = def;
+    return Math.sqrt(off * def);
   };
   M.threatV = (wave, pushes = 0) => {
     const t = baseTV(wave, pushes);

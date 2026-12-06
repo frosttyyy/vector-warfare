@@ -8,7 +8,7 @@
     grants: { v12: false, v12Seen: false, v14tree: false, v14Seen: true },
     techparts: { inv: [], sockets: {}, seq: 0 },
     account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0, solaris: 0 }, // v1.6: 'solar' is shown as Divine Cores; Solaris from the Celestial Forge
-    armory: { weapon: 'pulse', operator: 'deadeye', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null }, charms: [] },
+    armory: { weapon: 'pulse', operator: 'deadeye', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null, secondary: null, ultimate: null }, charms: [] },
     crates: { pityEpic: 0, pityMythic: 0, pityVault: 0, pityS: 0, opened: 0, wishlist: null, setTarget: null },
     progress: { sector: 'foundry', sectors: {}, cleared: {}, bestPower: 0, swarms: 0, raid: { cleared: {}, best: {} }, swarmBest: 0, dungeon: { cleared: {}, best: 0 } },
     skills: {},
@@ -28,7 +28,7 @@
   });
 
   function validItem(it) {
-    return it && typeof it.id === 'string' && (LL.GEAR_SLOTS.includes(it.slot) || (it.slot === 'charm' && LL.CHARMS && LL.CHARMS[it.charm])) && LL.RARITIES.includes(it.rarity) && Array.isArray(it.stats) && (it.slot !== 'weapon' || !!LL.WEAPONS[it.weapon]);
+    return it && typeof it.id === 'string' && (LL.GEAR_SLOTS.includes(it.slot) || (it.slot === 'charm' && LL.CHARMS && LL.CHARMS[it.charm]) || (it.slot === 'ultimate' && LL.ULTIMATES && LL.ULTIMATES[it.ult])) && LL.RARITIES.includes(it.rarity) && Array.isArray(it.stats) && (it.slot !== 'weapon' || !!LL.WEAPONS[it.weapon]);
   }
 
   function sanitize(raw) {
@@ -41,6 +41,7 @@
     d.inventory = d.inventory.filter(validItem).map(it => Object.assign({ lvl: 0, mods: [], roll: 50, name: 'Salvaged Part' }, it, { mods: (it.mods || []).filter(m => LL.MODS[m]) }));
     // v5: stats must belong to the item's slot pool (v4 Cores had Crit -> becomes Cooldown Reduction); level capped by rarity
     for (const it of d.inventory) {
+      if (it.slot === 'ultimate') { LL.A18.sanitizeUlt(it); continue; } // v1.8 Ultimate modules
       if (it.slot === 'charm') { it.stats = []; it.lvl = 0; it.name = LL.CHARMS[it.charm].name; continue; } // v9 charms carry no slot stats
       // v12: retired gravity-well launcher blueprints convert; weapon names always resync to the unified roster (Armory = Codex = HUD)
       if (it.slot === 'weapon' && LL.WEAPON_ID_REMAP[it.weapon]) it.weapon = LL.WEAPON_ID_REMAP[it.weapon];
@@ -153,7 +154,7 @@
     if (!(LL.WEAPONS[st.prefW] && !LL.WEAPONS[st.prefW].sgrade && !LL.WEAPONS[st.prefW].retired)) st.prefW = null;
     if (!LL.PASSIVES[st.prefP]) st.prefP = null;
     // v12: handcrafted named gear (fixed kits, Unique stat floor) + slot-locked modifier pools for standard gear. Idempotent.
-    for (const it of d.inventory) if (it.slot !== 'charm') { LL.Gear.handcraft(it, false); it.roll = LL.Gear.rollOf(it); }
+    for (const it of d.inventory) if (it.slot !== 'charm' && it.slot !== 'ultimate') { LL.Gear.handcraft(it, false); it.roll = LL.Gear.rollOf(it); }
     // v12: one-time Starter Supply Grant so the roulette crates can be tested immediately
     if (!d.grants || typeof d.grants !== 'object') d.grants = { v12: false, v12Seen: false };
     if (d.grants.v12 !== true) { d.grants.v12 = true; d.grants.v12Seen = false; d.account.scrap += LL.STARTER_GRANT.scrap; d.account.keys += LL.STARTER_GRANT.keys; }
@@ -164,7 +165,8 @@
     if (LL.V15) LL.V15.sanitize(d); // v1.5: calibrations + set target
     if (LL.V16) LL.V16.sanitize(d); // v1.6: Solaris, Tech-Mod crate pity
     if (LL.V17) LL.V17.sanitize(d); // v1.7: twin fusion, auto-fit setting, tree refund, field crate removal
-    if (LL.V18) LL.V18.sanitize(d); // v1.8: endless, speed, ultimate slot, Overdrive Tech-Mods, auto-fuse
+    if (LL.V18) LL.V18.sanitize(d);
+    if (LL.A18) LL.A18.sanitize(d); // v1.8 Tier 3: secondary / ultimate slots, Overdrive designs, auto-fuse, sort
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';

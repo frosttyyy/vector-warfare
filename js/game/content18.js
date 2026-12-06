@@ -431,7 +431,7 @@
   const baseGate = E.bossGate;
   E.bossGate = (e, dmg) => {
     if (!G.sentHit) return baseGate(e, dmg);
-    const B = LL.BOSS_V12, c = B.hitCap; B.hitCap = Math.max(c, 0.16);
+    const B = LL.BOSS_V12, c = B.hitCap; B.hitCap = Math.max(c, 0.22);
     try { return baseGate(e, dmg); } finally { B.hitCap = c; }
   };
   C.sanitize = () => {};
