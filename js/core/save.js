@@ -1,10 +1,10 @@
 // VECTOR WARFARE v1.7 — localStorage persistence (v17 schema; v1.6 = v16, v1.5 = v15; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
 (function (LL) {
-  const KEY = 'vectorwarfare.save.v18', LEGACY_KEYS = ['vectorwarfare.save.v17', 'vectorwarfare.save.v16', 'vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
+  const KEY = 'vectorwarfare.save.v19', LEGACY_KEYS = ['vectorwarfare.save.v18', 'vectorwarfare.save.v17', 'vectorwarfare.save.v16', 'vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
   const U = LL.U;
 
   const defaults = () => ({
-    v: 18,
+    v: 19,
     grants: { v12: false, v12Seen: false, v14tree: false, v14Seen: true },
     techparts: { inv: [], sockets: {}, seq: 0 },
     account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0, solaris: 0 }, // v1.6: 'solar' is shown as Divine Cores; Solaris from the Celestial Forge
@@ -34,7 +34,8 @@
   function sanitize(raw) {
     const d = U.deepMerge(defaults(), raw && typeof raw === 'object' ? raw : {});
     const fromV = +d.v || 3;
-    d.v = 18; // v1.8: Extinction difficulty, endless toggle, 5× speed, ultimate slot, Overdrive Tech-Mods, auto-fuse settings (LL.V18.sanitize)
+    d.v = 19; // v1.9: locked gear (it.lk), artifacts (d.arts), Terminus E/V tracks, boss rush / raid timer settings, build stats (LL.V19.sanitize)
+    // v1.8: Extinction difficulty, endless toggle, 5× speed, ultimate slot, Overdrive Tech-Mods, auto-fuse settings (LL.V18.sanitize)
     // v1.7: SSS grade tier, twin fusion (it.fz / it.fzx), Tech-Part auto-fit, tree rework (one-time refund grants.v17tree)
     // v1.5: SS gear (it.ssg), Field Calibrations (it.cal), set targeting (crates.setTarget) · v3–v12 saves migrate via deepMerge defaults + the versioned blocks below (v13 skipped)
     if (!Array.isArray(d.inventory)) d.inventory = [];
@@ -168,6 +169,7 @@
     if (LL.V18) LL.V18.sanitize(d);
     if (LL.A18) LL.A18.sanitize(d); // v1.8 Tier 3: secondary / ultimate slots, Overdrive designs, auto-fuse, sort
     if (LL.T18) LL.T18.sanitize(d); // v1.8 Tier 4: Command Ranks (account.cmd)
+    if (LL.V19) LL.V19.sanitize(d); // v1.9: locks, artifacts, Terminus tracks, new modes
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';

@@ -62,10 +62,18 @@
     st.ocDmg = PK.BASE.dmg + (ap('gauntlets') ? 0.3 : 0);
     return st;
   };
-  PK.ocChance = st => Math.max(0, Math.min(1, Math.max(0, (st.crit || 0) - 1) * (st.ocConv || 1) + (st.ocChance || 0)));
+  // v1.9 (Frost): Overcrit scales with crit chance and stacks. Excess = (crit − 100%) × conversion + flat Overcrit chance.
+  // Every whole 100% of excess is a guaranteed Overcrit tier, the remainder is the chance of one more (OVERCRIT X1, X2 … X5).
+  // Tier 1 multiplies the crit by Crit Damage × (1 + Overcrit damage); every further tier multiplies again at half strength.
+  PK.OC_MAX = 5; PK.OC_STEP = 0.5;
+  PK.ocExcess = st => Math.max(0, Math.max(0, (st.crit || 0) - 1) * (st.ocConv || 1) + (st.ocChance || 0));
+  PK.ocChance = st => Math.min(1, PK.ocExcess(st));
   PK.ocMul = st => (st.critMul || 2) * (1 + (st.ocDmg || 0));
-  // expected damage factor from crits + Overcrit (crit chance capped at 100% for the base crit roll)
-  PK.critFactor = st => { const c = Math.min(1, st.crit || 0), cm = st.critMul || 2; return 1 + c * (cm - 1) + c * PK.ocChance(st) * cm * (PK.ocMul(st) - 1); };
+  PK.ocTierMul = (st, n) => { if (n <= 0) return 1; const m = PK.ocMul(st); return m * Math.pow(1 + (m - 1) * PK.OC_STEP, n - 1); };
+  PK.ocRoll = st => { const x = Math.min(PK.OC_MAX, PK.ocExcess(st)); let n = Math.floor(x); if (n < PK.OC_MAX && Math.random() < x - n) n++; return n; };
+  PK.ocExpect = st => { const x = Math.min(PK.OC_MAX, PK.ocExcess(st)), n = Math.floor(x), f = x - n; return (1 - f) * PK.ocTierMul(st, n) + f * PK.ocTierMul(st, Math.min(PK.OC_MAX, n + 1)); };
+  // expected damage factor from crits + Overcrit tiers (crit chance capped at 100% for the base crit roll)
+  PK.critFactor = st => { const c = Math.min(1, st.crit || 0), cm = st.critMul || 2; return 1 + c * (cm - 1) + c * cm * (PK.ocExpect(st) - 1); };
 
   const baseApply = L.applyStats;
   L.applyStats = st => { baseApply(st); PK.apply(st, G.perks); };
@@ -86,14 +94,15 @@
       const pm = G.perks || {};
       if (pm.core && pm.core.apex && e.hp > e.max * 0.8) dmg *= 1.2;
       if (G.ld && G.ld.wakeT > G.time) dmg *= 1.25;
-      if (o.crit && !o.overcrit && Math.random() < PK.ocChance(G.stats)) {
-        o.overcrit = true; dmg *= PK.ocMul(G.stats);
-        G.ocN = (G.ocN || 0) + 1;
-        if (G.fxBudget > 0) { G.fxBudget--; LL.FX.ring(e.x, e.y, '#ff4a5a', e.r * 0.6, e.r * 2.2, 0.22, 3); }
-        play('overcrit');
+      const ocn = o.crit && !o.overcrit ? PK.ocRoll(G.stats) : 0;
+      if (ocn > 0) {
+        o.overcrit = ocn; dmg *= PK.ocTierMul(G.stats, ocn); LL.FX.ocTier = ocn;
+        G.ocN = (G.ocN || 0) + 1; G.ocTop = Math.max(G.ocTop || 0, ocn);
+        if (G.fxBudget > 0) { G.fxBudget--; LL.FX.ring(e.x, e.y, ocn >= 3 ? '#ffd36b' : '#ff4a5a', e.r * 0.6, e.r * (2 + 0.5 * ocn), 0.22 + 0.04 * ocn, 3 + ocn); }
+        play('overcrit', ocn);
       }
     }
-    return baseHurt(e, dmg, o);
+    try { return baseHurt(e, dmg, o); } finally { LL.FX.ocTier = 0; }
   };
   // Reactive Lattice: −20% damage taken for 2s after a hit, 6s cooldown
   const baseDmgP = G.damagePlayer;
@@ -110,5 +119,5 @@
   L.onDash = (...a) => { const r = baseDash ? baseDash(...a) : undefined, pm = G.perks || {}; if (G.ld && pm.thruster && pm.thruster.apex) G.ld.wakeT = G.time + 2; return r; };
   const dO = LL.OPERATORS.deadeye; if (dO && dO.desc.indexOf('Overcrit') < 0) dO.desc = dO.desc.replace('2.25× Crit Damage,', '2.25× Crit Damage, +10% Overcrit chance,');
   const baseNew = G.newRun;
-  G.newRun = (...a) => { G.ocN = 0; return baseNew(...a); };
+  G.newRun = (...a) => { G.ocN = 0; G.ocTop = 0; return baseNew(...a); };
 })(window.LL);

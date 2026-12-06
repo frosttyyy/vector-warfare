@@ -11,7 +11,7 @@
   A.data = () => S().ascension;
   A.rank = id => A.data().nodes[id] || 0;
   A.unlocked = () => (S().progress.dungeon.best || 0) >= 3 || S().account.level >= 15;
-  A.yieldCores = () => Math.max(0, Math.floor((S().account.level - 10) / 5)); // 1 per 5 levels above 10
+  A.yieldCores = () => Math.max(0, Math.floor(S().account.level / 5)); // v1.9: 1 Reset Core per 5 account levels (was 1 per 5 levels above 10)
   A.free = () => A.data().cores - Object.values(A.data().nodes).reduce((a, b) => a + b, 0);
   A.buy = id => { const n = A.NODES[id]; if (!n || A.rank(id) >= n.max || A.free() <= 0) return false; A.data().nodes[id] = A.rank(id) + 1; LL.Save.save(); return true; };
   A.ascend = () => {

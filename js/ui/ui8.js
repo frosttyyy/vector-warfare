@@ -175,8 +175,8 @@
     const d = LL.CMD_SETS[k];
     const tiers = d.tiers.map(t => '<div class="stb' + (n >= t ? ' on' : '') + '"><span class="pc">' + t + '-PC</span>' + esc(d.b[t]) + '</div>').join('');
     let pieces = '';
-    if (k === 'triad') { const tp = V.triadPieces(); pieces = '<div class="stpips">' + d.pieces.map(([sl, nm]) => '<span class="stpip' + (tp[sl] ? ' on' : '') + '" title="' + esc(nm) + '">' + I.slot(sl) + '</span>').join('') + '</div>'; }
-    else { const eq = LL.Loadout.equippedItems().filter(i => i.slot !== 'weapon'); pieces = '<div class="stpips">' + ['core', 'plating', 'thruster', 'gauntlets', 'optics'].map(sl => { const it = eq.find(i => i.slot === sl); return '<span class="stpip' + (it && V.vxcmdPiece(it) ? ' on' : '') + '" title="' + LL.SLOT_NAME[sl] + '">' + I.slot(sl) + '</span>'; }).join('') + '</div>'; }
+    if (k === 'triad') { const tp = V.triadPieces(); pieces = '<div class="stpips">' + d.pieces.map(([sl, nm]) => '<span class="stpip' + (tp[sl] ? ' on' : '') + '" title="' + esc(nm) + '">' + (sl === 'ultimate' ? I.svg('ult_vx100') : I.slot(sl)) + '</span>').join('') + '</div>'; }
+    else { const eq = LL.Loadout.equippedItems(); pieces = '<div class="stpips">' + ['weapon', 'core', 'plating', 'thruster', 'gauntlets', 'optics'].map(sl => { const it = eq.find(i => i.slot === sl); return '<span class="stpip' + (it && (sl === 'weapon' ? V.vxcmdWeapon(it) : V.vxcmdPiece(it)) ? ' on' : '') + '" title="' + (sl === 'weapon' ? 'SS Primary: VX-00 Sovereign or VX-09 Cataclysm' : LL.SLOT_NAME[sl]) + '">' + I.slot(sl) + '</span>'; }).join('') + '</div>'; }
     return '<div class="strow cmd' + (n ? ' live' : '') + '" style="--sc:' + d.color + '"><div class="sthead"><span class="stic">' + I.svg(k === 'triad' ? 'nullmeridian' : 'ssg_vx32') + '</span><b>' + esc(d.name) + '</b><span class="stn">' + n + '/' + d.max + '</span></div>' + pieces + (compact ? '' : '<small class="note">' + esc(d.src) + '</small>') + tiers + '</div>';
   };
   UI.cmdTrackerHTML = () => { const c = V.cmdCounts(); const rows = Object.keys(LL.CMD_SETS).filter(k => c[k]).map(k => cmdRow(k, c[k], true)).join(''); return rows ? '<div class="settrk cmdtrk"><label class="cap">Command Sets</label>' + rows + '</div>' : ''; };
@@ -237,12 +237,12 @@
     const ASC = LL.V16 && LL.V16.ASC;
     if (G.nmAsc && G.nmAscT > G.time && ASC) out.push(chip('#e8183a', I.svg('nullmeridian'), 'ASCENDANT', '×' + G.nmAsc + ' · +' + Math.round(G.nmAsc * ASC.dmg * 100) + '%', G.nmAsc / ASC.max, G.nmAsc >= ASC.max));
     if (G.op && G.op.id === 'spectre' && G.phaseT > G.time) out.push(chip(G.op.color, UI.opIcon('spectre'), 'PHASE STRIKE', '+35%', (G.phaseT - G.time) / 2, true));
-    if (G.cmd && G.cmd.vxcmd >= 4) out.push(G.cmdUpT > G.time ? chip('#ff4d6d', I.svg('ssg_vx32'), 'UPLINK', '+30% rate', (G.cmdUpT - G.time) / 3, true) : chip('#ff4d6d', I.svg('ssg_vx32'), 'UPLINK', Math.ceil(G.cmdUpN || 0) + 's', 1 - (G.cmdUpN || 0) / 10));
+    if (G.cmd && G.cmd.vxcmd >= 4) { const six = G.cmd.vxcmd >= 6; out.push(G.cmdUpT > G.time ? chip('#ff4d6d', I.svg('ssg_vx32'), 'UPLINK', six ? '+45% rate' : '+30% rate', (G.cmdUpT - G.time) / (six ? 4 : 3), true) : chip('#ff4d6d', I.svg('ssg_vx32'), 'UPLINK', Math.ceil(G.cmdUpN || 0) + 's', 1 - (G.cmdUpN || 0) / (six ? 7 : 10))); }
     const pm = G.perks || {}, ld = G.ld || {};
     if (pm.plating && pm.plating.apex) out.push(ld.latUntil > G.time ? chip('#c9a24a', I.svg('slot_plating'), 'LATTICE', '−20% dmg', (ld.latUntil - G.time) / 2, true) : chip('#c9a24a', I.svg('slot_plating'), 'LATTICE', ld.latReady > G.time ? Math.ceil(ld.latReady - G.time) + 's' : 'READY', ld.latReady > G.time ? 1 - (ld.latReady - G.time) / 6 : 1, false));
     if (pm.thruster && pm.thruster.apex && ld.wakeT > G.time) out.push(chip('#7fb2d8', I.svg('slot_thruster'), 'AFTERBURN', '+25%', (ld.wakeT - G.time) / 2, true));
-    if (G.stats && LL.Perks17 && LL.Perks17.ocChance(G.stats) > 0) out.push(chip('#ff4a5a', I.svg('sensor'), 'OVERCRIT', Math.round(LL.Perks17.ocChance(G.stats) * 100) + '% · ×' + LL.Perks17.ocMul(G.stats).toFixed(1), LL.Perks17.ocChance(G.stats), false));
-    if (G.cmd && G.cmd.triad) out.push(chip('#e8183a', I.svg('nullmeridian'), 'TRIAD', G.cmd.triad + '/3', G.cmd.triad / 3, G.cmd.triad >= 3));
+    if (G.stats && LL.Perks17 && LL.Perks17.ocChance(G.stats) > 0) { const x = Math.min(LL.Perks17.OC_MAX || 1, LL.Perks17.ocExcess ? LL.Perks17.ocExcess(G.stats) : LL.Perks17.ocChance(G.stats)); out.push(chip('#ff4a5a', I.svg('sensor'), 'OVERCRIT', (x >= 1 ? 'X' + x.toFixed(2) : Math.round(x * 100) + '%') + ' · ×' + LL.Perks17.ocMul(G.stats).toFixed(1), Math.min(1, x / (LL.Perks17.OC_MAX || 1)), x >= 1)); }
+    if (G.cmd && G.cmd.triad) out.push(chip('#e8183a', I.svg('nullmeridian'), 'TRIAD', G.cmd.triad + '/4', G.cmd.triad / 4, G.cmd.triad >= 3));
   };
 
 })(window.LL);

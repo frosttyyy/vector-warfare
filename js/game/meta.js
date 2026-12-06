@@ -113,7 +113,7 @@
     return {
       dmg: (1 + g.dmg + 0.01 * (acc - 1) + b.dmg) * LL.Ascend.dmgMul() * (b.dmgMul || 1), rate: 1 + g.rate + b.rate,
       crit: 0.05 + g.crit + b.crit,
-      maxHp: Math.round((100 + g.hp + b.hp) * b.hpMul), armor: Math.min(0.75, g.armor + b.armor), weapons: 1 + b.startLv * 0.6 + (LL.RARITIES.indexOf(g.weaponRarity) >= 2 ? 1 : 0) + (M.operator().weapon && M.operator().weapon !== g.weapon ? 1 : 0),
+      maxHp: Math.round((LL.BASE_HULL + g.hp + b.hp) * b.hpMul), armor: Math.min(0.75, g.armor + b.armor), weapons: 1 + b.startLv * 0.6 + (LL.RARITIES.indexOf(g.weaponRarity) >= 2 ? 1 : 0) + (M.operator().weapon && M.operator().weapon !== g.weapon ? 1 : 0),
       critMul: 2 + b.critMul + g.critdmg, cdr: Math.min(0.5, b.cdr + g.cdr), ...(LL.Loadout ? (({ off, def, wep }) => ({ offMul: off, defMul: def, wepMul: wep }))(LL.Loadout.powerMods()) : {})
     };
   };

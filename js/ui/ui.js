@@ -194,7 +194,7 @@
   function tileHTML(it) {
     const eq = LL.Gear.isEquipped(S(), it.id), sel = UI.armMode === 'fuse' ? UI.fuseSel.includes(it.id) : UI.armSel === it.id;
     return '<button class="tile' + UI.borderClass(it) + (sel ? ' sel' : '') + '" data-act="' + (UI.armMode === 'fuse' ? 'fuseToggle' : 'armSel') + '" data-id="' + it.id + '" title="' + esc(it.name) + '"><span class="g">' + LL.Icons.item(it) + '</span>' +
-      '<span class="lvb">' + (it.slot === 'charm' ? '' : '+' + it.lvl) + '</span>' + crest(it) + '<span class="tribbon rt-' + it.rarity + (it.unique || LL.Grade.isSSS(it) ? ' uq' : '') + (LL.Grade.isSSS(it) ? ' sss' : '') + '">' + (it.unique || LL.Grade.isSSS(it) ? 'UNIQUE' : TRIB[it.rarity]) + '</span>' + (eq ? '<span class="eqb">E</span>' : '') + (it.fz ? '<span class="tzb">T' + it.fz + '</span>' : '') + (it.mods.length ? '<span class="modb">' + '◆'.repeat(it.mods.length) + '</span>' : '') + '</button>';
+      '<span class="lvb">' + (it.slot === 'charm' ? '' : '+' + it.lvl) + '</span>' + crest(it) + '<span class="tribbon rt-' + it.rarity + (it.unique || LL.Grade.isSSS(it) ? ' uq' : '') + (LL.Grade.isSSS(it) ? ' sss' : '') + '">' + (it.unique || LL.Grade.isSSS(it) ? 'UNIQUE' : TRIB[it.rarity]) + '</span>' + (eq ? '<span class="eqb">E</span>' : '') + (it.lk ? '<span class="lkb" title="Locked">' + LL.Icons.svg('lock19') + '</span>' : '') + (it.fz ? '<span class="tzb">T' + it.fz + '</span>' : '') + (it.mods.length ? '<span class="modb">' + '◆'.repeat(it.mods.length) + '</span>' : '') + '</button>';
   }
   function compareHTML(it) {
     const cur = eqItem(it.slot);
@@ -222,7 +222,8 @@
       const eq = LL.Gear.isEquipped(S(), it.id), v = LL.CHARM_MUL[it.rarity];
       return '<div class="detail"><div class="big ' + rc(it.rarity) + '">' + esc(it.name) + '</div>' + UI.badges(it) + '<div class="note">' + LL.RARITY_NAME[it.rarity] + ' Talisman / Charm' + (eq ? ' · <b style="color:var(--green)">EQUIPPED</b>' : '') + '</div>' +
         '<ul><li>' + LL.CHARMS[it.charm].desc(v) + '</li></ul><div class="row" style="margin-top:10px">' + (eq ? '<button class="btn small" data-act="unequip" data-id="' + it.id + '">Unequip</button>' : '<button class="btn small primary" data-act="equip" data-id="' + it.id + '">Equip to rack</button>') +
-        '<button class="btn small danger" data-act="salvage" data-id="' + it.id + '"' + (eq ? ' disabled title="Unequip first"' : '') + '>Salvage +' + LL.Gear.salvageValue(it) + '</button></div></div>';
+        '<button class="btn small lockb' + (it.lk ? ' on' : '') + '" data-act="lockItem" data-id="' + it.id + '" title="Locked items never fuse or salvage">' + LL.Icons.svg('lock19') + (it.lk ? 'Locked' : 'Lock') + '</button>' +
+        '<button class="btn small danger" data-act="salvage" data-id="' + it.id + '"' + (eq ? ' disabled title="Unequip first"' : it.lk ? ' disabled title="Locked"' : '') + '>Salvage +' + LL.Gear.salvageValue(it) + '</button></div></div>';
     }
     if (!it) return '<div class="detail note">Select a piece to inspect. ▲/▼ compares against what is equipped in that slot.</div>';
     const eq = LL.Gear.isEquipped(S(), it.id), acc = S().account, cost = LL.Gear.upgradeCost(it), dc = LL.Gear.designCost(it), maxed = it.lvl >= LL.Gear.maxLvl(it);
@@ -237,8 +238,9 @@
       '<div class="row" style="margin-top:10px">' +
       (eq ? (it.slot === 'weapon' ? '' : '<button class="btn small" data-act="unequip" data-id="' + it.id + '">Unequip</button>') : '<button class="btn small primary" data-act="equip" data-id="' + it.id + '">Equip</button>') +
       '<button class="btn small" data-act="upgrade" data-id="' + it.id + '"' + (LL.Gear.canUpgrade(it, acc) ? '' : ' disabled') + '>' + (maxed ? 'Max level' : 'Upgrade · ' + cost + ' scrap' + (dc ? ' + ' + dc + ' designs' : '')) + '</button>' +
-      '<button class="btn small" data-act="toFuse" data-id="' + it.id + '">Fuse…</button>' +
-      '<button class="btn small danger" data-act="salvage" data-id="' + it.id + '"' + (eq ? ' disabled title="Unequip first"' : '') + '>Salvage +' + LL.Gear.salvageValue(it) + '</button></div></div>';
+      '<button class="btn small" data-act="toFuse" data-id="' + it.id + '"' + (it.lk ? ' disabled title="Unlock it first"' : '') + '>Fuse…</button>' +
+      '<button class="btn small lockb' + (it.lk ? ' on' : '') + '" data-act="lockItem" data-id="' + it.id + '" title="Locked items never fuse, salvage or feed the Forge">' + LL.Icons.svg('lock19') + (it.lk ? 'Locked' : 'Lock') + '</button>' +
+      '<button class="btn small danger" data-act="salvage" data-id="' + it.id + '"' + (eq ? ' disabled title="Unequip first"' : it.lk ? ' disabled title="Locked"' : '') + '>Salvage +' + LL.Gear.salvageValue(it) + '</button></div></div>';
   }
   function fusionHTML() {
     // v1.7: 2 of a kind → Twin Fusion (same item, +stats, added modifier); 3 of a rarity → classic 3-to-1 upgrade
