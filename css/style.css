@@ -1828,3 +1828,39 @@ select.xs-native{position:absolute!important;width:1px!important;height:1px!impo
 #raid-clock.crit{border-color:var(--red);color:#ff7a5a;animation:clk19 .5s steps(2) infinite}
 @keyframes clk19{50%{background:#e2503a33}}
 @media (prefers-reduced-motion:reduce){#raid-clock.crit{animation:none}}
+/* ================= v1.9 Tier 5 — motion and gradient polish for the v1.9 screens ================= */
+/* Build tab: columns settle in left to right (first render only; .screen.same skips it like every other screen) */
+.bsum19,.bcol19{animation:in19 .22s ease-out both}
+.bcol19:nth-child(2){animation-delay:.04s}.bcol19:nth-child(3){animation-delay:.08s}
+.screen.same .bsum19,.screen.same .bcol19{animation:none}
+.bcol19{background:linear-gradient(180deg,#141819 0,#111516 120px)}
+.bs19{transition:border-top-color .15s,background .15s}.bs19:hover{background:linear-gradient(180deg,#1b2021,#111415)}
+/* artifacts: equipped tile breathes, selected tile gets a warm floor, plates catch light on hover */
+.atile19.eq{background:radial-gradient(ellipse at 50% 110%,#f2b33d1f,transparent 70%),#0f1213;animation:eq19 2.8s ease-in-out infinite}
+@keyframes eq19{50%{box-shadow:inset 0 0 0 1px #f2b33d40,0 0 10px #f2b33d22}}
+.atile19 .art19-pl{transition:transform .12s,filter .12s}
+.atile19:hover .art19-pl{transform:scale(1.06);filter:brightness(1.15)}
+.atile19:active{transform:translateY(1px) scale(.98)}
+.ains19.eq{background:radial-gradient(ellipse at 0 0,#f2b33d14,transparent 55%),linear-gradient(180deg,#191d1e,#121516)}
+/* specialization: available nodes pulse their dashed rim; lit nodes carry a slow sheen */
+.sn19.can{animation:can19 1.8s ease-in-out infinite}
+@keyframes can19{50%{border-color:#ffd36bcc}}
+.sn19.lit{background-size:220% 100%;background-image:linear-gradient(105deg,transparent 40%,#ffffff0a 50%,transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--oc) 14%,#0f1213),#0f1213);animation:sheen19 5s linear infinite}
+.sn19.t4.lit{background-image:linear-gradient(105deg,transparent 40%,#ffffff0d 50%,transparent 60%),linear-gradient(180deg,#e2503a26,#0f1213)}
+@keyframes sheen19{from{background-position:120% 0,0 0}to{background-position:-120% 0,0 0}}
+.pips19 i{transition:background .2s}
+.sh19 .mtr i{transition:width .35s ease-out}
+/* slot mastery rows + presets */
+.sm19{transition:background .12s}.sm19:hover{background:linear-gradient(90deg,#ffffff06,transparent)}
+.pre19{transition:border-color .12s}.pre19.set{border-color:#f2b33d55;background:linear-gradient(90deg,#f2b33d0d,#0f1213 60%)}
+/* Deploy: Boss Rush card and mega map slot */
+.dmode.rush19{background-image:linear-gradient(160deg,#e2503a12,transparent 55%)}
+.dmode.rush19:hover .dmic{animation:rush19 .5s ease-out}
+@keyframes rush19{40%{transform:translateX(3px)}}
+.dsect.mega19{background-image:radial-gradient(ellipse at 85% 0,#ffb04a14,transparent 60%)}
+.dsx19 li{animation:in19 .2s ease-out both}.dsx19 li:nth-child(2){animation-delay:.05s}.dsx19 li:nth-child(3){animation-delay:.1s}.dsx19 li:nth-child(4){animation-delay:.15s}
+.screen.same .dsx19 li{animation:none}
+/* HUD: raid clock warms up before it turns critical */
+#raid-clock{transition:border-color .2s,color .2s,background .2s}
+#raid-clock.warn{background:linear-gradient(90deg,#f2b33d1a,#0d0f10)}
+@media (prefers-reduced-motion:reduce){.bsum19,.bcol19,.atile19.eq,.sn19.can,.sn19.lit,.dsx19 li,.dmode.rush19:hover .dmic{animation:none}}

@@ -397,7 +397,7 @@
   const U = LL.U, G = LL.G, D = LL.Dungeon;
   const DV = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
   const RC = { start: '#6c736f', combat: '#9aa39d', vault: '#f0c84a', trap: '#e8603e', shrine: '#b9e86a', boss: '#e8483a' };
-  const NAME = { boss: 'Boss Sanctum', combat: 'Combat', trap: 'Trap Gauntlet', shrine: 'Shrine', vault: 'Armory Vault', start: 'Staging' };
+  const NAME = { boss: 'Boss Sanctum', combat: 'Combat', trap: 'Trap Gauntlet', shrine: 'Shrine', vault: 'Armory Vault', start: 'Staging', cache: 'Requisition Cache', elite: 'Elite Den', market: 'Black Market' }; // v1.9: v1.8 rooms were missing here and crashed the minimap footer
   function cham(ctx, x, y, w, h, c) { ctx.beginPath(); ctx.moveTo(x + c, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h - c); ctx.lineTo(x + w - c, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + c); ctx.closePath(); }
   function glyph(ctx, type, x, y, s, col) {
     ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(1.3, s * 0.16); ctx.beginPath();
