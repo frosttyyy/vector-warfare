@@ -209,7 +209,7 @@
     while (G.time - T.t >= 0.25) { T.b.push(T.acc); T.acc = 0; T.t += 0.25; if (T.b.length > 12) T.b.shift(); }
     return T.b.length ? T.b.reduce((a, b) => a + b, 0) / (T.b.length * 0.25) : 0;
   };
-  const fmtK = n => n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
+  const fmtK = n => LL.U.fmt(n); // v1.10.0: shared suffix formatter (T, Qa, Qi …)
   const $ = id => document.getElementById(id);
   let built = false, frame = 0, raidT = null, lastKills = 0;
   function build() {

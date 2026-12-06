@@ -141,11 +141,11 @@
       // v1.6: larger numbers with a short pop on spawn; big hits read bigger
       const age = n.max - n.life, pop = age < 0.09 ? 1 + 0.35 * (1 - age / 0.09) : 1, sz = (over ? 28 + 3 * (n.oc || 1) : crit ? 24 : 16) * pop * (n.v >= 1e4 ? 1.15 : 1);
       ctx.font = 'bold ' + Math.round(sz) + 'px Bahnschrift, Arial Narrow, sans-serif';
-      const txt = n.v >= 1e9 ? (n.v / 1e9).toFixed(2) + 'B' : n.v >= 1e6 ? (n.v / 1e6).toFixed(1) + 'M' : n.v >= 1e4 ? (n.v / 1e3).toFixed(1) + 'k' : n.v;
+      const txt = typeof n.v === 'string' ? n.v : n.v >= 1e4 ? LL.U.fmt(n.v) : n.v; // v1.10.0: shared suffix formatter; text tags (DODGE) pass through
       if (over) { // v1.9: OVERCRIT X1 … X5 tag above the number; higher tiers burn hotter
         const oc = n.oc || 1, ts = Math.round(11 + oc), ty = n.y - sz * 0.78;
         ctx.font = '900 ' + ts + 'px Bahnschrift, Arial Narrow, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,0,4,0.9)';
-        const tag = 'OVERCRIT X' + oc; ctx.strokeText(tag, n.x, ty); ctx.fillStyle = oc >= 4 ? '#fff1b8' : oc >= 3 ? '#ffd36b' : oc >= 2 ? '#ff8a5e' : '#ff4a5a'; ctx.fillText(tag, n.x, ty);
+        const tag = 'OVERCRIT X' + oc; ctx.strokeText(tag, n.x, ty); ctx.fillStyle = oc >= 6 ? '#ffffff' : oc >= 4 ? '#fff1b8' : oc >= 3 ? '#ffd36b' : oc >= 2 ? '#ff8a5e' : '#ff4a5a'; ctx.fillText(tag, n.x, ty);
         ctx.font = 'bold ' + Math.round(sz) + 'px Bahnschrift, Arial Narrow, sans-serif';
       }
       if (over) { ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(40,0,8,0.85)'; } ctx.strokeText(txt, n.x, n.y); if (over) { ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; } ctx.fillStyle = over && n.oc >= 3 ? (n.oc >= 4 ? '#fff1b8' : '#ffd36b') : FX.NUM_COL[n.type]; ctx.fillText(txt, n.x, n.y);

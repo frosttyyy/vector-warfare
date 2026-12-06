@@ -37,8 +37,9 @@
     const cap = V.cap(), endless = V.endless();
     put('hud-wcap', G.dg ? '' : G.mode === 'raid' ? 'CYCLE ' + ((G.v18 ? G.v18.cycle : 0) + 1) : cap ? (endless ? (G.wave > cap ? 'ENDLESS' : '/ ' + cap + ' ∞') : '/ ' + cap) : '');
     // Power / Threat: same numbers the badge compares
-    const pw = M.power(G.stats);
-    const t = G.mode === 'raid' ? M.raidReadout(M.power(M.preRunStats())).t : M.threatV(G.wave, G.run.pushes);
+    const tn = LL.V110 ? LL.V110.threatNow() : null; // v1.10.0: measured against the fight (boss clock / field Hull), never pre-run Power
+    const pw = tn ? tn.p : M.power(G.stats);
+    const t = tn ? tn.t : G.mode === 'raid' ? M.raidReadout(M.power(M.preRunStats())).t : M.threatV(G.wave, G.run.pushes);
     const [tl, tc] = M.threatLabel(pw, t);
     put('hud-power', fmt(pw)); put('hud-threat', tl); put('hud-tnum', fmt(t));
     const th = $('hud-threat'); if (th && th.style && last.tc !== tc) { last.tc = tc; th.style.color = tc; }

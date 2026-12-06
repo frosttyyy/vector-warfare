@@ -353,7 +353,7 @@
   const buildStrip = () => '<div class="bstrip">' + (G.weapons || []).map(w => { const ev = w.evo && LL.EVOLVED[w.evo]; return '<span class="bw' + (ev ? ' evo' : '') + '" title="' + esc(ev ? ev.name : (LL.WEAPONS[w.id] || {}).name || '') + '">' + I.weapon(ev ? w.evo : w.id, !!ev) + '<b class="num">' + (ev ? 'EVO' : 'Lv.' + w.lv) + '</b></span>'; }).join('') +
     Object.entries(G.passives || {}).map(([id, lv]) => '<span class="bw p" title="' + esc((LL.PASSIVES[id] || {}).name || '') + '">' + I.passive(id) + '<b class="num">Lv.' + lv + '</b></span>').join('') + '</div>';
   UI.showPause = () => {
-    const p = G.stats ? M.power(G.stats) : 0, t = M.threatV(G.wave || 1, (G.run && G.run.pushes) || 0);
+    const tn = LL.V110 && G.stats ? LL.V110.threatNow() : null, p = tn ? tn.p : G.stats ? M.power(G.stats) : 0, t = tn ? tn.t : M.threatV(G.wave || 1, (G.run && G.run.pushes) || 0); // v1.10.0
     show('<div class="frame mid modal3"><div class="mhead"><h2>Paused</h2><span class="note">' + esc(M.operator().name) + ' · ' + esc(M.difficulty().name) + (G.sector ? ' · ' + esc(G.sector.name) : '') + '</span></div>' +
       '<div class="stiles">' + stat('Wave', G.wave || 1) + stat('Time', clock(G.time || 0)) + stat('Kills', fmt(G.kills || 0)) + stat('Run Scrap', fmt((G.run && G.run.scrap) || 0)) + stat('Loot ×', ((G.run && G.run.mult) || 1).toFixed(2), 'gold') + '</div>' +
       '<div class="pgrid"><div><label class="cap">Live Threat</label><div class="rdo-h">' + UI.tBadge(p, t) + '</div>' + UI.tBars(p, t, 'Power', 'Wave ' + (G.wave || 1)) + '<label class="cap" style="margin-top:12px">Build</label>' + buildStrip() + '</div>' +
