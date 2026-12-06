@@ -67,7 +67,7 @@
     $('hud-scrap').textContent = U.fmt(G.run.scrap);
     $('hud-gear').textContent = G.run.gear.length;
     $('hud-mult').textContent = G.run.mult.toFixed(2);
-    const pw = LL.Meta.power(G.stats), [tl, tc] = LL.Meta.threatLabel(pw, LL.Meta.threat(G.wave, G.run.pushes));
+    const pw = LL.Meta.power(G.stats), [tl, tc] = LL.Meta.threatLabel(pw, LL.Meta.threatV(G.wave, G.run.pushes)); // v1.3 calibrated
     $('hud-power').textContent = pw; $('hud-threat').textContent = tl; $('hud-threat').style.color = tc;
     const sig = G.weapons.map(w => w.id + w.lv + w.evo + LL.Drafts.evoReady(w)).join() + JSON.stringify(G.passives) + [...G.syn].join();
     if (sig !== hudSig) {

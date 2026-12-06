@@ -45,7 +45,19 @@
   M.threat = (wave, pushes = 0) => {
     const d = M.difficulty(), rate = 2.0 + wave * 0.6 + pushes * 0.8;
     const elite = 1 + 1.6 * (M.sector().eliteChance + (d.elite || 0) + wave * 0.003);
-    return Math.round(100 * d.hp * M.sector().hp * M.hpScale(wave, pushes) * Math.sqrt(d.spawn * rate / 2.6) * Math.sqrt(d.dmg || 1) * elite / 1.07);
+    return Math.round(100 * M.effHp(d) * (1 + (d.grow || 0) * (wave - 1)) * M.sector().hp * M.hpScale(wave, pushes) * Math.sqrt(d.spawn * rate / 2.6) * Math.sqrt(d.dmg || 1) * elite / 1.07);
+  };
+  // v1.3: effective Hull multiplier (difficulty hp through hostile plating) and the TTK-calibrated readout threat.
+  // Power grows roughly as DPS^0.8, so a fair Power-vs-Hull comparison uses Threat^0.8; K anchors a fresh Common loadout
+  // at Medium Sector 01 wave 10 to EVEN. Raw M.threat still drives portal gates and the Medium / Hard commander adapt.
+  M.effHp = d => (d || M.difficulty()).hp / (1 - ((d || M.difficulty()).hostArmor || 0));
+  M.threatV = (wave, pushes = 0) => Math.round(LL.V13.threatK * Math.pow(Math.max(1, M.threat(wave, pushes)), LL.V13.threatExp));
+  // v1.3 raid readout: Crucible threat = tier rec × effHp^0.8, then the Power-adaptive Hull it will spawn with (×adapt^0.8)
+  M.raidReadout = (pw, t) => {
+    t = t || M.raidTier(); const V = LL.V13, dk = S().settings.difficulty, i = Math.max(0, LL.RAID_TIERS.indexOf(t));
+    const raw = t.rec * Math.pow(M.effHp(), 0.8), k = (V.endgame.includes(dk) ? V.raidAdapt.high : V.raidAdapt.low)[i] || 0;
+    const adapt = pw > raw && k ? Math.min(V.endgame.includes(dk) ? V.raidCap : V.raidCapLow, Math.pow(pw / raw, 1.25 * k)) : 1;
+    return { p: pw, t: Math.round(raw * Math.pow(adapt, 0.8)), raw: Math.round(raw), adapt };
   };
   // ---- v0.3.4 Power projection: expected in-run scaling ----
   // levels(w) = lv0 + lvPerWave·(w−1) + startLv; weapons term grows by wShare·levels (cap wCap, +3 per evolution after evoWave),
@@ -60,7 +72,7 @@
   // Deploy readout: entry = projected power after the first wave's levels vs Threat(start wave); mid = projected wave 10 vs Threat(10)
   M.readout = startWave => {
     const base = M.preRunStats(), w0 = startWave || 1, w10 = Math.max(10, w0 + 4);
-    const entryP = M.projectPower(w0 + 1, base), entryT = M.threat(w0), midP = M.projectPower(w10, base), midT = M.threat(w10);
+    const entryP = M.projectPower(w0 + 1, base), entryT = M.threatV(w0), midP = M.projectPower(w10, base), midT = M.threatV(w10); // v1.3: TTK-calibrated threat
     return { w0, w10, entryP, entryT, entry: M.threatLabel(entryP, entryT), midP, midT, mid: M.threatLabel(midP, midT) };
   };
   // ---- v0.3.3 Wave-skip Deployment Portal ----

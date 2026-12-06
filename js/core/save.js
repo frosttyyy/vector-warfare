@@ -15,7 +15,7 @@
     inventory: [],
     settings: {
       aimMode: 'auto', volume: 0.7, muted: false, shake: 1, difficulty: 'standard', damageNumbers: true,
-      vfx: 1, gameSpeed: 1, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
+      vfx: 1, gameSpeed: 1, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
       autoSalvage: {
         enabled: false,
         rarities: { common: true, rare: true, epic: false, legendary: false, mythic: false },
@@ -139,6 +139,7 @@
     const st = d.settings;
     if (!['native', 'snap', 'custom'].includes(st.resMode)) st.resMode = 'native';
     st.resW = U.clamp(Math.round(+st.resW || 1920), 640, 7680); st.resH = U.clamp(Math.round(+st.resH || 1080), 360, 4320);
+    st.nativeCap = st.nativeCap !== false; // v1.3: 1080p native buffer cap (on unless the player turned it off)
     st.uiScale = U.clamp(Math.round((+st.uiScale || 1) * 20) / 20, 0.75, 1.5);
     st.autoDraft = st.autoDraft === true;
     const RULES = ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'];

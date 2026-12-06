@@ -20,8 +20,13 @@
     const st = (LL.Save.data && LL.Save.data.settings) || {}, pr = devicePixelRatio || 1, mode = st.resMode || 'native';
     if (mode === 'snap') return R.snapRes(Math.round(innerWidth * pr), Math.round(innerHeight * pr));
     if (mode === 'custom') return [U.clamp(Math.round(+st.resW || 1920), 640, 7680), U.clamp(Math.round(+st.resH || 1080), 360, 4320)];
-    return [Math.max(1, Math.round(innerWidth * pr)), Math.max(1, Math.round(innerHeight * pr))];
+    const pw = Math.max(1, Math.round(innerWidth * pr)), ph = Math.max(1, Math.round(innerHeight * pr));
+    // v1.3: Native / Auto caps the base buffer at 1080 rows (16:9 → 1920×1080, width ≤ 2560) so 4K / Retina panels stop
+    // rendering a 3840×2160 backing store by default. Render Scale (up to 400%) still multiplies density on top.
+    if (st.nativeCap !== false) { const k = Math.min(1, R.NATIVE_CAP[1] / ph, R.NATIVE_CAP_W / pw); return [Math.max(1, Math.round(pw * k)), Math.max(1, Math.round(ph * k))]; }
+    return [pw, ph];
   };
+  R.NATIVE_CAP = [1920, 1080]; R.NATIVE_CAP_W = 2560;
   R.rect = { x: 0, y: 0, w: 1, h: 1 };
   R.resize = () => {
     const st = (LL.Save.data && LL.Save.data.settings) || {}, rs = st.renderScale || 1, ui = st.uiScale || 1, mode = st.resMode || 'native';
