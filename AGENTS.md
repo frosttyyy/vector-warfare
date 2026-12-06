@@ -235,3 +235,16 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **CSS (block "v1.8 Tier 3/4"):** Secondary / Ultimate slots `.x18row/.eqslot.x18`, sort + auto-fuse strip `.inv18/.chips18/.tg18`, Inspector boxes `.x18box`, Overdrive `.odsec/.odgrid/.od18`, SSS Ultimate card `.ult18/.ucost`, Auto-Open `.auto18/.ao18`, Command Ranks `.cmdr18/.cmgrid/.cmd18`; hover / focus / active / disabled states, reduced-motion.
 - **Audio:** `tele` (two-tone warning when a damaging telegraph is created, gated 0.35s) and `cmdrank` (rank purchase chime).
 
+
+### 19.5 Tier 5 — Codex (`js/ui/ui10.js`, wraps `UI.codexPages`)
+- **Enemies & Bosses:** Sector Variants cards (from `LL.VARIANTS`) and a telegraph legend (line, safe cell, ring / wave, sweep beam, seeker). New commanders list themselves from `LL.BOSSES`; Sectors 07–09 and Extinction come from `LL.SECTORS` / `LL.DIFFICULTIES` automatically.
+- **Gear:** Secondary slot, Ultimate modules (`LL.ULTIMATES`), Ascendant perks (`LL.SS_PERKS`). **Tech-Parts:** every Overdrive design. **Mechanics:** Extinction, Threat Lock, wave caps / Endless, raid cycles, Run Augments, Floor Conditions, Command Ranks.
+
+### 19.6 Known unfixed issues (v1.8, minor / medium)
+| Area | Issue | Expected | Cause | Fix |
+|---|---|---|---|---|
+| Evolutions | Magnet Core still lists Tesla Pylon Grid (Orbit Drone) as its pairing | Every module pairs with a draftable weapon | Orbit Drone retired, pairing table unchanged | Re-pair Magnet Core with a Field weapon evolution |
+| Dungeon | Elite Den waves can feel heavy on Depth III+ | Tough but shorter than a Sanctum | Every spawn is a forced-affix elite | Cap Elite Den spawns or scale its wave count down |
+| Results | Command XP gained is stored (`G.cmdGain`) but not shown on Results | A "+N Command XP" tile | Results renderer untouched | Add a tile in the ui4 Results wrapper |
+| Codex | Retired Orbit Drone still shows on the Arsenal page without a Retired tag | Tagged or hidden | Arsenal page lists every `LL.WEAPONS` entry | Add a Retired badge when `w.retired` |
+| Balance | All v1.8 numbers come from the Node harness; nothing was playtested in a browser | Verified feel | No headless runs by project rule | Playtest Extinction, raids and the dungeon rooms |

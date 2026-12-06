@@ -163,4 +163,41 @@
   UI.showSkills = () => { baseSkills(); const host = $q('.sk7 .ascdash'); if (host && host.insertAdjacentHTML) host.insertAdjacentHTML('beforebegin', cmdHTML()); };
   UI.A.cmdBuy = el => { if (T18.buy(el.dataset.id)) play('cmdrank'); else play('deny'); UI.showSkills(); };
   UI.A.cmdRespec = () => { const n = T18.respec(); if (n) { play('ui'); UI.toast('Command Ranks reset: ' + fmt(n) + ' XP refunded'); } UI.showSkills(); };
+
+  // ---------- Codex: v1.8 systems (no raw markdown; cards + key tables) ----------
+  const CP = UI.codexPages, cx = UI.cx;
+  if (CP && cx) {
+    const card = (col, icon, name, cls, txt, rows) => '<div class="ccard sm" style="--bc:' + col + '"><div class="cch"><span class="ccic" style="color:' + col + '">' + icon + '</span><div><b>' + esc(name) + '</b>' + (cls ? '<small class="cls">' + esc(cls) + '</small>' : '') + '</div></div><p>' + esc(txt) + '</p>' + (rows ? cx.kt(rows) : '') + '</div>';
+    const pc = x => Math.round(x * 100) + '%';
+    const SEC_NAMES = LL.SECTORS.reduce((o, sc) => (o[sc.id] = sc.name, o), {});
+    if (CP.hostiles) { const base = CP.hostiles; CP.hostiles = () => base() +
+      cx.sec('Sector Variants', 'Each sector fields one variant chassis. Death effects are always telegraphed before they hit.') + '<div class="cgrid sm4">' +
+      Object.entries(LL.VARIANTS).map(([sid, v]) => card(v.color, UI.glyph('boss'), v.name, (SEC_NAMES[sid] || sid) + ' · ' + ((LL.ENEMIES[v.base] || {}).name || v.base), v.desc, [['Hull', '×' + v.hp], ['Damage', '×' + v.dmg], ['Share', pc(v.share)]])).join('') + '</div>' +
+      cx.sec('Reading telegraphs', 'Every v1.8 commander attack is drawn before it lands. The fill grows until the strike; circles show a countdown arc.') + '<div class="cgrid sm">' +
+      [['Line / lane', 'A painted strip. Step sideways out of it.'], ['Circle / safe cell', 'Red circles hit inside. Mortar carpets mark the safe cells instead: stand in one.'], ['Ring / wave', 'Expanding rings hit at their edge. Marked gaps let you pass through.'], ['Sweep beam', 'The wedge shows the whole arc it will sweep; chevrons show the direction.'], ['Seeker missile', 'Slow turning: outrun it, break line, or dash through.']]
+        .map(([n, t]) => card('#ff5a3a', UI.glyph('boss'), n, 'Telegraph', t)).join('') + '</div>'; }
+    if (CP.gear) { const base = CP.gear; CP.gear = () => base() +
+      cx.sec('Secondary weapon', 'Equip any standard or S-Grade blueprint beside the Primary. SS / SSS weapons stay Primary-only.') + '<div class="cgrid sm">' +
+      card('var(--amber)', I.svg('slot_secondary'), 'Secondary slot', 'Armory · Loadout', 'Fires alongside the Primary from wave 1 and adds 40% of its blueprint stats. Hostile density +30% while equipped.', [['Damage', 'Common 55% → Mythic 90%'], ['S-Grade', '+15%'], ['Per level', '+0.2%']]) + '</div>' +
+      cx.sec('Ultimate modules', 'One Ultimate slot. Damage is measured in seconds of your live DPS, so it keeps pace with your build.') + '<div class="cgrid sm">' +
+      Object.entries(LL.ULTIMATES).map(([k, d]) => card(d.col, I.svg('ult_' + k), d.name, d.cls + (k === 'vx100' ? ' · SSS' : '') + ' · ' + d.cd + 's', d.desc(k === 'vx100' ? 2.2 : 1))).join('') + '</div>' +
+      cx.sec('Ascendant perks', 'A fifth perk tier on SS and SSS weapons and equipment.') + '<div class="cgrid sm">' +
+      Object.entries(LL.SS_PERKS).map(([sl, d]) => card('var(--ss1)', I.slot(sl), d.name, (LL.SLOT_NAME[sl] || sl) + ' · Ascendant', d.desc)).join('') + '</div>'; }
+    if (CP.tech) { const base = CP.tech; CP.tech = () => base() +
+      cx.sec('Overdrive socket', 'A fourth socket per weapon. Each design is made for one weapon (standard 1, S / SS 2, SSS 3). Duplicates rank it to III (+25% effect each).') + '<div class="cgrid sm">' +
+      Object.values(LL.OVERDRIVE).map(o => card(o.major ? 'var(--hazard)' : 'var(--line2)', I.weapon ? I.weapon(o.w) : '', o.name, ((LL.WEAPONS[o.w] || {}).name || o.w) + ' · ' + (o.major ? 'Major' : 'Minor'), o.desc)).join('') + '</div>'; }
+    if (CP.mech) { const base = CP.mech; CP.mech = () => {
+      const V = LL.V18, ex = LL.DIFFICULTIES.extinction;
+      return base() + cx.sec('Endgame rules', 'Extinction, Threat Lock, operation length and raid cycles.') + '<div class="cgrid sm">' +
+        card('var(--red)', UI.glyph('boss'), 'Extinction', 'Difficulty · above Cataclysmic', 'Hostile Hull matches your measured damage output, every hit removes a minimum share of Max Hull, and post-hit invulnerability is short. Movement is survival.', [['Damage', '×' + ex.dmg], ['Density', '×' + ex.spawn], ['Hit floor', pc(V.FLOOR.extinction || 0.09) + ' Max Hull'], ['Gate', 'Clear Cataclysmic or ' + fmt(LL.DIFF_GATES.extinction.power) + ' Power']]) +
+        card('var(--amber)', UI.glyph('status'), 'Threat Lock', 'Cataclysmic, Extinction, Endless', 'Hostile Hull eases toward your live DPS so fights stay meaningful. Threat reads Power against your measured damage dealt and damage taken.') +
+        card('var(--amber)', UI.glyph('status'), 'Operation length', 'Wave caps', 'Sector Ops completes on the wave ' + V.CAPS.sector + ' commander, Swarm on wave ' + V.CAPS.swarm + '. Completion pays Keys, Designs, Cores and ×1.5 Scrap. Endless removes the cap; hostiles keep scaling.') +
+        card('var(--red)', UI.glyph('boss'), 'Raid cycles', 'Boss Raid · unlimited', 'Each raid boss kill banks its payout and drops loot. Extract, or start the next cycle: ×1.3 Hull, ×1.1 damage and ×1.25 loot per cycle.') + '</div>' +
+        cx.sec('Dungeon Expedition', 'Run Augments carry down every floor. Floor Conditions start at Depth II.') + '<div class="cgrid sm4">' +
+        Object.values(LL.AUGMENTS).map(a => card('var(--amber)', UI.glyph('status'), a.name, 'Augment · max ' + a.max, a.desc)).join('') +
+        Object.values(LL.FLOOR_CONDS).map(c => card('var(--hazard)', UI.glyph('status'), c.name, 'Floor Condition', c.desc)).join('') + '</div>' +
+        cx.sec('Command Ranks', 'Uncapped account progression on the Skills screen. Account XP from runs also fills Command XP.') + '<div class="cgrid sm4">' +
+        Object.values(LL.T18.TRACKS).map(t => card(t.col, UI.glyph('status'), t.name, 'Per rank', t.desc)).join('') + '</div>';
+    }; }
+  }
 })(window.LL);
