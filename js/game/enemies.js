@@ -5,7 +5,7 @@
   const play = (n, a) => LL.Audio.play(n, a);
   const nb = [];
 
-  const scaleHp = () => LL.Meta.hpScale(G.wave, G.run.pushes) * G.diff.hp * (G.dg ? G.dg.hpMul : 1);
+  const scaleHp = () => LL.Meta.hpScale(G.wave, G.run.pushes) * G.diff.hp * (1 + (G.diff.grow || 0) * (G.wave - 1)) * (G.dg ? G.dg.hpMul : 1); // v1.3: per-wave growth on Extreme/Cataclysmic
   const scaleDmg = () => (1 + 0.07 * (G.wave - 1)) * (G.diff.dmg || 1) * (G.dg ? G.dg.dmgMul : 1);
 
   E.make = (type, x, y) => {
@@ -410,5 +410,59 @@
     dmg = Math.min(dmg, e.max * B.hitCap);
     if (e.phase === 1 && e.hp - dmg < e.max * 0.5) { dmg = Math.max(0, e.hp - e.max * 0.5 + 0.01); if (!e.guardT) { e.guardT = G.time + B.phaseGuard; FX.ring(e.x, e.y, '#fff1b8', e.r, e.r * 2.6, 0.5, 6); } }
     return dmg;
+  };
+})(window.LL);
+
+// ================= v1.3 P2 — endgame scaling: Extreme / Cataclysmic hulls, hostile plating, raid + dungeon depth =================
+// Difficulty: Extreme hp 9 (was 3), Cataclysmic hp 36 (was 5.5), plus per-wave Hull growth and flat hostile plating (DR on
+// regular hostiles). Effective Hull = hp / (1 − hostArmor). Medium / Hard are unchanged.
+// Threat readout is now TTK-calibrated: ThreatV = K · Threat^0.8 (Power grows ~DPS^0.8), see Meta.threatV.
+// Commanders on Extreme / Cataclysmic adapt against ThreatV: adapt = clamp((Power/ThreatV)^(1.25·k), 1, cap).
+// Raid: tier Hull 1 / 3 / 7 / 15, Power-adaptive Crucible Hull on tiers II–IV (all difficulties) and every tier on Extreme+.
+// Dungeon: Extreme / Cataclysmic hp jump enters at ^0.4 (dgComp), per-floor Hull growth 1.28 / 1.28 / 1.40 / 1.50 and Sanctum commanders ×1.5 / 1.5 / 2.2 / 3.0, +15% per floor below I.
+(function (LL) {
+  const G = LL.G, E = LL.Enemies, D = LL.DIFFICULTIES;
+  Object.assign(D.standard, { hostArmor: 0, grow: 0 });
+  Object.assign(D.veteran, { hostArmor: 0, grow: 0 });
+  Object.assign(D.overdrive, { hp: 9, dmg: 1.6, boss: 4, armor: 0.42, hostArmor: 0.15, grow: 0.04, elite: 0.07, desc: 'For S-Grade loadouts. 15% hostile plating, hulls grow 4% per wave, 46% commander armor.' });
+  Object.assign(D.cataclysm, { hp: 36, dmg: 2.2, boss: 8, armor: 0.5, hostArmor: 0.25, grow: 0.06, elite: 0.12, desc: 'Endgame for Mythic / SS builds. 25% hostile plating, hulls grow 6% per wave, 54% commander armor.' });
+  LL.DIFF_GATES.overdrive.power = 2000; LL.DIFF_GATES.cataclysm.power = 5500;
+  const RT = [[1, 400], [3, 900], [7, 1800], [15, 3400]];
+  LL.RAID_TIERS.forEach((t, i) => { if (RT[i]) { t.hp = RT[i][0]; t.rec = RT[i][1]; } });
+  LL.V13 = {
+    threatK: 11.9, threatExp: 0.8,
+    endgame: ['overdrive', 'cataclysm'],
+    bossAdapt: { overdrive: 0.85, cataclysm: 1.0 }, bossCap: 24,
+    raidAdapt: { low: [0, 0.4, 0.55, 0.7], high: [0.6, 0.75, 0.9, 1.0] }, raidCap: 20, raidCapLow: 8,
+    floor: { standard: 1.28, veteran: 1.28, overdrive: 1.4, cataclysm: 1.5 },
+    // Dungeon already adapts to live Power, so only part of the Extreme / Cataclysmic hp jump carries in: ×(v1.2 hp / v1.3 hp)^0.6
+    dgComp: { standard: 1, veteran: 1, overdrive: Math.pow(3 / 9, 0.6), cataclysm: Math.pow(5.5 / 36, 0.6) },
+    sanctum: { standard: 1.5, veteran: 1.5, overdrive: 2.2, cataclysm: 3.0 }, sanctumDepth: 0.15
+  };
+  const V = LL.V13, dk = () => LL.Save.data.settings.difficulty;
+  // hostile plating: flat DR on regular hostiles (commanders, mini-bosses and the raid hull use the commander armor path)
+  const baseHurt = G.hurtEnemy;
+  G.hurtEnemy = (e, dmg, o) => baseHurt(e, (!e.boss && G.diff && G.diff.hostArmor) ? dmg * (1 - G.diff.hostArmor) : dmg, o);
+  // commander adapt: Medium / Hard keep the v1.2 raw formula; Extreme / Cataclysmic use the calibrated ThreatV
+  const baseAdapt = E.bossAdapt;
+  E.bossAdapt = () => {
+    const d = dk(); if (!V.endgame.includes(d)) return baseAdapt();
+    const k = LL.Meta.power(G.stats) / Math.max(1, LL.Meta.threatV(G.wave, G.run.pushes));
+    return k > 1 ? Math.min(V.bossCap, Math.pow(k, 1.25 * V.bossAdapt[d])) : 1;
+  };
+  const baseBoss = E.spawnBoss;
+  E.spawnBoss = () => {
+    baseBoss();
+    const e = G.boss; if (!e || e.raid || G.mode !== 'dungeon' || !G.dg) return;
+    const f = (V.sanctum[dk()] || 1.5) / LL.BOSS_V12.dungeonMul * (1 + V.sanctumDepth * Math.max(0, G.dg.depth - 1));
+    e.hp *= f; e.max *= f;
+    for (const p of G.enemies) if (p.type === 'pylon' && p.parent === e) { p.hp *= f; p.max *= f; }
+  };
+  const baseRaid = E.spawnRaidBoss;
+  E.spawnRaidBoss = () => {
+    baseRaid();
+    const e = G.boss; if (!e || !e.raid) return;
+    const r = LL.Meta.raidReadout(LL.Meta.power(LL.Meta.preRunStats()));
+    e.hp *= r.adapt; e.max *= r.adapt; e.adapt = r.adapt;
   };
 })(window.LL);

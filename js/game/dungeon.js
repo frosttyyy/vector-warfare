@@ -63,8 +63,8 @@
   D.rescale = () => {
     const dg = G.dg, pw = Math.max(100, LL.Meta.power(G.stats)), k = D.ADAPT[LL.Save.data.settings.difficulty] || 0.3;
     // v1.0 compounding floors: HP ×1.28/floor, damage ×1.07/floor (damage grows slower than HP so deep floors stay dodge-and-survive, not one-shot)
-    const adapt = Math.pow(pw / 100, k), depthMul = Math.pow(1.28, dg.depth - 1);
-    dg.hpMul = depthMul * adapt; dg.dmgMul = Math.pow(1.07, dg.depth - 1) * (1 + 0.06 * (adapt - 1));
+    const adapt = Math.pow(pw / 100, k), depthMul = Math.pow((LL.V13 && LL.V13.floor[LL.Save.data.settings.difficulty]) || 1.28, dg.depth - 1); // v1.3: steeper floors on Extreme+
+    dg.hpMul = depthMul * adapt * ((LL.V13 && LL.V13.dgComp[LL.Save.data.settings.difficulty]) || 1); dg.dmgMul = Math.pow(1.07, dg.depth - 1) * (1 + 0.06 * (adapt - 1));
     dg.rew = Math.pow(1.22, dg.depth - 1) * Math.pow(adapt, 0.6) * (D.pactMul ? D.pactMul() : 1);
     dg.eliteBonus = Math.min(0.25, 0.015 * (dg.depth - 1));
   };

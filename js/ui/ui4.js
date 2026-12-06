@@ -330,6 +330,15 @@
     return baseSet2 ? baseSet2(k, el, st) : false;
   };
 
+  // Codex: commander / raid / dungeon durability (v1.2 gates + v1.3 endgame scaling)
+  UI.durabilityHTML = () => {
+    const B = LL.BOSS_V12, V = LL.V13, D = LL.DIFFICULTIES;
+    const row = (k, d) => '<tr><td><b>' + esc(d.name) + '</b></td><td class="num">×' + (d.boss || 1) + '</td><td class="num">' + pct((d.armor || LL.BOSS_ARMOR) + 0.04) + '</td><td>' + (V && V.endgame.includes(k) ? '(Power ÷ ThreatV)^' + (1.25 * V.bossAdapt[k]).toFixed(2) + ', cap ×' + V.bossCap : '(Power ÷ Threat)^' + B.adapt[k] + ', cap ×' + B.adaptCap) + '</td><td class="num">×' + (V ? V.floor[k] : 1.28) + '</td><td class="num">×' + (V ? V.sanctum[k] : B.dungeonMul) + '</td></tr>';
+    return sec('Commander & Raid Durability', 'No single hit removes more than ' + pct(B.hitCap) + ' of a commander\'s Hull. Phase I holds at 50% until Phase II, which opens with a ' + B.phaseGuard + 's guard at ' + pct(B.phaseDR) + ' damage reduction.') +
+      '<table class="ytab"><tr><th>Tier</th><th>Cmdr Hull</th><th>Cmdr DR</th><th>Power-adaptive Hull</th><th>Dungeon floor</th><th>Sanctum Hull</th></tr>' + Object.entries(D).map(([k, d]) => row(k, d)).join('') + '</table>' +
+      '<table class="ytab"><tr><th>Raid Tier</th><th>Crucible Hull</th><th>Rec. Power</th><th>Adaptive (Medium / Hard)</th><th>Adaptive (Extreme+)</th><th>Enrage</th></tr>' + LL.RAID_TIERS.map((t, i) => '<tr><td><b>' + esc(t.name) + '</b></td><td class="num">×' + t.hp + '</td><td class="num">' + fmt(t.rec) + '</td><td class="num">' + (V && V.raidAdapt.low[i] ? '^' + (1.25 * V.raidAdapt.low[i]).toFixed(2) : 'off') + '</td><td class="num">' + (V ? '^' + (1.25 * V.raidAdapt.high[i]).toFixed(2) : 'off') + '</td><td class="num">' + clock(t.enrage) + '</td></tr>').join('') + '</table>';
+  };
+
   // ======================= IN-RUN MODALS =======================
   const lootTile = (i, extra) => '<div class="ltile b-' + i.rarity + UI.borderClass(i) + '" title="' + esc(i.name) + '"><span class="g">' + I.item(i) + '</span><div class="lt"><b class="' + UI.rarityClass(i) + '">' + esc(i.name) + '</b>' + UI.badges(i, true) +
     (i.mods && i.mods.length ? '<small class="mod">' + i.mods.map(m => LL.MODS[m] ? esc(LL.MODS[m].name) : '').join(', ') + '</small>' : '') + (extra ? '<small class="note">' + extra + '</small>' : '') + '</div></div>';
@@ -337,7 +346,7 @@
   const buildStrip = () => '<div class="bstrip">' + (G.weapons || []).map(w => { const ev = w.evo && LL.EVOLVED[w.evo]; return '<span class="bw' + (ev ? ' evo' : '') + '" title="' + esc(ev ? ev.name : (LL.WEAPONS[w.id] || {}).name || '') + '">' + I.weapon(ev ? w.evo : w.id, !!ev) + '<b class="num">' + (ev ? 'EVO' : 'Lv.' + w.lv) + '</b></span>'; }).join('') +
     Object.entries(G.passives || {}).map(([id, lv]) => '<span class="bw p" title="' + esc((LL.PASSIVES[id] || {}).name || '') + '">' + I.passive(id) + '<b class="num">Lv.' + lv + '</b></span>').join('') + '</div>';
   UI.showPause = () => {
-    const p = G.stats ? M.power(G.stats) : 0, t = M.threat(G.wave || 1, (G.run && G.run.pushes) || 0);
+    const p = G.stats ? M.power(G.stats) : 0, t = M.threatV(G.wave || 1, (G.run && G.run.pushes) || 0);
     show('<div class="frame mid modal3"><div class="mhead"><h2>Paused</h2><span class="note">' + esc(M.operator().name) + ' · ' + esc(M.difficulty().name) + (G.sector ? ' · ' + esc(G.sector.name) : '') + '</span></div>' +
       '<div class="stiles">' + stat('Wave', G.wave || 1) + stat('Time', clock(G.time || 0)) + stat('Kills', fmt(G.kills || 0)) + stat('Run Scrap', fmt((G.run && G.run.scrap) || 0)) + stat('Loot ×', ((G.run && G.run.mult) || 1).toFixed(2), 'gold') + '</div>' +
       '<div class="pgrid"><div><label class="cap">Live Threat</label><div class="rdo-h">' + UI.tBadge(p, t) + '</div>' + UI.tBars(p, t, 'Power', 'Wave ' + (G.wave || 1)) + '<label class="cap" style="margin-top:12px">Build</label>' + buildStrip() + '</div>' +
