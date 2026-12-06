@@ -37,8 +37,9 @@
     const cap = V.cap(), endless = V.endless();
     put('hud-wcap', G.dg ? '' : G.mode === 'raid' ? 'CYCLE ' + ((G.v18 ? G.v18.cycle : 0) + 1) : cap ? (endless ? (G.wave > cap ? 'ENDLESS' : '/ ' + cap + ' ∞') : '/ ' + cap) : '');
     // Power / Threat: same numbers the badge compares
-    const pw = M.power(G.stats);
-    const t = G.mode === 'raid' ? M.raidReadout(M.power(M.preRunStats())).t : M.threatV(G.wave, G.run.pushes);
+    const tn = LL.V20 ? LL.V20.threatNow() : null; // v2.0.0: measured against the fight (boss clock / field Hull), never pre-run Power
+    const pw = tn ? tn.p : M.power(G.stats);
+    const t = tn ? tn.t : G.mode === 'raid' ? M.raidReadout(M.power(M.preRunStats())).t : M.threatV(G.wave, G.run.pushes);
     const [tl, tc] = M.threatLabel(pw, t);
     put('hud-power', fmt(pw)); put('hud-threat', tl); put('hud-tnum', fmt(t));
     const th = $('hud-threat'); if (th && th.style && last.tc !== tc) { last.tc = tc; th.style.color = tc; }
@@ -56,17 +57,17 @@
   };
 
   // ---------------- Deploy: endless toggle + caps ----------------
-  const capTxt = m => m === 'sector' ? 'Runs complete on the wave 30 commander (+6 Keys, +10 Designs, Cores on Extreme+, Scrap ×1.5).' : m === 'swarm' ? 'Runs complete on the wave 50 commander.' : '';
+  const capTxt = m => m === 'sector' ? 'Ends on the wave 30 commander. +6 Keys, +10 Designs, Scrap ×1.5.' : m === 'swarm' ? 'Ends on the wave 50 commander.' : '';
   const baseMenu = UI.showMenu;
   UI.showMenu = UI.showPrep = (...a) => {
     baseMenu(...a);
     const sv = S(), m = sv.settings.mode, panel = document.querySelector && document.querySelector('#screens .dep3 .dpanel');
     if (!panel || !panel.insertAdjacentHTML) return;
     if (m === 'sector' || m === 'swarm') {
-      panel.insertAdjacentHTML('beforeend', '<div class="endl' + (sv.settings.endless ? ' on' : '') + '"><button class="tgl btnlike' + (sv.settings.endless ? ' on' : '') + '" data-act="toggleEndless"><span class="sw"></span><span class="tl"><b>Endless</b><small>No wave cap. Hostiles lock to your live damage output and outscale you a little more every wave; hits floor at 2–12% Max Hull past the cap.</small></span></button>' +
-        '<div class="capnote"><span class="capw num">' + (sv.settings.endless ? '∞' : m === 'sector' ? '30' : '50') + '</span><small>' + (sv.settings.endless ? 'Endless: loot multiplier keeps climbing with every push.' : capTxt(m)) + '</small></div></div>');
+      panel.insertAdjacentHTML('beforeend', '<div class="endl' + (sv.settings.endless ? ' on' : '') + '"><button class="tgl btnlike' + (sv.settings.endless ? ' on' : '') + '" data-act="toggleEndless"><span class="sw"></span><span class="tl"><b>Endless</b><small>Waves keep coming and scale to your damage output.</small></span></button>' +
+        '<div class="capnote"><span class="capw num">' + (sv.settings.endless ? '∞' : m === 'sector' ? '30' : '50') + '</span><small>' + (sv.settings.endless ? 'Loot multiplier climbs with each push.' : capTxt(m)) + '</small></div></div>');
     } else if (m === 'raid') {
-      panel.insertAdjacentHTML('beforeend', '<div class="endl on"><div class="capnote"><span class="capw num">∞</span><small>No limit. Every raid boss you destroy banks its loot (Legendary+ gear, S-Grade blueprint chance, Tech-Parts, Talismans, Cores). Then extract, or start the next Raid Cycle: ×1.3 Hull, ×1.1 damage, the next boss in the roster.</small></div></div>');
+      panel.insertAdjacentHTML('beforeend', '<div class="endl on"><div class="capnote"><span class="capw num">∞</span><small>Raid Cycles: bank each boss, then extract or fight the next one.</small></div></div>');
     }
     if (sv.settings.difficulty === 'extinction') { const d = document.querySelector('#screens .dep3'); if (d && d.classList) d.classList.add('ext'); }
   };

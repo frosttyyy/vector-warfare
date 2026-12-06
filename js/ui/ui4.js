@@ -314,7 +314,7 @@
         '<div class="grid2"><div><label class="cap">Keep names containing</label><input type="text" data-set="askn" placeholder="e.g. Last Ember, Kessler" value="' + esc(as.keepNames) + '"></div><div><label class="cap">Keep stat roll ≥ % (0 = off)</label><input type="number" min="0" max="100" data-set="askr" value="' + as.keepRollAbove + '"></div></div>' +
         '<div class="row" style="margin-top:12px"><button class="btn small" data-act="applySalvage"' + (wouldGo ? '' : ' disabled') + '>Apply rules to inventory now (' + wouldGo + ')</button></div>');
     },
-    data: () => panel('Save Data', '<p class="note">Saves automatically to this browser (localStorage). Export a JSON backup before clearing site data.</p><div class="row"><button class="btn small" data-act="export">Export JSON</button><button class="btn small" data-act="import">Import JSON</button><input type="file" id="importFile" accept=".json,application/json" class="hidden">' +
+    data: () => panel('Save Data', '<p class="note">Saves automatically on this device. Export a JSON backup before clearing browser data or moving to another computer.</p><div class="row"><button class="btn small" data-act="export">Export JSON</button><button class="btn small" data-act="import">Import JSON</button><input type="file" id="importFile" accept=".json,application/json" class="hidden">' +
       '<button class="btn small danger" data-act="resetSave">' + (UI.resetArm ? 'Click again to wipe' : 'Reset save') + '</button></div>')
   };
   UI.showSettings = back => {
@@ -353,7 +353,7 @@
   const buildStrip = () => '<div class="bstrip">' + (G.weapons || []).map(w => { const ev = w.evo && LL.EVOLVED[w.evo]; return '<span class="bw' + (ev ? ' evo' : '') + '" title="' + esc(ev ? ev.name : (LL.WEAPONS[w.id] || {}).name || '') + '">' + I.weapon(ev ? w.evo : w.id, !!ev) + '<b class="num">' + (ev ? 'EVO' : 'Lv.' + w.lv) + '</b></span>'; }).join('') +
     Object.entries(G.passives || {}).map(([id, lv]) => '<span class="bw p" title="' + esc((LL.PASSIVES[id] || {}).name || '') + '">' + I.passive(id) + '<b class="num">Lv.' + lv + '</b></span>').join('') + '</div>';
   UI.showPause = () => {
-    const p = G.stats ? M.power(G.stats) : 0, t = M.threatV(G.wave || 1, (G.run && G.run.pushes) || 0);
+    const tn = LL.V20 && G.stats ? LL.V20.threatNow() : null, p = tn ? tn.p : G.stats ? M.power(G.stats) : 0, t = tn ? tn.t : M.threatV(G.wave || 1, (G.run && G.run.pushes) || 0); // v2.0.0
     show('<div class="frame mid modal3"><div class="mhead"><h2>Paused</h2><span class="note">' + esc(M.operator().name) + ' · ' + esc(M.difficulty().name) + (G.sector ? ' · ' + esc(G.sector.name) : '') + '</span></div>' +
       '<div class="stiles">' + stat('Wave', G.wave || 1) + stat('Time', clock(G.time || 0)) + stat('Kills', fmt(G.kills || 0)) + stat('Run Scrap', fmt((G.run && G.run.scrap) || 0)) + stat('Loot ×', ((G.run && G.run.mult) || 1).toFixed(2), 'gold') + '</div>' +
       '<div class="pgrid"><div><label class="cap">Live Threat</label><div class="rdo-h">' + UI.tBadge(p, t) + '</div>' + UI.tBars(p, t, 'Power', 'Wave ' + (G.wave || 1)) + '<label class="cap" style="margin-top:12px">Build</label>' + buildStrip() + '</div>' +

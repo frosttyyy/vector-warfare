@@ -313,15 +313,23 @@
     if (e.drT > 0) { ctx.strokeStyle = FX.rgba('#f1e7c2', 0.5); ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 5, 0, U.TAU); ctx.stroke(); ctx.setLineDash([]); }
     if (e.burnT > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; FX.drawGlow(ctx, PAL.burn, e.x, e.y, e.r * 2.2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
     if (e.apex || e.lieutenant) { ctx.strokeStyle = FX.rgba(e.apex ? PAL.rarity.mythic : PAL.rarity.legendary, 0.7 + 0.3 * Math.sin(G.time * 6)); ctx.lineWidth = e.apex ? 4 : 2.5; poly2(e.x, e.y, e.apex ? 8 : 6, e.r + 30, -G.time * 0.5); ctx.stroke(); }
-    if (e.mini || e.lieutenant) { // floating bar + designation for non-commander bosses
-      const w = Math.max(60, e.r * 2.2);
-      ctx.fillStyle = '#0c0d0d'; ctx.fillRect(e.x - w / 2, e.y - e.r - 22, w, 6);
-      ctx.fillStyle = e.mini ? PAL.rarity.legendary : '#e8603e'; ctx.fillRect(e.x - w / 2, e.y - e.r - 22, w * Math.max(0, e.hp / e.max), 6);
-      ctx.font = 'bold 10px Bahnschrift, Arial Narrow, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8dcc0'; ctx.fillText(e.name, e.x, e.y - e.r - 27);
-    }
-    if (e.heavy && !e.boss && e.hp < e.max) {
-      ctx.fillStyle = '#0c0d0d'; ctx.fillRect(e.x - e.r, e.y - e.r - 12, e.r * 2, 4);
-      ctx.fillStyle = '#e8dcc0'; ctx.fillRect(e.x - e.r, e.y - e.r - 12, e.r * 2 * Math.max(0, e.hp / e.max), 4);
+    if (e.mini || e.lieutenant || ((e.elite || e.heavy) && !e.boss && e.hp < e.max)) hpBar20(e); // v2.0.4: clearer floating bars
+  }
+  // v2.0.4 floating Hull bar: dark backing + outline, damage-trail ghost, 25% ticks; named bosses also show % left
+  function hpBar20(e) {
+    const big = e.mini || e.lieutenant, k = Math.max(0, Math.min(1, e.hp / e.max)), w = big ? Math.max(84, e.r * 2.6) : Math.max(30, e.r * 2.2), h = big ? 8 : 5;
+    const x = e.x - w / 2, y = e.y - e.r - (big ? 24 : 13);
+    if (e.hpG === undefined || e.hpG < k) e.hpG = k; else e.hpG = Math.max(k, e.hpG - 0.6 * (1 / 60));
+    ctx.fillStyle = 'rgba(8,8,8,0.85)'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+    ctx.fillStyle = '#2a1512'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#f4e2c0'; ctx.fillRect(x, y, w * e.hpG, h);
+    ctx.fillStyle = e.mini ? PAL.rarity.legendary : e.lieutenant ? '#e8603e' : e.elite ? '#e2503a' : '#d8cfb8'; ctx.fillRect(x, y, w * k, h);
+    ctx.fillStyle = 'rgba(8,8,8,0.7)'; for (let i = 1; i < 4; i++) ctx.fillRect(x + w * i / 4 - 0.5, y, 1, h);
+    if (big) {
+      ctx.font = 'bold 11px Bahnschrift, Arial Narrow, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+      ctx.textAlign = 'left'; ctx.strokeText(e.name, x, y - 5); ctx.fillStyle = '#e8dcc0'; ctx.fillText(e.name, x, y - 5);
+      const pc = (k * 100).toFixed(k < 0.1 ? 1 : 0) + '%'; ctx.textAlign = 'right'; ctx.font = 'bold 13px Bahnschrift, Arial Narrow, sans-serif'; ctx.strokeText(pc, x + w, y - 5); ctx.fillStyle = k < 0.25 ? '#ff6a4a' : '#fff0c0'; ctx.fillText(pc, x + w, y - 5);
+      ctx.textAlign = 'center';
     }
   }
   // v0.3.4 status overlays: Gravitized (inward spiral), Ruptured (crimson fracture pips), Corroded (lime drip), Bleeding (red streaks), Shocked (arc flicker)

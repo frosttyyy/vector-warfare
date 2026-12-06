@@ -1,10 +1,10 @@
-// VECTOR WARFARE v1.7 — localStorage persistence (v17 schema; v1.6 = v16, v1.5 = v15; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
+// VECTOR WARFARE v2.0.1 — save persistence through LL.Platform.storage (schema 20; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
 (function (LL) {
-  const KEY = 'vectorwarfare.save.v19', LEGACY_KEYS = ['vectorwarfare.save.v18', 'vectorwarfare.save.v17', 'vectorwarfare.save.v16', 'vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
+  const KEY = 'vectorwarfare.save.v20', LEGACY_KEYS = ['vectorwarfare.save.v19', 'vectorwarfare.save.v18', 'vectorwarfare.save.v17', 'vectorwarfare.save.v16', 'vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
   const U = LL.U;
 
   const defaults = () => ({
-    v: 19,
+    v: 20,
     grants: { v12: false, v12Seen: false, v14tree: false, v14Seen: true },
     techparts: { inv: [], sockets: {}, seq: 0 },
     account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0, solaris: 0 }, // v1.6: 'solar' is shown as Divine Cores; Solaris from the Celestial Forge
@@ -34,7 +34,8 @@
   function sanitize(raw) {
     const d = U.deepMerge(defaults(), raw && typeof raw === 'object' ? raw : {});
     const fromV = +d.v || 3;
-    d.v = 19; // v1.9: locked gear (it.lk), artifacts (d.arts), Terminus E/V tracks, boss rush / raid timer settings, build stats (LL.V19.sanitize)
+    d.v = 20; // v2.0: schema 20 (settings.autoEquip / tips / motion, tier list d.tl, atlas tree d.atlas, artifact rack arts.eq2, progress.frontBest; LL.V20.sanitize)
+    // v1.9: locked gear (it.lk), artifacts (d.arts), Terminus E/V tracks, boss rush / raid timer settings, build stats (LL.V19.sanitize)
     // v1.8: Extinction difficulty, endless toggle, 5× speed, ultimate slot, Overdrive Tech-Mods, auto-fuse settings (LL.V18.sanitize)
     // v1.7: SSS grade tier, twin fusion (it.fz / it.fzx), Tech-Part auto-fit, tree rework (one-time refund grants.v17tree)
     // v1.5: SS gear (it.ssg), Field Calibrations (it.cal), set targeting (crates.setTarget) · v3–v12 saves migrate via deepMerge defaults + the versioned blocks below (v13 skipped)
@@ -172,6 +173,9 @@
     if (LL.V19) LL.V19.sanitize(d); // v1.9: locks, artifacts, Terminus tracks, new modes
     if (LL.M19) LL.M19.sanitize(d); // v1.9 Tier 4: Boss Rush best
     if (LL.B19) LL.B19.sanitize(d); // v1.9 Tier 3: artifacts, Operator Specializations, Slot Mastery, build presets
+    if (LL.V20) LL.V20.sanitize(d); // v2.0: auto-equip, tips, tier list, SS Talismans, front best
+    if (LL.T20) LL.T20.sanitize(d); // v2.0.3: Foundry Atlas + Reactor Core trees
+    if (LL.A20) LL.A20.sanitize(d); // v2.0.2: artifact rack
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';
@@ -181,24 +185,33 @@
 
   const Save = LL.Save = {
     data: null,
-    load() {
+    // v2.0.1: storage goes through LL.Platform.storage (localStorage in the browser). load() is synchronous when the backend
+    // offers getSync; loadAsync() works with any backend and is what main.js waits on before the first frame.
+    readRaw(get) {
       let raw = null;
-      try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
-      if (!raw) for (const k of LEGACY_KEYS) { try { raw = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { raw = null; } if (raw) break; } // migrate LAST LIGHT / v1.0 saves
-      this.data = sanitize(raw);
+      try { raw = JSON.parse(get(KEY) || 'null'); } catch (e) { raw = null; }
+      if (!raw) for (const k of LEGACY_KEYS) { try { raw = JSON.parse(get(k) || 'null'); } catch (e) { raw = null; } if (raw) break; } // migrate LAST LIGHT / v1.0 saves
+      return raw;
+    },
+    load() {
+      const st = LL.Platform.storage;
+      this.data = sanitize(st.getSync ? this.readRaw(st.getSync) : null);
       return this.data;
     },
+    loadAsync() {
+      const st = LL.Platform.storage;
+      if (st.getSync) return Promise.resolve(this.load());
+      return Promise.all([KEY].concat(LEGACY_KEYS).map(k => st.get(k).catch(() => null))).then(vals => {
+        const m = {}; [KEY].concat(LEGACY_KEYS).forEach((k, i) => { m[k] = vals[i]; });
+        this.data = sanitize(this.readRaw(k => m[k])); return this.data;
+      });
+    },
+    fresh() { this.blocked = true; this.data = sanitize(null); return this.data; }, // storage failed to load: play on a fresh profile without overwriting what is stored
     save() {
-      try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { /* storage unavailable: keep in memory */ }
+      if (!this.data || this.blocked) return;
+      LL.Platform.storage.set(KEY, JSON.stringify(this.data)).catch(e => console.warn('save failed', e));
     },
-    exportJSON() {
-      const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'vector-warfare-save.json';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    },
+    exportJSON() { return LL.Platform.saveFile('vector-warfare-save.json', JSON.stringify(this.data, null, 2)); },
     importJSON(text) {
       const parsed = JSON.parse(text); // throws on bad JSON -> caller reports
       if (!parsed || typeof parsed !== 'object' || !parsed.account) throw new Error('Not a Vector Warfare save');
