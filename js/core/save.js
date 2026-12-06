@@ -1,14 +1,14 @@
 // VECTOR WARFARE v1.7 — localStorage persistence (v17 schema; v1.6 = v16, v1.5 = v15; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
 (function (LL) {
-  const KEY = 'vectorwarfare.save.v17', LEGACY_KEYS = ['vectorwarfare.save.v16', 'vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
+  const KEY = 'vectorwarfare.save.v18', LEGACY_KEYS = ['vectorwarfare.save.v17', 'vectorwarfare.save.v16', 'vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
   const U = LL.U;
 
   const defaults = () => ({
-    v: 17,
+    v: 18,
     grants: { v12: false, v12Seen: false, v14tree: false, v14Seen: true },
     techparts: { inv: [], sockets: {}, seq: 0 },
     account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0, solaris: 0 }, // v1.6: 'solar' is shown as Divine Cores; Solaris from the Celestial Forge
-    armory: { weapon: 'pulse', operator: 'deadeye', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null }, charms: [] },
+    armory: { weapon: 'pulse', operator: 'deadeye', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null, secondary: null, ultimate: null }, charms: [] },
     crates: { pityEpic: 0, pityMythic: 0, pityVault: 0, pityS: 0, opened: 0, wishlist: null, setTarget: null },
     progress: { sector: 'foundry', sectors: {}, cleared: {}, bestPower: 0, swarms: 0, raid: { cleared: {}, best: {} }, swarmBest: 0, dungeon: { cleared: {}, best: 0 } },
     skills: {},
@@ -16,7 +16,7 @@
     inventory: [],
     settings: {
       aimMode: 'auto', volume: 0.7, muted: false, shake: 1, difficulty: 'standard', damageNumbers: true,
-      vfx: 1, gameSpeed: 1, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
+      vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
       autoSalvage: {
         enabled: false,
         rarities: { common: true, rare: true, epic: false, legendary: false, mythic: false },
@@ -28,18 +28,20 @@
   });
 
   function validItem(it) {
-    return it && typeof it.id === 'string' && (LL.GEAR_SLOTS.includes(it.slot) || (it.slot === 'charm' && LL.CHARMS && LL.CHARMS[it.charm])) && LL.RARITIES.includes(it.rarity) && Array.isArray(it.stats) && (it.slot !== 'weapon' || !!LL.WEAPONS[it.weapon]);
+    return it && typeof it.id === 'string' && (LL.GEAR_SLOTS.includes(it.slot) || (it.slot === 'charm' && LL.CHARMS && LL.CHARMS[it.charm]) || (it.slot === 'ultimate' && LL.ULTIMATES && LL.ULTIMATES[it.ult])) && LL.RARITIES.includes(it.rarity) && Array.isArray(it.stats) && (it.slot !== 'weapon' || !!LL.WEAPONS[it.weapon]);
   }
 
   function sanitize(raw) {
     const d = U.deepMerge(defaults(), raw && typeof raw === 'object' ? raw : {});
     const fromV = +d.v || 3;
-    d.v = 17; // v1.7: SSS grade tier, twin fusion (it.fz / it.fzx), Tech-Part auto-fit, tree rework (one-time refund grants.v17tree)
+    d.v = 18; // v1.8: Extinction difficulty, endless toggle, 5× speed, ultimate slot, Overdrive Tech-Mods, auto-fuse settings (LL.V18.sanitize)
+    // v1.7: SSS grade tier, twin fusion (it.fz / it.fzx), Tech-Part auto-fit, tree rework (one-time refund grants.v17tree)
     // v1.5: SS gear (it.ssg), Field Calibrations (it.cal), set targeting (crates.setTarget) · v3–v12 saves migrate via deepMerge defaults + the versioned blocks below (v13 skipped)
     if (!Array.isArray(d.inventory)) d.inventory = [];
     d.inventory = d.inventory.filter(validItem).map(it => Object.assign({ lvl: 0, mods: [], roll: 50, name: 'Salvaged Part' }, it, { mods: (it.mods || []).filter(m => LL.MODS[m]) }));
     // v5: stats must belong to the item's slot pool (v4 Cores had Crit -> becomes Cooldown Reduction); level capped by rarity
     for (const it of d.inventory) {
+      if (it.slot === 'ultimate') { LL.A18.sanitizeUlt(it); continue; } // v1.8 Ultimate modules
       if (it.slot === 'charm') { it.stats = []; it.lvl = 0; it.name = LL.CHARMS[it.charm].name; continue; } // v9 charms carry no slot stats
       // v12: retired gravity-well launcher blueprints convert; weapon names always resync to the unified roster (Armory = Codex = HUD)
       if (it.slot === 'weapon' && LL.WEAPON_ID_REMAP[it.weapon]) it.weapon = LL.WEAPON_ID_REMAP[it.weapon];
@@ -109,7 +111,7 @@
     d.settings.shake = U.clamp(+d.settings.shake, 0, 1);
     // v6: VFX intensity, game speed, mode/raid/portal selections, raid progress, grounded name remap
     d.settings.vfx = U.clamp(+d.settings.vfx || 1, 0.25, 1);
-    d.settings.gameSpeed = [1, 2, 3].includes(+d.settings.gameSpeed) ? +d.settings.gameSpeed : 1;
+    d.settings.gameSpeed = [1, 2, 3, 4, 5].includes(+d.settings.gameSpeed) ? +d.settings.gameSpeed : 1;
     if (!['sector', 'raid', 'swarm', 'dungeon'].includes(d.settings.mode)) d.settings.mode = 'sector';
     // v8: Dungeon Expedition progress + depth selection (depth n unlocks after clearing n-1)
     if (!d.progress.dungeon || typeof d.progress.dungeon !== 'object') d.progress.dungeon = { cleared: {}, best: 0 };
@@ -152,7 +154,7 @@
     if (!(LL.WEAPONS[st.prefW] && !LL.WEAPONS[st.prefW].sgrade && !LL.WEAPONS[st.prefW].retired)) st.prefW = null;
     if (!LL.PASSIVES[st.prefP]) st.prefP = null;
     // v12: handcrafted named gear (fixed kits, Unique stat floor) + slot-locked modifier pools for standard gear. Idempotent.
-    for (const it of d.inventory) if (it.slot !== 'charm') { LL.Gear.handcraft(it, false); it.roll = LL.Gear.rollOf(it); }
+    for (const it of d.inventory) if (it.slot !== 'charm' && it.slot !== 'ultimate') { LL.Gear.handcraft(it, false); it.roll = LL.Gear.rollOf(it); }
     // v12: one-time Starter Supply Grant so the roulette crates can be tested immediately
     if (!d.grants || typeof d.grants !== 'object') d.grants = { v12: false, v12Seen: false };
     if (d.grants.v12 !== true) { d.grants.v12 = true; d.grants.v12Seen = false; d.account.scrap += LL.STARTER_GRANT.scrap; d.account.keys += LL.STARTER_GRANT.keys; }
@@ -163,6 +165,9 @@
     if (LL.V15) LL.V15.sanitize(d); // v1.5: calibrations + set target
     if (LL.V16) LL.V16.sanitize(d); // v1.6: Solaris, Tech-Mod crate pity
     if (LL.V17) LL.V17.sanitize(d); // v1.7: twin fusion, auto-fit setting, tree refund, field crate removal
+    if (LL.V18) LL.V18.sanitize(d);
+    if (LL.A18) LL.A18.sanitize(d); // v1.8 Tier 3: secondary / ultimate slots, Overdrive designs, auto-fuse, sort
+    if (LL.T18) LL.T18.sanitize(d); // v1.8 Tier 4: Command Ranks (account.cmd)
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';

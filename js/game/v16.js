@@ -290,7 +290,7 @@
       if (m.t < m.T) continue;
       G.nmMarks.splice(i, 1); if (m.x === undefined) continue;
       const R = 240 * G.stats.area;
-      if (m.e && !m.e.dead) G.hurtEnemy(m.e, m.e.max * (m.e.boss ? 0.06 : 0.15), { kind: 'evo', crit: false, sentence: true });
+      if (m.e && !m.e.dead) { G.sentHit = true; try { G.hurtEnemy(m.e, m.e.max * (G.mode === 'dungeon' ? (m.e.boss ? 0.21 : 0.4) : (m.e.boss ? 0.06 : 0.15)), { kind: 'evo', crit: false, sentence: true }); } finally { G.sentHit = false; } } // v1.8: Dungeon +25 / +15 points (40% / 21%), and the Sentence ignores the 5% commander hit cap (gates still apply)
       for (const e of G.query(m.x, m.y, R)) if (!e.dead && U.dist2(m.x, m.y, e.x, e.y) < (R + e.r) ** 2) { strike(e, 6 * m.A, { kind: 'evo', blast: true, nmSent: true }); St.apply(e, 'severed', 5); }
       FX.ring(m.x, m.y, '#e8183a', 10, R * 1.3, 0.5, 9); FX.ring(m.x, m.y, '#7a1f5c', R * 1.6, 12, 0.45, 6); FX.explosion(m.x, m.y, R * 0.8, '#b0123a', true);
       G.shake(10); G.hitstop = Math.max(G.hitstop || 0, 0.05); play('collapse');

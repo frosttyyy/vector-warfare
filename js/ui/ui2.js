@@ -144,7 +144,7 @@
     const sv = S(), g = LL.Gear.aggregate(sv), st = LL.Meta.preRunStats(), b = LL.Meta.bonus(), op = LL.Meta.operator();
     const atk = Math.round(100 * st.dmg * st.rate / (1 - st.cdr)), spd = Math.round(240 * (1 + g.move + b.move));
     const f = UI.armFilter;
-    const inv = sv.inventory.slice().sort((x, y) => (score(y) - score(x)) || (y.lvl - x.lvl) || y.roll - x.roll);
+    const inv = LL.A18 ? LL.A18.sortInv(sv.inventory.slice(), sv.settings.invSort, score) : sv.inventory.slice().sort((x, y) => (score(y) - score(x)) || (y.lvl - x.lvl) || y.roll - x.roll); // v1.8: sort modes
     const list = inv.filter(i => f === 'all' || (f === 'grade' ? !!gradeOf(i) : f === 'set' ? !!(i.set || i.unique) : i.slot === f));
     const sel = sv.inventory.find(i => i.id === UI.armSel);
     const chip = (id, inner, title) => '<button class="chipb' + (f === id ? ' on' : '') + '" data-act="armFilter" data-id="' + id + '" title="' + title + '">' + inner + '</button>';
@@ -156,7 +156,7 @@
       (UI.cmdTrackerHTML ? UI.cmdTrackerHTML() : '') + setTrackerHTML() + '</div>'; // v1.7: command sets (VX Command Protocol, Meridian Triad)
     const colM = '<div class="a3 a3-m"><label class="cap">Inspector</label>' + (UI.armMode === 'fuse' ? fusionHTML() : detailHTML(sel) + perksHTML(sel) + (UI.h.extraInspector ? UI.h.extraInspector(sel) : '')) + (sel && gradeOf(sel) === 'ss' ? '<button class="btn small" data-act="armTab" data-id="forge">Open Forge: Divine / Void tracks</button>' : '') + (UI.loadoutSheet ? UI.loadoutSheet(st, g, b) : '') + '</div>'; // v1.6: Loadout sheet fills the Inspector's open space
     const colR = '<div class="a3 a3-r"><div class="row spread"><label class="cap">Inventory</label><div class="row" style="gap:6px"><button class="btn small' + (UI.armMode === 'fuse' ? ' primary' : '') + '" data-act="armMode" data-id="' + (UI.armMode === 'fuse' ? 'gear' : 'fuse') + '">Fusion</button><button class="btn small" data-act="fuseAll"' + (fusable >= 3 ? '' : ' disabled') + ' title="Fuses unequipped Common and Rare items in triples; equipped gear is never used">Fuse All C/R</button></div></div>' +
-      '<div class="row filt">' + filt + '</div><div class="note" style="margin:6px 0">' + sv.inventory.length + '/' + LL.Gear.INV_CAP + ' items · Designs ' + sv.account.designs + '</div>' +
+      '<div class="row filt">' + filt + '</div><div class="note" style="margin:6px 0">' + sv.inventory.length + ' items · Designs ' + sv.account.designs + '</div>' +
       '<div class="grid">' + (list.length ? list.map(tileHTML).join('') : '<div class="note">Nothing here. Open Supply Crates or extract with loot.</div>') + '</div></div>';
     // v1.2: dedicated Armory sub-tabs (Gear & Loadout | Relic Forge | Sets & Uniques)
     const at = UI.armTab || 'gear', tab = (id, n, extra) => '<button class="atab' + (at === id ? ' on' : '') + '" data-act="armTab" data-id="' + id + '">' + n + (extra || '') + '</button>';

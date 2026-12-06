@@ -220,7 +220,7 @@
     dmg *= (1 - G.stats.armor) * (LL.Status.pHas('corroded') ? 1.2 : 1) * (G.dg && G.dg.pacts.brittle ? 1.25 : 1);
     // v1.0 fairness: no single hostile hit can remove more than a fixed share of max HP (Medium 25% → Cataclysmic 45%)
     dmg *= LL.Loadout.dmgTakenMul(deb);
-    dmg = Math.min(dmg, P.maxHp * (LL.HIT_CAP[LL.Save.data.settings.difficulty] || 0.3) + (P.shield || 0));
+    dmg = Math.min(dmg, P.maxHp * (LL.hitCap ? LL.hitCap() : (LL.HIT_CAP[LL.Save.data.settings.difficulty] || 0.3)) + (P.shield || 0)); // v1.8: LL.hitCap scales with armor
     const hadShield = P.shield > 0.01; LL.Loadout.onHurt();
     if (deb) LL.Status.pApply(deb[0], deb[1]);
     P.calm = 0;
@@ -335,7 +335,7 @@
   // ---------- waves ----------
   G.nextWave = () => {
     // raid: minion scaling stops at a tier cap so long fights can't outscale the player
-    if (G.mode === 'raid' && G.raid && G.wave >= 12 + 4 * G.raid.tier.id) { G.waveT = 0; return; }
+    // v1.8: Boss Raid has no limit (the v0.3.3 minion wave cap 12 + 4·tier is gone; raid cycles escalate, see v18.js)
     G.wave++; G.waveT = 0;
     if (G.mode === 'swarm') G.sm = { state: 'dump', t: 1.2, alive: 0, cleared: G.sm ? G.sm.cleared : 0 };
     if (G.mode !== 'raid' && G.wave % 5 === 0) { G.bossWarn = 2.2; LL.UI.banner(G.wave % LL.APEX.every === 0 ? 'WARNING — APEX COMMANDER' : 'WARNING — HOSTILE COMMANDER', 2.2); play('siren'); }

@@ -68,7 +68,7 @@
     $('hud-gear').textContent = G.run.gear.length;
     $('hud-mult').textContent = G.run.mult.toFixed(2);
     const pw = LL.Meta.power(G.stats), [tl, tc] = LL.Meta.threatLabel(pw, LL.Meta.threatV(G.wave, G.run.pushes)); // v1.3 calibrated
-    $('hud-power').textContent = pw; $('hud-threat').textContent = tl; $('hud-threat').style.color = tc;
+    $('hud-power').textContent = U.fmt(pw); $('hud-threat').textContent = tl; $('hud-threat').style.color = tc;
     const sig = G.weapons.map(w => w.id + w.lv + w.evo + LL.Drafts.evoReady(w)).join() + JSON.stringify(G.passives) + [...G.syn].join();
     if (sig !== hudSig) {
       hudSig = sig;
@@ -83,7 +83,7 @@
   };
 
   // ---------- Menu chrome: persistent top resource bar + bottom dock ----------
-  UI.cycleSpeed = () => { const st = S().settings; st.gameSpeed = st.gameSpeed >= 3 ? 1 : st.gameSpeed + 1; LL.Save.save(); UI.toast('Game speed ' + st.gameSpeed + '×'); hudSig = ''; frame = 0; };
+  UI.cycleSpeed = () => { const st = S().settings; st.gameSpeed = st.gameSpeed >= 5 ? 1 : st.gameSpeed + 1; LL.Save.save(); UI.toast('Game speed ' + st.gameSpeed + '×'); hudSig = ''; frame = 0; };
   const aimName = m => ({ auto: 'Full Auto', autofire: 'Auto-Fire / Manual Aim', manual: 'Full Manual' })[m];
   UI.tab = 'deploy';
   UI.livePower = () => LL.Meta.power(LL.Meta.preRunStats());
@@ -269,7 +269,7 @@
       '<div class="totals"><div><label>ATK</label><b>' + atk + '</b></div><div><label>HP</label><b>' + st.maxHp + '</b></div><div><label>SPD</label><b>' + spd + '</b></div><div><label>CRIT</label><b>' + Math.round(st.crit * 100) + '%</b></div><div><label>POWER</label><b style="color:var(--amber2)">' + LL.Meta.power(st) + '</b></div></div>' +
       (UI.armMode === 'fuse' ? fusionHTML() : detailHTML(sel)) + '</div>' +
       '<div class="arm-right"><div class="row spread"><div class="row" style="gap:4px">' + filt + '</div><div class="row" style="gap:6px"><button class="btn small' + (UI.armMode === 'fuse' ? ' primary' : '') + '" data-act="armMode" data-id="' + (UI.armMode === 'fuse' ? 'gear' : 'fuse') + '">Fusion</button><button class="btn small" data-act="fuseAll"' + (fusable >= 3 ? '' : ' disabled') + ' title="Fuses unequipped Common and Rare items in triples; equipped gear is never used">Fuse All Common/Rare</button></div></div>' +
-      '<div class="note" style="margin:6px 0">' + sv.inventory.length + '/' + LL.Gear.INV_CAP + ' items · Designs ' + sv.account.designs + ' (upgrade weapons)</div>' +
+      '<div class="note" style="margin:6px 0">' + sv.inventory.length + ' items · Designs ' + sv.account.designs + ' (upgrade weapons)</div>' +
       '<div class="grid">' + (list.length ? list.map(tileHTML).join('') : '<div class="note">Nothing here. Open Supply Crates or extract with loot.</div>') + '</div></div>' +
       '</div></div>', '', true);
   };
@@ -372,7 +372,7 @@
     else if (k === 'mute') { st.muted = el.checked; LL.Audio.applyVolume(); }
     else if (k === 'shake') st.shake = el.value / 100;
     else if (k === 'vfx') { st.vfx = U.clamp(el.value / 100, 0.25, 1); const v = $('vfxv'); if (v) v.textContent = Math.round(st.vfx * 100) + '%'; }
-    else if (k === 'speed') st.gameSpeed = U.clamp(+el.value || 1, 1, 3);
+    else if (k === 'speed') st.gameSpeed = U.clamp(+el.value || 1, 1, 5);
     else if (k === 'dmgnum') st.damageNumbers = el.checked;
     else if (k === 'rscale') { st.renderScale = U.clamp(Math.round(el.value / 25) * 25 / 100, 0.25, 4); LL.Render.resize(); const v = $('rsv'), i = $('rsi'); if (v) v.textContent = Math.round(st.renderScale * 100) + '%'; if (i) i.textContent = 'internal ' + LL.Render.internal; }
     else if (UI.onSetting2 && UI.onSetting2(k, el, st)) { /* v1.2 display / auto-draft settings */ }

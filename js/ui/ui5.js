@@ -98,7 +98,7 @@
         '<button class="btn small" data-act="tpMerge" data-id="' + sel.id + '" data-r="' + sel.r + '"' + (TP.mergeable(sel.id, sel.r) ? '' : ' disabled') + '>' + (next ? 'Merge 3 → ' + LL.RARITY_NAME[next] + ' (' + cnt + '/3)' : 'Top tier') + '</button>' +
         '<button class="btn small" data-act="tpSalv" data-id="' + sel.u + '"' + (at ? ' disabled' : '') + '>Salvage · ' + TP.SALVAGE[sel.r] + ' Scrap</button></div></div>';
     }
-    const colR = '<div class="a3 tpr"><div class="row spread"><label class="cap">Parts</label><span class="note num">' + d.inv.length + '/' + TP.CAP + '</span></div>' +
+    const colR = '<div class="a3 tpr"><div class="row spread"><label class="cap">Parts</label><span class="note num">' + d.inv.length + '</span></div>' +
       '<div class="row filt">' + chip('fits', 'Fits') + chip('all', 'All') + LL.TP_SOCKETS.map(k => chip(k, I.svg('sock_' + k))).join('') + '</div>' +
       '<div class="tpgrid">' + (shown.length ? shown.map(p => '<button class="tptile' + (sel && sel.u === p.u ? ' on' : '') + (TP.where(p.u) ? ' eq' : '') + (TP.fits(p.id, wid) ? '' : ' nofit') + '" data-act="tpSel" data-id="' + p.u + '" title="' + esc(LL.TECH_PARTS[p.id].name) + '">' + partPlate(p) + (TP.where(p.u) ? '<em>IN</em>' : '') + '</button>').join('')
         : '<p class="note">No parts here. Tech-Parts drop from Sector 04–06 commanders, Dungeon Sanctums and Supply Crates (bonus roll).</p>') + '</div>' +
@@ -258,7 +258,7 @@
   const baseHost = P.hostiles;
   const sectorCard = sc => '<div class="ccard" style="--bc:' + sc.floor.accent + '"><div class="cch"><span class="ccic num" style="color:' + sc.floor.accent + ';font:800 15px/1 var(--mono)">' + sc.num + '</span><div><b>' + esc(sc.name) + '</b><small class="cls">' + (sc.tier ? 'Endgame · ' + esc(sc.hazardName) : 'Standard') + '</small></div></div>' +
     '<p>' + esc(sc.desc) + (sc.hazardTxt ? ' ' + esc(sc.hazardTxt) : '') + '</p>' +
-    kt([['Recommended', fmt(sc.rec) + (sc.tier === 6 ? '+' : '')], ['Hostile Hull', '×' + sc.hp], ['Loot', '×' + sc.reward], ['Commanders', [...new Set(sc.bosses || [])].map(id => { const b = LL.BOSSES.find(x => x.id === id); return b ? esc(b.name.replace(/^.*"(.*)"$/, '$1')) : id; }).join(', ')]]) + '</div>';
+    kt([['Recommended', fmt(sc.rec) + (sc.tier === 9 ? '+' : '')], ['Hostile Hull', '×' + sc.hp], ['Loot', '×' + sc.reward], ['Commanders', [...new Set(sc.bosses || [])].map(id => { const b = LL.BOSSES.find(x => x.id === id); return b ? esc(b.name.replace(/^.*"(.*)"$/, '$1')) : id; }).join(', ')]]) + '</div>';
   P.hostiles = () => sec('Sectors', 'Sectors 04–06 run segmented commanders (armor gates at 75 / 50 / 25%), Adaptive Frequency Shields and active skills 1–4.') + '<div class="cgrid">' + LL.SECTORS.map(sectorCard).join('') + '</div>' +
     sec('Endgame Mechanics') + '<div class="cgrid">' +
     [['Segmented Armor Gates', 'Damage stops at each 25% gate. The commander Phase-Shifts for 1.2 s: invulnerable, clears every status on it, and escalates its attack pattern.'],
