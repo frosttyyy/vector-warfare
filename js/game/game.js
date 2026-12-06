@@ -22,7 +22,7 @@
     if (tier >= 4) { pw.mythic = true; pw.procT = 6; }
     G.weapons = [pw];
     if (G.op.weapon && G.op.weapon !== pw.id) G.weapons.push(G.makeWeapon(G.op.weapon)); // operator signature weapon
-    G.player = { x: G.W / 2, y: G.H / 2, r: G.op.r, still: 0, charge: 0, gunShots: 0, vx: 0, vy: 0, hp: 100, maxHp: 100, shield: 0, face: 0, dashT: 0, dashCd: 0, dashDX: 1, dashDY: 0, inv: 0, lvl: 1, xp: 0, shotCount: 0, staticT: 2.5, trailT: 0, hurtFlash: 0 };
+    G.player = { x: G.W / 2, y: G.H / 2, r: G.op.r, still: 0, charge: 0, gunShots: 0, vx: 0, vy: 0, hp: 150, maxHp: 150, shield: 0, face: 0, dashT: 0, dashCd: 0, dashDX: 1, dashDY: 0, inv: 0, lvl: 1, xp: 0, shotCount: 0, staticT: 2.5, trailT: 0, hurtFlash: 0 };
     G.enemies = []; G.shots = []; G.eshots = []; G.shells = []; G.pools = []; G.gems = []; G.drops = []; G.mines = []; G.lanes = []; G.wells = []; G.bolts = []; G.beams = []; G.ions = []; G.revived = false; G.loopBudget = 1.5;
     G.zones = []; if (G.sector.ice) for (let i = 0; i < 14; i++) G.zones.push({ x: U.rand(200, G.W - 200), y: U.rand(200, G.H - 200), r: U.rand(90, 170) });
     G.mode = ['raid', 'swarm', 'dungeon'].includes(save.settings.mode) ? save.settings.mode : 'sector';
@@ -63,7 +63,7 @@
 
   G.recalc = (initial) => {
     const p = G.passives, g = G.gear, m = G.meta, acc = LL.Save.data.account.level, L = k => p[k] || 0;
-    const prevMax = G.stats ? G.stats.maxHp : 100;
+    const prevMax = G.stats ? G.stats.maxHp : LL.BASE_HULL;
     G.stats = {
       dmg: 1 + g.dmg + 0.08 * L('thermite') + 0.01 * (acc - 1) + m.dmg,
       rate: 1 + g.rate + 0.07 * L('coil') + 0.05 * L('capacitor') + m.rate,
@@ -74,7 +74,7 @@
       range: 1 + 0.08 * L('optics') + g.range,
       pickup: 120 * (1 + g.pickup + 0.3 * L('magnet') + m.pickup),
       xpMul: (1 + 0.04 * L('magnet')) * G.diff.xp ** 0.25,
-      maxHp: Math.round((100 + g.hp + 15 * L('mesh') + m.hp) * m.hpMul),
+      maxHp: Math.round((LL.BASE_HULL + g.hp + 15 * L('mesh') + m.hp) * m.hpMul), // v1.9: base Hull 150 (LL.BASE_HULL)
       armor: Math.min(0.75, g.armor + 0.02 * L('mesh') + m.armor),
       regen: g.regen,
       move: 240 * (1 + g.move + 0.06 * L('servo') + m.move),

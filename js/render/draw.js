@@ -887,8 +887,9 @@
     for (let x = Math.floor(x0 / step) * step + off; x < x1; x += step) { c.beginPath(); c.moveTo(x + dir * 18, y); c.lineTo(x - dir * 8, y - 22); c.lineTo(x - dir * 2, y); c.lineTo(x - dir * 8, y + 22); c.closePath(); c.fill(); }
   }
   R.drawEndgameUnder = c => {
-    const hz = G.hz, P = G.player;
+    const P = G.player;
     if (G.tpFrost) for (const f of G.tpFrost) { const k = Math.min(1, f.t / 0.6), gr = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); gr.addColorStop(0, 'rgba(220,234,228,' + (0.28 * k) + ')'); gr.addColorStop(1, 'rgba(220,234,228,0)'); c.fillStyle = gr; c.beginPath(); c.arc(f.x, f.y, f.r, 0, U.TAU); c.fill(); } // Cryo-Vent frost trail
+    for (const hz of [G.hz, G.hz2]) { // v1.9: Sector 10 runs two hazards
     if (hz && hz.kind === 'rail') for (const l of hz.lanes) {
       if (l.st === 'idle') continue;
       const warn = l.st === 'warn', y0 = l.y - l.h / 2, a = warn ? 0.06 + 0.06 * Math.sin(G.time * 18) : 0.12;
@@ -920,6 +921,7 @@
       c.strokeStyle = '#ffe2c8'; c.lineWidth = 3; c.beginPath(); c.arc(r.x, r.y, rad + 8, -Math.PI / 2, -Math.PI / 2 + U.TAU * k); c.stroke();
       if (r.done) glow(c, CRIM, r.x, r.y, rad * 1.6 * Math.max(0, 1 - (r.t - r.T) / 1.2));
       else { c.fillStyle = '#0a0606'; c.beginPath(); c.ellipse(r.x, r.y, 10 + 26 * k, 4 + 6 * k, G.time * 0.6, 0, U.TAU); c.fill(); c.strokeStyle = GOLD; c.lineWidth = 1.5; c.stroke(); }
+    }
     }
     // cutter-grid telegraphs
     if (G.cutters) for (const cu of G.cutters) {

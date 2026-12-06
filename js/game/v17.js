@@ -82,30 +82,34 @@
   //   Meridian Triad: VX-99 Null Meridian + VX-54 Breaker Fists + VX-65 Overwatch Array → 1 / 2 / 3 pieces
   // =====================================================================================================
   LL.CMD_SETS = {
-    vxcmd: { name: 'VX Command Protocol', color: '#ff4d6d', icon: 'vxcmd', max: 5, tiers: [2, 4], src: 'Any SS-Grade equipment piece or Mythic Unique counts (Core, Plating, Thruster, Gauntlets, Optics).',
-      b: { 2: '+12% damage and +10% Max Hull.', 4: '+25% crit damage, +6% damage reduction. Every 10s Command Uplink: +30% fire rate for 3s.' } },
-    triad: { name: 'Meridian Triad', color: '#e8183a', icon: 'triad', max: 3, tiers: [1, 2, 3], src: 'VX-99 Null Meridian (weapon), VX-54 Breaker Fists (gauntlets), VX-65 Overwatch Array (optics).',
-      pieces: [['weapon', 'VX-99 Null Meridian'], ['gauntlets', 'VX-54 Breaker Fists'], ['optics', 'VX-65 Overwatch Array']],
-      b: { 1: '+8% damage, +10% crit damage.', 2: 'Crits apply 1 Unmade stack. Unmade caps at 15 stacks (was 10).', 3: 'Eclipse Sentence cooldown −30%; Sentence blasts add 6 Fracture stacks. Ascendant caps at 20 stacks.' } }
+    // v1.9 (Frost): the SS weapons VX-00 Sovereign / VX-09 Cataclysm join VX Command Protocol (6 pieces, bonuses at 4 | 6);
+    // VX-100 Terminus Array (SSS Ultimate) joins the Meridian Triad as its 4th piece.
+    vxcmd: { name: 'VX Command Protocol', color: '#ff4d6d', icon: 'vxcmd', max: 6, tiers: [4, 6], src: 'SS-Grade equipment or Mythic Uniques (Core, Plating, Thruster, Gauntlets, Optics) and an SS-Grade Primary: VX-00 Sovereign or VX-09 Cataclysm.',
+      b: { 4: '+12% damage, +10% Max Hull, +25% crit damage, +6% damage reduction. Every 10s Command Uplink: +30% fire rate for 3s.', 6: '+20% damage, +10% crit chance. Uplink every 7s for 4s at +45% fire rate, and your SS Primary fires an Uplink salvo of 6 seekers (40% ATK each) when it starts.' } },
+    triad: { name: 'Meridian Triad', color: '#e8183a', icon: 'triad', max: 4, tiers: [1, 2, 3, 4], src: 'VX-99 Null Meridian (weapon), VX-54 Breaker Fists (gauntlets), VX-65 Overwatch Array (optics), VX-100 Terminus Array (Ultimate).',
+      pieces: [['weapon', 'VX-99 Null Meridian'], ['gauntlets', 'VX-54 Breaker Fists'], ['optics', 'VX-65 Overwatch Array'], ['ultimate', 'VX-100 Terminus Array']],
+      b: { 1: '+8% damage, +10% crit damage.', 2: 'Crits apply 1 Unmade stack. Unmade caps at 15 stacks (was 10).', 3: 'Eclipse Sentence cooldown −30%; Sentence blasts add 6 Fracture stacks. Ascendant caps at 20 stacks.', 4: 'Terminus lances apply 5 Unmade and Severed, Terminus cooldown −25%, +15% damage. Ascendant caps at 25 stacks.' } }
   };
   const eqAll = sv => { sv = sv || S(); const w = sv.inventory.find(i => i.id === sv.armory.equipped.weapon); return { w, gear: L.equippedItems(sv).filter(i => i.slot !== 'weapon') }; };
   V.vxcmdPiece = it => !!it && it.slot !== 'weapon' && it.slot !== 'charm' && ((LL.Grade.isSS(it) && it.ssg) || (it.unique && LL.UNIQUES[it.unique]));
-  V.triadPieces = sv => { const { w, gear } = eqAll(sv); return { weapon: !!(w && w.weapon === 'nullmeridian'), gauntlets: gear.some(i => i.ssg === 'vx54'), optics: gear.some(i => i.ssg === 'vx65') }; };
-  V.cmdCounts = sv => { const { gear } = eqAll(sv), t = V.triadPieces(sv); return { vxcmd: gear.filter(V.vxcmdPiece).length, triad: (t.weapon ? 1 : 0) + (t.gauntlets ? 1 : 0) + (t.optics ? 1 : 0) }; };
+  const ultEq = sv => { sv = sv || S(); const id = sv.armory.equipped.ultimate; return id ? sv.inventory.find(i => i.id === id) : null; };
+  V.vxcmdWeapon = w => !!(w && (w.weapon === 'sovereign' || w.weapon === 'cataclysm')); // v1.9: the non-Triad SS weapons
+  V.triadPieces = sv => { const { w, gear } = eqAll(sv), u = ultEq(sv); return { weapon: !!(w && w.weapon === 'nullmeridian'), gauntlets: gear.some(i => i.ssg === 'vx54'), optics: gear.some(i => i.ssg === 'vx65'), ultimate: !!(u && u.ult === 'vx100') }; };
+  V.cmdCounts = sv => { const { w, gear } = eqAll(sv), t = V.triadPieces(sv); return { vxcmd: gear.filter(V.vxcmdPiece).length + (V.vxcmdWeapon(w) ? 1 : 0), triad: (t.weapon ? 1 : 0) + (t.gauntlets ? 1 : 0) + (t.optics ? 1 : 0) + (t.ultimate ? 1 : 0) }; };
   const cs = () => (G.state === 'run' && G.cmd) ? G.cmd : V.cmdCounts();
 
   const basePow2 = L.powerMods;
   L.powerMods = sv => {
     const p = basePow2(sv), c = V.cmdCounts(sv);
-    if (c.vxcmd >= 2) { p.off *= 1.12; p.def *= 1.1; } if (c.vxcmd >= 4) { p.off *= 1.18; p.def *= 1.06; }
-    if (c.triad >= 1) p.off *= 1.1; if (c.triad >= 2) p.off *= 1.1; if (c.triad >= 3) p.off *= 1.15;
+    if (c.vxcmd >= 4) { p.off *= 1.12 * 1.18; p.def *= 1.1 * 1.06; } if (c.vxcmd >= 6) { p.off *= 1.3; }
+    if (c.triad >= 1) p.off *= 1.1; if (c.triad >= 2) p.off *= 1.1; if (c.triad >= 3) p.off *= 1.15; if (c.triad >= 4) p.off *= 1.2;
     return p;
   };
   const baseApply = L.applyStats;
   L.applyStats = st => {
     const c = cs();
-    if (c.vxcmd >= 2) { st.maxHp = Math.round(st.maxHp * 1.1); }
-    if (c.vxcmd >= 4) { st.critMul += 0.25; st.armor = Math.min(0.75, st.armor + 0.06); }
+    if (c.vxcmd >= 4) { st.maxHp = Math.round(st.maxHp * 1.1); st.critMul += 0.25; st.armor = Math.min(0.75, st.armor + 0.06); }
+    if (c.vxcmd >= 6) st.crit += 0.1;
     if (c.triad >= 1) st.critMul += 0.1;
     baseApply(st);
   };
@@ -113,8 +117,10 @@
   L.modHit = (e, dmg, o) => {
     dmg = baseMod(e, dmg, o);
     const c = G.cmd; if (!c) return dmg;
-    if (c.vxcmd >= 2) dmg *= 1.12;
+    if (c.vxcmd >= 4) dmg *= 1.12;
+    if (c.vxcmd >= 6) dmg *= 1.2;
     if (c.triad >= 1) dmg *= 1.08;
+    if (c.triad >= 4) dmg *= 1.15;
     return dmg;
   };
   const baseAfter = L.afterHit;
@@ -124,18 +130,19 @@
     if (G.cmd && G.cmd.triad >= 3 && o && o.nmSent && e && !e.dead) { e.frac = Math.min(12, (e.fracT > G.time ? e.frac || 0 : 0) + 6); e.fracT = G.time + 5; }
   };
   const baseRate = L.rateMul;
-  L.rateMul = () => baseRate() * (G.cmdUpT > G.time ? 1.3 : 1);
+  L.rateMul = () => baseRate() * (G.cmdUpT > G.time ? (G.cmd && G.cmd.vxcmd >= 6 ? 1.45 : 1.3) : 1);
   const baseStart = L.start;
   L.start = () => {
     baseStart();
     G.cmd = V.cmdCounts(); G.cmdUpT = 0; G.cmdUpN = 10;
     St.DEF.unmade.max = G.cmd.triad >= 2 ? 15 : 10;
-    if (LL.V16 && LL.V16.ASC) LL.V16.ASC.max = G.cmd.triad >= 3 ? 20 : 15;
+    if (LL.V16 && LL.V16.ASC) LL.V16.ASC.max = G.cmd.triad >= 4 ? 25 : G.cmd.triad >= 3 ? 20 : 15;
   };
   const baseUpd = L.update;
   L.update = dt => {
     baseUpd(dt);
-    if (G.cmd && G.cmd.vxcmd >= 4 && (G.cmdUpN -= dt) <= 0) { G.cmdUpN = 10; G.cmdUpT = G.time + 3; const P = G.player; FX.ring(P.x, P.y, '#ff4d6d', P.r, 120, 0.35, 4); play('keystone'); }
+    const six = G.cmd && G.cmd.vxcmd >= 6;
+    if (G.cmd && G.cmd.vxcmd >= 4 && (G.cmdUpN -= dt) <= 0) { G.cmdUpN = six ? 7 : 10; G.cmdUpT = G.time + (six ? 4 : 3); if (six && LL.V19 && LL.V19.uplinkSalvo) LL.V19.uplinkSalvo(); const P = G.player; FX.ring(P.x, P.y, '#ff4d6d', P.r, 120, 0.35, 4); play('keystone'); }
   };
   if (LL.V16) LL.V16.sentMul = () => (G.cmd && G.cmd.triad >= 3 ? 0.7 : 1);
 

@@ -414,8 +414,7 @@
     if (!G.cutters) return; // menu backdrop / pre-run
     updComponents(dt); updCmd(G.boss, dt); updShocks(dt); updCutters(dt); updGrav(dt);
     if (G.blinkTel) G.blinkTel.t += dt;
-    const hz = G.hz;
-    if (hz && G.state === 'run') { if (hz.kind === 'rail') updRail(hz, dt); else if (hz.kind === 'slag') updSlag(hz, dt); else if (hz.kind === 'rift') updRift(hz, dt); }
+    if (G.state === 'run') for (const hz of [G.hz, G.hz2]) { if (!hz) continue; if (hz.kind === 'rail') updRail(hz, dt); else if (hz.kind === 'slag') updSlag(hz, dt); else if (hz.kind === 'rift') updRift(hz, dt); } // v1.9: G.hz2 = second hazard on the Sector 10 mega map
     if (purge) { G.cutters.length = 0; G.shocks.length = 0; G.gflip = null; } // revive / raid-win purge
   };
   const baseChoosePush = G.choosePush;

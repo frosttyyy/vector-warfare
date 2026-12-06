@@ -2,6 +2,7 @@
 (function (LL) {
   LL.VERSION = '0.4';
 
+  LL.BASE_HULL = 150; // v1.9: base Operator Hull (was 100)
   LL.PAL = {
     bg: '#0b0d0e', floor: '#171b1c', plate: '#1e2325', seam: '#0f1213', bolt: '#2c3335',
     mark: '#3b3f33', hazard: '#d9a227', hazardDark: '#16140e', wall: '#2a2f30',
@@ -56,7 +57,7 @@
     coil: { id: 'coil', name: 'Accelerator Coil', short: 'ACL', tag: 'Fire Rate', pairOf: 'pulse', desc: '+7% fire rate per level.' },
     thermite: { id: 'thermite', name: 'Thermite Rounds', short: 'THR', tag: 'Burn/Damage', pairOf: 'scatter', desc: '+8% damage per level. 8% per level chance to ignite.' },
     optics: { id: 'optics', name: 'Targeting Optics', short: 'OPT', tag: 'Crit/Range', pairOf: 'tri', desc: '+5% crit chance, +8% range per level.' },
-    magnet: { id: 'magnet', name: 'Magnet Core', short: 'MAG', tag: 'Pickup Radius', pairOf: 'orbit', desc: '+30% pickup radius, +4% XP per level.' },
+    magnet: { id: 'magnet', name: 'Magnet Core', short: 'MAG', tag: 'Pickup Radius', pairOf: 'arcwelder', desc: '+30% pickup radius, +4% XP per level.' },
     mesh: { id: 'mesh', name: 'Ablative Mesh', short: 'ABL', tag: 'Durability', pairOf: null, desc: '+15 max HP, +2% damage reduction per level.' },
     servo: { id: 'servo', name: 'Servo Actuators', short: 'SRV', tag: 'Mobility', pairOf: null, desc: '+6% move speed, -6% dash cooldown per level.' }
   };
@@ -115,7 +116,7 @@
       lvText: ['', '1 gravity well.', '+Damage, faster.', '2 wells.', '+Damage, faster.', '3 wells.']
     },
     arcwelder: {
-      id: 'arcwelder', name: 'Arc-Welder Coil', short: 'ARC', pair: 'capacitor', evo: 'storm', color: '#f4e27a', unlock: 7,
+      id: 'arcwelder', name: 'Arc-Welder Coil', short: 'ARC', pair: 'magnet', evo: 'storm', color: '#f4e27a', unlock: 7,
       desc: 'Strikes the nearest enemy with lightning that chains onward.', range: 420,
       lv: [null, { dmg: 18, cd: 1.15, n: 3 }, { dmg: 21, cd: 1.05, n: 4 }, { dmg: 24, cd: .95, n: 4 }, { dmg: 28, cd: .88, n: 5 }, { dmg: 33, cd: .78, n: 6 }],
       lvText: ['', 'Chains 3 targets.', '+1 chain, +damage.', 'Faster, +damage.', '+1 chain.', '+1 chain, faster.']

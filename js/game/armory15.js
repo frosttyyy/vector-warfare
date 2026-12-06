@@ -308,11 +308,7 @@
     baseDash();
     const P = G.player, ld = G.ld; if (!ld) return;
     if (opId() === 'spectre') P.inv = Math.max(P.inv, 0.6);
-    if (opId() === 'sapper') {
-      if (G.sentries.length >= 2) detonate(G.sentries.shift());
-      G.sentries.push({ x: P.x, y: P.y, t: 12, cd: 0.3, a: P.face || 0, born: G.time }); play('sentry');
-      FX.ring(P.x, P.y, '#a3b86c', 6, 60, 0.3, 3);
-    }
+    if (opId() === 'sapper') V.sapDash(P); // v1.9: SAPPER rework replaces V.sapDash / V.sapTick / V.sapDetonate (v19.js)
     if (ssOn('vx43')) { ld.slipT = 2; ld.wakeT = 0; }
     if (setN('overrun') >= 4 && ld.momReady) {
       ld.momReady = false; ld.mom = 0;
@@ -320,6 +316,7 @@
       FX.ring(P.x, P.y, '#d4583a', P.r, 160, 0.3, 5); play('hydra');
     }
   };
+  V.sapDetonate = s => detonate(s);
   function detonate(s) {
     const R = 150 * G.stats.area; FX.ring(s.x, s.y, '#a3b86c', 8, R, 0.4, 6);
     G.blast(s.x, s.y, R, 90 * G.stats.dmg + G.wave * 6, '#d9a23a', true); G.shake(4);
@@ -392,9 +389,17 @@
       }
     }
     // SAPPER sentries
-    if (G.sentries && G.sentries.length) for (let i = G.sentries.length - 1; i >= 0; i--) {
+    if (G.sentries && G.sentries.length) V.sapTick(dt);
+  };
+  V.sapDash = P => {
+    if (G.sentries.length >= 2) V.sapDetonate(G.sentries.shift());
+    G.sentries.push({ x: P.x, y: P.y, t: 12, cd: 0.3, a: P.face || 0, born: G.time }); play('sentry');
+    FX.ring(P.x, P.y, '#a3b86c', 6, 60, 0.3, 3);
+  };
+  V.sapTick = dt => {
+    for (let i = G.sentries.length - 1; i >= 0; i--) {
       const s = G.sentries[i]; s.t -= dt;
-      if (s.t <= 0) { G.sentries.splice(i, 1); detonate(s); continue; }
+      if (s.t <= 0) { G.sentries.splice(i, 1); V.sapDetonate(s); continue; }
       const t = LL.Weapons.nearest(s.x, s.y, 540); if (t) s.a = Math.atan2(t.y - s.y, t.x - s.x);
       if ((s.cd -= dt) <= 0 && t) {
         s.cd = 0.25; const m = LL.Weapons.mkShot(s.x + Math.cos(s.a) * 16, s.y + Math.sin(s.a) * 16, s.a, 1200, 26 * G.stats.dmg + G.wave * 2.5, 0.6, 2.8, 0, '#d9c27a', 'bolt', G.rollCrit());
@@ -444,7 +449,7 @@
     }
     // SAPPER sentries
     if (G.sentries) for (const s of G.sentries) {
-      const life = Math.max(0, s.t / 12), k = s.kick > 0 ? -3 : 0;
+      const life = Math.max(0, s.t / (s.T || 12)), k = s.kick > 0 ? -3 : 0;
       ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, s.t < 2 && Math.sin(G.time * 20) > 0 ? '#ff4f3a' : '#a3b86c', s.x, s.y, 26); ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = '#1c2019'; ctx.strokeStyle = '#5c6648'; ctx.lineWidth = 2; ctx.beginPath();
       for (let i = 0; i < 6; i++) { const b = i / 6 * U.TAU + Math.PI / 6; ctx[i ? 'lineTo' : 'moveTo'](s.x + Math.cos(b) * 15, s.y + Math.sin(b) * 15); }
