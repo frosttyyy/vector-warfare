@@ -390,3 +390,147 @@
   };
 
 })(window.LL);
+
+// ================= v1.5 — Dungeon minimap rebuild: room-centred scrolling map, live hostile blips, sealed-door locks,
+// route-to-objective trace, compass pip to the Sanctum, chamfered panel; tactical overlay (M) shares the renderer =================
+(function (LL) {
+  const U = LL.U, G = LL.G, D = LL.Dungeon;
+  const DV = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+  const RC = { start: '#6c736f', combat: '#9aa39d', vault: '#f0c84a', trap: '#e8603e', shrine: '#b9e86a', boss: '#e8483a' };
+  const NAME = { boss: 'Boss Sanctum', combat: 'Combat', trap: 'Trap Gauntlet', shrine: 'Shrine', vault: 'Armory Vault', start: 'Staging' };
+  function cham(ctx, x, y, w, h, c) { ctx.beginPath(); ctx.moveTo(x + c, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h - c); ctx.lineTo(x + w - c, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + c); ctx.closePath(); }
+  function glyph(ctx, type, x, y, s, col) {
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(1.3, s * 0.16); ctx.beginPath();
+    if (type === 'boss') { ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, s * 0.35, 0, U.TAU); ctx.fill(); }
+    else if (type === 'trap') { ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.95, y + s * 0.75); ctx.lineTo(x - s * 0.95, y + s * 0.75); ctx.closePath(); ctx.stroke(); ctx.fillRect(x - s * 0.08, y - s * 0.3, s * 0.16, s * 0.6); }
+    else if (type === 'shrine') { ctx.arc(x, y, s * 0.8, 0, U.TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, s * 0.28, 0, U.TAU); ctx.fill(); }
+    else if (type === 'vault') { for (let i = 0; i < 6; i++) { const a = i / 6 * U.TAU; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * s * 0.85, y + Math.sin(a) * s * 0.85); } ctx.closePath(); ctx.stroke(); ctx.fillRect(x - s * 0.3, y - s * 0.3, s * 0.6, s * 0.6); }
+    else if (type === 'start') { ctx.moveTo(x - s * 0.6, y + s * 0.4); ctx.lineTo(x, y - s * 0.4); ctx.lineTo(x + s * 0.6, y + s * 0.4); ctx.stroke(); }
+    else { ctx.moveTo(x - s * 0.6, y); ctx.lineTo(x + s * 0.6, y); ctx.moveTo(x, y - s * 0.6); ctx.lineTo(x, y + s * 0.6); ctx.stroke(); }
+  }
+  // BFS over known rooms: route from the active room to the Sanctum (once seen) or the nearest unvisited known room
+  D.route = () => {
+    const dg = G.dg, rs = dg.rooms, prev = { [dg.cur]: -1 }, q = [dg.cur];
+    let goal = null; const boss = rs.find(r => r.type === 'boss' && r.seen);
+    while (q.length) {
+      const id = q.shift(), r = rs[id];
+      if (id !== dg.cur && (boss ? r === boss : !r.visited)) { goal = id; break; }
+      for (const d in r.nb) { const o = r.nb[d]; if (prev[o] === undefined && rs[o].seen) { prev[o] = id; q.push(o); } }
+    }
+    if (goal === null) return null;
+    const path = []; for (let c = goal; c !== -1; c = prev[c]) path.unshift(c);
+    return { path, boss: !!boss && rs[goal] === boss };
+  };
+  function graph(ctx, bx, by, bw, bh, pitch, full) {
+    const dg = G.dg, rs = dg.rooms, cur = rs[dg.cur], cs = pitch * 0.64, door = pitch - cs;
+    let cx, cy;
+    if (full) { const xs = rs.map(r => r.gx), ys = rs.map(r => r.gy); cx = (Math.min(...xs) + Math.max(...xs)) / 2; cy = (Math.min(...ys) + Math.max(...ys)) / 2; }
+    else { cx = cur.gx; cy = cur.gy; }
+    const pos = r => [bx + bw / 2 + (r.gx - cx) * pitch, by + bh / 2 + (r.gy - cy) * pitch];
+    const known = r => full || r.seen;
+    const route = D.route(), onRoute = new Set(route ? route.path : []);
+    ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+    // grid ticks
+    ctx.strokeStyle = 'rgba(90,98,100,0.10)'; ctx.lineWidth = 1;
+    for (let x = bx + ((bw / 2) % pitch); x < bx + bw; x += pitch) { ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(x, by + bh); ctx.stroke(); }
+    for (let y = by + ((bh / 2) % pitch); y < by + bh; y += pitch) { ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + bw, y); ctx.stroke(); }
+    // corridors
+    for (const r of rs) for (const d in r.nb) {
+      const o = rs[r.nb[d]]; if (o.id < r.id || !known(r) || !known(o)) continue;
+      const [ax, ay] = pos(r), [ox, oy] = pos(o), lit = onRoute.has(r.id) && onRoute.has(o.id) && Math.abs(route.path.indexOf(r.id) - route.path.indexOf(o.id)) === 1;
+      ctx.strokeStyle = lit ? (route.boss ? '#e8483a' : '#f2c14e') : r.visited && o.visited ? '#4f585a' : 'rgba(79,88,90,0.45)';
+      ctx.lineWidth = Math.max(2, pitch * (lit ? 0.12 : 0.09)); if (lit) ctx.setLineDash([pitch * 0.14, pitch * 0.1]); if (lit) ctx.lineDashOffset = -G.time * pitch * 0.5;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ox, oy); ctx.stroke(); ctx.setLineDash([]);
+    }
+    for (const r of rs) {
+      if (!known(r)) continue;
+      const [x, y] = pos(r), isCur = r.id === dg.cur, col = RC[r.type] || '#9aa39d';
+      const fill = !r.visited ? 'rgba(18,20,21,0.92)' : r.cleared ? '#18201c' : '#2a1713';
+      ctx.fillStyle = fill; cham(ctx, x - cs / 2, y - cs / 2, cs, cs, cs * 0.18); ctx.fill();
+      ctx.strokeStyle = r.cleared && r.type !== 'boss' ? '#4f6656' : !r.visited ? 'rgba(150,158,160,0.55)' : col; ctx.lineWidth = Math.max(1.2, cs * 0.06);
+      if (!r.visited) ctx.setLineDash([3, 3]); cham(ctx, x - cs / 2, y - cs / 2, cs, cs, cs * 0.18); ctx.stroke(); ctx.setLineDash([]);
+      if (r.type !== 'combat' || !r.visited) glyph(ctx, r.type, x, y, cs * 0.24, r.cleared && r.type !== 'boss' ? '#6f8a76' : col);
+      if (r.cleared && r.type !== 'start') { ctx.fillStyle = '#9fe06b'; ctx.fillRect(x + cs / 2 - cs * 0.2, y - cs / 2 + cs * 0.08, cs * 0.12, cs * 0.12); }
+      if (r.type === 'boss' && !r.cleared) { const p = 0.35 + 0.35 * Math.sin(G.time * 4); ctx.strokeStyle = 'rgba(232,72,58,' + p + ')'; ctx.lineWidth = 2; cham(ctx, x - cs / 2 - 4, y - cs / 2 - 4, cs + 8, cs + 8, cs * 0.22); ctx.stroke(); }
+      if (isCur) {
+        const p = 0.6 + 0.4 * Math.sin(G.time * 5); ctx.strokeStyle = 'rgba(242,193,78,' + p + ')'; ctx.lineWidth = Math.max(2.2, cs * 0.08);
+        cham(ctx, x - cs / 2 - 3, y - cs / 2 - 3, cs + 6, cs + 6, cs * 0.2); ctx.stroke();
+        const B = G.B, mx = (wx) => x - cs / 2 + U.clamp((wx - B.x0) / (B.x1 - B.x0), 0, 1) * cs, my = (wy) => y - cs / 2 + U.clamp((wy - B.y0) / (B.y1 - B.y0), 0, 1) * cs;
+        // live hostile blips + commander
+        ctx.fillStyle = 'rgba(232,96,62,0.9)'; let n = 0;
+        for (const e of G.enemies) { if (e.dead || n++ > 80) continue; const s = e.boss ? 0 : 1.6; if (s) ctx.fillRect(mx(e.x) - s / 2, my(e.y) - s / 2, s, s); }
+        if (G.boss && !G.boss.dead) { ctx.fillStyle = '#ff4f3a'; const bx2 = mx(G.boss.x), by2 = my(G.boss.y); ctx.beginPath(); ctx.moveTo(bx2, by2 - 4); ctx.lineTo(bx2 + 4, by2); ctx.lineTo(bx2, by2 + 4); ctx.lineTo(bx2 - 4, by2); ctx.fill(); }
+        // operator heading pip
+        const P = G.player, px = mx(P.x), py = my(P.y), a = P.face || 0;
+        ctx.fillStyle = '#ffe2a0'; ctx.beginPath(); ctx.moveTo(px + Math.cos(a) * 5, py + Math.sin(a) * 5); ctx.lineTo(px + Math.cos(a + 2.4) * 3.6, py + Math.sin(a + 2.4) * 3.6); ctx.lineTo(px + Math.cos(a - 2.4) * 3.6, py + Math.sin(a - 2.4) * 3.6); ctx.fill();
+        // doors: red locks while sealed, amber gaps when open
+        for (const d in r.nb) {
+          const [dx, dy] = DV[d], ex = x + dx * cs / 2, ey = y + dy * cs / 2;
+          if (dg.state === 'sealed') { ctx.fillStyle = '#e8483a'; ctx.fillRect(ex - 3, ey - 3, 6, 6); }
+          else { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex - dy * 5, ey - dx * 5); ctx.lineTo(ex + dy * 5, ey + dx * 5); ctx.stroke(); }
+        }
+      }
+    }
+    ctx.restore();
+    // compass pip toward the Sanctum when it is outside the box
+    const boss = rs.find(r => r.type === 'boss' && r.seen && !r.cleared);
+    if (boss && !full) {
+      const [x, y] = pos(boss), inside = x > bx && x < bx + bw && y > by && y < by + bh;
+      if (!inside) {
+        const ccx = bx + bw / 2, ccy = by + bh / 2, a = Math.atan2(y - ccy, x - ccx), k = Math.min((bw / 2 - 8) / Math.abs(Math.cos(a) || 1e-6), (bh / 2 - 8) / Math.abs(Math.sin(a) || 1e-6));
+        const qx = ccx + Math.cos(a) * k, qy = ccy + Math.sin(a) * k;
+        ctx.fillStyle = '#e8483a'; ctx.beginPath(); ctx.moveTo(qx + Math.cos(a) * 7, qy + Math.sin(a) * 7); ctx.lineTo(qx + Math.cos(a + 2.5) * 6, qy + Math.sin(a + 2.5) * 6); ctx.lineTo(qx + Math.cos(a - 2.5) * 6, qy + Math.sin(a - 2.5) * 6); ctx.fill();
+      }
+    }
+    return route;
+  }
+  D.drawMap = (ctx, vw, vh) => {
+    const dg = G.dg; if (!dg) return;
+    if (dg.cur !== D.lastCur) { D.lastCur = dg.cur; if (D.lastCur !== undefined) LL.Audio.play('mapping'); }
+    const W = 250, H = 232, ox = vw - W - 16, oy = 100, total = dg.rooms.length - 1, rs = dg.rooms, room = rs[dg.cur];
+    ctx.save();
+    ctx.fillStyle = 'rgba(9,11,12,0.86)'; cham(ctx, ox, oy, W, H, 12); ctx.fill();
+    ctx.strokeStyle = dg.state === 'sealed' ? 'rgba(232,72,58,0.8)' : '#3a4244'; ctx.lineWidth = 1.2; cham(ctx, ox + 0.5, oy + 0.5, W - 1, H - 1, 12); ctx.stroke();
+    ctx.fillStyle = '#d9a227'; ctx.fillRect(ox + 12, oy, 46, 2);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#e6e2d6'; ctx.font = 'bold 12px Bahnschrift, sans-serif'; ctx.fillText('FLOOR ' + D.roman(dg.depth), ox + 12, oy + 19);
+    ctx.fillStyle = dg.state === 'sealed' ? '#e8603e' : '#9fe06b'; ctx.font = 'bold 10px Bahnschrift, sans-serif'; ctx.fillText(dg.state === 'sealed' ? 'DOORS SEALED' : 'DOORS OPEN', ox + 76, oy + 19);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#7d8580'; ctx.fillText('M · MAP', ox + W - 12, oy + 19);
+    // cleared-room progress segments
+    const sw = (W - 24 - (total - 1) * 2) / Math.max(1, total);
+    for (let i = 0; i < total; i++) { ctx.fillStyle = i < dg.cleared ? '#9fe06b' : '#262c2e'; ctx.fillRect(ox + 12 + i * (sw + 2), oy + 26, sw, 3); }
+    const route = graph(ctx, ox + 8, oy + 36, W - 16, H - 68, 34, false);
+    // footer: active room + objective
+    ctx.textAlign = 'left'; ctx.font = 'bold 11px Bahnschrift, sans-serif'; ctx.fillStyle = RC[room.type] || '#c8c6bc';
+    ctx.fillText(NAME[room.type].toUpperCase() + (room.cleared ? ' · CLEAR' : ''), ox + 12, oy + H - 18);
+    ctx.font = '10px Bahnschrift, sans-serif'; ctx.fillStyle = route && route.boss ? '#e8603e' : '#9aa09a';
+    ctx.fillText(route ? (route.boss ? 'SANCTUM ' + (route.path.length - 1) + ' ROOM' + (route.path.length > 2 ? 'S' : '') + ' AWAY' : 'NEXT: ' + NAME[rs[route.path[route.path.length - 1]].type].toUpperCase() + ' · ' + (route.path.length - 1) + ' AWAY') : 'ALL KNOWN ROOMS EXPLORED', ox + 12, oy + H - 6);
+    const left = ['vault', 'shrine', 'trap'].filter(t => rs.some(r => r.type === t && !r.cleared && r.seen));
+    left.forEach((t, i) => glyph(ctx, t, ox + W - 18 - i * 18, oy + H - 14, 5, RC[t]));
+    ctx.restore();
+    if (!D.mapOpen) return;
+    // tactical overlay
+    const TW = vw * 0.72, TH = (vh || 720) * 0.74, x0 = (vw - TW) / 2, y0 = ((vh || 720) - TH) / 2, LW = 220;
+    ctx.save();
+    ctx.fillStyle = 'rgba(7,9,10,0.9)'; cham(ctx, x0, y0, TW, TH, 22); ctx.fill(); ctx.strokeStyle = '#d9a227'; ctx.lineWidth = 2; cham(ctx, x0, y0, TW, TH, 22); ctx.stroke();
+    ctx.fillStyle = '#f2c14e'; ctx.font = 'bold 20px Bahnschrift, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('TACTICAL MAP · FLOOR ' + D.roman(dg.depth), x0 + 24, y0 + 36);
+    ctx.fillStyle = '#9aa09a'; ctx.font = '12px Bahnschrift, sans-serif'; ctx.fillText('Rooms cleared ' + dg.cleared + '/' + total + ' · hostile Hull ×' + dg.hpMul.toFixed(2) + ' · rewards ×' + dg.rew.toFixed(2) + ' · M to close', x0 + 24, y0 + 56);
+    const xs = rs.map(r => r.gx), ys = rs.map(r => r.gy), cols = Math.max(...xs) - Math.min(...xs) + 1, rows = Math.max(...ys) - Math.min(...ys) + 1;
+    const gw = TW - LW - 60, gh = TH - 96, pitch = Math.min(gw / cols, gh / rows, 110);
+    graph(ctx, x0 + 24, y0 + 72, gw, gh, pitch, true);
+    let lx = x0 + TW - LW - 12, ly = y0 + 92;
+    ctx.fillStyle = '#e6e2d6'; ctx.font = 'bold 12px Bahnschrift, sans-serif'; ctx.fillText('LEGEND', lx, ly); ly += 24;
+    for (const t of ['boss', 'combat', 'trap', 'shrine', 'vault', 'start']) {
+      const n = rs.filter(r => r.type === t), c = n.filter(r => r.cleared).length;
+      glyph(ctx, t, lx + 9, ly - 4, 7, RC[t]); ctx.fillStyle = '#c8c6bc'; ctx.font = '12px Bahnschrift, sans-serif'; ctx.fillText(NAME[t], lx + 26, ly);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#7d8580'; ctx.fillText(t === 'start' ? '' : c + '/' + n.length, lx + LW - 20, ly); ctx.textAlign = 'left'; ly += 24;
+    }
+    ly += 8;
+    const key = (draw, label) => { draw(); ctx.fillStyle = '#c8c6bc'; ctx.font = '12px Bahnschrift, sans-serif'; ctx.fillText(label, lx + 26, ly); ly += 24; };
+    key(() => { ctx.fillStyle = '#9fe06b'; ctx.fillRect(lx + 5, ly - 10, 8, 8); }, 'Cleared');
+    key(() => { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 2.2; ctx.strokeRect(lx + 2, ly - 13, 14, 14); }, 'Active room');
+    key(() => { ctx.strokeStyle = 'rgba(150,158,160,0.7)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.strokeRect(lx + 2, ly - 13, 14, 14); ctx.setLineDash([]); }, 'Seen, not entered');
+    key(() => { ctx.strokeStyle = '#e8483a'; ctx.lineWidth = 2.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(lx, ly - 5); ctx.lineTo(lx + 18, ly - 5); ctx.stroke(); ctx.setLineDash([]); }, 'Route to Sanctum');
+    key(() => { ctx.fillStyle = '#e8483a'; ctx.fillRect(lx + 6, ly - 9, 6, 6); }, 'Sealed blast door');
+    ctx.restore();
+  };
+})(window.LL);

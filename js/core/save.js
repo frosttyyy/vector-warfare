@@ -1,15 +1,15 @@
-// VECTOR WARFARE v1.4 — localStorage persistence (v14 schema; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
+// VECTOR WARFARE v1.5 — localStorage persistence (v15 schema; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
 (function (LL) {
-  const KEY = 'vectorwarfare.save.v14', LEGACY_KEYS = ['vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
+  const KEY = 'vectorwarfare.save.v15', LEGACY_KEYS = ['vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
   const U = LL.U;
 
   const defaults = () => ({
-    v: 14,
+    v: 15,
     grants: { v12: false, v12Seen: false, v14tree: false, v14Seen: true },
     techparts: { inv: [], sockets: {}, seq: 0 },
     account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0 },
     armory: { weapon: 'pulse', operator: 'deadeye', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null }, charms: [] },
-    crates: { pityEpic: 0, pityMythic: 0, pityVault: 0, pityS: 0, opened: 0, wishlist: null },
+    crates: { pityEpic: 0, pityMythic: 0, pityVault: 0, pityS: 0, opened: 0, wishlist: null, setTarget: null },
     progress: { sector: 'foundry', sectors: {}, cleared: {}, bestPower: 0, swarms: 0, raid: { cleared: {}, best: {} }, swarmBest: 0, dungeon: { cleared: {}, best: 0 } },
     skills: {},
     unlocks: { operators: ['deadeye', 'vulcan'] },
@@ -34,7 +34,7 @@
   function sanitize(raw) {
     const d = U.deepMerge(defaults(), raw && typeof raw === 'object' ? raw : {});
     const fromV = +d.v || 3;
-    d.v = 14; // v3–v12 saves migrate via deepMerge defaults + the versioned blocks below (v13 skipped)
+    d.v = 15; // v1.5: SS gear (it.ssg), Field Calibrations (it.cal), set targeting (crates.setTarget) · v3–v12 saves migrate via deepMerge defaults + the versioned blocks below (v13 skipped)
     if (!Array.isArray(d.inventory)) d.inventory = [];
     d.inventory = d.inventory.filter(validItem).map(it => Object.assign({ lvl: 0, mods: [], roll: 50, name: 'Salvaged Part' }, it, { mods: (it.mods || []).filter(m => LL.MODS[m]) }));
     // v5: stats must belong to the item's slot pool (v4 Cores had Crit -> becomes Cooldown Reduction); level capped by rarity
@@ -56,7 +56,7 @@
       const wd = it.slot === 'weapon' && LL.WEAPONS[it.weapon];
       if (wd && wd.ss) { it.grade = 'ss'; it.rarity = 'mythic'; const ev = it.ev && typeof it.ev === 'object' ? it.ev : {}; it.ev = { e: U.clamp(Math.floor(+ev.e || 0), 0, 5), v: U.clamp(Math.floor(+ev.v || 0), 0, 5) }; }
       else if (wd && wd.sgrade) { it.grade = 's'; delete it.ev; }
-      else { delete it.grade; delete it.ev; }
+      else if (!(LL.V15 && LL.V15.sanitizeItem(it))) { delete it.grade; delete it.ev; } // v1.5: SS-Grade equipment keeps its grade + tracks
       it.lvl = U.clamp(Math.floor(+it.lvl || 0), 0, LL.Grade.maxLvl(it));
     }
     // v5: weapon blueprints. Old saves get a Common blueprint of their previously chosen weapon; everyone keeps a Common Pulse Rifle.
@@ -159,6 +159,7 @@
     // v14: Tech-Part inventory + weapon-class sockets
     if (LL.TechParts) LL.TechParts.sanitize(d);
     if (LL.Tree) LL.Tree.migrate(d);
+    if (LL.V15) LL.V15.sanitize(d); // v1.5: calibrations + set target
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';

@@ -146,7 +146,7 @@
   }
   function opCard(o, sv) {
     const un = LL.Save.opUnlocked(o.id), on = sv.armory.operator === o.id;
-    return '<div class="dop' + (on ? ' on' : '') + (un ? '' : ' locked') + '" style="--oc:' + o.color + '"><div class="doph"><span class="dopic">' + UI.opIcon(o.id) + '</span><div><b>' + esc(o.name) + '</b><small>' + esc(o.rig) + '</small></div>' + (on ? '<span class="tbadge" style="--tc:' + o.color + '">ACTIVE</span>' : '') + '</div>' +
+    return '<div class="dop' + (on ? ' on' : '') + (un ? '' : ' locked') + '" style="--oc:' + o.color + '"><div class="doph"><span class="dopic">' + UI.opIcon(o.id) + '</span><div><b>' + esc(o.name) + '</b><small>' + esc(o.rig) + '</small></div>' + (on ? '<span class="tbadge" style="--tc:' + o.color + '">ACTIVE</span>' : '') + '</div>' + (UI.opProfile ? UI.opProfile(o) : '') +
       '<div class="perk sig"><span class="ptier">BASE</span><b>Class bonus</b><small>' + esc(o.desc) + '</small></div>' +
       (o.trait ? '<div class="perk tac" style="border-left-color:' + o.color + '"><span class="ptier">TRAIT</span><b>Active Trait</b><small>' + esc(o.trait) + '</small></div>' : '') +
       (un ? '<button class="btn small' + (on ? ' primary' : '') + '" data-act="setOp" data-id="' + o.id + '"' + (on ? ' disabled' : '') + '>' + (on ? 'Deployed' : 'Select') + '</button>'
@@ -253,7 +253,7 @@
     gear: () => sec('Rarity & Equipment Grade', 'Rarity sets the stat curve and level cap. Grade is a separate classification on top.') +
       '<table class="ytab rtab"><tr><th>Tier</th><th>Stats</th><th>Max Lv</th><th>Perks</th></tr>' + LL.RARITIES.map(r => '<tr><td><span class="rtag mini rt-' + r + '">' + LL.RARITY_TAG[r] + '</span> <b class="' + rc(r) + '">' + LL.RARITY_NAME[r] + '</b></td><td class="num">×' + LL.RARITY_MUL[r].toFixed(2) + '</td><td class="num">' + LL.RARITY_MAXLVL[r] + '</td><td>' + esc(LL.RARITY_PERKS[r]) + '</td></tr>').join('') +
       '<tr><td><span class="gtag s">S-GRADE</span></td><td class="num">×' + LL.GRADES.s.mulBonus + '</td><td class="num">+' + LL.GRADES.s.lvlBonus + '</td><td>Any rarity. S-Grade and Apex Vault crates, 50-pull guarantee, wishlist.</td></tr>' +
-      '<tr><td><span class="gtag ss">SS-GRADE</span></td><td class="num">×' + LL.GRADES.ss.mul + '</td><td class="num">' + LL.GRADES.ss.maxLvl + '</td><td>Relic Forge only. Always Mythic. Solar E1–E5 and Void V1–V5 tracks.</td></tr></table>' +
+      '<tr><td><span class="gtag ss">SS-GRADE</span></td><td class="num">×' + LL.GRADES.ss.mul + '</td><td class="num">' + LL.GRADES.ss.maxLvl + '</td><td>Relic Forge only: weapons (' + LL.SS_FORGE.solar + ' Solar, ' + LL.SS_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_FORGE.scrap) + ' Scrap) and one piece per gear slot (' + (LL.SS_GEAR_FORGE ? LL.SS_GEAR_FORGE.solar + ' Solar, ' + LL.SS_GEAR_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_GEAR_FORGE.scrap) + ' Scrap + a Mythic of the slot' : '') + '). Always Mythic. Solar E1–E5 and Void V1–V5 tracks.</td></tr></table>' +
       sec('Set Bonuses', 'Sets roll on Epic+ gear. Bonuses count equipped Core, Plating, Thruster, Gauntlets and Optics pieces.') + '<div class="cgrid">' + Object.values(LL.SETS).map(setCard).join('') + '</div>' +
       sec('Mythic Uniques', Math.round(LL.UNIQUE_CHANCE * 100) + '% of Mythic drops in a matching slot roll as the Unique. They replace the Awakened perk.') + '<div class="cgrid">' + Object.values(LL.UNIQUES).map(uniqueCard).join('') + '</div>' +
       sec('Gear Modifiers') + (UI.codexBody.mods ? UI.codexBody.mods() : ''),

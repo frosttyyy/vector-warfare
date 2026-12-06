@@ -160,9 +160,15 @@
     fork: () => gate('fork', .06) && (tone({ type: 'square', f: 2200 + Math.random() * 700, f2: 500, t: .05, v: .045 }), noise({ ft: 'highpass', f: 6500, t: .04, v: .05 })),
     bomblet: () => gate('bomblet', .08) && (noise({ f: 2200, f2: 300, t: .16, v: .14 }), tone({ type: 'sine', f: 180, f2: 70, t: .12, v: .08 })),
     socket: () => gate('sock', .08) && (tone({ type: 'square', f: 300, f2: 180, t: .05, v: .06, lp: 2000 }), tone({ type: 'triangle', f: 1200, t: .07, v: .06, delay: .05 }), noise({ ft: 'bandpass', f: 3000, t: .04, v: .06, q: 3 })),
-    keystone: () => { [262, 392, 523, 784].forEach((f, i) => tone({ type: 'sawtooth', f, t: .35, v: .05, delay: i * .07, lp: 2600 })); noise({ ft: 'bandpass', f: 900, f2: 2400, t: .5, v: .12, q: 2 }); }
+    keystone: () => { [262, 392, 523, 784].forEach((f, i) => tone({ type: 'sawtooth', f, t: .35, v: .05, delay: i * .07, lp: 2600 })); noise({ ft: 'bandpass', f: 900, f2: 2400, t: .5, v: .12, q: 2 }); },
+    // v1.5: Overwatch designation, SAPPER sentry deploy, Field Calibration, SS gear forge, set-target pick, room-map ping
+    lock: () => gate('lock', .4) && (tone({ type: 'square', f: 1800, t: .04, v: .035, lp: 4000 }), tone({ type: 'square', f: 2400, t: .04, v: .03, delay: .06, lp: 4000 })),
+    sentry: () => gate('sentry', .1) && (noise({ ft: 'lowpass', f: 900, f2: 200, t: .14, v: .14 }), tone({ type: 'square', f: 160, f2: 90, t: .1, v: .07, lp: 900 }), tone({ type: 'triangle', f: 880, f2: 1320, t: .08, v: .04, delay: .1 })),
+    calib: () => gate('calib', .1) && (tone({ type: 'triangle', f: 660, f2: 990, t: .09, v: .05 }), tone({ type: 'square', f: 1320, t: .05, v: .03, delay: .08, lp: 3000 }), noise({ ft: 'bandpass', f: 4200, t: .05, v: .05, q: 4, delay: .02 })),
+    target: () => gate('target', .1) && (tone({ type: 'sine', f: 520, t: .07, v: .06 }), tone({ type: 'sine', f: 780, t: .1, v: .05, delay: .06 })),
+    mapping: () => gate('mapping', .25) && (tone({ type: 'sine', f: 1460, f2: 1380, t: .18, v: .035 }), tone({ type: 'sine', f: 2190, t: .1, v: .02, delay: .09 }))
   };
-  const STEADY = new Set(['socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
+  const STEADY = new Set(['calib', 'target', 'mapping', 'lock', 'socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
   A.play = (name, arg) => {
     if (!A.ctx || !S[name]) return;
     const k = STEADY.has(name) ? 0.25 : 1;
