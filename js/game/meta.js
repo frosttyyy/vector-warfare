@@ -198,7 +198,7 @@
   M.gearAmp = () => {
     const P = LL.PROJ, items = LL.Loadout ? LL.Loadout.equippedItems() : [];
     let a = 1; for (const it of items) { const ri = LL.RARITIES.indexOf(it.rarity); if (ri >= 3) a += P.ampPerTier * ri * (it.unique || it.set ? 1.25 : 1); }
-    const g = LL.Grade.of(M.weaponItem()); if (g === 's') a += P.ampS; else if (g === 'ss') a += P.ampSS;
+    const g = LL.Grade.fam(M.weaponItem()); if (g === 's') a += P.ampS; else if (g === 'ss') a += P.ampSS;
     return a;
   };
   M.projectStats = (base, wave) => {

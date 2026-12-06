@@ -7,6 +7,8 @@
   const V = LL.V16 = {};
   const op = () => LL.Meta.operator().id;
   const uq = id => !!(G.uniq && G.uniq.has(id));
+  // v1.7 Ascendant (Null Meridian): +5% damage and +3% fire rate per stack (was 3% / 2%), max 15 (was 10), 8s window (was 6s)
+  V.ASC = { dmg: 0.05, rate: 0.03, max: 15, dur: 8 };
 
   // =====================================================================================================
   // Operators: BULWARK and SPECTRE brought up to DEADEYE / VULCAN
@@ -144,7 +146,7 @@
       if (uq('headsman') && e.hp < e.max * 0.25) dmg *= 1.6;
       if (G.heliT > G.time) dmg *= 1.2;
       if (G.oracleMark === e && G.oracleT > G.time) dmg *= 1.35;
-      if (G.nmAsc && G.nmAscT > G.time) dmg *= 1 + 0.03 * G.nmAsc;
+      if (G.nmAsc && G.nmAscT > G.time) dmg *= 1 + V.ASC.dmg * G.nmAsc;
       if (op() === 'bulwark' && G.ld && G.ld.kv >= 5 && !e.boss) e.stunT = Math.max(e.stunT || 0, 0.12);
     }
     const r = baseHurt(e, dmg, o);
@@ -160,7 +162,7 @@
     baseKill(e);
     if (uq('heliostat')) { G.heliN = (G.heliN || 0) + 1; if (G.heliN % 20 === 0) { G.heliT = G.time + 3; play('keystone'); FX.ring(G.player.x, G.player.y, '#ffb347', 10, 140, 0.4, 5); } }
     if (uq('headsman') && e.elite) G.heal(G.player.maxHp * 0.03);
-    if (G.nm && St.has(e, 'unmade')) { G.nmAsc = Math.min(10, (G.nmAsc || 0) + 1); G.nmAscT = G.time + 6; }
+    if (G.nm && St.has(e, 'unmade')) { G.nmAsc = Math.min(V.ASC.max, (G.nmAsc || 0) + 1); G.nmAscT = G.time + V.ASC.dur; }
   };
   // subtle polish: kill pop ring and crit spark (scaled by the VFX setting, throttled per frame)
   const baseKill2 = LL.Loadout.onKill;
@@ -169,7 +171,7 @@
   G.hurtEnemy = (e, dmg, o = {}) => { const r = baseHurt3(e, dmg, o); if (o.crit && e && G.fxBudget > 0 && Math.random() < 0.35 * FX.vfx()) { G.fxBudget--; FX.burst(e.x, e.y - e.r * 0.3, '#ffd36b', 4, 1.2, 0.18, 1.6); } return r; };
   // Heliostat fire rate, Oracle range + marks, Lattice shield, budgets
   const baseRate = G.fireRateMul;
-  G.fireRateMul = () => baseRate() * (G.heliT > G.time ? 1.4 : 1) * (G.nmAsc && G.nmAscT > G.time ? 1 + 0.02 * G.nmAsc : 1);
+  G.fireRateMul = () => baseRate() * (G.heliT > G.time ? 1.4 : 1) * (G.nmAsc && G.nmAscT > G.time ? 1 + V.ASC.rate * G.nmAsc : 1);
   const baseRecalc = G.recalc;
   G.recalc = initial => { baseRecalc(initial); if (uq('oracle')) G.stats.range *= 1.25; };
   const baseDmgP = G.damagePlayer;
@@ -221,8 +223,8 @@
   // =====================================================================================================
   // Divine (ex-Solar) + Solaris Cores, Celestial Forge, SSS-Grade Mythic Unique "VX-99 Null Meridian"
   // =====================================================================================================
-  V.SSS_COST = { solaris: 24, scrap: 20000 };
-  V.isSSS = it => !!(it && it.slot === 'weapon' && LL.WEAPONS[it.weapon] && LL.WEAPONS[it.weapon].sss);
+  V.SSS_COST = { solaris: 24, scrap: 250000 }; // v1.7: 20,000 → 250,000 Scrap (Frost)
+  V.isSSS = it => LL.Grade.of(it) === 'sss'; // v1.7: real grade tier
   V.solarisValue = it => {
     if (!it || V.isSSS(it) || LL.Grade.of(it) !== 'ss') return 0;
     const ev = it.ev || { e: 0, v: 0 };
@@ -237,17 +239,14 @@
   V.forgeSSS = () => {
     if (!V.canForgeSSS()) return null;
     const a = S().account; a.solaris -= V.SSS_COST.solaris; a.scrap -= V.SSS_COST.scrap;
-    const it = LL.Gear.makeWeapon('mythic', 'nullmeridian'); it.grade = 'ss'; it.ev = { e: 0, v: 0 };
+    const it = LL.Gear.makeWeapon('mythic', 'nullmeridian'); it.grade = 'sss'; it.ev = { e: 0, v: 0 };
     S().inventory.push(it); LL.Save.save(); return it;
   };
-  // grade plumbing: SSS = Mythic rarity, SS grade internally (E/V tracks, Lv.100, equip-only), ×1.35 on the SS curve
-  const baseMul = LL.Grade.mul;
-  LL.Grade.mul = it => baseMul(it) * (V.isSSS(it) ? 1.35 : 1);
-  LL.Grade.isSSS = V.isSSS;
+  // grade plumbing (v1.7): SSS is its own grade in LL.GRADES / LL.Grade (×1.35 on the SS curve lives there now)
 
-  LL.WEAPONS.nullmeridian = { id: 'nullmeridian', name: 'VX-99 Null Meridian', cls: 'SSS Mythic Unique · Twin Lance / Void Well', short: 'V99', sgrade: true, ss: true, sss: true, grade: 'ss', pair: 'sensor', evo: 'nullcrown',
+  LL.WEAPONS.nullmeridian = { id: 'nullmeridian', name: 'VX-99 Null Meridian', cls: 'Twin Lance / Void Well', short: 'V99', sgrade: true, ss: true, sss: true, grade: 'sss', pair: 'sensor', evo: 'nullcrown',
     color: '#b0123a', color2: '#7a1f5c', speed: 2000, range: 720,
-    desc: 'Twin void lances fire alternately (220% ATK, pierce everything, Unmade +1). Every 3.8s a Void Well collapses on the densest target (90% ATK per 0.4s, pulls hostiles). Every 10s Eclipse Sentence marks the toughest hostile: after 0.8s it takes 10% of its Max Hull (Commanders 3%) plus 600% ATK in 240px and everything hit is Severed.',
+    desc: 'Twin void lances fire alternately (220% ATK, pierce everything, Unmade +1). Every 3.8s a Void Well collapses on the densest target (90% ATK per 0.4s, pulls hostiles). Every 10s Eclipse Sentence marks the toughest hostile: after 0.8s it takes 15% of its Max Hull (Commanders 6%) plus 600% ATK in 240px and everything hit is Severed.',
     lv: [null, { dmg: 60, cd: 0.6, n: 2 }, { dmg: 68, cd: 0.56, n: 2 }, { dmg: 78, cd: 0.52, n: 2 }, { dmg: 90, cd: 0.48, n: 2 }, { dmg: 104, cd: 0.44, n: 2 }],
     lvText: ['', 'Twin lances, Void Well, Eclipse Sentence.', '+ATK, faster.', '+ATK, faster.', '+ATK, faster.', '+ATK, faster.'] };
   LL.EVOLVED.nullcrown = { id: 'nullcrown', name: 'Null Meridian: Absolute', short: 'NMA', base: 'nullmeridian', color: '#e8183a', color2: '#7a1f5c', dmg: 120, cd: 0.4, n: 3, speed: 2200, range: 780,
@@ -280,7 +279,7 @@
     // Eclipse Sentence
     if ((nm.sent -= dt) <= 0) {
       let best = null; for (const e of G.query(P.x, P.y, range * 1.25)) if (!e.dead && (!best || e.max > best.max)) best = e;
-      if (best) { nm.sent = (w.evo ? 8 : 10) - (Vt >= 5 ? 3 : 0); G.nmMarks.push({ e: best, t: 0, T: 0.8, A: A * (1 + 0.2 * Vt) }); play('lock'); }
+      if (best) { nm.sent = ((w.evo ? 8 : 10) - (Vt >= 5 ? 3 : 0)) * (V.sentMul ? V.sentMul() : 1); G.nmMarks.push({ e: best, t: 0, T: 0.8, A: A * (1 + 0.2 * Vt) }); play('lock'); }
       else nm.sent = 0.5;
     }
   };
@@ -291,8 +290,8 @@
       if (m.t < m.T) continue;
       G.nmMarks.splice(i, 1); if (m.x === undefined) continue;
       const R = 240 * G.stats.area;
-      if (m.e && !m.e.dead) G.hurtEnemy(m.e, m.e.max * (m.e.boss ? 0.03 : 0.1), { kind: 'evo', crit: false, sentence: true });
-      for (const e of G.query(m.x, m.y, R)) if (!e.dead && U.dist2(m.x, m.y, e.x, e.y) < (R + e.r) ** 2) { strike(e, 6 * m.A, { kind: 'evo', blast: true }); St.apply(e, 'severed', 5); }
+      if (m.e && !m.e.dead) G.hurtEnemy(m.e, m.e.max * (m.e.boss ? 0.06 : 0.15), { kind: 'evo', crit: false, sentence: true });
+      for (const e of G.query(m.x, m.y, R)) if (!e.dead && U.dist2(m.x, m.y, e.x, e.y) < (R + e.r) ** 2) { strike(e, 6 * m.A, { kind: 'evo', blast: true, nmSent: true }); St.apply(e, 'severed', 5); }
       FX.ring(m.x, m.y, '#e8183a', 10, R * 1.3, 0.5, 9); FX.ring(m.x, m.y, '#7a1f5c', R * 1.6, 12, 0.45, 6); FX.explosion(m.x, m.y, R * 0.8, '#b0123a', true);
       G.shake(10); G.hitstop = Math.max(G.hitstop || 0, 0.05); play('collapse');
     }

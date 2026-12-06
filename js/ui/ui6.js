@@ -124,19 +124,19 @@
         const owned = sv.inventory.some(i => i.ssg === id);
         const baseRow = pick ? '<div class="fbase"><span class="g">' + I.item(pick) + '</span><div><small>Sacrifice</small><b class="r-mythic">' + esc(pick.name) + ' +' + (pick.lvl || 0) + '</b><small class="note">Level carries over (max Lv.70)</small></div>' + (bases.length > 1 ? '<button class="btn small" data-act="ssgBase" data-id="' + id + '">Next · ' + bases.length + '</button>' : '') + '</div>'
           : '<div class="fbase none"><span class="g">' + I.slot(g.slot) + '</span><div><small>Sacrifice</small><b>No unequipped Mythic ' + LL.SLOT_NAME[g.slot] + '</b></div></div>';
-        return '<div class="fcard ssg" style="--bc:#fff1b8"><span class="g">' + I.item({ slot: g.slot, rarity: 'mythic', grade: 'ss', ssg: id }) + '</span><div class="fcard-b"><div class="badges"><span class="rtag rt-mythic">MYTHIC</span><span class="gtag ss">SS-GRADE</span><span class="slt">' + LL.SLOT_NAME[g.slot] + '</span>' + (owned ? '<span class="slt own">OWNED</span>' : '') + '</div><b>' + esc(g.name) + '</b><small class="cls">' + esc(g.cls) + '</small><p>' + esc(g.desc(1)) + '</p><div class="mchips">' + g.kit.map(m => UI.modChip(m)).join('') + '</div>' + baseRow + '</div>' +
+        return '<div class="fcard ssg" style="--bc:#fff1b8"><span class="g">' + I.item({ slot: g.slot, rarity: 'mythic', grade: 'ss', ssg: id }) + '</span><div class="fcard-b"><div class="badges">' + UI.gradePlate({ grade: 'ss', rarity: 'mythic' }) + '<span class="slt">' + LL.SLOT_NAME[g.slot] + '</span>' + (owned ? '<span class="slt own">OWNED</span>' : '') + '</div><b>' + esc(g.name) + '</b><small class="cls">' + esc(g.cls) + '</small><p>' + esc(g.desc(1)) + '</p><div class="mchips">' + g.kit.map(m => UI.modChip(m)).join('') + '</div>' + baseRow + '</div>' +
           '<button class="btn primary" data-act="ssgForge" data-id="' + id + ':' + (pick ? pick.id : '') + '"' + (chk.ok ? '' : ' disabled') + ' title="' + esc(chk.ok ? 'Forge ' + g.name : chk.why) + '">Forge</button></div>';
       }).join('');
     } else {
-      cards = LL.SS_WEAPONS.map(id => { const wd = LL.WEAPONS[id], ev = LL.EVOLVED[wd.evo]; return '<div class="fcard" style="--bc:' + wd.color + '"><span class="g">' + I.weapon(id) + '</span><div class="fcard-b"><div class="badges"><span class="rtag rt-mythic">MYTHIC</span><span class="gtag ss">SS-GRADE</span></div><b>' + esc(wd.name) + '</b><small class="cls">' + esc(wd.cls || '') + '</small><p>' + esc(wd.desc) + '</p><small class="note">Evolves with ' + esc(LL.PASSIVES[wd.pair].name) + ' into ' + esc(ev.name) + '.</small></div><button class="btn primary" data-act="ssForge" data-id="' + id + '"' + (ok ? '' : ' disabled') + '>Forge</button></div>'; }).join('');
+      cards = LL.SS_WEAPONS.map(id => { const wd = LL.WEAPONS[id], ev = LL.EVOLVED[wd.evo]; return '<div class="fcard" style="--bc:' + wd.color + '"><span class="g">' + I.weapon(id) + '</span><div class="fcard-b"><div class="badges">' + UI.gradePlate({ grade: 'ss', rarity: 'mythic' }) + '</div><b>' + esc(wd.name) + '</b><small class="cls">' + esc(wd.cls || '') + '</small><p>' + esc(wd.desc) + '</p><small class="note">Evolves with ' + esc(LL.PASSIVES[wd.pair].name) + ' into ' + esc(ev.name) + '.</small></div><button class="btn primary" data-act="ssForge" data-id="' + id + '"' + (ok ? '' : ' disabled') + '>Forge</button></div>'; }).join('');
     }
     const yrow = r => { const y = LL.Gear.coreYield({ slot: 'weapon', grade: 's', rarity: r, lvl: 0 }); return '<tr><td><span class="rtag mini rt-' + r + '">' + LL.RARITY_TAG[r] + '</span></td><td class="num sol">+' + y.solar + '</td><td class="num vd">+' + y.voidc + '</td></tr>'; };
     const salv = sv.inventory.filter(it => LL.Grade.of(it) === 's' && !LL.Gear.isEquipped(sv, it.id)).sort((x, y) => RI(x.rarity) - RI(y.rarity));
     const pc = k => Math.round(LL.SGRADE_CHANCE[k] * 100) + '%';
     const salvList = salv.length ? salv.map(it => { const y = LL.Gear.coreYield(it); return '<div class="srow"><span class="g">' + I.item(it) + '</span><div><b class="' + UI.rarityClass(it) + '">' + esc(it.name) + ' +' + it.lvl + '</b>' + UI.badges(it, true) + '</div><span class="num sol">+' + y.solar + '</span><span class="num vd">+' + y.voidc + '</span><button class="btn small danger" data-act="forgeSalvage" data-id="' + it.id + '">Salvage</button></div>'; }).join('')
       : '<div class="note">No unequipped S-Grade blueprints. S-Grade crates (' + pc('sgrade') + ' per pull) and the Apex Vault (' + pc('vault') + ') drop them, with a ' + LL.PITY_S + '-pull guarantee.</div>';
-    const ss = sv.inventory.filter(it => LL.Grade.of(it) === 'ss' && (fv === 'gear' ? it.slot !== 'weapon' : it.slot === 'weapon'));
-    const ssList = ss.length ? ss.map(it => '<div class="sscard"><div class="sshead"><span class="g">' + I.item(it) + '</span><div><b class="r-ss">' + esc(it.name) + '</b>' + UI.badges(it, true) + '<small class="note">' + LL.SLOT_NAME[it.slot] + ' · Lv.' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + (LL.Gear.isEquipped(sv, it.id) ? ' · EQUIPPED' : '') + '</small></div></div>' + nodeRow(it, 'e') + nodeRow(it, 'v') + '</div>').join('')
+    const ss = sv.inventory.filter(it => LL.Grade.isSS(it) && (fv === 'gear' ? it.slot !== 'weapon' : it.slot === 'weapon'));
+    const ssList = ss.length ? ss.map(it => '<div class="sscard"><div class="sshead"><span class="g">' + I.item(it) + '</span><div><b class="r-ss">' + esc(it.name) + '</b>' + UI.badges(it, true) + '<small class="note">' + LL.SLOT_NAME[it.slot] + ' · Lv.' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + (LL.Gear.isEquipped(sv, it.id) ? ' · EQUIPPED' : '') + '</small></div>' + (UI.astralBtn ? UI.astralBtn(it) : '') + '</div>' + nodeRow(it, 'e') + nodeRow(it, 'v') + '</div>').join('')
       : '<div class="note">Forge an SS-Grade ' + (fv === 'gear' ? 'equipment piece' : 'weapon') + ' to unlock its Astral Upgrade Nodes.</div>';
     return '<div class="ftab"><div class="fcol">' + view + '<label class="cap">Forge Recipe</label>' + matrix + '<div class="fcards">' + cards + '</div>' +
       '<label class="cap">Astral Upgrade Nodes</label>' + ssList + '</div>' +
@@ -231,7 +231,7 @@
     const ld = G.ld, P = G.player, op = G.op; if (!ld || !op) return '';
     const oc = op.color, oi = UI.opIcon(op.id), out = [];
     if (op.id === 'vulcan') out.push(ld.od > 0 ? chip(oc, oi, 'OVERDRIVE', ld.od.toFixed(1) + 's', ld.od / 3.5, true) : chip(oc, oi, 'VULCAN', (15 - ld.kills % 15) + ' kills', (ld.kills % 15) / 15));
-    else if (op.id === 'bulwark') out.push(chip(oc, oi, 'VENGEANCE', '+' + (8 * (ld.kv || 0)) + '% ATK', (ld.kv || 0) / 5, ld.kv >= 5));
+    else if (op.id === 'bulwark') out.push(chip(oc, oi, 'VENGEANCE', '+' + (12 * (ld.kv || 0)) + '% ATK', (ld.kv || 0) / 5, ld.kv >= 5));
     else if (op.id === 'deadeye') out.push(chip(oc, oi, 'DEADEYE', Math.round(G.stats.crit * 100) + '% crit', Math.min(1, G.stats.crit)));
     else if (op.id === 'spectre') { const sh = P.maxHp * 0.25; out.push(P.hp < P.maxHp - 0.5 ? chip(oc, oi, 'REGEN', '3.5%/s', P.hp / P.maxHp) : chip(oc, oi, 'SHIELD', Math.round((P.shield || 0) / sh * 100) + '%', (P.shield || 0) / sh, (P.shield || 0) >= sh - 0.5)); }
     else if (op.id === 'sapper') { const s = G.sentries || []; out.push(chip(oc, oi, 'SENTRIES', s.length + '/2', s.length ? Math.min(...s.map(x => x.t)) / 12 : 0, s.length === 2)); }
@@ -243,6 +243,7 @@
     if (G.ssg && G.ssg.vx32) out.push(chip('#fff1b8', I.svg('ssg_vx32'), 'MONOLITH', ld.monoCd > 0 ? ld.monoCd.toFixed(1) + 's' : 'READY', ld.monoCd > 0 ? 1 - ld.monoCd / 3 : 1, !(ld.monoCd > 0)));
     if (ld.df > 0) out.push(chip('#f2c14e', I.svg('slot_core'), 'DOUBLE-FIRE', ld.df.toFixed(1) + 's', ld.df / 3, true));
     if (ld.streak) out.push(chip('#e8d9a8', I.svg('slot_thruster'), 'STREAK', '×' + ld.streak, ld.streak / 15, ld.streak >= 15));
+    if (UI.extraBuffs) UI.extraBuffs(out, chip); // v1.7: Ascendant, Phase Strike, set procs
     return out.join('');
   }
   const baseHUD = UI.updateHUD;

@@ -74,7 +74,7 @@
       hudSig = sig;
       $('hud-weapons').innerHTML = G.weapons.map(w => {
         const d = G.weaponDef(w), ready = LL.Drafts.evoReady(w);
-        const wd = LL.WEAPONS[w.id], gr = wd.ss ? 'ss' : wd.sgrade ? 's' : ''; // v1.2: grade crest + primary marker + evolution state
+        const wd = LL.WEAPONS[w.id], gr = wd.sss ? 'sss' : wd.ss ? 'ss' : wd.sgrade ? 's' : ''; // v1.2: grade crest + primary marker + evolution state
         return '<div class="hslot' + (w.evo ? ' evo' : '') + (ready ? ' ready' : '') + (gr ? ' g-' + gr : '') + (w === G.weapons[0] ? ' prim' : '') + '" title="' + esc(d.name) + (w.evo ? ' (evolved)' : '') + '" style="color:' + d.color + '">' + LL.Icons.weapon(w.id, w.evo) + '<em>' + (w.evo ? 'EVO' : ready ? 'READY' : 'Lv.' + w.lv) + '</em>' + (gr ? '<i class="hgr ' + gr + '">' + gr.toUpperCase() + '</i>' : '') + '<div class="pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (w.evo || i <= w.lv ? 'on' : '') + '"></i>').join('') + '</div></div>';
       }).join('');
       $('hud-passives').innerHTML = Object.keys(G.passives).map(id => '<div class="hslot" title="' + esc(LL.PASSIVES[id].name) + '" style="color:#c8c6bc">' + LL.Icons.passive(id) + '<em>Lv.' + G.passives[id] + '</em><div class="pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= G.passives[id] ? 'on' : '') + '"></i>').join('') + '</div></div>').join('');
@@ -98,7 +98,7 @@
       '<div class="tb-item"><label>Designs</label><b style="color:var(--rare)">' + a.designs + '</b></div>' +
       '<div class="tb-item"><label>Divine</label><b style="color:var(--ss1)">' + (a.solar || 0) + '</b></div>' +
       '<div class="tb-item"><label>Void</label><b style="color:var(--ss2)">' + (a.voidc || 0) + '</b></div>' +
-      (a.solaris ? '<div class="tb-item"><label>Solaris</label><b style="color:#e8183a">' + a.solaris + '</b></div>' : '') + // v1.6
+      '<div class="tb-item tb-solaris" title="Solaris Cores — dissolve SS-Grade gear in the Celestial Forge; spent on the SSS-Grade VX-99 Null Meridian"><label>Solaris</label><b>' + (a.solaris || 0) + '</b></div>' + // v1.7
       '<button class="tb-gear" data-act="settings" title="Settings">⚙</button>';
     const free = LL.Save.perkTotal() - LL.Save.perkSpent();
     $('dock').innerHTML = [['deploy', 'Deploy'], ['armory', 'Armory'], ['crates', 'Crates'], ['skills', 'Skills' + (free ? ' ●' : '')], ['codex', 'Codex']]
@@ -194,7 +194,7 @@
   function tileHTML(it) {
     const eq = LL.Gear.isEquipped(S(), it.id), sel = UI.armMode === 'fuse' ? UI.fuseSel.includes(it.id) : UI.armSel === it.id;
     return '<button class="tile' + UI.borderClass(it) + (sel ? ' sel' : '') + '" data-act="' + (UI.armMode === 'fuse' ? 'fuseToggle' : 'armSel') + '" data-id="' + it.id + '" title="' + esc(it.name) + '"><span class="g">' + LL.Icons.item(it) + '</span>' +
-      '<span class="lvb">' + (it.slot === 'charm' ? '' : '+' + it.lvl) + '</span>' + crest(it) + '<span class="tribbon rt-' + it.rarity + (it.unique ? ' uq' : '') + '">' + (it.unique ? 'UNIQUE' : TRIB[it.rarity]) + '</span>' + (eq ? '<span class="eqb">E</span>' : '') + (it.mods.length ? '<span class="modb">' + '◆'.repeat(it.mods.length) + '</span>' : '') + '</button>';
+      '<span class="lvb">' + (it.slot === 'charm' ? '' : '+' + it.lvl) + '</span>' + crest(it) + '<span class="tribbon rt-' + it.rarity + (it.unique || LL.Grade.isSSS(it) ? ' uq' : '') + (LL.Grade.isSSS(it) ? ' sss' : '') + '">' + (it.unique || LL.Grade.isSSS(it) ? 'UNIQUE' : TRIB[it.rarity]) + '</span>' + (eq ? '<span class="eqb">E</span>' : '') + (it.fz ? '<span class="tzb">T' + it.fz + '</span>' : '') + (it.mods.length ? '<span class="modb">' + '◆'.repeat(it.mods.length) + '</span>' : '') + '</button>';
   }
   function compareHTML(it) {
     const cur = eqItem(it.slot);
@@ -228,10 +228,10 @@
     const eq = LL.Gear.isEquipped(S(), it.id), acc = S().account, cost = LL.Gear.upgradeCost(it), dc = LL.Gear.designCost(it), maxed = it.lvl >= LL.Gear.maxLvl(it);
     const setInfo = it.set ? (() => { const d = LL.SETS[it.set], n2 = LL.Loadout.setCounts()[it.set] || 0; return '<div class="setrow" style="--sc:' + d.color + '"><b>' + d.name + ' set · ' + n2 + '/5 equipped</b><div class="' + (n2 >= 2 ? 'on' : '') + '">2-Pc: ' + d.b2 + '</div><div class="' + (n2 >= 4 ? 'on' : '') + '">4-Pc: ' + d.b4 + '</div></div>'; })() : '';
     const g = LL.Grade.of(it), wd = it.slot === 'weapon' && LL.WEAPONS[it.weapon];
-    return '<div class="detail"><div class="big ' + UI.rarityClass(it) + '">' + esc(it.name) + ' <span class="note">+' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + '</span></div>' + UI.badges(it) + (LL.Gear.isNamed(it) ? '<span class="hcraft">HANDCRAFTED KIT</span>' : '') + setInfo +
-      '<div class="note"><span class="' + rc(it.rarity) + '">' + LL.RARITY_NAME[it.rarity] + '</span>' + (g ? ' · ' + LL.GRADES[g].name : '') + ' ' + LL.SLOT_NAME[it.slot] + ' · ×' + LL.Grade.mul(it).toFixed(2) + ' stats · roll ' + it.roll + '%' + (eq ? ' · <b style="color:var(--green)">EQUIPPED</b>' : '') + '</div>' +
+    return '<div class="detail"><div class="big ' + UI.rarityClass(it) + '">' + esc(it.name) + ' <span class="note">+' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + '</span></div>' + UI.badges(it) + setInfo + // v1.7: HANDCRAFTED sits inside the badge row
+      '<div class="note">' + (g ? '' : '<span class="' + rc(it.rarity) + '">' + LL.RARITY_NAME[it.rarity] + '</span> ') + LL.SLOT_NAME[it.slot] + (it.fz ? ' · <b class="twinb">TWIN ' + ['', 'I', 'II', 'III'][it.fz] + '</b>' : '') + ' · ×' + LL.Grade.mul(it).toFixed(2) + ' stats · roll ' + it.roll + '%' + (eq ? ' · <b style="color:var(--green)">EQUIPPED</b>' : '') + '</div>' +
       (wd ? '<div class="note" style="margin-top:4px">' + (g ? '<b style="color:var(--legendary)">' + (wd.cls ? wd.cls + '. ' : '') + 'Equip-only: enters in-run drafts only as your Primary Weapon.</b><br>' : '') + wd.desc + '<br><span class="mod">Tier perk:</span> ' + LL.WEAPON_TIER_PERKS[it.rarity] +
-        (g === 'ss' ? '<br><span class="mod">Tracks:</span> Divine E' + ((it.ev && it.ev.e) || 0) + '/5 · Void V' + ((it.ev && it.ev.v) || 0) + '/5' : '') + '</div>' + LL.Drafts.recipeHTML(it.weapon) : '') +
+        (LL.Grade.isSS(it) ? '<br><span class="mod">Tracks:</span> Divine E' + ((it.ev && it.ev.e) || 0) + '/5 · Void V' + ((it.ev && it.ev.v) || 0) + '/5' : '') + '</div>' + LL.Drafts.recipeHTML(it.weapon) : '') +
       '<ul>' + compareHTML(it) + '</ul>' +
       it.mods.map(m => '<div class="mod">◆ ' + LL.MODS[m].name + ' — <span style="color:#c8c6bc">' + LL.MODS[m].desc + '</span></div>').join('') +
       '<div class="row" style="margin-top:10px">' +
@@ -241,13 +241,18 @@
       '<button class="btn small danger" data-act="salvage" data-id="' + it.id + '"' + (eq ? ' disabled title="Unequip first"' : '') + '>Salvage +' + LL.Gear.salvageValue(it) + '</button></div></div>';
   }
   function fusionHTML() {
-    const c = LL.Meta.fuseCheck(UI.fuseSel), items = UI.fuseSel.map(id => S().inventory.find(i => i.id === id)).filter(Boolean);
-    const next = c.ok ? LL.RARITIES[LL.RARITIES.indexOf(c.rarity) + 1] : null, touches = LL.Meta.fuseTouchesEquipped(UI.fuseSel);
-    return '<div class="detail"><div class="big">3-to-1 Fusion</div><div class="note">Pick 3 of the same rarity. Result: next tier, majority slot (weapons keep the majority weapon type), may inherit a modifier.</div>' +
-      '<div class="loot-list">' + (items.length ? items.map(i => '<div class="b-' + i.rarity + '"><span class="' + rc(i.rarity) + '">' + LL.RARITY_NAME[i.rarity] + '</span> ' + esc(i.name) + (LL.Gear.isEquipped(S(), i.id) ? ' <b style="color:var(--red)">EQUIPPED</b>' : '') + '</div>').join('') : '<div class="note">Tap items in the grid.</div>') + '</div>' +
-      (c.ok ? '<p>→ <b class="' + rc(next) + '">' + LL.RARITY_NAME[next] + '</b> · ' + c.cost + ' scrap</p>' : '<p class="note">' + c.why + '</p>') +
-      (touches && c.ok ? '<p style="color:var(--red)">⚠ Includes equipped gear — it will be consumed.</p>' : '') +
-      '<div class="row"><button class="btn small ' + (touches ? 'danger' : 'primary') + '" data-act="fuse"' + (c.ok ? '' : ' disabled') + '>' + (touches ? (UI.fuseConfirm ? 'Click again to confirm' : 'Fuse (equipped!)') : 'Fuse') + '</button><button class="btn small" data-act="fuseClear">Clear</button><button class="btn small" data-act="armMode" data-id="gear">Done</button></div></div>';
+    // v1.7: 2 of a kind → Twin Fusion (same item, +stats, added modifier); 3 of a rarity → classic 3-to-1 upgrade
+    const items = UI.fuseSel.map(id => S().inventory.find(i => i.id === id)).filter(Boolean), twin = items.length === 2 && LL.V17;
+    const c = twin ? LL.V17.twinCheck(UI.fuseSel) : LL.Meta.fuseCheck(UI.fuseSel), touches = LL.Meta.fuseTouchesEquipped(UI.fuseSel);
+    const next = !twin && c.ok ? LL.RARITIES[LL.RARITIES.indexOf(c.rarity) + 1] : null;
+    const list = '<div class="loot-list">' + (items.length ? items.map(i => '<div class="b-' + i.rarity + '"><span class="' + rc(i.rarity) + '">' + LL.RARITY_NAME[i.rarity] + '</span> ' + esc(i.name) + (i.fz ? ' <b class="twinb">TWIN ' + ['', 'I', 'II', 'III'][i.fz] + '</b>' : '') + (LL.Gear.isEquipped(S(), i.id) ? ' <b style="color:var(--red)">EQUIPPED</b>' : '') + '</div>').join('') : '<div class="note">Tap items in the grid.</div>') + '</div>';
+    const result = twin ? (c.ok ? '<div class="twinres"><span class="g">' + LL.Icons.item(c.base) + '</span><div><b class="' + UI.rarityClass(c.base) + '">' + esc(c.base.name) + '</b><small>Twin ' + ['', 'I', 'II', 'III'][c.fz] + ' · +' + Math.round(c.fz * LL.V17.TWIN_STAT * 100) + '% base stats · best rolls of both +10% quality · +1 modifier</small></div><em class="num">' + U.fmt(c.cost) + ' Scrap</em></div>' : '<p class="note">' + esc(c.why) + '</p>')
+      : (c.ok ? '<p>→ <b class="' + rc(next) + '">' + LL.RARITY_NAME[next] + '</b> · ' + c.cost + ' scrap</p>' : '<p class="note">' + esc(c.why) + '</p>');
+    return '<div class="detail fusion2"><div class="fmodes"><span class="' + (twin ? 'on' : '') + '"><b>Twin Fusion</b><small>2 of a kind</small></span><span class="' + (items.length === 3 || (!twin && items.length !== 2) ? 'on' : '') + '"><b>3-to-1 Fusion</b><small>3 of a rarity</small></span></div>' +
+      '<div class="note">' + (twin ? 'Two copies of the same piece (same weapon or the same set / Unique / SS pattern, same rarity and grade) merge into the better one. Up to Twin III.' : 'Pick 2 of a kind for Twin Fusion, or 3 of the same rarity for the next tier (majority slot; weapons keep the majority type; may inherit a modifier).') + '</div>' +
+      list + result +
+      (touches && c.ok ? '<p style="color:var(--red)">' + (twin ? 'Includes equipped gear: the equipped piece is kept and upgraded.' : 'Includes equipped gear. It will be consumed.') + '</p>' : '') +
+      '<div class="row"><button class="btn small ' + (touches && !twin ? 'danger' : 'primary') + '" data-act="fuse"' + (c.ok ? '' : ' disabled') + '>' + (touches && !twin ? (UI.fuseConfirm ? 'Click again to confirm' : 'Fuse (equipped!)') : twin ? 'Twin Fuse' : 'Fuse') + '</button><button class="btn small" data-act="fuseClear">Clear</button><button class="btn small" data-act="armMode" data-id="gear">Done</button></div></div>';
   }
   UI.showArmory = () => {
     G.state = 'menu'; UI.showHUD(false); UI.tab = 'armory';
@@ -545,6 +550,11 @@
     armMode: el => { UI.armMode = el.dataset.id; UI.fuseSel = []; UI.fuseConfirm = false; UI.showArmory(); },
     fuseToggle: el => { const id = el.dataset.id, i = UI.fuseSel.indexOf(id); UI.fuseConfirm = false; if (i >= 0) UI.fuseSel.splice(i, 1); else if (UI.fuseSel.length < 3) UI.fuseSel.push(id); UI.showArmory(); },
     fuse: () => {
+      if (UI.fuseSel.length === 2 && LL.V17) { // v1.7 Twin Fusion keeps the equipped piece, so no confirmation step
+        const r = LL.V17.twinFuse(UI.fuseSel); UI.fuseSel = []; UI.fuseConfirm = false;
+        if (r) { LL.Audio.play('fuse'); UI.toast('Twin-forged: ' + r.it.name + (r.mod ? ' · +' + LL.MODS[r.mod].name : '')); UI.armMode = 'gear'; UI.armSel = r.it.id; } else LL.Audio.play('deny');
+        return UI.showArmory();
+      }
       if (LL.Meta.fuseTouchesEquipped(UI.fuseSel) && !UI.fuseConfirm) { UI.fuseConfirm = true; UI.showArmory(); return; } // confirmation guard
       UI.fuseConfirm = false;
       const it = LL.Meta.fuse(UI.fuseSel); UI.fuseSel = [];

@@ -21,13 +21,13 @@
   Gear.salvageValue = it => Math.max(1, Math.round(baseSalv(it) * LL.ECON15.salvage));
   LL.SGRADE_CHANCE = { sgrade: 0.06, vault: 0.14 }; // was 0.12 / 0.25
   LL.PITY_S = 90;                                    // was 50
-  LL.SS_FORGE = { solar: 20, voidc: 14, scrap: 12000 }; // was 14 / 10 / 6000
-  LL.SS_GEAR_FORGE = { solar: 16, voidc: 16, scrap: 9000 }; // + one unequipped Mythic of the same slot
+  LL.SS_FORGE = { solar: 20, voidc: 14, scrap: 35000 }; // v1.7: Scrap 12,000 → 35,000 (v1.5 was 14 / 10 / 6000)
+  LL.SS_GEAR_FORGE = { solar: 16, voidc: 16, scrap: 35000 }; // v1.7: Scrap 9,000 → 35,000. Plus one unequipped Mythic of the same slot
   Object.assign(LL.CRATES.sgrade, { desc: 'Military-grade. Epic+ within 10, Mythic within 40, S-Grade weapon 6% per pull, guaranteed within 90 (wishlist applies).' });
   Object.assign(LL.CRATES.vault, { desc: 'Epic+ only. Mythic within 12 pulls; S-Grade 14% per pull, shares the 90-pull guarantee.' });
   // Divine / Void Cores: S-Grade salvage yields less; SS gear refunds half its own forge cost
   Gear.coreYield = it => {
-    const g = LL.Grade.of(it), ri = RI(it.rarity), lv = it.lvl || 0;
+    const g = LL.Grade.fam(it), ri = RI(it.rarity), lv = it.lvl || 0; // v1.7: SSS salvages like SS
     if (g === 's') return { solar: 1 + Math.floor(ri * 0.75), voidc: 1 + Math.floor(ri / 3) + Math.floor(lv / 15) };
     if (g === 'ss') { const c = it.ssg ? LL.SS_GEAR_FORGE : LL.SS_FORGE; return { solar: Math.floor(c.solar / 2), voidc: Math.floor(c.voidc / 2) }; }
     return { solar: 0, voidc: 0 };

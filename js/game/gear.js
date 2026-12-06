@@ -16,7 +16,7 @@
     if (!it.stats.some(s => s.k === 'dmg')) it.stats[0] = { k: 'dmg', q: Math.random() };
     it.stats.sort((a, b) => (b.k === 'dmg') - (a.k === 'dmg'));
     it.weapon = wid; it.name = LL.WEAPONS[wid].name; it.roll = Gear.rollOf(it);
-    if (LL.WEAPONS[wid].ss) { it.grade = 'ss'; it.ev = { e: 0, v: 0 }; } else if (LL.WEAPONS[wid].sgrade) it.grade = 's'; // v1.1 Equipment Grade
+    if (LL.WEAPONS[wid].ss) { it.grade = LL.WEAPONS[wid].sss ? 'sss' : 'ss'; it.ev = { e: 0, v: 0 }; } else if (LL.WEAPONS[wid].sgrade) it.grade = 's'; // v1.1 Equipment Grade
     return it;
   };
   Gear.make = (rarity, slot) => {
@@ -139,7 +139,7 @@
   Gear.designYield = it => 1 + LL.RARITIES.indexOf(it.rarity) * 2;
   // v1.1 Relic Forge currencies: salvaging S-Grade blueprints yields Divine + Void Cores (SS-Grade refunds half its forge cost)
   Gear.coreYield = it => {
-    const g = LL.Grade.of(it), ri = LL.RARITIES.indexOf(it.rarity), lv = it.lvl || 0;
+    const g = LL.Grade.fam(it), ri = LL.RARITIES.indexOf(it.rarity), lv = it.lvl || 0;
     if (g === 's') return { solar: 1 + ri, voidc: 1 + Math.floor(ri / 2) + Math.floor(lv / 10) };
     if (g === 'ss') return { solar: Math.floor(LL.SS_FORGE.solar / 2), voidc: Math.floor(LL.SS_FORGE.voidc / 2) };
     return { solar: 0, voidc: 0 };

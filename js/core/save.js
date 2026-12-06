@@ -1,10 +1,10 @@
-// VECTOR WARFARE v1.5 — localStorage persistence (v15 schema; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
+// VECTOR WARFARE v1.7 — localStorage persistence (v17 schema; v1.6 = v16, v1.5 = v15; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
 (function (LL) {
-  const KEY = 'vectorwarfare.save.v16', LEGACY_KEYS = ['vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
+  const KEY = 'vectorwarfare.save.v17', LEGACY_KEYS = ['vectorwarfare.save.v16', 'vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
   const U = LL.U;
 
   const defaults = () => ({
-    v: 16,
+    v: 17,
     grants: { v12: false, v12Seen: false, v14tree: false, v14Seen: true },
     techparts: { inv: [], sockets: {}, seq: 0 },
     account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0, solaris: 0 }, // v1.6: 'solar' is shown as Divine Cores; Solaris from the Celestial Forge
@@ -12,7 +12,7 @@
     crates: { pityEpic: 0, pityMythic: 0, pityVault: 0, pityS: 0, opened: 0, wishlist: null, setTarget: null },
     progress: { sector: 'foundry', sectors: {}, cleared: {}, bestPower: 0, swarms: 0, raid: { cleared: {}, best: {} }, swarmBest: 0, dungeon: { cleared: {}, best: 0 } },
     skills: {},
-    unlocks: { operators: ['deadeye', 'vulcan'] },
+    unlocks: { operators: ['baseline', 'deadeye', 'vulcan'] },
     inventory: [],
     settings: {
       aimMode: 'auto', volume: 0.7, muted: false, shake: 1, difficulty: 'standard', damageNumbers: true,
@@ -34,7 +34,7 @@
   function sanitize(raw) {
     const d = U.deepMerge(defaults(), raw && typeof raw === 'object' ? raw : {});
     const fromV = +d.v || 3;
-    d.v = 16; // v1.6: Solaris Cores, Tech-Mod crate pity, tree Doctrines (one-time refund), Core Ascension tree, SSS Null Meridian
+    d.v = 17; // v1.7: SSS grade tier, twin fusion (it.fz / it.fzx), Tech-Part auto-fit, tree rework (one-time refund grants.v17tree)
     // v1.5: SS gear (it.ssg), Field Calibrations (it.cal), set targeting (crates.setTarget) · v3–v12 saves migrate via deepMerge defaults + the versioned blocks below (v13 skipped)
     if (!Array.isArray(d.inventory)) d.inventory = [];
     d.inventory = d.inventory.filter(validItem).map(it => Object.assign({ lvl: 0, mods: [], roll: 50, name: 'Salvaged Part' }, it, { mods: (it.mods || []).filter(m => LL.MODS[m]) }));
@@ -55,7 +55,7 @@
       if (!it.stats.length) it.stats = [{ k: LL.GEAR_STATS[it.slot][0][0], q: 0.5 }];
       // v11: Equipment Grade is separate from Rarity. S-Grade = S weapon blueprints (any rarity); SS-Grade = forged, always Mythic, E/V tracks.
       const wd = it.slot === 'weapon' && LL.WEAPONS[it.weapon];
-      if (wd && wd.ss) { it.grade = 'ss'; it.rarity = 'mythic'; const ev = it.ev && typeof it.ev === 'object' ? it.ev : {}; it.ev = { e: U.clamp(Math.floor(+ev.e || 0), 0, 5), v: U.clamp(Math.floor(+ev.v || 0), 0, 5) }; }
+      if (wd && wd.ss) { it.grade = wd.sss ? 'sss' : 'ss'; it.rarity = 'mythic'; const ev = it.ev && typeof it.ev === 'object' ? it.ev : {}; it.ev = { e: U.clamp(Math.floor(+ev.e || 0), 0, 5), v: U.clamp(Math.floor(+ev.v || 0), 0, 5) }; }
       else if (wd && wd.sgrade) { it.grade = 's'; delete it.ev; }
       else if (!(LL.V15 && LL.V15.sanitizeItem(it))) { delete it.grade; delete it.ev; } // v1.5: SS-Grade equipment keeps its grade + tracks
       it.lvl = U.clamp(Math.floor(+it.lvl || 0), 0, LL.Grade.maxLvl(it));
@@ -90,7 +90,7 @@
     d.settings.damageNumbers = d.settings.dmgNums !== 'off'; d.settings.showFps = d.settings.showFps === true;
     if (!d.unlocks || !Array.isArray(d.unlocks.operators)) d.unlocks = { operators: [] };
     d.unlocks.operators = [...new Set(d.unlocks.operators.map(o => LL.OPERATOR_REMAP[o] || o))].filter(o => LL.OPERATORS[o]);
-    for (const o of ['deadeye', 'vulcan']) if (!d.unlocks.operators.includes(o)) d.unlocks.operators.push(o);
+    for (const o of ['baseline', 'deadeye', 'vulcan']) if (!d.unlocks.operators.includes(o)) d.unlocks.operators.push(o);
     if (LL.Tree) LL.Tree.raw = d.skills; // v1.4: lets the v14 migration tell whether the old tree had points to refund
     const sk = {}; let spent = 0;
     if (d.skills && typeof d.skills === 'object') for (const n of LL.SKILLS) { const r = U.clamp(Math.floor(+d.skills[n.id] || 0), 0, n.max); if (r) { sk[n.id] = r; spent += r; } }
@@ -121,7 +121,7 @@
     d.ascension.cores = Math.max(0, Math.floor(+d.ascension.cores || 0)); d.ascension.count = Math.max(0, Math.floor(+d.ascension.count || 0));
     if (!d.ascension.nodes || typeof d.ascension.nodes !== 'object') d.ascension.nodes = {};
     for (const k of Object.keys(d.ascension.nodes)) if (!LL.Ascend.NODES[k]) delete d.ascension.nodes[k]; else d.ascension.nodes[k] = Math.max(0, Math.min(LL.Ascend.NODES[k].max, Math.floor(+d.ascension.nodes[k] || 0)));
-    if (Object.values(d.ascension.nodes).reduce((a, b) => a + b, 0) > d.ascension.cores) d.ascension.nodes = {}; // over-spent -> refund
+    if (Object.entries(d.ascension.nodes).reduce((a, [k, b]) => a + b * (LL.Ascend.cost ? LL.Ascend.cost(k) : 1), 0) > d.ascension.cores) d.ascension.nodes = {}; // over-spent -> refund (v1.7: cost-weighted, the capstone costs 3)
     d.progress.dungeon.best = Math.max(0, Math.floor(+d.progress.dungeon.best || 0)); // infinite floors
     d.settings.depth = U.clamp(Math.floor(+d.settings.depth || 1), 1, 5);
     if (d.settings.depth > 1 && !d.progress.dungeon.cleared[d.settings.depth - 1]) d.settings.depth = 1;
@@ -162,6 +162,7 @@
     if (LL.Tree) LL.Tree.migrate(d);
     if (LL.V15) LL.V15.sanitize(d); // v1.5: calibrations + set target
     if (LL.V16) LL.V16.sanitize(d); // v1.6: Solaris, Tech-Mod crate pity
+    if (LL.V17) LL.V17.sanitize(d); // v1.7: twin fusion, auto-fit setting, tree refund, field crate removal
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';

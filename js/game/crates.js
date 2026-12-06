@@ -43,7 +43,7 @@
     const items = [];
     for (let i = 0; i < n; i++) {
       const r = C.roll(type), sg = C.rollS(type);
-      const it = !sg && Math.random() < (type === 'field' ? 0 : LL.CHARM_CRATE_CHANCE) ? LL.Loadout.makeCharm(r)
+      const it = !sg && Math.random() < LL.CHARM_CRATE_CHANCE ? LL.Loadout.makeCharm(r)
         : sg ? LL.Gear.makeWeapon(r, sg)
         : Math.random() < (LL.CRATES[type].weaponChance || LL.CRATE_WEAPON_CHANCE) ? LL.Gear.makeWeapon(r) : LL.Gear.make(r);
       items.push(it);
@@ -69,7 +69,7 @@
   };
   // track: 'e' (Divine, paid in Divine Cores) or 'v' (Void, paid in Void Cores)
   F.trackCost = (it, track) => {
-    if (!it || LL.Grade.of(it) !== 'ss') return null;
+    if (!it || !LL.Grade.isSS(it)) return null; // v1.7: SS and SSS share the E/V tracks
     const ev = it.ev || (it.ev = { e: 0, v: 0 }), r = ev[track] | 0;
     if (r >= LL.SS_TRACK.max) return null;
     return track === 'e' ? { solar: LL.SS_TRACK.solarCost[r], voidc: 0 } : { solar: 0, voidc: LL.SS_TRACK.voidCost[r] };

@@ -112,7 +112,7 @@
     it = it || {};
     const k = I[key] ? key : 'slot_core', vb = (Icons.VB[k] || '0 0 24 24').split(' ').map(Number);
     const ri = Math.max(0, (LL.RARITIES || []).indexOf(it.rarity)), g = LL.Grade ? LL.Grade.of(it) : null;
-    const rim = g === 'ss' ? '#fff1b8' : RCOL[it.rarity] || RCOL.common, glyph = ri === 0 && !g ? '#c9c6bb' : rim;
+    const ss = g === 'ss' || g === 'sss', rim = g === 'sss' ? '#e8183a' : g === 'ss' ? '#fff1b8' : RCOL[it.rarity] || RCOL.common, glyph = ri === 0 && !g ? '#c9c6bb' : rim;
     const sc = 38 / Math.max(vb[2], vb[3]), tx = 32 - (vb[0] + vb[2] / 2) * sc, ty = 32 - (vb[1] + vb[3] / 2) * sc, id = 'ip' + (++uid);
     const tf = 'translate(' + tx.toFixed(2) + ' ' + ty.toFixed(2) + ') scale(' + sc.toFixed(3) + ')';
     let o = '<svg class="ic plated" viewBox="0 0 64 64" aria-hidden="true"><defs>' +
@@ -120,10 +120,10 @@
       '<radialGradient id="' + id + 'r"><stop offset="0" stop-color="' + rim + '" stop-opacity="' + (0.1 + ri * 0.07 + (g ? 0.12 : 0)).toFixed(2) + '"/><stop offset="1" stop-color="' + rim + '" stop-opacity="0"/></radialGradient>' +
       '<filter id="' + id + 'o" x="-20%" y="-20%" width="140%" height="140%"><feMorphology operator="dilate" radius="' + (1.15 / sc * 1.6).toFixed(2) + '"/></filter>' +
       '<clipPath id="' + id + 'c"><rect x="0" y="0" width="64" height="30"/></clipPath>' +
-      (g === 'ss' ? '<linearGradient id="' + id + 's" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#ff4d6d"/><stop offset="1" stop-color="#fff1b8"/></linearGradient>' : '') +
+      (g === 'sss' ? '<linearGradient id="' + id + 's" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3355"/><stop offset=".5" stop-color="#b0123a"/><stop offset="1" stop-color="#8a2a78"/></linearGradient>' : ss ? '<linearGradient id="' + id + 's" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#ff4d6d"/><stop offset="1" stop-color="#fff1b8"/></linearGradient>' : '') +
       '</defs>' +
       '<path d="' + OCT + '" fill="#050606" transform="translate(1.2 1.6)"/>' +
-      '<path d="' + OCT + '" fill="url(#' + id + 'b)" stroke="' + (g === 'ss' ? 'url(#' + id + 's)' : rim) + '" stroke-width="' + (ri >= 3 || g ? 2.6 : 2) + '" stroke-opacity="' + (ri === 0 && !g ? 0.55 : 0.95) + '"/>' +
+      '<path d="' + OCT + '" fill="url(#' + id + 'b)" stroke="' + (ss ? 'url(#' + id + 's)' : rim) + '" stroke-width="' + (ri >= 3 || g ? 2.6 : 2) + '" stroke-opacity="' + (ri === 0 && !g ? 0.55 : 0.95) + '"/>' +
       '<path d="M5 14L14 5H50L59 14" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.4"/>' +
       '<path d="M59 50L50 59H14L5 50" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.4"/>' +
       '<path d="' + WELL + '" fill="#0a0c0d" stroke="#000" stroke-width="1.2"/>' +
@@ -141,9 +141,9 @@
     // set diamond (top-left)
     if (it.set && LL.SETS && LL.SETS[it.set]) o += '<path d="M9 2.5L14.5 8 9 13.5 3.5 8Z" fill="' + LL.SETS[it.set].color + '" stroke="#050606" stroke-width="1.2"/>';
     // grade / unique crest (top-right)
-    const cr = g === 'ss' ? ['SS', 'url(#' + id + 's)', '#120606'] : g === 's' ? ['S', '#d9a227', '#141006'] : it.unique ? ['M', '#ef4444', '#fff'] : null;
+    const cr = g === 'sss' ? ['SSS', 'url(#' + id + 's)', '#fff1f1'] : g === 'ss' ? ['SS', 'url(#' + id + 's)', '#120606'] : g === 's' ? ['S', '#d9a227', '#141006'] : it.unique ? ['M', '#ef4444', '#fff'] : null;
     if (cr) o += '<g class="icrest"><path d="M37 0.8H63.2V15L59 19.2H41L37 15Z" fill="#050606"/><path d="M38.6 2.2H61.8V14.2L58.4 17.6H41.8L38.6 14.4Z" fill="' + cr[1] + '"/>' +
-      '<text x="50.2" y="14" text-anchor="middle" font-family="Bahnschrift,DIN Alternate,Segoe UI,sans-serif" font-weight="900" font-size="' + (cr[0].length > 1 ? 11 : 12.5) + '" fill="' + cr[2] + '">' + cr[0] + '</text></g>';
+      '<text x="50.2" y="14" text-anchor="middle" font-family="Bahnschrift,DIN Alternate,Segoe UI,sans-serif" font-weight="900" font-size="' + (cr[0].length > 2 ? 8.6 : cr[0].length > 1 ? 11 : 12.5) + '" fill="' + cr[2] + '">' + cr[0] + '</text></g>';
     return o + '</svg>';
   };
   Icons.VB = {"pulse":"1.4 1.15 21.2 21.2","scatter":"1.37 1.64 22.12 22.12","tri":"2.49 3.49 18.02 18.02","orbit":"1.51 0.91 20.88 20.88","singularity":"2.04 3.05 19.9 19.9","arcwelder":"0.37 0.87 22.26 22.26","razor":"0.98 0.98 22.05 22.05","cryo":"0.46 0.45 22.95 22.95","magspike":"1.93 1.93 20.14 20.14","ionbeacon":"1.45 0.9 21.09 21.09","seeker":"1.77 2.65 19.58 19.58","repulsor":"-0.03 -0.35 24.06 24.06","coil":"1.51 1.52 20.97 20.97","thermite":"2.46 1.46 19.08 19.08","optics":"0.98 0.98 22.01 22.01","magnet":"2.99 1.49 18.02 18.02","mesh":"1.08 1.08 21.84 21.84","servo":"1.4 1.4 21.2 21.2","containment":"1.08 1.08 21.84 21.84","capacitor":"0.77 -0.06 22.42 22.42","gyro":"2.04 2.04 19.93 19.93","tank":"1.51 1.01 20.99 20.99","sensor":"1.51 1.51 20.99 20.99","slot_weapon":"1.3 3.9 21.31 21.31","slot_core":"1.08 1.08 21.84 21.84","slot_plating":"1.4 1.4 21.2 21.2","slot_thruster":"1.04 1.88 21.92 21.92","slot_gauntlets":"0.69 1.48 21.94 21.94","slot_optics":"0.55 0.55 22.9 22.9","speed":"2.49 2.99 18.02 18.02","raid":"1.4 0.9 21.2 21.2","dungeon":"2.46 2.46 19.08 19.08","swarm":"2.46 2.46 19.08 19.08","set_aegis_core":"1.08 1.08 21.84 21.84","set_aegis_plating":"2.3 2.45 19.4 19.4","set_aegis_thruster":"1.92 2.44 19.8 19.8","set_aegis_gauntlets":"2.96 2.46 19.08 19.08","set_aegis_optics":"1.4 -0.35 21.2 21.2","set_void_core":"0.55 0.55 22.9 22.9","set_void_plating":"1.4 1.4 21.2 21.2","set_void_thruster":"1.4 1.4 21.2 21.2","set_void_gauntlets":"2.43 1.43 20.14 20.14","set_void_optics":"0.87 0.87 22.26 22.26","set_thermo_core":"0.98 0.98 22.05 22.05","set_thermo_plating":"1.4 1.4 21.2 21.2","set_thermo_thruster":"2.45 1.46 19.1 19.1","set_thermo_gauntlets":"-0.19 -0.19 24.36 24.36","set_thermo_optics":"1.29 1.09 21.41 21.41","set_arc_core":"0.98 0.98 22.05 22.05","set_arc_plating":"1.93 2.43 20.14 20.14","set_arc_thruster":"1.93 2.43 20.14 20.14","set_arc_gauntlets":"2.68 1.43 20.14 20.14","set_arc_optics":"0.66 0.66 22.68 22.68","charm_wartag":"1.4 1.4 21.2 21.2","charm_capacitor":"2.41 1.66 20.67 20.67","charm_siphon":"0.98 0.23 22.05 22.05","charm_glacial":"1.52 1.51 20.85 20.85","charm_trauma":"1.93 1.93 20.14 20.14","charm_salvager":"1.19 1.19 21.62 21.62","voidcore":"1.29 1.29 21.41 21.41","glaive":"2.46 2.46 19.08 19.08","chrono":"1.4 1.4 21.2 21.2","mortar":"3.82 1.73 19.83 19.83","portal":"0.98 0.98 22.05 22.05"};
