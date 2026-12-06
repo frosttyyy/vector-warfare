@@ -47,7 +47,7 @@
   }
   function updateArty(dt) {
     for (let i = G.arty.length - 1; i >= 0; i--) {
-      const m = G.arty[i]; m.t += dt;
+      const m = G.arty[i]; m.t += dt; G.tpCtx = m.tp || null; // v1.4 Tech-Part attribution
       if (m.t >= m.T) { G.arty.splice(i, 1); landArty(m); }
     }
   }
@@ -70,7 +70,7 @@
   function updateVortex(dt) {
     const P = G.player; let inside = false;
     for (let i = G.vortex.length - 1; i >= 0; i--) {
-      const v = G.vortex[i]; v.t += dt; v.tick -= dt; v.rot += dt * (v.evo ? 3.2 : 2.2);
+      const v = G.vortex[i]; v.t += dt; G.tpCtx = v.tp || null; v.tick -= dt; v.rot += dt * (v.evo ? 3.2 : 2.2); // v1.4 Tech-Part attribution
       const grow = Math.min(1, v.t / 0.25), R = v.r * grow, force = v.evo ? 420 : 300;
       for (const e of G.query(v.x, v.y, R)) {
         if (e.dead) continue;
@@ -111,7 +111,7 @@
   function updateSweeps(dt) {
     const P = G.player;
     for (let i = G.sweeps.length - 1; i >= 0; i--) {
-      const s = G.sweeps[i];
+      const s = G.sweeps[i]; G.tpCtx = s.tp || null; // v1.4 Tech-Part attribution
       if (s.delay > 0) { s.delay -= dt; continue; }
       s.t += dt; if (s.follow) { s.x = P.x + (s.ox || 0); s.y = P.y + (s.oy || 0); }
       const k = Math.min(1, s.t / s.T), span = s.a1 - s.a0, dir = Math.sign(span) || 1, sw = Math.abs(span) * ease(k);
@@ -209,7 +209,7 @@
   function updateM84(dt) {
     let budget = 6;
     for (let i = G.m84q.length - 1; i >= 0; i--) {
-      const q = G.m84q[i];
+      const q = G.m84q[i]; G.tpCtx = q.tp || null; // v1.4 Tech-Part attribution
       if (q.blast) {
         q.t += dt; if (q.t < q.T) continue;
         G.m84q.splice(i, 1);
@@ -324,7 +324,7 @@
   }
   function updateSpheres(dt) {
     for (let i = G.spheres.length - 1; i >= 0; i--) {
-      const sp = G.spheres[i]; sp.t += dt;
+      const sp = G.spheres[i]; sp.t += dt; G.tpCtx = sp.tp || null; // v1.4 Tech-Part attribution
       if (sp.state === 'fly') {
         sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt;
         if ((sp.chainT -= dt) <= 0) { sp.chainT = 0.5; sphereChain(sp); }
@@ -351,8 +351,8 @@
   const baseUpdate = Wp.update;
   Wp.update = dt => {
     if (!G.vortex) G.vortex = [], G.sweeps = [], G.arty = [], G.spheres = [], G.slashes = [], G.m84q = [], G.craters = [];
-    baseUpdate(dt);
-    updateArty(dt); updateVortex(dt); updateSweeps(dt); updateM84(dt); updateSpheres(dt);
+    baseUpdate(dt); G.tpCtx = null;
+    updateArty(dt); updateVortex(dt); updateSweeps(dt); updateM84(dt); updateSpheres(dt); G.tpCtx = null;
     for (let i = G.slashes.length - 1; i >= 0; i--) if ((G.slashes[i].t -= dt) <= 0) G.slashes.splice(i, 1);
     for (let i = G.craters.length - 1; i >= 0; i--) if ((G.craters[i].t -= dt) <= 0) G.craters.splice(i, 1);
     cap('vortex', LL.LIST_CAPS.vortex); cap('sweeps', LL.LIST_CAPS.sweeps); cap('arty', LL.LIST_CAPS.arty); cap('spheres', LL.LIST_CAPS.spheres); cap('slashes', 40);

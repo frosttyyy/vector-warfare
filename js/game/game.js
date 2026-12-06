@@ -554,7 +554,7 @@
     G.buildGrid();
     LL.Weapons.update(dt);
     G.trimLists();
-    if (G.mode === 'dungeon') LL.Skills.update(dt);
+    if (LL.Skills.active()) LL.Skills.update(dt);
     LL.Loadout.update(dt);
     LL.Enemies.update(dt);
     G.updatePools(dt);

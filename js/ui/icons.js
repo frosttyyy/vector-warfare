@@ -87,6 +87,7 @@
   };
   const Icons = LL.Icons = {
     VB: {}, keys: () => Object.keys(I), raw: k => I[k],
+    add: (k, svg, vb) => { I[k] = svg; if (vb) Icons.VB[k] = vb; }, // v1.4: later files register glyphs (Tech-Parts, Foundry tree)
     // v0.3.4: per-icon viewBox centred on its measured bounds (Icons.VB, generated offline) so every glyph sits dead-centre
     svg: (key, cls) => { const k = I[key] ? key : 'slot_core'; return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="' + (Icons.VB[k] || '0 0 24 24') + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + I[k] + '</svg>'; },
     weapon: (id, evo) => Icons.svg(LL.WEAPONS[id] ? id : (LL.EVOLVED[id] ? LL.EVOLVED[id].base : 'pulse'), evo ? 'evo' : ''),

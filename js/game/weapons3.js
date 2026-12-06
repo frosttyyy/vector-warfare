@@ -48,7 +48,7 @@
   function updateIons(dt) {
     for (let i = G.ions.length - 1; i >= 0; i--) {
       const b = G.ions[i];
-      if (b.kind === 'conv' || b.kind === 'sol2') continue; // v0.3.4 converging ion kinds are driven by weapons4.js
+      if (b.kind === 'conv' || b.kind === 'sol2') continue; G.tpCtx = b.tp || null; // v1.4 Tech-Part attribution // v0.3.4 converging ion kinds are driven by weapons4.js
       if (b.kind === 'beam') {
         b.t -= dt; b.tick -= dt; b.scorch -= dt;
         const n = Wp.nearest(b.x, b.y, 320);
@@ -137,5 +137,5 @@
   }
 
   const baseUpdate = Wp.update;
-  Wp.update = dt => { mythicProcs(dt); baseUpdate(dt); updateIons(dt); };
+  Wp.update = dt => { mythicProcs(dt); baseUpdate(dt); G.tpCtx = null; updateIons(dt); G.tpCtx = null; };
 })(window.LL);

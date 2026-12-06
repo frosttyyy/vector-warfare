@@ -146,9 +146,23 @@
     tick: k => gate('tick', .025) && (tone({ type: 'square', f: 900 + 900 * (k || 0), t: .025, v: .045, lp: 5000 }), noise({ ft: 'highpass', f: 6000, t: .015, v: .04 })),
     land: ri => { [392, 523, 659, 784, 1047, 1319].slice(0, 2 + (ri || 0)).forEach((f, i) => tone({ type: ri >= 3 ? 'sawtooth' : 'triangle', f, t: .22, v: .07, delay: i * .05, lp: 3800 })); if (ri >= 3) noise({ f: 2400, f2: 200, t: .7, v: .25 }), tone({ type: 'sine', f: 70, f2: 35, t: .6, v: .3 }); },
     forge: () => { noise({ ft: 'bandpass', f: 500, f2: 2600, t: .6, v: .22, q: 2 }); [196, 294, 392, 587].forEach((f, i) => tone({ type: 'sawtooth', f, t: .4, v: .05, delay: .1 + i * .08, lp: 2400 })); tone({ type: 'sine', f: 55, f2: 30, t: .9, v: .35, delay: .1 }); },
-    death: () => { tone({ type: 'sawtooth', f: 300, f2: 40, t: 1.4, v: .15, lp: 900 }); noise({ f: 600, f2: 50, t: 1.2, v: .3 }); }
+    death: () => { tone({ type: 'sawtooth', f: 300, f2: 40, t: 1.4, v: .15, lp: 900 }); noise({ f: 600, f2: 50, t: 1.2, v: .3 }); },
+    // ---- v1.4 endgame sectors, commanders, Tech-Parts, Foundry tree ----
+    railhum: () => gate('rail14', .5) && (tone({ type: 'sawtooth', f: 55, f2: 110, t: .9, v: .05, lp: 700 }), noise({ ft: 'bandpass', f: 300, f2: 1400, t: .8, v: .06, q: 4 })),
+    slag: () => gate('slag', .6) && (noise({ ft: 'lowpass', f: 300, f2: 900, t: 1.1, v: .22 }), tone({ type: 'sine', f: 48, f2: 38, t: 1.0, v: .14 })),
+    rift: () => gate('rift', .3) && (tone({ type: 'sawtooth', f: 900, f2: 70, t: .5, v: .07, lp: 2400 }), noise({ ft: 'bandpass', f: 1800, f2: 240, t: .45, v: .2, q: 3 }), tone({ type: 'sine', f: 62, f2: 40, t: .5, v: .2 })),
+    phaseshift: () => gate('phs', .3) && (tone({ type: 'sine', f: 70, f2: 28, t: 1.0, v: .34 }), noise({ f: 1600, f2: 80, t: .8, v: .34 }), tone({ type: 'sawtooth', f: 220, f2: 880, t: .5, v: .05, lp: 2200, delay: .1 })),
+    frequp: () => gate('fqu', .3) && (tone({ type: 'triangle', f: 440, f2: 1320, t: .45, v: .07 }), tone({ type: 'triangle', f: 660, f2: 1980, t: .45, v: .05, delay: .06 }), noise({ ft: 'highpass', f: 5000, t: .3, v: .04 })),
+    freqbreak: () => gate('fqb', .2) && (noise({ ft: 'highpass', f: 3200, f2: 900, t: .35, v: .24 }), tone({ type: 'square', f: 1760, f2: 220, t: .25, v: .05, lp: 4000 }), tone({ type: 'sine', f: 120, f2: 50, t: .3, v: .2 })),
+    blink: () => gate('blink', .15) && (tone({ type: 'sine', f: 1600, f2: 180, t: .22, v: .1 }), noise({ ft: 'bandpass', f: 2600, f2: 600, t: .2, v: .14, q: 4 })),
+    gravflip: () => gate('grav14', .3) && (tone({ type: 'sine', f: 90, f2: 180, t: .7, v: .22 }), tone({ type: 'sawtooth', f: 45, f2: 90, t: .7, v: .05, lp: 600 })),
+    cutter: () => gate('cut', .3) && (tone({ type: 'sawtooth', f: 140, f2: 1900, t: .35, v: .06, lp: 5000 }), noise({ ft: 'highpass', f: 4200, t: .3, v: .08 })),
+    fork: () => gate('fork', .06) && (tone({ type: 'square', f: 2200 + Math.random() * 700, f2: 500, t: .05, v: .045 }), noise({ ft: 'highpass', f: 6500, t: .04, v: .05 })),
+    bomblet: () => gate('bomblet', .08) && (noise({ f: 2200, f2: 300, t: .16, v: .14 }), tone({ type: 'sine', f: 180, f2: 70, t: .12, v: .08 })),
+    socket: () => gate('sock', .08) && (tone({ type: 'square', f: 300, f2: 180, t: .05, v: .06, lp: 2000 }), tone({ type: 'triangle', f: 1200, t: .07, v: .06, delay: .05 }), noise({ ft: 'bandpass', f: 3000, t: .04, v: .06, q: 3 })),
+    keystone: () => { [262, 392, 523, 784].forEach((f, i) => tone({ type: 'sawtooth', f, t: .35, v: .05, delay: i * .07, lp: 2600 })); noise({ ft: 'bandpass', f: 900, f2: 2400, t: .5, v: .12, q: 2 }); }
   };
-  const STEADY = new Set(['tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
+  const STEADY = new Set(['socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
   A.play = (name, arg) => {
     if (!A.ctx || !S[name]) return;
     const k = STEADY.has(name) ? 0.25 : 1;

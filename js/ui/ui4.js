@@ -101,9 +101,10 @@
     const un = LL.Save.sectorUnlocked(sc.id), on = sv.progress.sector === sc.id, pr = sv.progress.sectors[sc.id] || {};
     const r = withSector(sc.id, () => M.readout(1));
     return '<button class="dsect' + (on ? ' on' : '') + (un ? '' : ' locked') + '" data-act="setSector" data-id="' + sc.id + '"' + (un ? '' : ' disabled') + ' style="--sa:' + sc.floor.accent + ';--sb:' + sc.floor.base + '">' +
-      '<div class="dsart"><span class="dsnum">' + sc.num + '</span><i></i>' + (pr.cleared ? '<em class="okc">CLEARED</em>' : '') + '</div>' +
+      '<div class="dsart"><span class="dsnum">' + sc.num + '</span><i></i>' + (pr.cleared ? '<em class="okc">CLEARED</em>' : '') +
+      (sc.hazardName ? '<span class="dshz" title="' + esc(sc.hazardTxt || '') + '">' + esc(sc.hazardName) + '</span>' : '') + '</div>' +
       '<div class="dsbody"><div class="dshead"><b>' + esc(sc.name) + '</b>' + (un ? UI.tBadge(r.midP, r.midT) : '<span class="tbadge lk">LOCKED</span>') + '</div><small>' + esc(sc.desc) + '</small>' +
-      (un ? UI.tBars(r.midP, r.midT, 'W' + r.w10 + ' You', 'W' + r.w10 + ' Threat') + '<div class="dsk"><span>Best wave <b class="num">' + (pr.best || 0) + '</b></span><span>Loot <b class="num">×' + sc.reward + '</b></span></div>'
+      (un ? UI.tBars(r.midP, r.midT, 'W' + r.w10 + ' You', 'W' + r.w10 + ' Threat') + '<div class="dsk"><span>Best wave <b class="num">' + (pr.best || 0) + '</b></span><span>Loot <b class="num">×' + sc.reward + '</b></span>' + (sc.tier ? '<span>Rec <b class="num">' + fmt(sc.rec) + (sc.tier >= 6 ? '+' : '') + '</b></span>' : '') + '</div>'
         : '<div class="lockmsg">Clear Sector ' + LL.sector(sc.unlock).num + ' (extract after a commander kill)</div>') + '</div></button>';
   }
   function diffCard(k, v, sv, pw) {
@@ -195,6 +196,7 @@
       '<div class="snodes three">' + nodes + '</div>' +
       '<div class="ascfoot"><small class="note">1 Core per 5 account levels above 10.</small><button class="btn danger" data-act="ascend"' + (un && y > 0 ? '' : ' disabled') + '>' + (UI.ascArm ? 'Click again to ascend (irreversible)' : 'Ascend · +' + y + ' Core' + (y === 1 ? '' : 's')) + '</button></div></section>';
   }
+  UI.ascDash = ascDash; // v1.4: reused by the Foundry Skill Tree screen in ui5.js
   UI.showSkills = () => {
     G.state = 'menu'; UI.tab = 'skills';
     const tot = LL.Save.perkTotal(), spent = LL.Save.perkSpent(), free = tot - spent;
@@ -270,6 +272,7 @@
       '<table class="ytab"><tr><th>Tier</th><th>Eff. Hull</th><th>Hostile DR</th><th>Damage</th><th>Density</th><th>Cmdr Hull</th><th>Cmdr DR</th><th>Loot</th></tr>' + Object.values(LL.DIFFICULTIES).map(d => '<tr><td><b>' + esc(d.name) + '</b></td><td class="num">×' + (M.effHp ? M.effHp(d) : d.hp).toFixed(1) + '</td><td class="num">' + pct(d.hostArmor || 0) + '</td><td class="num">×' + (d.dmg || 1).toFixed(2) + '</td><td class="num">×' + d.spawn + '</td><td class="num">×' + (d.boss || 1) + '</td><td class="num">' + pct((d.armor || LL.BOSS_ARMOR) + 0.04) + '</td><td class="num">×' + d.scrap + '</td></tr>').join('') + '</table>' +
       sec('Threat Readout', 'Threat badges compare your projected Power with the effective Hull, density and damage of the wave. LOW: Power ≥ 1.25× Threat · EVEN: 0.8–1.25× · HIGH: 0.5–0.8× · EXTREME: below 0.5×.')
   };
+  UI.codexPages = PAGES; UI.cx = { sec, kt }; // v1.4: ui5.js adds the Tech-Part Mods page and the Sectors section
   UI.showCodex = back => {
     if (back) UI.back = back;
     if (G.state === 'menu') UI.tab = 'codex';
