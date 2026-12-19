@@ -76,7 +76,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v1.9.4 (newest) | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
+| v2.0 (development preview) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
+| v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
 | v1.8.4 | `v1.8-content-overhaul` | [vector-warfare-v1.8-content-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.8-content-overhaul.zip) |
 | v1.7.0 | `v1.7-sss-tree-forge` | [vector-warfare-v1.7-sss-tree-forge.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.7-sss-tree-forge.zip) |
 | v1.6.0 | `v1.6-overhaul` | [vector-warfare-v1.6-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.6-overhaul.zip) |
