@@ -15,7 +15,7 @@
     unlocks: { operators: ['baseline', 'deadeye', 'vulcan'] },
     inventory: [],
     settings: {
-      aimMode: 'auto', volume: 0.7, muted: false, shake: 1, difficulty: 'standard', damageNumbers: true,
+      aimMode: 'auto', volume: 0.7, volSfx: 1, volUi: 1, muted: false, clarity: false, shake: 1, difficulty: 'standard', damageNumbers: true,
       vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
       autoSalvage: {
         enabled: false,
@@ -112,6 +112,8 @@
     d.settings.volume = U.clamp(+d.settings.volume, 0, 1);
     d.settings.shake = U.clamp(+d.settings.shake, 0, 1);
     // v6: VFX intensity, game speed, mode/raid/portal selections, raid progress, grounded name remap
+    for (const k of ['volSfx', 'volUi']) { const v = +d.settings[k]; d.settings[k] = Number.isFinite(v) ? U.clamp(v, 0, 1) : 1; } // v2.0.6 volume buses
+    d.settings.clarity = d.settings.clarity === true;
     d.settings.vfx = U.clamp(+d.settings.vfx || 1, 0.25, 1);
     d.settings.gameSpeed = [1, 2, 3, 4, 5].includes(+d.settings.gameSpeed) ? +d.settings.gameSpeed : 1;
     if (!['sector', 'raid', 'swarm', 'dungeon', 'rush'].includes(d.settings.mode)) d.settings.mode = 'sector';

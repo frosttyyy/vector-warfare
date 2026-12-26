@@ -371,13 +371,13 @@
   };
 
   // =====================================================================================================
-  // E. Build presets: d.builds = [ {n, op, eq:{...armory.equipped}, ch:[charms], art} | null ] × 3
+  // E. Build presets: d.builds = [ {n, op, eq:{...armory.equipped}, ch:[charms], art, art2:[support, support]} | null ] × 3
   // =====================================================================================================
   B.PRESETS = 3;
   B.bd = () => { const d = S(); if (!Array.isArray(d.builds)) d.builds = [null, null, null]; while (d.builds.length < B.PRESETS) d.builds.push(null); return d.builds; };
   B.savePreset = i => {
     const d = S(); if (i < 0 || i >= B.PRESETS) return false;
-    B.bd()[i] = { n: (LL.OPERATORS[d.armory.operator] || {}).name + ' · ' + ((M.weaponItem() || {}).name || 'Build'), op: d.armory.operator, eq: Object.assign({}, d.armory.equipped), ch: (d.armory.charms || []).slice(), art: B.d().eq || null };
+    B.bd()[i] = { n: (LL.OPERATORS[d.armory.operator] || {}).name + ' · ' + ((M.weaponItem() || {}).name || 'Build'), op: d.armory.operator, eq: Object.assign({}, d.armory.equipped), ch: (d.armory.charms || []).slice(), art: B.d().eq || null, art2: LL.A20 ? LL.A20.rack().slice(0, 2) : [null, null] };
     LL.Save.save(); return true;
   };
   B.loadPreset = i => {
@@ -387,6 +387,11 @@
     for (const k in p.eq) { if (!p.eq[k]) { if (k !== 'weapon') d.armory.equipped[k] = null; continue; } if (has(p.eq[k])) d.armory.equipped[k] = p.eq[k]; else missing++; }
     d.armory.charms = (p.ch || []).filter(has); missing += (p.ch || []).length - d.armory.charms.length;
     if (p.art && B.d().inv.some(a => a.u === p.art)) B.d().eq = p.art; else if (p.art) missing++;
+    if (LL.A20) { // v2.0.6: support artifacts. Presets saved before v2.0.6 have no art2 and keep the current supports
+      const r = LL.A20.rack(), own = u => !!u && B.d().inv.some(a => a.u === u);
+      if (Array.isArray(p.art2)) for (let k = 0; k < 2; k++) { const u = p.art2[k] || null; r[k] = own(u) ? u : null; if (u && !r[k]) missing++; }
+      for (let k = 0; k < 2; k++) if (r[k] && (r[k] === B.d().eq || (k && r[k] === r[0]))) r[k] = null;
+    }
     LL.Save.save(); return { ok: true, missing };
   };
   B.clearPreset = i => { B.bd()[i] = null; LL.Save.save(); };
@@ -427,6 +432,6 @@
     for (const sl in B.SM_MILE) { const v = Math.max(0, Math.floor(+sm[sl] || 0)); if (v) smo[sl] = v; }
     d.smast = smo;
     const bl = Array.isArray(d.builds) ? d.builds : [];
-    d.builds = [0, 1, 2].map(i => { const p = bl[i]; if (!p || typeof p !== 'object' || !LL.OPERATORS[p.op] || !p.eq || typeof p.eq !== 'object') return null; return { n: String(p.n || 'Build').slice(0, 60), op: p.op, eq: Object.assign({}, p.eq), ch: Array.isArray(p.ch) ? p.ch.filter(x => typeof x === 'string') : [], art: typeof p.art === 'string' ? p.art : null }; });
+    d.builds = [0, 1, 2].map(i => { const p = bl[i]; if (!p || typeof p !== 'object' || !LL.OPERATORS[p.op] || !p.eq || typeof p.eq !== 'object') return null; return { n: String(p.n || 'Build').slice(0, 60), op: p.op, eq: Object.assign({}, p.eq), ch: Array.isArray(p.ch) ? p.ch.filter(x => typeof x === 'string') : [], art: typeof p.art === 'string' ? p.art : null, ...(Array.isArray(p.art2) ? { art2: [0, 1].map(k => typeof p.art2[k] === 'string' ? p.art2[k] : null) } : {}) }; });
   };
 })(window.LL);

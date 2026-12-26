@@ -63,7 +63,7 @@
     baseDeath(e);
     if (!e.vrt || G.state !== 'run') return;
     if (e.vrt === 'deathBlast') E.groundBlast(e.x, e.y, e.type === 'skitterer' ? 55 : 70, e.type === 'skitterer' ? 0.7 : 0.8, e.dmg);
-    else if (e.vrt === 'deathMines') for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + Math.random(); G.mines.push({ x: e.x + Math.cos(a) * 50, y: e.y + Math.sin(a) * 50, arm: 0.9, life: 7, trig: -1, dmg: e.dmg }); }
+    else if (e.vrt === 'deathMines') for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + Math.random(); G.mines.push({ x: e.x + Math.cos(a) * 50, y: e.y + Math.sin(a) * 50, arm: 0.9, life: 7, trig: -1, dmg: e.dmg, src: G.nameOf(e) }); }
     else if (e.vrt === 'deathLine' && G.player) C.tele({ k: 'line', x: e.x, y: e.y, a: Math.atan2(G.player.y - e.y, G.player.x - e.x), len: 700, w: 26, T: 0.9, dmg: e.dmg * 1.2, col: '#e0a030' });
   };
   const baseUpd = E.update;
@@ -83,7 +83,7 @@
   //   · missile {x,y,a,spd,turn,life}. Each fires once after T seconds (wave / missile move and hit on contact).
   // =====================================================================================================
   LL.LIST_CAPS.tele18 = 90;
-  C.tele = o => { if (!G.tele18) G.tele18 = []; if (G.tele18.length >= 90) return null; const t = Object.assign({ t: 0, T: 1, dur: 0.18, fired: false, col: '#ff5a3a' }, o); G.tele18.push(t); if (t.dmg !== 0 && G.state === 'run') play('tele'); return t; };
+  C.tele = o => { if (!G.tele18) G.tele18 = []; if (G.tele18.length >= 90) return null; const t = Object.assign({ t: 0, T: 1, dur: 0.18, fired: false, col: '#ff5a3a', src: G.nameOf(o.owner || E.actor) }, o); G.tele18.push(t); if (t.dmg !== 0 && G.state === 'run') play('tele'); return t; };
   const segD2 = (px, py, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1, t = U.clamp(((px - x1) * dx + (py - y1) * dy) / l2, 0, 1); return U.dist2(px, py, x1 + dx * t, y1 + dy * t); };
   C.inside = (t, P) => {
     const pr = P.r * 0.7;
@@ -107,7 +107,7 @@
       if (t.k === 'wave') {
         if (t.t < t.T) continue;
         t.r += t.spd * dt;
-        if (!t.hit && P && C.inside(t, P)) { t.hit = true; G.damagePlayer(t.dmg, t.x, t.y, t.deb || null); }
+        if (!t.hit && P && C.inside(t, P)) { t.hit = true; G.hitBy('wave', t.src); G.damagePlayer(t.dmg, t.x, t.y, t.deb || null); }
         if (t.r > (t.max || 1500)) L.splice(i, 1);
         continue;
       }
@@ -117,13 +117,13 @@
         t.x += Math.cos(t.a) * t.spd * dt; t.y += Math.sin(t.a) * t.spd * dt; t.life -= dt;
         if (Math.random() < dt * 30) FX.add({ x: t.x, y: t.y, vx: -Math.cos(t.a) * 60, vy: -Math.sin(t.a) * 60, life: 0.35, max: 0.35, size: 3, color: '#ffb04a', drag: 2, kind: 'streak' });
         const out = t.x < G.B.x0 || t.y < G.B.y0 || t.x > G.B.x1 || t.y > G.B.y1;
-        if (P && C.inside(t, P)) { G.damagePlayer(t.dmg, t.x, t.y, ['corroded', 2]); FX.explosion(t.x, t.y, 50, '#ffb04a'); L.splice(i, 1); continue; }
+        if (P && C.inside(t, P)) { G.hitBy('missile', t.src); G.damagePlayer(t.dmg, t.x, t.y, ['corroded', 2]); FX.explosion(t.x, t.y, 50, '#ffb04a'); L.splice(i, 1); continue; }
         if (t.life <= 0 || out) { FX.explosion(t.x, t.y, 40, '#ffb04a'); L.splice(i, 1); }
         continue;
       }
       if (!t.fired && t.t >= t.T) {
         t.fired = true;
-        if (P && C.inside(t, P)) G.damagePlayer(t.dmg, t.x, t.y, t.deb || null);
+        if (P && C.inside(t, P)) { G.hitBy('strike', t.src); G.damagePlayer(t.dmg, t.x, t.y, t.deb || null); }
         if (t.k === 'circle') FX.explosion(t.x, t.y, t.r, t.col, t.r > 110);
         else if (t.k === 'line') { const x2 = t.x + Math.cos(t.a) * t.len, y2 = t.y + Math.sin(t.a) * t.len; for (let k = 0; k <= 6; k++) FX.burst(U.lerp(t.x, x2, k / 6), U.lerp(t.y, y2, k / 6), t.col, 4, 0.8); }
         else FX.ring(t.x, t.y, t.col, t.r0 || 10, t.r1 || t.len || 200, 0.35, 6);
@@ -170,7 +170,7 @@
       const P = G.player; phaseCheck(e);
       if (e.act === 'charge') { // Phase II lane charge: travels the marked lane only
         e.actT += dt;
-        if (e.actT > 1.0 && e.actT < 1.55) { e.state = 'lunge'; e.x = U.clamp(e.x + Math.cos(e.cA) * 900 * dt, G.B.x0 + e.r, G.B.x1 - e.r); e.y = U.clamp(e.y + Math.sin(e.cA) * 900 * dt, G.B.y0 + e.r, G.B.y1 - e.r); if (U.dist2(e.x, e.y, P.x, P.y) < (e.r + P.r) ** 2 && !e.cHit) { e.cHit = true; G.damagePlayer(e.dmg * 1.4, e.x, e.y, ['corroded', 3]); } }
+        if (e.actT > 1.0 && e.actT < 1.55) { e.state = 'lunge'; e.x = U.clamp(e.x + Math.cos(e.cA) * 900 * dt, G.B.x0 + e.r, G.B.x1 - e.r); e.y = U.clamp(e.y + Math.sin(e.cA) * 900 * dt, G.B.y0 + e.r, G.B.y1 - e.r); if (U.dist2(e.x, e.y, P.x, P.y) < (e.r + P.r) ** 2 && !e.cHit) { e.cHit = true; G.hitBy('charge', e); G.damagePlayer(e.dmg * 1.4, e.x, e.y, ['corroded', 3]); } }
         else if (e.actT >= 1.55) { e.act = null; e.state = 'chase'; e.cool = 1.4 * cad(e); }
         return;
       }

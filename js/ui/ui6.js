@@ -201,9 +201,10 @@
   const baseHurt = G.hurtEnemy;
   G.hurtEnemy = (e, dmg, o) => {
     const h0 = e.hp, r = baseHurt(e, dmg, o);
-    if (G.state === 'run' && h0 > 0) { const d = h0 - Math.max(0, e.hp); if (d > 0 && d < 1e15) T.acc += d; }
+    if (G.state === 'run' && h0 > 0) { const d = h0 - Math.max(0, e.hp); if (d > 0 && Number.isFinite(d)) T.acc += d; }
     return r;
   };
+  UI.dpsAdd = d => { T.acc += d; }; // v2.0.6: damage-over-time ticks
   UI.dps = () => {
     if (G.time < T.t - 1) { T.t = G.time; T.b.length = 0; T.acc = 0; }
     while (G.time - T.t >= 0.25) { T.b.push(T.acc); T.acc = 0; T.t += 0.25; if (T.b.length > 12) T.b.shift(); }

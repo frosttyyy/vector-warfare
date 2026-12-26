@@ -100,6 +100,8 @@
   R.drawEndgameOver = c => {
     if (baseOver) baseOver(c);
     const L = G.tele18; if (!L || !L.length) return;
+    // v2.0.6 Combat clarity: floor warnings are drawn again above your own effects
+    if (LL.Save.data.settings.clarity) { c.save(); c.globalAlpha = 0.6; for (const t of L) if (t.k !== 'missile') drawTele(c, t); c.restore(); }
     for (const t of L) if (t.k === 'missile') drawTele(c, t);
   };
 

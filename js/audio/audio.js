@@ -11,6 +11,8 @@
     comp.threshold.value = -16; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.15;
     A.master = A.ctx.createGain();
     A.master.connect(comp); comp.connect(A.ctx.destination);
+    A.bus = { sfx: A.ctx.createGain(), ui: A.ctx.createGain() }; // v2.0.6: effects and interface buses, both into the master
+    for (const k in A.bus) A.bus[k].connect(A.master);
     const len = A.ctx.sampleRate;
     A.noiseBuf = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
     const d = A.noiseBuf.getChannelData(0);
@@ -21,6 +23,7 @@
     if (!A.master) return;
     const s = LL.Save.data.settings;
     A.master.gain.setTargetAtTime(s.muted ? 0 : s.volume * 0.55, A.ctx.currentTime, 0.02);
+    A.bus.sfx.gain.setTargetAtTime(s.volSfx, A.ctx.currentTime, 0.02); A.bus.ui.gain.setTargetAtTime(s.volUi, A.ctx.currentTime, 0.02);
   };
 
   function gate(name, gap) {
@@ -35,6 +38,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   }
   // v0.3.3 per-play variation: one detune (±6–12%), filter jitter (±18%) and gain jitter (±12%) shared by every voice of a sound
+  let route = 'sfx'; // bus of the cue being built (set in A.play)
   let J = { p: 1, f: 1, g: 1 };
   const jit = (lo, hi) => (Math.random() < 0.5 ? -1 : 1) * (lo + Math.random() * (hi - lo));
   function tone(o) {
@@ -47,7 +51,7 @@
     env(g, t0, o.v || 0.1, o.atk || 0.003, dur);
     let node = osc;
     if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; node.connect(f); node = f; }
-    node.connect(g); g.connect(A.master);
+    node.connect(g); g.connect(A.bus[route]);
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
   function noise(o) {
@@ -59,7 +63,7 @@
     f.frequency.setValueAtTime(o.f || 1200, t0);
     if (o.f2) f.frequency.exponentialRampToValueAtTime(Math.max(30, o.f2), t0 + dur);
     const g = c.createGain(); env(g, t0, o.v || 0.2, o.atk || 0.002, dur);
-    src.connect(f); f.connect(g); g.connect(A.master);
+    src.connect(f); f.connect(g); g.connect(A.bus[route]);
     src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.02);
   }
 
@@ -184,8 +188,13 @@
     tierup: () => gate('tierup', .3) && [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'triangle', f, t: .14, v: .045, delay: i * .045 }))
   };
   const STEADY = new Set(['equip', 'node', 'tierup', 'navswipe', 'tele', 'cmdrank', 'calib', 'target', 'mapping', 'lock', 'socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
+  // v2.0.6: interface cues use the interface bus. Everything played outside a run is interface too, so cues shared with
+  // combat (keystone, lock, perk, crate) land on the right slider in both places.
+  const UI_CUES = new Set(['ui', 'deny', 'equip', 'node', 'tierup', 'navswipe', 'reveal', 'tick', 'land', 'forge', 'fuse', 'socket', 'calib', 'cmdrank', 'extinction', 'levelup']);
+  A.busOf = name => UI_CUES.has(name) || !LL.G || LL.G.state !== 'run' ? 'ui' : 'sfx';
   A.play = (name, arg) => {
     if (!A.ctx || !S[name]) return;
+    route = A.busOf(name);
     const k = STEADY.has(name) ? 0.25 : 1;
     J = { p: 1 + jit(0.06, 0.12) * k, f: 1 + jit(0, 0.18) * k, g: 1 + jit(0, 0.12) * k };
     try { S[name](arg); } finally { J = { p: 1, f: 1, g: 1 }; }

@@ -120,15 +120,14 @@
   // C. Run tracking: boss damage (current commander / raid boss, rolling 3s DPS, run total), Command XP reset
   // =====================================================================================================
   const isBoss = e => e && e.boss && !e.mini && !e.lieutenant && !e.attached;
-  const baseHurt = G.hurtEnemy;
-  G.hurtEnemy = (e, dmg, o) => {
-    const r = baseHurt(e, dmg, o), R = G.v19;
-    if (R && r > 0 && isBoss(e)) {
-      if (R.bRef !== e) { R.bRef = e; R.bd = 0; R.bq = []; R.bName = e.name; }
-      R.bd += r; R.bdTot += r; R.bq.push([G.time, r]);
-    }
-    return r;
+  V.bossHit = (e, r) => { // v2.0.6: shared by direct hits and damage-over-time ticks (ticks in the same frame share one sample)
+    const R = G.v19; if (!R || !(r > 0) || !isBoss(e)) return;
+    if (R.bRef !== e) { R.bRef = e; R.bd = 0; R.bq = []; R.bName = e.name; }
+    R.bd += r; R.bdTot += r;
+    const q = R.bq[R.bq.length - 1]; if (q && q[0] === G.time) q[1] += r; else R.bq.push([G.time, r]);
   };
+  const baseHurt = G.hurtEnemy;
+  G.hurtEnemy = (e, dmg, o) => { const r = baseHurt(e, dmg, o); V.bossHit(e, r); return r; };
   V.bossDps = () => { const R = G.v19; if (!R || !R.bq) return 0; const t0 = G.time - 3; while (R.bq.length && R.bq[0][0] < t0) R.bq.shift(); let s = 0; for (const q of R.bq) s += q[1]; return s / 3; };
   const baseNew = G.newRun;
   G.newRun = (...a) => {

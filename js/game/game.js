@@ -213,6 +213,10 @@
     LL.Loadout.healOverflow(n - room); // v1.1 Plating Signature
     if (G.mods.has('overcharge') && !LL.Status.pHas('corroded')) P.shield = Math.min(P.maxHp * 0.5, P.shield + (n - room));
   };
+  // v2.0.6: every G.damagePlayer caller names its attack first (kind from LL.R206.KIND + the hostile or its stored name); the
+  // hit is reported to G.onPlayerHit with the Hull and shield it really removed, before any revive or run end.
+  G.hitK = null; G.hitW = null;
+  G.hitBy = (k, w) => { G.hitK = k; G.hitW = w || null; };
   // deb = optional [debuffKind, seconds] applied when the hit lands (Chilled / Jammed / Corroded)
   G.damagePlayer = (dmg, fromX, fromY, deb) => {
     const P = G.player;
@@ -224,9 +228,11 @@
     const hadShield = P.shield > 0.01; LL.Loadout.onHurt();
     if (deb) LL.Status.pApply(deb[0], deb[1]);
     P.calm = 0;
-    if (P.shield > 0) { const a = Math.min(P.shield, dmg); P.shield -= a; dmg -= a; if (P.shield <= 0.01 && G.mods.has('era') && G.eraCd <= 0) { P.shield = 0; G.eraCd = 6; G.blast(P.x, P.y, 170, 70 * G.stats.dmg, LL.PAL.dash, true); } }
+    const hull0 = P.hp, total = dmg; let absorbed = 0;
+    if (P.shield > 0) { const a = absorbed = Math.min(P.shield, dmg); P.shield -= a; dmg -= a; if (P.shield <= 0.01 && G.mods.has('era') && G.eraCd <= 0) { P.shield = 0; G.eraCd = 6; G.blast(P.x, P.y, 170, 70 * G.stats.dmg, LL.PAL.dash, true); } }
     if (hadShield && P.shield <= 0.01) LL.Loadout.onShieldBreak();
     P.hp -= dmg; P.inv = Math.max(P.inv, 0.5); P.hurtFlash = 0.25;
+    if (G.onPlayerHit) G.onPlayerHit(G.hitK, G.hitW, total, absorbed, hull0);
     if (P.hp <= 0 && LL.Loadout.onLethal()) return;
     if (P.hp <= 0 && G.mods.has('phoenix') && !G.revived) {
       G.revived = true; P.hp = P.maxHp * 0.5; P.inv = 1.6; G.purgeHostiles = true; // deferred: this can run inside the hostile-projectile loops
@@ -459,7 +465,7 @@
     const M = G.sm;
     if (M.state === 'dump') {
       M.t -= dt; if (M.t > 0) return;
-      const boss = G.wave % 5 === 0, n = Math.min(220, Math.round((16 + G.wave * 7) * Math.sqrt(G.diff.spawn) * (boss ? 0.45 : 1)));
+      const boss = G.wave % 5 === 0, mega = LL.M19 && LL.M19.isMega() ? 1 + LL.M19.MEGA.spawn : 1, n = Math.min(Math.round(220 * mega), Math.round((16 + G.wave * 7) * Math.sqrt(G.diff.spawn) * (boss ? 0.45 : 1) * mega)); // v2.0.6: Hollowline's +50% applies here too
       M.alive = LL.Enemies.encircle(n); M.state = 'fight'; M.check = 0.5;
       LL.UI.banner('WAVE ' + G.wave + ' — ' + n + ' HOSTILES INBOUND', 1.6); play('swarm');
     } else if (M.state === 'fight') {

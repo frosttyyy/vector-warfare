@@ -127,7 +127,7 @@
       r.trapK = Math.max(0.8, 1.5 - G.dg.depth * 0.1);
       if ((r.trapN = (r.trapN || 0) + 1) % 2) for (let i = 0; i < 5; i++) LL.Enemies.groundBlast(P.x + U.rand(-220, 220), P.y + U.rand(-220, 220), 90, 1.2, 14 * G.dg.dmgMul * (1 + 0.07 * G.wave));
       else { const horiz = Math.random() < 0.5, o = horiz ? U.rand(B.y0 + 120, B.y1 - 120) : U.rand(B.x0 + 120, B.x1 - 120);
-        G.lanes.push(horiz ? { x1: B.x0, y1: o, x2: B.x1, y2: o, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, fired: false } : { x1: o, y1: B.y0, x2: o, y2: B.y1, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, fired: false }); play('charge'); }
+        G.lanes.push(horiz ? { x1: B.x0, y1: o, x2: B.x1, y2: o, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false } : { x1: o, y1: B.y0, x2: o, y2: B.y1, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false }); play('charge'); }
     }
   }
   D.update = dt => {
@@ -223,7 +223,7 @@
     if (g.t >= g.T) {
       const P = G.player, safe = U.dist2(P.x, P.y, g.sx, g.sy) < (g.sr - 4) ** 2;
       FX.ring(g.x, g.y, '#ff6a2a', 40, 1400, 0.5, 10); G.shake(10); play('collapse');
-      if (!safe) G.damagePlayer(g.dmg, g.x, g.y, ['corroded', 3]); else FX.ring(g.sx, g.sy, '#9fe06b', g.sr, g.sr * 1.6, 0.4, 4);
+      if (!safe) { G.hitBy('purge', G.boss); G.damagePlayer(g.dmg, g.x, g.y, ['corroded', 3]); } else FX.ring(g.sx, g.sy, '#9fe06b', g.sr, g.sr * 1.6, 0.4, 4);
       G.dg.ring = null;
     }
   };

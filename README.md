@@ -67,6 +67,7 @@ The game runs fully offline from your own computer. A current version of Chrome,
 | Toggle Auto-Draft | G |
 | Cycle game speed (1x to 5x) | F |
 | Tactical map (Dungeon Expedition) | M |
+| Foundry Atlas map | Tab to focus, arrow keys to move, Enter or Space to take a node |
 
 Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and draft rules are all in **Settings**.
 
@@ -76,7 +77,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.0.5 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
+| v2.0.6 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
 | v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
 | v1.8.4 | `v1.8-content-overhaul` | [vector-warfare-v1.8-content-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.8-content-overhaul.zip) |
 | v1.7.0 | `v1.7-sss-tree-forge` | [vector-warfare-v1.7-sss-tree-forge.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.7-sss-tree-forge.zip) |
@@ -100,7 +101,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v2.0.5](#v205-update) · [v2.0.4](#v204-update) · [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
+- [v2.0.6](#v206-update) · [v2.0.5](#v205-update) · [v2.0.4](#v204-update) · [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
 - [v1.9.4](#v194-update) · [v1.9.3](#v193-update) · [v1.9.2](#v192-update) · [v1.9.1](#v191-update) · [v1.9.0](#v190-update)
 - [v1.8.4](#v184-update) · [v1.8.3](#v183-update) · [v1.8.2](#v182-update) · [v1.8.1](#v181-update) · [v1.8.0](#v180-update)
 - [v1.7.0](#v170-update) · [v1.6.0](#v160-update) · [v1.5.0](#v150-update)
@@ -108,6 +109,34 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.0.6 Update
+
+The clarity patch: see what killed you, see where your damage came from, and read everything on the way there. It also closes six known issues.
+
+**Results screen**
+- **Death recap:** the Results screen names what killed you and how it hit you, then lists every source of damage from your last five seconds. Slag, laser grids and other hazards are named too.
+- **What would have helped:** the recap points to the kind of defence that fits the death, and shows how much more Hull or Damage reduction the last hit needed. If the hits were sized as a share of your Max Hull, it says so, because more Hull would not have saved you.
+- **Other endings:** an expired raid clock and an abandoned run each have their own explanation.
+- **Damage report:** the per-weapon damage report from the Pause menu now also appears on Results, with your damage per second over the whole run and its peak.
+
+**Readability**
+- **Larger small text:** no menu or HUD label is smaller than 10 pixels. Before this patch, 76 style rules went as low as 7 pixels.
+- **Combat clarity:** a new switch in Settings > Display > Effects, off by default. Each target shows one running damage number instead of a stack, your own effects dim while hostile warnings are on the field, and floor warnings are drawn above your effects.
+
+**Sound**
+- **Separate volume sliders:** Settings > Audio has Effects and Interface sliders under the master volume. Your levels are saved.
+
+**Known issues fixed**
+- **Build presets:** a saved build now includes both support artifact slots. Builds saved before this patch keep whatever supports you have equipped.
+- **Damage over time:** Burn, Bleeding, Frostburn and Severed damage now counts in the damage report, the DPS readout, boss damage and the tier list, credited to the weapon that applied it.
+- **Swarm on the Hollowline Front:** waves are 50% larger, matching the other modes there.
+- **Boss Rush:** the choice after each boss now offers the next boss and names its type, instead of using the "Push Deeper" wording.
+- **Focal Supernova:** the Solstice skill drops four tungsten rods around the target and then a Kinetic Lance, matching the reworked weapon.
+- **Foundry Atlas:** the map works from the keyboard. Tab to it, move with the arrow keys, and press Enter or Space to take a path.
+
+**Other fixes**
+- **Very large hits:** single hits above 1 quadrillion were missing from the damage report and the DPS readout. They are now counted.
 
 ### v2.0.5 Update
 
@@ -1043,18 +1072,13 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.0.5. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.0.6. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
-| Build presets | Saved builds do not store the two support artifact slots. | Loading a build restores the full artifact rack. |
-| Boss Rush | The raid boss choice screen uses "Push Deeper" and raid cycle wording. | "Next boss" wording for a rush. |
-| Mega map | Swarm on Hollowline Front gets the bigger field but not the +50% spawns. | The same density boost in every mode except Dungeon Expedition. |
-| Skills | Solstice's Focal Supernova skill still uses the old ion pillar effect. | Tungsten rods, to match the reworked weapon. |
-| Skills | Foundry Atlas nodes can only be taken with the mouse or touch. | Keyboard focus and selection on the map. |
-| Damage readouts | Frostburn and Bleeding damage is not counted in the boss damage readout or the tier list. | Damage over time is included. |
 | Hull card | Lifetime shows "No combat data" until you finish a run of 20 seconds or more on that exact sector and difficulty. | A first estimate from nearby fronts. |
 | Rendering | Volume shading on narrow hostiles (Skitterer, Stalker) can tint a sliver of floor at the body edge. | Shading only inside the body. |
 | Rendering | Commander armour plates reappear without an effect when a VULCAN-IX repair totem heals. | A flash when a plate re-seats. |
 | Codex | The 8 tabs wrap to two rows on narrow windows. | One row. |
+| Results | The death recap estimates what the last hit needed from that hit alone. Dodge, revives and healing are not part of the estimate. | An estimate that covers the whole defence. |
 | Balance | v2.0 numbers (Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

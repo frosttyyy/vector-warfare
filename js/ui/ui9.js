@@ -77,9 +77,19 @@
 
   // ---------------- Extract: completed operation, raid cycles ----------------
   const stat = (l, v, c) => '<div class="stile' + (c ? ' ' + c : '') + '"><label>' + l + '</label><b class="num">' + v + '</b></div>';
+  // v2.0.6: Boss Rush has its own wording for the choice after each boss
+  const NEXT_KIND = { raid: 'raid boss', apex: 'apex commander', cmd: 'commander' };
+  const rushExtract = () => {
+    const R = G.run, n = Math.max(1, G.rush.n), nx = NEXT_KIND[LL.M19.kind(n + 1)];
+    UI.h.show('<div class="frame mid modal3 raidx"><div class="mhead"><h2>Boss ' + n + ' Destroyed</h2><span class="note">Boss Rush · next: ' + nx + '</span></div>' +
+      '<div class="stiles">' + stat('Bosses down', R.bossKills, 'gold') + stat('Run Scrap', fmt(R.scrap)) + stat('Gear', R.gear.length) + stat('Loot ×', R.mult.toFixed(2), 'gold') + '</div>' +
+      '<div class="xchoice"><button class="xc safe" data-act="extract"><b>Extract</b><small>End the rush and bank all gear, scrap and account XP.</small></button>' +
+      '<button class="xc risk" data-act="push"><b>Next Boss</b><small>Boss ' + (n + 1) + ' is ' + (nx[0] === 'a' ? 'an ' : 'a ') + nx + '. Loot ×' + (R.mult * 1.25).toFixed(2) + '. If you die, you lose all unbanked gear and 75% of scrap.</small></button></div></div>', 'soft');
+  };
   const baseExtract = UI.showExtract;
   UI.showExtract = () => {
     if (G.v18 && G.v18.complete) { G.endRun('extract'); return; }
+    if (G.rush) return rushExtract();
     if (G.mode !== 'raid' || !G.v18) return baseExtract();
     const R = G.run, n = G.v18.cycle, pays = G.v18.raidPays;
     const sum = V.merge(pays.length ? pays : [{ won: false, frac: 0, tier: G.raid.tier, scrap: 0, designs: 0, keys: 0, items: [], bank: { kept: [], salvaged: [], scrap: 0 } }]);

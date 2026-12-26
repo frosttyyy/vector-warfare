@@ -43,13 +43,16 @@
   };
   St.slowMul = e => St.has(e, 'grav') ? GRAV_SLOW[e.fx.grav.n] * (e.boss ? 1.3 : 1) : 1;
   // timers + bleed damage over time (called from Enemies.update)
+  // v2.0.6: every damage-over-time tick removes Hull here, so the damage report, the tier list and boss damage can count it.
+  // e.dotBy[kind] is the damage-log key of the weapon or skill that applied it (stamped in report206.js).
+  G.dotHit = (e, d, kind) => { const h0 = Math.max(0, e.hp); e.hp -= d; const r = Math.min(d, h0); if (r > 0 && G.onDot) G.onDot(e, r, (e.dotBy && e.dotBy[kind]) || 'dot'); };
   St.update = (e, dt) => {
     if (!e.fx) return;
     for (const k in e.fx) { const s = e.fx[k]; if (s.t > 0) { s.t -= dt; if (s.t <= 0) s.n = 0; } }
     if (St.has(e, 'bleed')) {
       const dps = (4 + G.wave * 0.6) * G.stats.dmg * e.fx.bleed.n;
-      e.hp -= dps * dt; e.bleedAcc = (e.bleedAcc || 0) + dps * dt; e.bleedNumT = (e.bleedNumT || 0) - dt;
-      if (e.bleedNumT <= 0) { e.bleedNumT = 0.5; if (LL.Save.data.settings.damageNumbers) FX.num(e.x, e.y - e.r, e.bleedAcc, 'bleed', null); e.bleedAcc = 0; }
+      G.dotHit(e, dps * dt, 'bleed'); e.bleedAcc = (e.bleedAcc || 0) + dps * dt; e.bleedNumT = (e.bleedNumT || 0) - dt;
+      if (e.bleedNumT <= 0) { e.bleedNumT = 0.5; if (LL.Save.data.settings.damageNumbers) FX.num(e.x, e.y - e.r, e.bleedAcc, 'bleed', e); e.bleedAcc = 0; }
       if (Math.random() < dt * 6 * e.fx.bleed.n / 4) FX.add({ x: e.x + U.rand(-e.r, e.r) * 0.5, y: e.y, vx: U.rand(-20, 20), vy: 50, life: 0.4, max: 0.4, size: 2, color: '#8a1c22', drag: 2, kind: 'smoke' });
     }
   };

@@ -17,6 +17,17 @@
   // ---------------- Atlas map ----------------
   const R_OF = { small: 11, notable: 19, key: 27, hub: 30 };
   const sectCol = n => n.sect ? T.SECT.find(s => s.k === n.sect).col : '#f2b33d';
+  // v2.0.6 keyboard: one node is in the tab order (roving), arrow keys walk the links, Enter / Space acts like a click
+  const focusId = () => T.NODES[UI.atlFocus] ? UI.atlFocus : 'hub';
+  const nodeLabel = (n, on) => n.kind === 'hub' ? n.name + ', start' : n.name + (n.kind === 'small' ? '' : ', ' + (n.kind === 'key' ? 'keystone' : 'notable')) + '. ' + T.desc(n) + '. ' + (on ? 'Taken' : 'Cost ' + n.cost);
+  const ARROW = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
+  // best linked node in that direction; with no link that way, the nearest node there
+  UI.atlStep = (id, dir) => {
+    const n = T.NODES[id], [ux, uy] = dir; let best = null, bs = 0;
+    const scan = (ids, min) => { for (const o of ids) { if (o === id) continue; const p = T.NODES[o], dx = p.x - n.x, dy = p.y - n.y, d = Math.hypot(dx, dy) || 1, c = (dx * ux + dy * uy) / d; if (c < min) continue; const s = c / d; if (s > bs) { bs = s; best = o; } } };
+    scan(n.adj, 0.5); if (!best) scan(Object.keys(T.NODES), 0.7);
+    return best;
+  };
   function atlasSVG() {
     const hov = UI.atlHov && T.NODES[UI.atlHov], plan = new Set(hov && !T.has(hov.id) ? T.path(hov.id) : []);
     let e = '', n = '', lab = '';
@@ -30,7 +41,7 @@
       const cls = 'an20 k-' + x.kind + (on ? ' on' : '') + (can ? ' can' : reach ? ' reach' : '') + (pl ? ' plan' : '') + (UI.atlSel === x.id ? ' sel' : '');
       const shape = x.kind === 'key' ? '<polygon points="' + [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 6 + i * Math.PI / 3; return (x.x + Math.cos(a) * r).toFixed(1) + ',' + (x.y + Math.sin(a) * r).toFixed(1); }).join(' ') + '"/>'
         : '<circle cx="' + x.x.toFixed(1) + '" cy="' + x.y.toFixed(1) + '" r="' + r + '"/>';
-      n += '<g class="' + cls + '" style="--sc:' + sectCol(x) + '" data-act="atlNode" data-id="' + x.id + '" data-atl="' + x.id + '">' + shape + (x.kind === 'small' ? '' : svgGlyph(glyphFor(x), x.x, x.y, x.kind === 'notable' ? 18 : 26)) + '</g>';
+      n += '<g class="' + cls + '" style="--sc:' + sectCol(x) + '" data-act="atlNode" data-id="' + x.id + '" data-atl="' + x.id + '" tabindex="' + (x.id === focusId() ? 0 : -1) + '" role="button" aria-pressed="' + (on || x.kind === 'hub') + '" aria-label="' + esc(nodeLabel(x, on)) + '">' + shape + (x.kind === 'small' ? '' : svgGlyph(glyphFor(x), x.x, x.y, x.kind === 'notable' ? 18 : 26)) + '</g>';
     }
     T.SECT.forEach((s, i) => { const a = -Math.PI / 2 + i * Math.PI / 3, R = 90 + 8 * 82 + 70; lab += '<text class="as20" x="' + (Math.cos(a) * R).toFixed(1) + '" y="' + (Math.sin(a) * R + 4).toFixed(1) + '" style="--sc:' + s.col + '">' + esc(s.name.toUpperCase()) + '</text>'; });
     const v = UI.atlV;
@@ -38,7 +49,7 @@
   }
   function atlInsp(id) {
     const n = T.NODES[id];
-    if (!n) return '<p class="note">Hover a node to see what it does and what the path costs. Click to take the whole path. Click a taken node to select it, then refund it if nothing depends on it.</p>';
+    if (!n) return '<p class="note">Hover a node to see what it does and what the path costs. Click to take the whole path. Click a taken node to select it, then refund it if nothing depends on it. On a keyboard, tab to the map, move with the arrow keys and press Enter.</p>';
     const on = T.has(n.id), path = on ? [] : T.path(n.id), cost = path.reduce((a, x) => a + T.NODES[x].cost, 0), free = T.free();
     const kind = n.kind === 'key' ? 'KEYSTONE' : n.kind === 'notable' ? 'NOTABLE' : n.kind === 'hub' ? 'START' : 'NODE';
     const sect = n.sect ? T.SECT.find(s => s.k === n.sect).name : 'Atlas';
@@ -83,13 +94,36 @@
       const k2 = U.clamp(v.k * (e.deltaY < 0 ? 1.12 : 0.89), 0.35, 1.8), f = k2 / v.k;
       v.x = px - (px - v.x) * f; v.y = py - (py - v.y) * f; v.k = k2; apply();
     }, { passive: false });
-    m.addEventListener('mouseover', e => {
-      const g = e.target.closest && e.target.closest('[data-atl]'); const id = g ? g.dataset.atl : null;
-      if (id === UI.atlHov || !id) return; UI.atlHov = id;
-      const box = $('atinsp'); if (box && !UI.atlSel) box.innerHTML = atlInsp(id);
-      // path preview without a full re-render
+    const preview = (id, force) => { // inspector + path preview without a full re-render
+      UI.atlHov = id;
+      const box = $('atinsp'); if (box && (force || !UI.atlSel)) box.innerHTML = atlInsp(id);
       const plan = new Set(T.has(id) ? [] : T.path(id));
       for (const el of m.querySelectorAll('.an20')) el.classList.toggle('plan', plan.has(el.dataset.atl));
+    };
+    m.addEventListener('mouseover', e => {
+      const g = e.target.closest && e.target.closest('[data-atl]'); const id = g ? g.dataset.atl : null;
+      if (id === UI.atlHov || !id) return; preview(id);
+    });
+    const nodeEl = id => m.querySelector('[data-atl="' + id + '"]');
+    m.addEventListener('focusin', e => {
+      const g = e.target.closest && e.target.closest('[data-atl]'); if (!g) return;
+      const id = g.dataset.atl, old = nodeEl(focusId()); if (old) old.setAttribute('tabindex', '-1');
+      g.setAttribute('tabindex', '0'); UI.atlFocus = id;
+      if (g.matches && g.matches(':focus-visible')) preview(id, true);
+    });
+    m.addEventListener('keydown', e => {
+      const g = e.target.closest && e.target.closest('[data-atl]'); if (!g) return;
+      const dir = ARROW[e.key];
+      if (dir) {
+        e.preventDefault(); const to = UI.atlStep(g.dataset.atl, dir), el = to && nodeEl(to); if (!el) return;
+        const p = T.NODES[to], sx = v.x + p.x * v.k, sy = v.y + p.y * v.k; // keep the focused node in view
+        v.x += U.clamp(sx, -420, 420) - sx; v.y += U.clamp(sy, -330, 330) - sy; apply();
+        el.focus({ preventScroll: true });
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault(); UI.atlDragT = 0;
+        g.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        const nm = $('atlmap'), el = nm && nm.querySelector('[data-atl="' + focusId() + '"]'); if (el && el !== g) el.focus({ preventScroll: true }); // the click re-rendered the map
+      }
     });
     m.addEventListener('mouseleave', () => { UI.atlHov = null; for (const el of m.querySelectorAll('.an20.plan')) el.classList.remove('plan'); const box = $('atinsp'); if (box && !UI.atlSel) box.innerHTML = atlInsp(null); });
   }

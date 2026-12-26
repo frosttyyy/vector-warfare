@@ -56,7 +56,7 @@
     for (const k in floors) { floors[k].width = floors[k].height = 0; delete floors[k]; } // release the previous sector's canvas
     return (floors[sc.id] = buildFloor(sc));
   };
-  const vfxA = () => LL.Save.data.settings.vfx || 1; // Projectile & VFX intensity (25–100%)
+  const vfxA = () => FX.vfx(); // Projectile & VFX intensity (25–100%)
   function buildFloor(sc) {
     const F = sc.floor;
     const c = document.createElement('canvas'); c.width = G.W; c.height = G.H;

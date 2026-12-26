@@ -65,8 +65,8 @@
     if (!St.has(e, 'frostburn') || !(e.fbDps > 0)) return;
     let dps = e.fbDps * ((e.chillT > 0 || e.frozenT > 0) ? 1.5 : 1);
     if (e.boss) dps = Math.min(dps, e.max * 0.01); // commanders: at most 1% Max Hull per second
-    const d = dps * dt; e.hp -= d; e.fbAcc = (e.fbAcc || 0) + d; e.fbNumT = (e.fbNumT || 0) - dt;
-    if (e.fbNumT <= 0) { e.fbNumT = 0.5; if (S().settings.damageNumbers) FX.num(e.x, e.y - e.r, e.fbAcc, 'cryo', null); e.fbAcc = 0; }
+    const d = dps * dt; G.dotHit(e, d, 'frostburn'); e.fbAcc = (e.fbAcc || 0) + d; e.fbNumT = (e.fbNumT || 0) - dt;
+    if (e.fbNumT <= 0) { e.fbNumT = 0.5; if (S().settings.damageNumbers) FX.num(e.x, e.y - e.r, e.fbAcc, 'cryo', e); e.fbAcc = 0; }
   };
 
   // =====================================================================================================
@@ -103,6 +103,16 @@
     }
     play('rodfall');
   };
+  // v2.0.6: Focal Supernova (the Solstice active skill) drops a ring of rods onto the target, then one Kinetic Lance.
+  // Impacts count as skill hits, so they still break frequency shields.
+  A.SUPERNOVA = { rods: 4, rodK: 0.5, lanceK: 1.6, ring: 95 };
+  A.supernova = (x, y) => {
+    const N = A.SUPERNOVA, w = G.weapons.find(o => o.id === 'ionbeacon') || { evo: true }, area = G.stats.area || 1, dmg = 160 * G.stats.dmg * G.stats.zap, a0 = Math.random() * U.TAU;
+    const drop = (px, py, delay, k, r, lance) => { rodAt(w, px, py, delay, dmg * k, r, lance); G.rods[G.rods.length - 1].skill = true; };
+    for (let i = 0; i < N.rods; i++) { const a = a0 + i / N.rods * U.TAU; drop(x + Math.cos(a) * N.ring * area, y + Math.sin(a) * N.ring * area, i * 0.07, N.rodK, A.ROD.r * area, false); }
+    drop(x, y, N.rods * 0.07 + 0.12, N.lanceK, A.ROD.lanceR * area, true);
+    play('rodfall');
+  };
   function rodImpact(o) {
     G.blast(o.x, o.y, o.r, o.dmg, o.lance ? '#ffe08a' : '#ffcf6a', true);
     const R = o.r * A.ROD.shock, sd = A.ROD.stun * (G.stats.dur || 1) * (o.lance ? 1.4 : 1);
@@ -122,7 +132,8 @@
     for (let i = G.rods.length - 1; i >= 0; i--) {
       const o = G.rods[i]; o.t += dt;
       if (o.t < o.fall) continue;
-      G.tpCtx = o.tp; try { rodImpact(o); } finally { G.tpCtx = null; }
+      const sk = G.inSkill; G.tpCtx = o.tp; if (o.skill) G.inSkill = true;
+      try { rodImpact(o); } finally { G.tpCtx = null; G.inSkill = sk; }
       G.rods.splice(i, 1);
     }
   };

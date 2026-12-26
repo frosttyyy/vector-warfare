@@ -25,7 +25,8 @@
 
   FX.add = p => { if (FX.parts.length < FX.max * FX.q) FX.parts.push(p); };
   // v0.3.3 Projectile & VFX intensity (settings.vfx 0.25–1): scales additive opacity and particle density
-  FX.vfx = () => (LL.Save && LL.Save.data && LL.Save.data.settings.vfx) || 1;
+  FX.dim = 1; // v2.0.6: Combat clarity dims your own effects while hostile warnings are up (report206.js)
+  FX.vfx = () => ((LL.Save && LL.Save.data && LL.Save.data.settings.vfx) || 1) * FX.dim;
   FX.q = 1; // adaptive quality (main.js governor): 0.4–1
   const dens = n => Math.max(1, Math.round(n * (0.35 + 0.65 * FX.vfx()) * FX.q));
   // ejected brass casing (drawn as a small tumbling rectangle in the smoke/debris pass)
@@ -123,11 +124,23 @@
   const NUM_N = 96; FX.nums = []; FX.ni = 0;
   for (let i = 0; i < NUM_N; i++) FX.nums.push({ life: 0 });
   FX.NUM_COL = { norm: '#d8d2c0', crit: '#ffd36b', burn: '#ff8a3d', cryo: '#c9ddd2', evo: '#ffb347', bleed: '#d8404a', over: '#ff4a5a' }; // v1.7: Overcrit
+  const NUM_RANK = t => t === 'over' ? 2 : t === 'crit' ? 1 : 0;
   FX.num = (x, y, v, type, tgt) => {
     const md = LL.Save.data.settings.dmgNums; if (md === 'off' || (md === 'crits' && type !== 'crit' && type !== 'over')) return;
+    if (tgt && LL.Save.data.settings.clarity) { // Combat clarity: one running number per target, restarted every 0.8 s
+      if (v < 1) return;
+      const t = LL.G.time || 0;
+      for (const m of FX.nums) if (m.life > 0 && m.tgt === tgt && t - m.t0 < 0.8 && t >= m.t0) {
+        m.v += Math.round(v); m.x = x; m.y = Math.min(m.y, y); m.life = Math.max(m.life, m.max * 0.75);
+        const nt = FX.NUM_COL[type] ? type : 'norm';
+        if (NUM_RANK(nt) > NUM_RANK(m.type)) m.type = nt;
+        if (nt === 'over') m.oc = Math.max(m.oc || 1, FX.ocTier || 1);
+        return;
+      }
+    }
     if (tgt) for (const m of FX.nums) if (m.life > m.max - 0.15 && m.tgt === tgt && m.type === (FX.NUM_COL[type] ? type : 'norm')) { m.v += Math.round(v); m.x = x; if (type === 'over') m.oc = Math.max(m.oc || 1, FX.ocTier || 1); return; }
     if (v < 1) return;
-    const n = FX.nums[FX.ni = (FX.ni + 1) % NUM_N]; n.tgt = tgt || null;
+    const n = FX.nums[FX.ni = (FX.ni + 1) % NUM_N]; n.tgt = tgt || null; n.t0 = LL.G.time || 0;
     n.x = x + (Math.random() - 0.5) * 16; n.y = y; n.v = Math.round(v); n.type = FX.NUM_COL[type] ? type : 'norm'; n.oc = type === 'over' ? (FX.ocTier || 1) : 0; // v1.9: Overcrit tier
     const hi = type === 'crit' || type === 'over'; n.max = n.life = type === 'over' ? 0.95 : hi ? 0.8 : 0.55; n.vy = type === 'over' ? -110 : hi ? -90 : -60;
   };
