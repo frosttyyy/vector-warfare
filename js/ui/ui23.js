@@ -119,6 +119,10 @@
     if (n > R.rank0) { play('cmdrank'); put(q('.modal3 .stiles'), 'afterend', '<div class="grant m25"><b>' + esc(LL.OPERATORS[R.op].name) + ' Mastery ' + R5[n] + '</b><span>' + (C.unpicked(R.op) ? 'A talent is ready to pick in Armory, Build' : 'Class bonuses are stronger') + '</span></div>'); } return r;
   };
 
+  // ---------------- liveries: a stop in the run and a raid result wear hazard ----------------
+  const hazard = () => { const f = q('.frame'); if (f) f.classList.add('hz25'); };
+  for (const n of ['showPause', 'showExtract']) { const f = UI[n]; UI[n] = (...a) => { const r = f(...a); hazard(); return r; }; }
+
   // =====================================================================================================
   // E. Codex: Orders
   // =====================================================================================================
