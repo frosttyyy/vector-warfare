@@ -396,3 +396,15 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 | Windows app | SmartScreen warns on the first install | No warning | The installer is not code signed | Buy a code signing certificate and sign in the workflow |
 | Windows app | New versions are installed by hand | In-app update | No updater; it needs a signing key in the repository secrets and a network request, which the no-network rule excludes | Add tauri-plugin-updater if Frost approves both |
 | Balance | v2.0 numbers from simulation and bench only | Playtested | No browser playtest in this pass | Tune after Frost's feedback |
+
+## 23. v2.1 changes — build lab and goals (`js/game/lab21.js` = `LL.L21` after report206.js, `js/ui/ui19.js` after ui18.js, CSS block `v2.1.0`)
+- **Branches:** from v2.1 each minor version has its own branch and stacked draft PR: `v2.1-build-lab` (base `v2.0-overhaul`), then `v2.2-…` and so on.
+- **Run facts:** `G.l21` (minimum Hull share, Hull lost per boss fight, raid kills with their minimum Hull, Sanctums). `facts(kind)` is read once in the `G.endRun` wrapper before the base call; `G.l21.report = {contracts, miles}` after it, then `UI.onRunSettled`.
+- **Contracts:** `L.TYPES[k] = {slot, g, t, add, x?, on?, single?}`. `add(facts, x)` returns the progress of one run; `single` keeps the best run instead of adding up. `on()` gates types that need an unlocked mode. Rewards in `L.PAY`, Scrap scales with account level (`L.payOf`). Never read random state in `t`.
+- **Milestones:** `L.MILES`, paid once by `L.checkMiles()`, which runs at run end and at the first menu of a session. Ids are permanent. The Solaris total must stay at or above the Null Meridian cost.
+- **Proving Ground:** `L.startLab(build, target, stage)` swaps `LL.Save.data` for a deep copy, so nothing a run writes survives; `Save.save` ignores the copy, `finishLab` puts the original back and carries over settings changed from the pause menu. While `G.lab` is set: `G.updateWaves` only runs `labField`, `damagePlayer` and `dropGem` do nothing, `G.endRun` ends the test. New code that spawns hostiles, pays rewards or ends runs must check `G.lab`. Threat Lock is held at ×1. Targets that die too fast get ×4 Hull (`X.mul`) so overkill does not hide damage.
+- **Power breakdown:** `L.power()` recomputes `M.power(M.preRunStats())` on copies of the save with one source removed each (`L.SOURCES`). A new permanent Power source needs a row there.
+- **Next goal:** `L.goals()` returns candidates sorted by readiness, then progress. `UI.goalHTML()` shows the first.
+- **Builds:** `B19.snapshot()`, `B19.applyBuild(p)` and `B19.cleanBuild(p)` are the shared preset format (presets, history, Proving Ground).
+- **Tabs:** `UI.recPages` and `UI.recTabs` hold the Record pages. `UI.tabFX(k)` adds the tab transition to a new bottom-bar tab.
+- **Save schema:** stays 20. New field `l21: {c:{field,ops,command:{k,g,p,x?}}, sw:{<slot>:yyyymmdd}, cn, ms:{<id>:1}, r:{raidClean,evo,ops}, h:[last 20 runs], b:[last 16 range results]}`, cleaned by `L.sanitize`.
