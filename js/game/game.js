@@ -106,7 +106,7 @@
     for (const e of G.enemies) { if (e.dead) continue; const d = U.dist2(x, y, e.x, e.y); if (d < bd) { bd = d; best = e; } }
     return best;
   };
-  G.mouseWorld = () => { const r = (LL.Render && LL.Render.rect) || { x: 0, y: 0 }; return { x: (LL.Input.mouse.x - r.x) / (G.zoom || 1) + G.cam.x - G.viewW / 2, y: (LL.Input.mouse.y - r.y) / (G.zoom || 1) + G.cam.y - G.viewH / 2 }; }; // CSS px -> 1080-reference view units
+  G.mouseWorld = () => { const pd = LL.Input.pad; if (LL.Input.device === 'pad' && pd) { const a = pd.aim === null ? G.player.face || 0 : pd.aim; return { x: G.player.x + Math.cos(a) * 300, y: G.player.y + Math.sin(a) * 300 }; } const r = (LL.Render && LL.Render.rect) || { x: 0, y: 0 }; return { x: (LL.Input.mouse.x - r.x) / (G.zoom || 1) + G.cam.x - G.viewW / 2, y: (LL.Input.mouse.y - r.y) / (G.zoom || 1) + G.cam.y - G.viewH / 2 }; }; // CSS px -> 1080-reference view units
   // Returns aim angle or null (do not fire) according to the selected targeting mode.
   G.aim = range => {
     const P = G.player, mode = LL.Save.data.settings.aimMode;
@@ -116,7 +116,7 @@
     }
     const m = G.mouseWorld(), a = Math.atan2(m.y - P.y, m.x - P.x);
     if (mode === 'autofire') return a;
-    return LL.Input.mouse.down ? a : null;
+    return LL.Input.firing() ? a : null;
   };
 
   // ---------- spatial grid ----------
@@ -280,15 +280,14 @@
 
   // ---------- player ----------
   G.updatePlayer = dt => {
-    const P = G.player, K = LL.Input.keys, S = G.stats;
-    let mx = (K.d || K.arrowright ? 1 : 0) - (K.a || K.arrowleft ? 1 : 0), my = (K.s || K.arrowdown ? 1 : 0) - (K.w || K.arrowup ? 1 : 0);
-    const len = Math.hypot(mx, my); if (len) { mx /= len; my /= len; }
+    const P = G.player, S = G.stats, mv = LL.Input.move();
+    const mx = mv.x, my = mv.y, len = Math.hypot(mx, my); // v2.4.0: 0 to 1, a stick can walk slowly
     P.inv -= dt; P.dashCd -= dt; P.hurtFlash -= dt;
     G.dashBuf -= dt;
     if (len) P.still = 0; else P.still += dt;
     if (G.dashBuf > 0 && P.dashCd <= 0) {
       G.dashBuf = 0;
-      const dx = len ? mx : Math.cos(P.face), dy = len ? my : Math.sin(P.face);
+      const dx = len ? mx / len : Math.cos(P.face), dy = len ? my / len : Math.sin(P.face);
       P.dashT = (G.mods.has('afterburner') ? 0.195 : 0.15) * (LL.Status.pHas('chilled') ? 0.75 : 1); LL.Status.pCleanse('dash'); LL.Loadout.onDash(); P.dashDX = dx; P.dashDY = dy; P.dashCd = S.dashCd; P.inv = Math.max(P.inv, 0.3);
       play('dash'); G.shake(3, Math.atan2(dy, dx));
       FX.cone(P.x, P.y, Math.atan2(-dy, -dx), 0.9, LL.PAL.dash, 12, 1);

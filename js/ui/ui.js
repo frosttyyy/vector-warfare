@@ -54,8 +54,8 @@
     if (dsig !== UI.debSig) { UI.debSig = dsig; $('hud-deb').innerHTML = active.map(k => '<div class="debb" data-k="' + k + '" title="' + LL.Status.PDEF[k].desc + ' — dash or Med-Pack to cleanse" style="--dc:' + LL.Status.PDEF[k].color + '"><i></i><span>' + LL.Status.PDEF[k].name + '</span></div>').join(''); $('debedge').className = active.map(k => 'e-' + k).join(' '); }
     for (const el of $('hud-deb').children) { const k = el.dataset.k; el.style.setProperty('--dp', Math.round(deb[k] / Math.max(0.01, (P.debMax || {})[k] || deb[k]) * 100) + '%'); }
     // dungeon active-skill bar (1–4) with cooldown sweep
-    const sk = LL.Skills.slots, ssig = sk.map(s => s.ev).join();
-    if (ssig !== UI.skSig) { UI.skSig = ssig; $('skillbar').innerHTML = sk.map((s, i) => '<div class="sk" style="color:' + LL.EVOLVED[s.ev].color + '" title="' + LL.Skills.DEF[s.ev].name + ' (' + LL.Skills.DEF[s.ev].cd + 's)"><b>' + (i + 1) + '</b>' + LL.Icons.weapon(s.wid, true) + '<i></i><span>' + LL.Skills.DEF[s.ev].name + '</span></div>').join(''); }
+    const sk = LL.Skills.slots, ssig = sk.map(s => s.ev).join() + (UI.keyName ? UI.keyName('sk1') + UI.keyName('sk2') + UI.keyName('sk3') + UI.keyName('sk4') : '');
+    if (ssig !== UI.skSig) { UI.skSig = ssig; $('skillbar').innerHTML = sk.map((s, i) => '<div class="sk" style="color:' + LL.EVOLVED[s.ev].color + '" title="' + LL.Skills.DEF[s.ev].name + ' (' + LL.Skills.DEF[s.ev].cd + 's)"><b>' + LL.U.esc(UI.keyName('sk' + (i + 1))) + '</b>' + LL.Icons.weapon(s.wid, true) + '<i></i><span>' + LL.Skills.DEF[s.ev].name + '</span></div>').join(''); }
     sk.forEach((s, i) => { const el = $('skillbar').children[i]; if (el) { el.style.setProperty('--cd', (s.cd / LL.Skills.DEF[s.ev].cd * 100) + '%'); el.classList.toggle('ready', s.cd <= 0); } });
     if (frame++ % 6) return;
     $('hud-lvl').textContent = 'LV ' + P.lvl;
@@ -425,7 +425,7 @@
     }).join('');
     const cost = LL.Drafts.rerollCost(), scrap = S().account.scrap;
     show('<div class="frame wide"><div class="row spread"><h2>' + ({ briefing: 'Field Briefing', bonus: 'Commander Bonus Draft' }[LL.Drafts.reason] || 'Level Up — Lv.' + G.player.lvl) + '</h2><div class="acct">Run scrap <b>' + G.run.scrap + '</b> · Banked <b>' + scrap + '</b>' + (G.freeRerolls ? ' · Free rerolls <b style="color:var(--green)">' + G.freeRerolls + '</b>' : '') + '</div></div><div class="cards ' + (opts.length >= 6 ? 'six' : 'five') + '">' + cards + '</div>' +
-      '<div class="row spread" style="margin-top:14px"><span class="note">1–' + opts.length + ' to pick · Lock a card to carry it into the next draft · Rerolls spend run scrap first.</span><button class="btn small' + (S().settings.autoDraft ? ' primary' : '') + '" data-act="autoDraftToggle" title="G">Auto-Draft: ' + (S().settings.autoDraft ? 'ON' : 'OFF') + '</button><button class="btn small" data-act="reroll"' + (LL.Drafts.canReroll() ? '' : ' disabled') + '>' + (cost ? 'Reroll (' + cost + ' scrap)' : 'Reroll (free)') + '</button></div></div>', 'soft');
+      '<div class="row spread" style="margin-top:14px"><span class="note"><span class="pickhint24" data-n="' + opts.length + '">' + UI.pickHint(opts.length) + '</span> · Lock a card to carry it into the next draft · Rerolls spend run scrap first.</span><button class="btn small' + (S().settings.autoDraft ? ' primary' : '') + '" data-act="autoDraftToggle" title="' + UI.keyName('draft') + '">Auto-Draft: ' + (S().settings.autoDraft ? 'ON' : 'OFF') + '</button><button class="btn small" data-act="reroll"' + (LL.Drafts.canReroll() ? '' : ' disabled') + '>' + (cost ? 'Reroll (' + cost + ' scrap)' : 'Reroll (free)') + '</button></div></div>', 'soft');
   };
   UI.closeDraft = () => UI.clear();
   // ---------- Dungeon shrine: Cursed Foundry Altar ----------

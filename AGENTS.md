@@ -311,7 +311,7 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Boot gate:** `main.js` waits for `LL.Save.loadAsync()` before the first render, so an asynchronous file backend works. If storage fails, `Save.fresh()` starts a fresh profile and sets `Save.blocked`, so the stored save is never overwritten.
 - **Saves:** versioned keys with `sanitize()` on every load and import (§6). A desktop backend stores the same JSON strings under the same keys.
 - **CSP:** no `eval`, `new Function`, inline `<script>` blocks or inline event attributes. The UI does use inline `style="…"` attributes in rendered HTML, so the desktop CSP must allow `style-src 'self' 'unsafe-inline'`; `script-src 'self'` is enough for scripts.
-- **Input and lifecycle:** keyboard and mouse stay in `js/core/input.js`; focus loss goes through `LL.Platform.onBlur`, audio unlock through `LL.Platform.onFirstGesture`.
+- **Input and lifecycle:** keyboard, mouse, key bindings and gamepad stay in `js/core/input.js` (§26); focus loss goes through `LL.Platform.onBlur`, audio unlock through `LL.Platform.onFirstGesture`.
 
 ## 22. v2.0 changes (`js/game/v20.js` = `LL.V20`, UI in `js/ui/ui14.js`, CSS block `v2.0` at the end of style.css)
 ### 22.1 v2.0.0 — Numbers, Threat and progression
@@ -389,6 +389,8 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 | Area | Issue | Expected | Cause | Fix |
 |---|---|---|---|---|
 | Audio | The Viper Gauss-Carbine's Lv.5 Signature rail plays no sound | A rail cue | `play('rail')` in v16.js, and no cue has that name | Call `raillance` instead |
+| Controller | In a browser, sound can stay off until the first key press or click | Sound from the first controller press | Browsers do not count gamepad buttons as user activation | None in a browser; test the Windows app first |
+| Controller | Text and number fields are skipped by the menu highlight | They can be filled in | No on-screen keyboard | Add a small letter grid |
 | Hull card | Lifetime blank until a 20 s run on that exact front | Estimate from nearby fronts | Keyed by mode, sector / depth / tier and difficulty | Fall back to the nearest recorded front scaled by difficulty Hull |
 | Rendering | Volume shading tints floor at narrow hostiles' edges | Inside the body only | Radial sprite drawn at body radius | Clip to the body path |
 | Rendering | Commander plates re-seat silently on VULCAN-IX heals | Flash on re-seat | `draw19` only reads the current plate count | Track the previous count, flash on increase |
@@ -437,3 +439,17 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **HUD chip:** `#q23` sits left of `#skillbar`; `--n` is the number of evolution skills, so both stay centred together. The key label comes from `UI.keyName('ability')` when it exists.
 - **Save schema:** stays 20. New field `q23`, cleaned by `Q.sanitize`.
 - **Checks:** harness `t5.js` (every ability, barrier, marks taken, returned and paid in three modes, no marks in Raid, Boss Rush or for ordinary kills, Hull stages, every barrel, saves). Not played in a browser: the barrel art, scars and Hull damage need eyes.
+
+## 26. v2.4 changes — field kit (`js/core/input.js` rewritten, `js/game/kit24.js` = `LL.K24` after class23.js, `js/ui/ui22.js` after ui21.js, CSS block `v2.4.0`)
+- **Key bindings:** `Input.ACTIONS` maps an action to `[canonical name, default key, label]`. Game code reads canonical names only (`'w'`, `' '`, `'q'`, `'sk1'` …) through `Input.keys`, `Input.pressed` and `Input.consume`. A new action needs a row there, a group in `GROUPS` (ui22.js) and, if it has a button, a row in `RUN` or `DPAD` and `pad.LABEL`. Digits, arrows and Escape also arrive under their own name (draft cards, second movement keys, pause). `Input.reserved` lists keys that cannot be assigned.
+- **Labels:** never write a key name into text. Use `UI.keyName(action)`; it follows bindings and the last used device. `LL.onDevice` runs when the device changes; `UI.hint()` rewrites the HUD hint line.
+- **Movement and aim:** use `Input.move()` (0 to 1, a stick can walk slowly) and `Input.firing()`. `G.mouseWorld()` returns a point 300 units along the stick direction while a pad is in use.
+- **Gamepad:** `Input.pad.poll(dt)` runs once per frame at the start of the loop in main.js, reads `LL.Platform.gamepads()` and presses canonical names in a run. In every other state it calls `UI.pad` (`move`, `confirm`, `back`, `tab`, `sub`, `scroll`, `tick`). A new screen works without extra code if its controls are buttons or have `data-act`, and if its way back is `data-act="back"`. The 0.35 s guard after a state change stops a dash press from picking a draft card.
+- **Menu highlight:** `.padf` on the host element. `UI.pad.tick()` finds the same control again after a screen is redrawn (by `data-act` and `data-id`), else the nearest one, else `pad.home`.
+- **Synthetic events:** input.js ignores key events with `isTrusted === false`, because menu navigation sends its own to the Atlas.
+- **Suspended run:** save field `d.sus`, written by `K.pack()`, read by `K.resume()`, cleaned by `okSus`. Run state that must survive a suspension has to be added to all three. Flat counters of `G.l21` and `G.v18` are carried automatically (`flat` and `pour`). `K.susBlock()` returns the reason a run cannot be suspended, or null.
+- **Weekly Operation:** save field `d.wk = {cur, h, keep}`. `K.op(week)` is seeded by the week number: changing `K.MODS`, `K.NAMES`, `K.DIFFS` or `LL.SECTORS` changes the current week, so do it only in a release. `K.launch()` puts Deploy's own settings into `d.wk.keep`, and `K.restore()` gives them back at the end of the run, on Deploy, or in `sanitize` after the game was closed mid-run. `G.wk` is null in every other run.
+- **Scaling:** `G.wk.k` = your Power divided by the sector's Threat, at most 1. Hostile Hull is multiplied by k^1.25 and damage by the square root of k (at least 0.12). New spawn code that writes Hull after `E.make` needs the same factor as `E.spawnBoss` and `E.spawnMini` in kit24.js.
+- **Platform:** `P.gamepads()` and `P.rumble(index, strong, weak, ms)`.
+- **Save schema:** stays 20. New fields `sus`, `wk`, `settings.keys`, `settings.rumble`, `settings.deadzone`.
+- **Checks:** harness `t6.js` (bindings, pad in a run and the menu direction picker, suspend and resume through a save round trip in both modes, blocked modes, week maths, every modifier's effect, settings restored, rewards paid once). Not checked: a real controller, and menu navigation on the laid-out page.

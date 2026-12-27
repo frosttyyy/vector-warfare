@@ -20,10 +20,11 @@
     // adaptive quality governor: sustained frame time > 18ms sheds particles/density, recovers under 14ms
     LL.Perf.ema = LL.Perf.ema * 0.95 + Math.min(0.1, raw) * 0.05; LL.Perf.fps = 1 / Math.max(0.001, LL.Perf.ema);
     if (G.state === 'run') { if (LL.Perf.ema > 0.018) LL.FX.q = Math.max(0.4, LL.FX.q - 0.01); else if (LL.Perf.ema < 0.014) LL.FX.q = Math.min(1, LL.FX.q + 0.004); }
+    I.pad.poll(dt); // v2.4.0 gamepad
     if (I.consume('p') || I.consume('escape')) { if (G.state === 'shrine') LL.Dungeon.shrineLeave(); else if (G.state === 'run' || G.state === 'paused') LL.UI.togglePause(); }
     if (I.consume('tab') && G.state === 'run') { G.state = 'paused'; LL.UI.showCodex('pause'); }
     if (G.state === 'run' && I.consume('q')) LL.Q23.use(); // v2.3.0 class ability
-    if (G.state === 'run' && LL.Skills.active()) { for (const k of ['1', '2', '3', '4']) if (I.consume(k)) LL.Skills.use(+k - 1); }
+    if (G.state === 'run' && LL.Skills.active()) { for (let k = 1; k <= 4; k++) if (I.consume('sk' + k)) LL.Skills.use(k - 1); }
     if (G.state === 'shrine') { for (const k of ['1', '2', '3']) if (I.consume(k)) LL.Dungeon.shrinePick(+k - 1); }
     if (G.state === 'draft') { for (const k of ['1', '2', '3', '4', '5', '6']) if (I.consume(k)) LL.Drafts.choose(+k - 1); }
     if (I.consume('m') && G.dg && G.mode === 'dungeon' && (G.state === 'run' || G.state === 'paused')) LL.Dungeon.toggleMap();

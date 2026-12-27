@@ -198,6 +198,11 @@
     relay: k => gate('relay', .2) && tone({ type: 'triangle', f: 440 * Math.pow(2, (k || 0) * 12 / 12), t: .09, v: .05 }),
     objdone: () => gate('objdone', .3) && [440, 587, 740, 880].forEach((f, i) => tone({ type: 'triangle', f, t: .2, v: .08, delay: i * .08 })),
     canister: () => gate('canister', .2) && (noise({ ft: 'highpass', f: 2600, f2: 900, t: .22, v: .1 }), tone({ type: 'square', f: 330, f2: 660, t: .1, v: .05, lp: 2400, delay: .06 }), tone({ type: 'triangle', f: 990, t: .16, v: .06, delay: .14 })),
+    // v2.4.0: suspend, resume, key binding, Weekly Operation
+    suspend24: () => gate('suspend24', .3) && (tone({ type: 'triangle', f: 523, f2: 262, t: .28, v: .08 }), noise({ f: 500, f2: 90, t: .2, v: .12, delay: .14 })),
+    resume24: () => gate('resume24', .3) && (noise({ f: 90, f2: 700, t: .24, v: .12 }), tone({ type: 'triangle', f: 262, f2: 523, t: .24, v: .08 }), tone({ type: 'triangle', f: 784, t: .2, v: .06, delay: .24 })),
+    bind24: () => gate('bind24', .05) && (noise({ ft: 'bandpass', f: 1800, f2: 900, t: .04, v: .14, q: 1.2 }), tone({ type: 'square', f: 240, f2: 160, t: .05, v: .05, lp: 1400 })),
+    weekly24: () => gate('weekly24', .5) && (noise({ f: 160, f2: 60, t: .3, v: .2 }), [196, 294, 392].forEach((f, i) => tone({ type: 'sawtooth', f, t: .34, v: .05, lp: 1500, delay: i * .11 }))),
     // v2.3.0: class abilities, Marked Commanders, Hull plates
     ready23: () => gate('ready23', .3) && (tone({ type: 'triangle', f: 660, t: .07, v: .05 }), tone({ type: 'triangle', f: 990, t: .1, v: .05, delay: .07 })),
     post23: () => gate('post23', .2) && (noise({ f: 900, f2: 120, t: .16, v: .24 }), tone({ type: 'square', f: 220, f2: 110, t: .1, v: .06, lp: 900 }), tone({ type: 'triangle', f: 523, t: .16, v: .06, delay: .12 }), tone({ type: 'triangle', f: 784, t: .22, v: .06, delay: .22 })),
@@ -219,7 +224,7 @@
   // v2.0.6: interface cues use the interface bus. Everything played outside a run is interface too, so cues shared with
   // combat (keystone, lock, perk, crate) land on the right slider in both places.
   A.voice = (r, fn) => { const p = route; route = r; J = { p: 1, f: 1, g: 1 }; try { fn(tone, noise); } finally { route = p; } }; // v2.2.0: raw voices for the score
-  const UI_CUES = new Set(['ready23', 'bounty23', 'ui', 'deny', 'equip', 'node', 'tierup', 'navswipe', 'reveal', 'tick', 'land', 'forge', 'fuse', 'socket', 'calib', 'cmdrank', 'extinction', 'levelup']);
+  const UI_CUES = new Set(['suspend24', 'resume24', 'bind24', 'weekly24', 'ready23', 'bounty23', 'ui', 'deny', 'equip', 'node', 'tierup', 'navswipe', 'reveal', 'tick', 'land', 'forge', 'fuse', 'socket', 'calib', 'cmdrank', 'extinction', 'levelup']);
   A.busOf = name => UI_CUES.has(name) || !LL.G || LL.G.state !== 'run' ? 'ui' : 'sfx';
   A.play = (name, arg) => {
     if (!A.ctx || !S[name]) return;
