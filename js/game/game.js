@@ -397,10 +397,12 @@
 
   G.onBossKilled = e => {
     G.boss = null; G.run.bossKills++; LL.Save.data.stats.bossKills++;
+    if (!(G.breakup && G.breakup(e, 1))) { // v2.2.0: staged breakup (draw22.js); this single blast is the fallback
     FX.explosion(e.x, e.y, 160, '#ffb04a', true); G.shake(16); G.hitstop = 0.12;
     for (const [r0, r1, life, w, c] of [[20, 420, 0.9, 10, '#fff0c0'], [40, 300, 0.7, 7, e.color], [10, 600, 1.2, 4, '#ff8a3d']]) FX.ring(e.x, e.y, c, r0, r1, life, w);
     for (let i = 0; i < 6; i++) { const a = i / 6 * U.TAU; FX.explosion(e.x + Math.cos(a) * 90, e.y + Math.sin(a) * 90, 60, e.color); }
     play('explosion', true);
+    }
     const luck = G.run.mult * (1 + G.wave / 12), minIdx = e.apex ? Math.max(LL.APEX.minRarity, G.wave >= 30 ? 4 : 3) : G.wave >= 10 ? 3 : 2;
     for (let i = 0; i < (e.apex ? LL.APEX.gear : 2); i++) G.drops.push({ type: 'gear', x: e.x + U.rand(-40, 40), y: e.y + U.rand(-40, 40), item: LL.Gear.make(LL.Gear.rollRarity(luck, minIdx)) });
     if (Math.random() < 0.3) G.drops.push({ type: 'gear', x: e.x, y: e.y, item: LL.Gear.makeWeapon(LL.Gear.rollRarity(luck, minIdx)) });
@@ -431,8 +433,10 @@
   };
   G.onLieutenantKilled = e => {
     G.lts = G.lts.filter(l => l !== e && !l.dead);
+    if (!(G.breakup && G.breakup(e, 0.8))) {
     FX.explosion(e.x, e.y, 140, e.color, true); for (const [r0, r1, life, w] of [[20, 380, 0.8, 8], [10, 520, 1.1, 4]]) FX.ring(e.x, e.y, '#fff0c0', r0, r1, life, w);
     G.shake(12); G.hitstop = 0.08; play('explosion', true);
+    }
     G.raid.ltKills++;
     for (let i = 0; i < 10; i++) G.drops.push({ type: 'scrap', x: e.x + U.rand(-60, 60), y: e.y + U.rand(-60, 60), v: 6 + G.wave });
     for (let i = 0; i < 10; i++) G.dropGem(e.x + U.rand(-60, 60), e.y + U.rand(-60, 60), 5 + G.wave);
@@ -441,10 +445,13 @@
   G.onRaidBossKilled = e => {
     G.boss = null; G.raid.won = true;
     for (const l of G.lts) l.dead = true; G.lts = [];
+    if (!(G.breakup && G.breakup(e, 1.5))) {
     FX.explosion(e.x, e.y, 240, '#ffb04a', true); G.shake(18); G.hitstop = 0.16;
     for (let i = 0; i < 10; i++) { const a = i / 10 * U.TAU; FX.explosion(e.x + Math.cos(a) * 140, e.y + Math.sin(a) * 140, 80, e.color, i % 2 === 0); }
     for (const [r0, r1, life, w] of [[20, 600, 1.1, 12], [40, 420, 0.8, 8], [10, 900, 1.5, 5]]) FX.ring(e.x, e.y, '#fff0c0', r0, r1, life, w);
-    play('explosion', true); play('extract');
+    play('explosion', true);
+    }
+    play('extract');
     for (const d of G.drops) d.mag = true; for (const g of G.gems) g.mag = true;
     G.purgeHostiles = true;
     LL.UI.banner('RAID BOSS DESTROYED', 2.2);

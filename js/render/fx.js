@@ -72,7 +72,7 @@
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i];
       p.life -= dt;
-      if (p.life <= 0) { P[i] = P[P.length - 1]; P.pop(); continue; }
+      if (p.life <= 0) { if (p.kind === 'casing' && FX.onSettle) FX.onSettle(p); P[i] = P[P.length - 1]; P.pop(); continue; }
       const k = Math.max(0, 1 - p.drag * dt);
       p.vx *= k; p.vy *= k; p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.grow) p.size += p.grow * dt;

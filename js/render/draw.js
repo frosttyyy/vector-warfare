@@ -56,6 +56,8 @@
     for (const k in floors) { floors[k].width = floors[k].height = 0; delete floors[k]; } // release the previous sector's canvas
     return (floors[sc.id] = buildFloor(sc));
   };
+  R.floorCanvas = () => G.sector ? floors[G.sector.id] || null : null; // v2.2.0: battlefield wear is stamped into the cached floor
+  R.dropFloor = () => { for (const k in floors) { floors[k].width = floors[k].height = 0; delete floors[k]; } };
   const vfxA = () => FX.vfx(); // Projectile & VFX intensity (25–100%)
   function buildFloor(sc) {
     const F = sc.floor;
@@ -108,6 +110,7 @@
     for (let i = -G.H; i < G.W + G.H; i += 44) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + G.H, G.H); g.stroke(); }
     g.restore();
     g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeRect(B, B, G.W - B * 2, G.H - B * 2);
+    if (R.floorExtra) R.floorExtra(g, sc); // v2.2.0 Hollowline landmarks
     return c;
   }
 
@@ -134,7 +137,8 @@
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(3, 5, e.r * 1.05 * (hover ? 0.9 - bob * 0.02 : 1), e.r * 0.8 * (hover ? 0.9 - bob * 0.02 : 1), 0, 0, U.TAU); ctx.fill();
     ctx.translate(0, -bob);
     const col = bodyFill(e, e.color), dark = '#1a1412';
-    if (e.type === 'skitterer') {
+    if (R.drawKind && R.drawKind(ctx, e, col, dark, core)) { // v2.2.0: hostile types drawn by later modules
+    } else if (e.type === 'skitterer') {
       ctx.rotate(e.ang);
       const leg = Math.sin(G.time * 32 + e.flank * 10) * 4;
       ctx.strokeStyle = '#2a1a12'; ctx.lineWidth = 2.5;
@@ -700,6 +704,7 @@
       for (let i = 0; i < 3; i++) edgeArrow(P.x + Math.cos(a) * 3000, P.y + Math.sin(a) * 3000 + (i - 1) * 260, '#ff6a3d', 14);
       ctx.globalAlpha = 1;
     }
+    if (R.extraPointers) R.extraPointers(edgeArrow); // v2.2.0 objectives
   }
 
 
@@ -808,7 +813,8 @@
     drawTelegraphs();
     drawPickups();
     FX.drawSmoke(ctx);
-    for (const e of G.enemies) if (!e.dead && G.vis(e.x, e.y, e.r + 140)) drawEnemy(e);
+    for (const e of G.enemies) if (!e.dead && G.vis(e.x, e.y, e.r + 140)) { if (e.arrT > 0 && R.drawArrive) R.drawArrive(ctx, e, drawEnemy); else drawEnemy(e); }
+    if (R.drawWrecks) R.drawWrecks(ctx, drawEnemy); // v2.2.0 commander breakup
     drawWellsBoltsSaws();
     drawBeamsIonsAura();
     drawPlayer();

@@ -86,7 +86,7 @@
     if (!D.on || !G.enemies || G.state === 'menu') return;
     const lowQ = FX.glowQ < 0.6;
     for (const e of G.enemies) {
-      if (e.dead) continue;
+      if (e.dead || e.arrT > 0) continue; // v2.2.0: still on the way down
       if (e.b19 === undefined) { // C. deploy-in, marked once even off screen
         e.b19 = G.time;
         if (!e.boss && G.vis(e.x, e.y, e.r + 40) && e.r > 7) FX.ring(e.x, e.y, '#d9a227', e.r * 0.4, e.r * 1.9, 0.3, 2);

@@ -15,7 +15,7 @@
     unlocks: { operators: ['baseline', 'deadeye', 'vulcan'] },
     inventory: [],
     settings: {
-      aimMode: 'auto', volume: 0.7, volSfx: 1, volUi: 1, muted: false, fullscreen: false, clarity: false, shake: 1, difficulty: 'standard', damageNumbers: true,
+      aimMode: 'auto', volume: 0.7, volSfx: 1, volUi: 1, volMusic: 0.5, atmos: true, muted: false, fullscreen: false, clarity: false, shake: 1, difficulty: 'standard', damageNumbers: true,
       vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
       autoSalvage: {
         enabled: false,
@@ -179,6 +179,7 @@
     if (LL.V20) LL.V20.sanitize(d); // v2.0: auto-equip, tips, tier list, SS Talismans, front best
     if (LL.T20) LL.T20.sanitize(d); // v2.0.3: Foundry Atlas + Reactor Core trees
     if (LL.A20) LL.A20.sanitize(d); // v2.0.2: artifact rack
+    if (LL.F22) LL.F22.sanitize(d); // v2.2.0: objective and squad totals, music volume, battlefield detail
     if (LL.L21) LL.L21.sanitize(d); // v2.1.0: contracts, milestones, run history, Proving Ground results
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };

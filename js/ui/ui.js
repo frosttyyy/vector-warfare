@@ -593,7 +593,7 @@
     };
     for (const n of [r, $('topbar'), $('dock'), $('hud')]) n.addEventListener('click', onClick);
     r.addEventListener('change', e => { if (e.target.id === 'importFile') return importFile(e.target); if (e.target.dataset.set) onSetting(e.target); });
-    r.addEventListener('input', e => { const k = e.target.dataset.set; if (k === 'vol' || k === 'volsfx' || k === 'volui' || k === 'shake' || k === 'vfx' || k === 'askn' || k === 'askr') onSetting(e.target); else if (k === 'uiscale') { const v = $('uisv'); if (v) v.textContent = e.target.value + '%'; } else if (k === 'rscale') { const v = $('rsv'); if (v) v.textContent = e.target.value + '%'; } });
+    r.addEventListener('input', e => { const k = e.target.dataset.set; if (k === 'vol' || k === 'volsfx' || k === 'volui' || k === 'volmusic' || k === 'shake' || k === 'vfx' || k === 'askn' || k === 'askr') onSetting(e.target); else if (k === 'uiscale') { const v = $('uisv'); if (v) v.textContent = e.target.value + '%'; } else if (k === 'rscale') { const v = $('rsv'); if (v) v.textContent = e.target.value + '%'; } });
     UI.applyGfx = () => { LL.FX.glowQ = { low: 0.55, medium: 0.8, high: 1 }[S().settings.glowQ] || 1; $('fps').classList.toggle('hidden', !S().settings.showFps); };
     UI.applyGfx();
   };

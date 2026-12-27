@@ -2119,3 +2119,16 @@ body.nomotion .screen.in20,body.nomotion .pr20,body.nomotion .pick20{animation:n
 .set21{margin:0 0 14px;padding:10px 14px;background:linear-gradient(90deg,#1b2612,#121617 60%);border:1px solid #3a4a26;border-left:4px solid var(--green)}
 .set21 .cap{margin:0 0 4px}.set21>div{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:12px;align-items:center;padding:5px 0}
 @media(max-width:900px){.ct21{grid-template-columns:minmax(0,1fr) auto}.ct21 .ctb21{grid-column:1/-1;grid-row:2}.ct21 .pay21{justify-content:flex-start}.range21,.mlg21{grid-template-columns:minmax(0,1fr)}.hr21{grid-template-columns:36px minmax(0,1fr) auto}.hrs21,.hrc21{grid-column:2/-1}.set21>div{grid-template-columns:minmax(0,1fr)}.goal21{grid-template-columns:minmax(0,1fr)}.dk{min-width:0;padding:10px 12px}}
+
+/* ================= v2.2.0 Living battlefield ================= */
+#obj22{position:absolute;left:50%;top:96px;transform:translateX(-50%);display:flex;align-items:baseline;gap:14px;max-width:min(560px,60vw);padding:8px 16px 11px;background:#111516e6;border:1px solid var(--line2);border-top:2px solid var(--amber);white-space:nowrap}
+#obj22.hidden{display:none}
+#obj22 b{font-size:15px;color:var(--amber2)}#obj22 span{font-size:13px;color:var(--text,#d8cfb8);overflow:hidden;text-overflow:ellipsis}#obj22 em{font-style:normal;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}#obj22 em.low{color:#ff6a4a}
+#obj22 i{position:absolute;left:0;bottom:0;height:3px;background:var(--green);transition:width .15s linear}#obj22.hurt{border-top-color:var(--red)}#obj22.hurt i{background:var(--red)}
+#plate22{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);max-width:86vw;padding:12px 34px 14px;text-align:center;opacity:0;visibility:hidden;background:repeating-linear-gradient(135deg,#d9a22714 0 10px,transparent 10px 20px),#0f1011e0;border-top:3px solid #e2503a;border-bottom:1px solid #6b2c22;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+#plate22 small{display:block;margin-bottom:5px;font:800 12px/1 var(--font);letter-spacing:.2em;text-transform:uppercase;color:#ff8a5e}
+#plate22 b{display:block;font:800 clamp(20px,2.7vw,40px)/1.05 Stencil,'Stencil Std',Bahnschrift,'Arial Narrow',sans-serif;letter-spacing:.07em;color:#f4e2c0;overflow-wrap:anywhere}
+#plate22.show{animation:plate22 2.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes plate22{0%{opacity:0;visibility:visible;clip-path:inset(0 50% 0 50%)}14%{opacity:1;clip-path:inset(0)}78%{opacity:1;visibility:visible;clip-path:inset(0)}100%{opacity:0;visibility:hidden;clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){#plate22.show{animation:plate22r 2.3s linear both}@keyframes plate22r{0%,90%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}}
+@media(max-width:900px){#obj22{max-width:92vw;top:118px;gap:10px}#obj22 b{font-size:13px}#obj22 span{font-size:12px}}

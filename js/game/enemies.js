@@ -280,7 +280,7 @@
       e.flash -= dt;
       e.x += e.kbx * dt; e.y += e.kby * dt; e.kbx *= kdec; e.kby *= kdec;
       if (e.stunT > 0) e.stunT -= dt; if (e.frozenT > 0) e.frozenT -= dt; if (e.chillT > 0) e.chillT -= dt;
-      const mdt = ((e.frozenT > 0 || e.stunT > 0) ? 0 : e.chillT > 0 ? dt * (e.boss ? 0.8 : 0.55) : dt) * (e.fx ? LL.Status.slowMul(e) : 1);
+      const mdt = ((e.frozenT > 0 || e.stunT > 0 || e.arrT > 0) ? 0 : e.chillT > 0 ? dt * (e.boss ? 0.8 : 0.55) : dt) * (e.fx ? LL.Status.slowMul(e) : 1);
       const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
       if (e.affix) LL.Affix.tick(e, mdt, dt);
       if (e.boss) (e.ai ? e.ai(e, mdt, d, dx, dy) : bossUpdate(e, mdt, d, dx, dy));
