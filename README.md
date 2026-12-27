@@ -76,6 +76,7 @@ The game runs fully offline from your own computer. A current version of Chrome,
 | Pause | P or Esc |
 | Fullscreen (Windows app) | F11 |
 | Open the Codex in a run | Tab |
+| Class ability | Q |
 | Toggle Auto-Draft | G |
 | Cycle game speed (1x to 5x) | F |
 | Tactical map (Dungeon Expedition) | M |
@@ -89,7 +90,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.2.0 (newest) | `v2.2-living-battlefield` | [vector-warfare-v2.2-living-battlefield.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.2-living-battlefield.zip) |
+| v2.3.0 (newest) | `v2.3-class-identity` | [vector-warfare-v2.3-class-identity.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.3-class-identity.zip) |
+| v2.2.0 | `v2.2-living-battlefield` | [vector-warfare-v2.2-living-battlefield.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.2-living-battlefield.zip) |
 | v2.1.0 | `v2.1-build-lab` | [vector-warfare-v2.1-build-lab.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.1-build-lab.zip) |
 | v2.0.7 | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
 | v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
@@ -118,6 +120,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.3.0](#v230-update)
 - [v2.2.0](#v220-update)
 - [v2.1.0](#v210-update)
 - [v2.0.7](#v207-update) · [v2.0.6](#v206-update) · [v2.0.5](#v205-update) · [v2.0.4](#v204-update) · [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
@@ -128,6 +131,42 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.3.0 Update
+
+Class identity. Every Operator class has its own ability, the commander that beat you remembers it, and your Operator shows the gear it wears and the damage it has taken.
+
+**Class abilities (Q)**
+- **BASELINE, Forward Post (22 s):** plants a post for 8 seconds. Inside its ring you deal 20% more damage and repair 2.5% Hull per second.
+- **DEADEYE, Kill Lane (18 s):** marks a lane in your aim direction for 6 seconds. Hostiles in it take an opening critical shot worth 10 Primary hits, then 35% more damage while they stay inside.
+- **VULCAN, Barrage Vent (16 s):** empties your Heat into 3 seconds of extra fire. 60 rounds at half a Primary hit each, up to double at full Heat.
+- **BULWARK, Field Barrier (18 s):** plants a barrier for 8 seconds that stops up to 60 hostile rounds and holds ground units back, then bursts for 8 Primary hits. Commanders push through it.
+- **SPECTRE, Blackout (18 s):** nothing can hit you for 2.5 seconds and you move 40% faster. When it ends you land 8 strikes on hostiles nearby for 10 Primary hits each, at most 4 on one target.
+- **SAPPER, Charge Line (14 s):** lays six shaped charges in your aim direction. They go off in sequence for 7 Primary hits each and Rupture what they hit.
+- **Works everywhere:** abilities are available from the first wave in every mode, and in the Proving Ground. Damage scales with your Primary, so an ability stays useful at every Power level. The four evolution skills on 1 to 4 are unchanged.
+- **HUD:** the ability has its own chip next to the skill bar, with its cooldown, a bright frame while it is active and a quiet cue when it is ready.
+- **Class cards:** the Deploy screen and the Codex show each ability with its cooldown.
+
+**Marked Commanders (Sector Ops, Swarm Mode and Dungeon Expedition)**
+- **It remembers:** a commander that destroys you takes a callsign, a scar and one extra attack: Bracket fire, Pinning lances or a Seeker pack. All three are marked on the field before they land.
+- **It returns:** you meet it again in a later run, with 10% more Hull plus 10% for each time it has beaten you. If its turn does not come up, it can take another commander's place.
+- **It pays:** destroying it pays Scrap, Keys, Designs, Divine Cores and Void Cores. Every win it holds over you raises the bounty.
+- **Record tab:** a new Marked Commanders page lists up to five of them, with where they first beat you, their extra attack and their bounty.
+- **Results:** the run report tells you when a commander has taken a mark and when a bounty was paid.
+- **Milestone:** "Settled scores" for destroying five of them.
+
+**Look**
+- **Visible Primary:** the Operator now carries the weapon you equipped, with a different barrel for each of the 16 Primaries. An evolved Primary is larger or brighter.
+- **Visible gear:** Plating, Thruster and Core show in their rarity colour, and two or more pieces of a set paint its stripe on your plates. SS-Grade gear adds a gold trim, and an SSS-Grade weapon adds crimson shards around the Operator.
+- **Hull damage:** below 70% Hull the Operator is scored and sparks, below 45% it smokes and loses a plate, and below 25% it loses the second one and burns.
+- **Screen edge:** the edge warms to crimson as Hull drops below 50%. This replaces the flat red tint over the whole screen, so the field stays readable.
+- **Commander scars:** a Marked Commander carries a burned gash and one tally mark for each win.
+
+**Sound**
+- **New cues:** one for each ability, the ability ready cue, thrown plates, a marked commander's arrival and the bounty.
+
+**Fixed**
+- **Dungeon nameplate:** Sanctum commanders arrived under the name of a different commander. The nameplate now shows the right one.
 
 ### v2.2.0 Update
 
@@ -1171,7 +1210,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.2.0. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.3.0. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1183,4 +1222,5 @@ Open minor and medium issues in v2.2.0. Critical and major bugs are fixed as the
 | Windows app | Windows SmartScreen warns when you run the installer, because it is not code signed. | No warning. |
 | Windows app | Updates are installed by running the new installer. | The app updates itself. |
 | Cover | Skitterers can bunch up behind a bulkhead for a moment before they walk around it. | They path around it from a distance. |
-| Balance | v2.0 to v2.2 numbers (Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives) come from simulation and a damage benchmark only. | Verified by playtesting. |
+| Audio | The Viper Gauss-Carbine's Lv.5 Signature rail fires without a sound. | It plays a rail cue. |
+| Balance | v2.0 to v2.3 numbers (Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties) come from simulation and a damage benchmark only. | Verified by playtesting. |

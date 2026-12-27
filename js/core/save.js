@@ -180,6 +180,7 @@
     if (LL.T20) LL.T20.sanitize(d); // v2.0.3: Foundry Atlas + Reactor Core trees
     if (LL.A20) LL.A20.sanitize(d); // v2.0.2: artifact rack
     if (LL.F22) LL.F22.sanitize(d); // v2.2.0: objective and squad totals, music volume, battlefield detail
+    if (LL.Q23) LL.Q23.sanitize(d); // v2.3.0: Marked Commanders
     if (LL.L21) LL.L21.sanitize(d); // v2.1.0: contracts, milestones, run history, Proving Ground results
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };

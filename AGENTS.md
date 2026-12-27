@@ -388,6 +388,7 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 ### 22.9 Known unfixed issues (v2.0, minor / medium)
 | Area | Issue | Expected | Cause | Fix |
 |---|---|---|---|---|
+| Audio | The Viper Gauss-Carbine's Lv.5 Signature rail plays no sound | A rail cue | `play('rail')` in v16.js, and no cue has that name | Call `raillance` instead |
 | Hull card | Lifetime blank until a 20 s run on that exact front | Estimate from nearby fronts | Keyed by mode, sector / depth / tier and difficulty | Fall back to the nearest recorded front scaled by difficulty Hull |
 | Rendering | Volume shading tints floor at narrow hostiles' edges | Inside the body only | Radial sprite drawn at body radius | Clip to the body path |
 | Rendering | Commander plates re-seat silently on VULCAN-IX heals | Flash on re-seat | `draw19` only reads the current plate count | Track the previous count, flash on increase |
@@ -396,7 +397,7 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 | Windows app | SmartScreen warns on the first install | No warning | The installer is not code signed | Buy a code signing certificate and sign in the workflow |
 | Windows app | New versions are installed by hand | In-app update | No updater; it needs a signing key in the repository secrets and a network request, which the no-network rule excludes | Add tauri-plugin-updater if Frost approves both |
 | Cover | Hostiles bunch up behind a bulkhead before walking round it | Path around it early | No path finding: `updateCover` slides units along the wall after contact | Steer around walls inside 200 px |
-| Balance | v2.0 to v2.2 numbers from simulation and bench only | Playtested | No browser playtest in this pass | Tune after Frost's feedback |
+| Balance | v2.0 to v2.3 numbers from simulation and bench only | Playtested | No browser playtest in this pass | Tune after Frost's feedback |
 
 ## 23. v2.1 changes — build lab and goals (`js/game/lab21.js` = `LL.L21` after report206.js, `js/ui/ui19.js` after ui18.js, CSS block `v2.1.0`)
 - **Branches:** from v2.1 each minor version has its own branch and stacked draft PR: `v2.1-build-lab` (base `v2.0-overhaul`), then `v2.2-…` and so on.
@@ -424,3 +425,15 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Hits:** kind `tank` added to `R206.KIND`.
 - **Save schema:** stays 20. New field `f22: {relay, crawler, courier, sq}`; settings `volMusic` (0 to 1, default 0.5) and `atmos` (default on), cleaned by `F.sanitize`.
 - **Checks:** harness `t4.js` (cover in all sectors, collision, tanks, objectives won and lost, rewards, squads, arrival, breakup, music scheduling, saves). Not played in a browser: hit marks, atmosphere, floor wear and the music mix need eyes and ears.
+
+## 25. v2.3 changes — class identity (`js/game/class23.js` = `LL.Q23` after field22.js, `js/render/draw23.js` = `LL.D23` after draw22.js, `js/ui/ui21.js` after ui20.js, CSS block `v2.3.0`)
+- **State:** `G.q23 = {cd, on, rdy, post, lane, vent, bar, black, line, used, mark, mCd, stage, swap, missed, took, paid}`, created before the base `G.newRun`.
+- **Class abilities:** `Q.ABIL[classId]` (name, cooldown, duration, text), numbers in `Q.N`, start code in `USE`, per-frame code in `tick`. Key Q is read in main.js and calls `Q.use()`. A new class needs an `ABIL` row, a `USE` function and an icon in `ART` (ui21.js).
+- **Ability damage:** always counted in Primary hits (`V19.hitRef()`), never in measured DPS (that would feed itself), and always through `G.hurtEnemy` or `G.blast`, so commander gates hold. Placed objects are cleared by `Q.clearField()` on Push Deeper and on every Dungeon room change; a new placed object must be added there.
+- **Marked Commanders:** save field `d.q23 = {m: [{b: bossId, n: callsign, x: extra attack, k: wins, s: scar seed, w, md, t}], won}`. `Q.killer()` decides from `R206.recap()`, so a new hostile attack must keep calling `G.hitBy`. `dress(e)` turns a spawned commander into its marked self, once per run. A commander from another sector only takes a slot when it is not raid-class and not much heavier than the one it replaces.
+- **Extra attacks:** `Q.EXTRA` plus a branch in `tickMark`. They run on their own timer beside the commander's AI and must be `C18.tele` telegraphs of at least one second (missiles 0.6 s).
+- **Loadout art:** `D.BARREL[weaponId]` picks a function in `D.shape`; a new Primary needs a row or it gets the old rotary barrel. `D.readGear()` runs once per run. `R.drawPrimary` and `R.drawRig` are called inside `drawPlayer`, in the Operator's rotated frame (+x forward).
+- **Hull stages:** `G.q23.stage` 0 to 3 at 70, 45 and 25% Hull. `R.hullEdge` replaces the full-screen red tint and uses one cached quarter-size sprite.
+- **HUD chip:** `#q23` sits left of `#skillbar`; `--n` is the number of evolution skills, so both stay centred together. The key label comes from `UI.keyName('ability')` when it exists.
+- **Save schema:** stays 20. New field `q23`, cleaned by `Q.sanitize`.
+- **Checks:** harness `t5.js` (every ability, barrier, marks taken, returned and paid in three modes, no marks in Raid, Boss Rush or for ordinary kills, Hull stages, every barrel, saves). Not played in a browser: the barrel art, scars and Hull damage need eyes.
