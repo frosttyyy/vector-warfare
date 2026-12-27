@@ -5,7 +5,7 @@
 
   const ownedW = id => G.weapons.find(w => w.id === id);
   D.CHOICES = 5;
-  D.choices = () => D.CHOICES + (LL.Loadout.perk('optics', 'tac') ? 1 : 0); // Optics Tactical: Expanded Brief
+  D.choices = () => D.CHOICES + (LL.Loadout.perk('optics', 'tac') ? 1 : 0) + (D.extraCards ? D.extraCards() : 0); // Optics Tactical: Expanded Brief
   D.rerollCost = () => G.freeRerolls > 0 ? 0 : Math.max(5, 15 + 10 * G.rerolls - G.meta.rerollDisc);
   D.key = o => o.kind + ':' + (o.id || '');
   // Is an option still applicable to the current build? (used to keep locked cards honest)
@@ -41,6 +41,7 @@
       else if (pCount < LL.MAX_PASSIVES) pool.push([{ kind: 'pnew', id }, pairOwned ? 3 : 2]);
     }
     for (const id in LL.SYNERGIES) if (!G.syn.has(id)) pool.push([{ kind: 'syn', id }, 1.6]);
+    if (D.weight) for (const p of pool) p[1] = D.weight(p[0], p[1]); // v2.5.0 Draft Favor
     const out = [];
     if (G.locked && D.valid(G.locked)) out.push(Object.assign({ locked: true }, G.locked));
     else if (G.locked) { const d = D.describe(G.locked); LL.UI.toast('Locked card dropped: ' + d.name + (G.locked.kind === 'wnew' ? ' (weapon slots full)' : ' (no longer valid)')); G.locked = null; }
