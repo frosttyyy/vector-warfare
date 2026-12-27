@@ -183,6 +183,7 @@
     if (LL.Q23) LL.Q23.sanitize(d); // v2.3.0: Marked Commanders
     if (LL.Input) LL.Input.sanitize(d); // v2.4.0: key bindings, controller settings
     if (LL.K24) LL.K24.sanitize(d); // v2.4.0: suspended run, Weekly Operation
+    if (LL.C25) LL.C25.sanitize(d); // v2.5.0: talents, Deployment Terms, Draft Favor
     if (LL.L21) LL.L21.sanitize(d); // v2.1.0: contracts, milestones, run history, Proving Ground results
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };

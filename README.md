@@ -15,7 +15,7 @@ Install the Windows app, or download the files and open `index.html` in any mode
 
 ## About
 
-Vector Warfare is a survivor-style shooter with a grounded, military-industrial look: charcoal steel plating, stencil markings, hazard stripes, an amber and brass Operator, and warm additive glow on every shot and blast. Everything you see and hear is drawn and synthesized in code. There are no image, audio or font files.
+Vector Warfare is a survivor-style shooter with a grounded, military-industrial look: black lacquer and gold plating, stencil markings, hazard stripes, an amber and brass Operator, and warm additive glow on every shot and blast. Everything you see and hear is drawn and synthesized in code. There are no image, audio or font files.
 
 ### The core loop
 
@@ -41,7 +41,8 @@ Vector Warfare is a survivor-style shooter with a grounded, military-industrial 
 - **Rarity and Grade:** rarity runs Common, Rare, Epic, Legendary and Mythic. Equipment Grade (S, SS and SSS) is a separate classification on top of rarity.
 - **Sets and Uniques:** seven equipment sets, two command sets and nine Mythic Uniques.
 - **Crafting:** Supply Crates with pity, 3-to-1 Fusion, Twin Fusion, the Forge and Celestial Forge, Tech-Parts, Overdrive Tech-Mods and Field Calibrations.
-- **Progression:** the Foundry Skill Tree, Core Ascension, Command Ranks, Operator Specializations, Slot Mastery and build presets.
+- **Orders:** Deployment Terms and Draft Favor set the shape of a run before it starts.
+- **Progression:** Class Mastery with talents, the Foundry Skill Tree, Core Ascension, Command Ranks, Operator Specializations, Slot Mastery and build presets.
 - **Build lab and goals:** a Proving Ground that measures real DPS, contracts, milestones, run history and a Power breakdown.
 - **Codex:** an in-game reference for every weapon, evolution, set, enemy, boss and mechanic, with values read from live game data.
 
@@ -72,7 +73,7 @@ The game runs fully offline from your own computer. A current version of Chrome,
 | Dash | Space | A or RB |
 | Aim (Manual targeting mode) | Mouse | Right stick, RT to fire |
 | Active skills | 1 to 4 | D-pad |
-| Pick a draft card | 1 to 6 | D-pad to choose, A to pick |
+| Pick a draft card | 1 to 7 | D-pad to choose, A to pick |
 | Pick a dungeon shrine or Augment | 1 to 3 | D-pad to choose, A to pick |
 | Pause | P or Esc | Start |
 | Fullscreen (Windows app) | F11 | |
@@ -93,7 +94,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.4.0 (newest) | `v2.4-field-kit` | [vector-warfare-v2.4-field-kit.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.4-field-kit.zip) |
+| v2.5.0 (newest) | `v2.5-command-doctrine` | [vector-warfare-v2.5-command-doctrine.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5-command-doctrine.zip) |
+| v2.4.0 | `v2.4-field-kit` | [vector-warfare-v2.4-field-kit.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.4-field-kit.zip) |
 | v2.3.0 | `v2.3-class-identity` | [vector-warfare-v2.3-class-identity.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.3-class-identity.zip) |
 | v2.2.0 | `v2.2-living-battlefield` | [vector-warfare-v2.2-living-battlefield.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.2-living-battlefield.zip) |
 | v2.1.0 | `v2.1-build-lab` | [vector-warfare-v2.1-build-lab.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.1-build-lab.zip) |
@@ -124,6 +126,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.5.0](#v250-update)
 - [v2.4.0](#v240-update)
 - [v2.3.0](#v230-update)
 - [v2.2.0](#v220-update)
@@ -136,6 +139,57 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.5.0 Update
+
+Class mastery, boons and drawbacks, draft favor and routes, then a new look for every menu and a redrawn icon set.
+
+**Class Mastery**
+- **Five ranks per class:** each class ranks up at Operator levels 4, 10, 18, 27 and 36. Levels you already have count at once.
+- **Every rank:** strengthens the class bonuses and wins back a fifth of the class drawback.
+- **Perks:** ranks III and V add a perk that fits the class, such as Second Lens for DEADEYE or one more Breach Sentry for SAPPER.
+- **Talents:** three tiers with one of two picks each, 36 talents in total. They open at ranks I, II and IV and can be changed between runs for free.
+- **Where:** Armory, Build. The class picker on that tab now drives Mastery and Specialization together.
+
+**Signature traits**
+- **One habit per class:** each class now builds up to 24% extra damage by playing to its strength, more with Mastery. The meter is a chip under your Hull bar.
+- **BASELINE, Unbroken March:** keep moving without being hit. A hit takes half of it away.
+- **DEADEYE, Stand-off:** keep hostiles more than 220 px away.
+- **VULCAN, Belt Discipline:** keep Heat at 50 or more.
+- **BULWARK, Close Order:** stand among hostiles. A commander counts as four.
+- **SPECTRE, Cut Through:** dash through hostiles.
+- **SAPPER, Massed Charges:** kill with explosions.
+
+**Deployment Terms**
+- **Boons and drawbacks:** before a run, take up to three drawbacks to earn points and spend them on up to three boons. There are nine of each.
+- **Trades:** one extra term with its own price, such as Stripped Hull: 35% more damage for 30% less Max Hull.
+- **Where they apply:** every mode except the Weekly Operation and the Proving Ground. They stay set until you change them.
+
+**Draft Favor**
+- **Six points:** make weapons and modules appear twice as often (one point), 3.5 times as often (two points) or a quarter as often (one point).
+- **In drafts:** favored cards are marked. Evolutions and Synergies keep their own odds.
+
+**Routes**
+- **Three roads after a commander:** in Sector Ops and Swarm Mode, pushing on is now a choice between Main Road and two of six others. The road lasts until the next commander falls.
+- **The roads:** Breaker Yards, Officer Quarter, Supply Depot, Flank Road, Armored Column and Vault Road trade danger, loot, Scrap, XP and repairs.
+- **Suspended runs:** a run on hold keeps its road and its Deployment Terms.
+
+**New look**
+- **Ornate frames:** every menu has a stepped, double-railed frame with a crest and a title plate, in one of three liveries. Gold on black for Deploy, Armory, Skills and drafts. Gold on ivory for Codex, Record, Settings, Supply Crates and a successful extraction. Hazard stripes for Pause, the choice after a commander, raids and lost runs.
+- **One system:** cards, panels, buttons, tabs, badges, the top bar, the bottom bar, messages and the HUD use the same drawing. The green tint is gone from the dark surfaces.
+- **Typefaces:** Big Shoulders for titles and labels, Barlow for text. Both are included with the game, so it still needs no connection.
+
+**Icons**
+- **Redrawn set:** weapons, modules, equipment slots, modes, classes, Talismans and stat symbols share one engraved, two-tone style.
+- **New icons:** the bottom bar, every currency in the top bar and the Supply Crates.
+- **Item plates:** new tiles with rarity marks on the lower edge and the Grade on a tab at the top.
+
+**Layout fixes**
+- **Deploy:** sectors are a grid, so none is cut off and hazard tags no longer cover the number. The readout and Launch stay in view while you scroll.
+- **Armory:** equipped gear no longer overlaps the Operator or the inventory.
+- **Bottom bar:** content no longer scrolls behind it.
+- **Codex:** all tabs fit on one row from 1280 pixels wide.
+- **Settings:** two columns on wide screens.
 
 ### v2.4.0 Update
 
@@ -1249,19 +1303,20 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.4.0. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.5.0. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
 | Hull card | Lifetime shows "No combat data" until you finish a run of 20 seconds or more on that exact sector and difficulty. | A first estimate from nearby fronts. |
 | Rendering | Volume shading on narrow hostiles (Skitterer, Stalker) can tint a sliver of floor at the body edge. | Shading only inside the body. |
 | Rendering | Commander armour plates reappear without an effect when a VULCAN-IX repair totem heals. | A flash when a plate re-seats. |
-| Codex | The 9 tabs wrap to two rows on narrow windows. | One row. |
 | Results | The death recap estimates what the last hit needed from that hit alone. Dodge, revives and healing are not part of the estimate. | An estimate that covers the whole defence. |
+| Deploy | The Threat readout does not include Deployment Terms. | A readout that follows the chosen terms. |
+| Icons | Set pieces, artifacts, Tech-Parts and tree symbols still use the older line style inside the new plates. | One style for every symbol. |
 | Windows app | Windows SmartScreen warns when you run the installer, because it is not code signed. | No warning. |
 | Windows app | Updates are installed by running the new installer. | The app updates itself. |
 | Cover | Skitterers can bunch up behind a bulkhead for a moment before they walk around it. | They path around it from a distance. |
 | Audio | The Viper Gauss-Carbine's Lv.5 Signature rail fires without a sound. | It plays a rail cue. |
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
 | Controller | Text and number fields in Settings are skipped by the controller highlight. | An on-screen keyboard. |
-| Balance | v2.0 to v2.4 numbers (Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |
+| Balance | v2.0 to v2.5 numbers (Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

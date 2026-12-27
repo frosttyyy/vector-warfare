@@ -202,6 +202,8 @@
     suspend24: () => gate('suspend24', .3) && (tone({ type: 'triangle', f: 523, f2: 262, t: .28, v: .08 }), noise({ f: 500, f2: 90, t: .2, v: .12, delay: .14 })),
     resume24: () => gate('resume24', .3) && (noise({ f: 90, f2: 700, t: .24, v: .12 }), tone({ type: 'triangle', f: 262, f2: 523, t: .24, v: .08 }), tone({ type: 'triangle', f: 784, t: .2, v: .06, delay: .24 })),
     bind24: () => gate('bind24', .05) && (noise({ ft: 'bandpass', f: 1800, f2: 900, t: .04, v: .14, q: 1.2 }), tone({ type: 'square', f: 240, f2: 160, t: .05, v: .05, lp: 1400 })),
+    route25: () => gate('route25', .3) && (noise({ f: 420, f2: 120, t: .16, v: .16 }), [147, 220, 294].forEach((f, i) => tone({ type: 'triangle', f, t: .22, v: .1, lp: 1400, delay: i * .07 }))),
+    stamp25: () => gate('stamp25', .06) && (noise({ f: 900, f2: 180, t: .07, v: .2 }), tone({ type: 'triangle', f: 210, f2: 120, t: .09, v: .14, lp: 1200 })),
     weekly24: () => gate('weekly24', .5) && (noise({ f: 160, f2: 60, t: .3, v: .2 }), [196, 294, 392].forEach((f, i) => tone({ type: 'sawtooth', f, t: .34, v: .05, lp: 1500, delay: i * .11 }))),
     // v2.3.0: class abilities, Marked Commanders, Hull plates
     ready23: () => gate('ready23', .3) && (tone({ type: 'triangle', f: 660, t: .07, v: .05 }), tone({ type: 'triangle', f: 990, t: .1, v: .05, delay: .07 })),
@@ -224,7 +226,7 @@
   // v2.0.6: interface cues use the interface bus. Everything played outside a run is interface too, so cues shared with
   // combat (keystone, lock, perk, crate) land on the right slider in both places.
   A.voice = (r, fn) => { const p = route; route = r; J = { p: 1, f: 1, g: 1 }; try { fn(tone, noise); } finally { route = p; } }; // v2.2.0: raw voices for the score
-  const UI_CUES = new Set(['suspend24', 'resume24', 'bind24', 'weekly24', 'ready23', 'bounty23', 'ui', 'deny', 'equip', 'node', 'tierup', 'navswipe', 'reveal', 'tick', 'land', 'forge', 'fuse', 'socket', 'calib', 'cmdrank', 'extinction', 'levelup']);
+  const UI_CUES = new Set(['stamp25', 'suspend24', 'resume24', 'bind24', 'weekly24', 'ready23', 'bounty23', 'ui', 'deny', 'equip', 'node', 'tierup', 'navswipe', 'reveal', 'tick', 'land', 'forge', 'fuse', 'socket', 'calib', 'cmdrank', 'extinction', 'levelup']);
   A.busOf = name => UI_CUES.has(name) || !LL.G || LL.G.state !== 'run' ? 'ui' : 'sfx';
   A.play = (name, arg) => {
     if (!A.ctx || !S[name]) return;
