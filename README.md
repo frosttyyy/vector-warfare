@@ -1,8 +1,8 @@
 # Vector Warfare
 
-A top-down roguelite survival shooter that runs in your browser. Pilot an armoured Operator through waves of industrial war machines, draft weapons and modules mid-run, evolve them into heavier hardware, and bring the loot home to build a stronger loadout for the next deployment.
+A top-down roguelite survival shooter for Windows and the browser. Pilot an armoured Operator through waves of industrial war machines, draft weapons and modules mid-run, evolve them into heavier hardware, and bring the loot home to build a stronger loadout for the next deployment.
 
-No install, no build step and no internet connection needed: download the game, open `index.html`, and play.
+Install the Windows app, or download the files and open `index.html` in any modern browser. Neither needs an internet connection to play.
 
 - [About](#about)
 - [How to install and play](#how-to-install-and-play)
@@ -45,6 +45,16 @@ Vector Warfare is a survivor-style shooter with a grounded, military-industrial 
 
 ## How to install and play
 
+### Windows app
+
+1. **Download the installer.** Open the [latest release](https://github.com/frosttyyy/vector-warfare/releases/latest) and download the file named `Vector-Warfare-Setup`.
+2. **Run it.** The installer is not code signed yet, so Windows may show "Windows protected your PC". Choose **More info**, then **Run anyway**. No administrator rights are needed.
+3. **Bring your save over.** On the first launch the app offers to import a save. In the browser version, open **Settings > Save Data** and choose **Export JSON**, then import that file in the app.
+
+To update, run the newer installer over the old one. Your save is kept.
+
+### Browser version
+
 1. **Download the .zip.** On this repository page, click the green **Code** button and choose **Download ZIP**. To get a specific version, use the links in [Versions and downloads](#versions-and-downloads).
 2. **Extract the .zip.** Right-click the downloaded file and choose **Extract All** (Windows) or double-click it (macOS). On Linux, use your file manager or `unzip`.
 3. **Double-click `index.html`.** Open the extracted folder and double-click `index.html`.
@@ -63,6 +73,7 @@ The game runs fully offline from your own computer. A current version of Chrome,
 | Pick a draft card | 1 to 6 |
 | Pick a dungeon shrine or Augment | 1 to 3 |
 | Pause | P or Esc |
+| Fullscreen (Windows app) | F11 |
 | Open the Codex in a run | Tab |
 | Toggle Auto-Draft | G |
 | Cycle game speed (1x to 5x) | F |
@@ -73,11 +84,11 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 ## Versions and downloads
 
-`main` holds the last version merged through review. Newer versions live on their own branches until they are merged. Each link downloads that version as a .zip.
+`main` holds the last version merged through review. Newer versions live on their own branches until they are merged. Each link downloads the browser version as a .zip. Windows installers are on the [releases page](https://github.com/frosttyyy/vector-warfare/releases), starting with v2.0.7.
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.0.6 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
+| v2.0.7 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
 | v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
 | v1.8.4 | `v1.8-content-overhaul` | [vector-warfare-v1.8-content-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.8-content-overhaul.zip) |
 | v1.7.0 | `v1.7-sss-tree-forge` | [vector-warfare-v1.7-sss-tree-forge.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.7-sss-tree-forge.zip) |
@@ -89,11 +100,14 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 ## Save data
 
+The Windows app and the browser version keep separate saves. The app stores its save in `%APPDATA%\com.frosttyyy.vectorwarfare\saves`, with a backup of the previous save beside it. The rest of this section describes the browser version.
+
 Progress saves automatically in your browser's local storage, so it stays with the browser you play in. Each version reads saves from every earlier version and upgrades them; older saves are never overwritten. Use **Settings > Save Data** to export your save as `vector-warfare-save.json` or import one, for example to move progress to another browser or computer. Clearing your browser's site data deletes the save, so export it first.
 
 ## For developers
 
-- **Stack:** HTML5 Canvas 2D and classic `<script>` files that share one `window.LL` namespace. There is no build step, no module system and no external dependency. The script order in `index.html` matters.
+- **Windows app:** `src-tauri/` wraps the unchanged game with Tauri 2. With Node.js and Rust installed, run `npm ci` and then `npm run app:dev` to start it or `npm run app:build` to make the installer. Every push builds and tests the installer, and a version tag publishes it as a release.
+- **Stack:** HTML5 Canvas 2D and classic `<script>` files that share one `window.LL` namespace. The game has no build step, no module system and no external dependency. The script order in `index.html` matters.
 - **Layout:** `js/core/` (data, save, input), `js/game/` (simulation, weapons, enemies, modes, progression), `js/render/` (drawing and effects), `js/audio/` (procedural Web Audio) and `js/ui/` (menus, HUD, Codex), plus `css/style.css`.
 - **Rules:** `AGENTS.md` documents the architecture, save schema, design rules and the full technical notes for every version. Read it before changing anything.
 
@@ -101,7 +115,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v2.0.6](#v206-update) · [v2.0.5](#v205-update) · [v2.0.4](#v204-update) · [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
+- [v2.0.7](#v207-update) · [v2.0.6](#v206-update) · [v2.0.5](#v205-update) · [v2.0.4](#v204-update) · [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
 - [v1.9.4](#v194-update) · [v1.9.3](#v193-update) · [v1.9.2](#v192-update) · [v1.9.1](#v191-update) · [v1.9.0](#v190-update)
 - [v1.8.4](#v184-update) · [v1.8.3](#v183-update) · [v1.8.2](#v182-update) · [v1.8.1](#v181-update) · [v1.8.0](#v180-update)
 - [v1.7.0](#v170-update) · [v1.6.0](#v160-update) · [v1.5.0](#v150-update)
@@ -109,6 +123,23 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.0.7 Update
+
+Vector Warfare is now a Windows app. The game itself plays the same, and the browser version still works.
+
+**Windows app**
+- **Installer:** one download that installs without administrator rights and adds a Start menu entry. Run a newer installer over it to update.
+- **Save import:** the first launch offers to import the save you exported from the browser version.
+- **Saves on disk:** progress is stored in a file on your PC, so clearing browser data can no longer delete it. The previous save is kept as a backup and used automatically if the current one is damaged.
+- **Unreadable saves:** if a save and its backup are both damaged, the game says so and leaves the files untouched.
+- **Fullscreen:** F11 or the new switch in Settings > Display. The app remembers your choice.
+- **Export:** Export JSON opens a normal "Save as" window.
+- **Quit and version:** both are in Settings > Save Data.
+- **Fewer accidents:** browser shortcuts such as F5 cannot reload the game in the middle of a run, and starting the game twice brings the open window forward.
+
+**Browser version**
+- **Fullscreen:** the same switch is in Settings > Display. Press Esc to leave.
 
 ### v2.0.6 Update
 
@@ -1072,7 +1103,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.0.6. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.0.7. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1081,4 +1112,6 @@ Open minor and medium issues in v2.0.6. Critical and major bugs are fixed as the
 | Rendering | Commander armour plates reappear without an effect when a VULCAN-IX repair totem heals. | A flash when a plate re-seats. |
 | Codex | The 8 tabs wrap to two rows on narrow windows. | One row. |
 | Results | The death recap estimates what the last hit needed from that hit alone. Dodge, revives and healing are not part of the estimate. | An estimate that covers the whole defence. |
+| Windows app | Windows SmartScreen warns when you run the installer, because it is not code signed. | No warning. |
+| Windows app | Updates are installed by running the new installer. | The app updates itself. |
 | Balance | v2.0 numbers (Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

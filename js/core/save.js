@@ -15,7 +15,7 @@
     unlocks: { operators: ['baseline', 'deadeye', 'vulcan'] },
     inventory: [],
     settings: {
-      aimMode: 'auto', volume: 0.7, volSfx: 1, volUi: 1, muted: false, clarity: false, shake: 1, difficulty: 'standard', damageNumbers: true,
+      aimMode: 'auto', volume: 0.7, volSfx: 1, volUi: 1, muted: false, fullscreen: false, clarity: false, shake: 1, difficulty: 'standard', damageNumbers: true,
       vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
       autoSalvage: {
         enabled: false,
@@ -114,6 +114,7 @@
     // v6: VFX intensity, game speed, mode/raid/portal selections, raid progress, grounded name remap
     for (const k of ['volSfx', 'volUi']) { const v = +d.settings[k]; d.settings[k] = Number.isFinite(v) ? U.clamp(v, 0, 1) : 1; } // v2.0.6 volume buses
     d.settings.clarity = d.settings.clarity === true;
+    d.settings.fullscreen = d.settings.fullscreen === true; // v2.0.7 desktop app only
     d.settings.vfx = U.clamp(+d.settings.vfx || 1, 0.25, 1);
     d.settings.gameSpeed = [1, 2, 3, 4, 5].includes(+d.settings.gameSpeed) ? +d.settings.gameSpeed : 1;
     if (!['sector', 'raid', 'swarm', 'dungeon', 'rush'].includes(d.settings.mode)) d.settings.mode = 'sector';
@@ -203,24 +204,26 @@
     loadAsync() {
       const st = LL.Platform.storage;
       if (st.getSync) return Promise.resolve(this.load());
-      return Promise.all([KEY].concat(LEGACY_KEYS).map(k => st.get(k).catch(() => null))).then(vals => {
+      // v2.0.7: a save that exists but cannot be read rejects (main.js then calls fresh()), so it is never mistaken for a new player
+      return Promise.all([KEY].concat(LEGACY_KEYS).map(k => st.get(k))).then(vals => {
         const m = {}; [KEY].concat(LEGACY_KEYS).forEach((k, i) => { m[k] = vals[i]; });
-        this.data = sanitize(this.readRaw(k => m[k])); return this.data;
+        const raw = this.readRaw(k => m[k]); this.isNew = !raw;
+        this.data = sanitize(raw); return this.data;
       });
     },
     fresh() { this.blocked = true; this.data = sanitize(null); return this.data; }, // storage failed to load: play on a fresh profile without overwriting what is stored
     save() {
       if (!this.data || this.blocked) return;
-      LL.Platform.storage.set(KEY, JSON.stringify(this.data)).catch(e => console.warn('save failed', e));
+      LL.Platform.storage.set(KEY, JSON.stringify(this.data)).catch(e => { console.warn('save failed', e); if (this.onError) this.onError(e); });
     },
     exportJSON() { return LL.Platform.saveFile('vector-warfare-save.json', JSON.stringify(this.data, null, 2)); },
     importJSON(text) {
       const parsed = JSON.parse(text); // throws on bad JSON -> caller reports
       if (!parsed || typeof parsed !== 'object' || !parsed.account) throw new Error('Not a Vector Warfare save');
       this.data = sanitize(parsed);
-      this.save();
+      this.blocked = false; this.save(); // v2.0.7: an import is a deliberate choice, so it also ends the "stored save left untouched" state
     },
-    reset() { this.data = sanitize(null); this.save(); },
+    reset() { this.data = sanitize(null); this.blocked = false; this.save(); },
     acctXpNeed(lvl) { return Math.round(120 * Math.pow(lvl, 1.35)); },
     // Perk points: 1 per account level (retroactive), minus ranks spent
     perkTotal() { return this.data.account.level; },

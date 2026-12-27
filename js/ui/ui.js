@@ -503,7 +503,7 @@
     upgrade: el => { const it = S().inventory.find(i => i.id === el.dataset.id), c = it && LL.Gear.upgradeCost(it); if (it && it.lvl < LL.Gear.MAX_LVL && S().account.scrap >= c) { S().account.scrap -= c; it.lvl++; LL.Save.save(); LL.Audio.play('levelup'); } else LL.Audio.play('deny'); UI.showArmory(); },
     salvage: el => { const v = LL.Gear.salvage(S(), el.dataset.id); UI.armSel = null; LL.Save.save(); UI.toast('Salvaged for ' + v + ' scrap'); UI.showArmory(); },
     applySalvage: () => { let v = 0, n = 0; for (const i of S().inventory.slice()) if (!LL.GEAR_SLOTS.some(s => S().armory.equipped[s] === i.id) && LL.Gear.shouldAutoSalvage(i, S().settings)) { v += LL.Gear.salvage(S(), i.id); n++; } LL.Save.save(); UI.toast(n + ' items salvaged for ' + v + ' scrap'); UI.showSettings(); },
-    export: () => LL.Save.exportJSON(),
+    export: () => LL.Save.exportJSON().then(ok => { if (ok && LL.Platform.backend === 'desktop') UI.toast('Save exported'); }, e => UI.toast('Export failed: ' + (e.message || e))),
     import: () => $('importFile').click(),
     resetSave: () => { if (!UI.resetArm) { UI.resetArm = true; UI.showSettings(); return; } UI.resetArm = false; LL.Save.reset(); LL.Audio.applyVolume(); UI.toast('Save wiped'); UI.showSettings(); },
     pick: el => LL.Drafts.choose(+el.dataset.id),
@@ -599,7 +599,7 @@
   };
   function importFile(input) {
     const f = input.files && input.files[0]; if (!f) return;
-    LL.Platform.readFile(f).then(text => { LL.Save.importJSON(text); LL.Audio.applyVolume(); UI.toast('Save imported'); }) // v2.0.1: file access through LL.Platform
-      .catch(err => UI.toast('Import failed: ' + err.message)).then(() => UI.showSettings());
+    LL.Platform.readFile(f).then(text => { LL.Save.importJSON(text); LL.Audio.applyVolume(); UI.toast('Save imported'); return true; }) // v2.0.1: file access through LL.Platform
+      .catch(err => { UI.toast('Import failed: ' + err.message); return false; }).then(ok => { if (UI.afterImport) UI.afterImport(ok); else UI.showSettings(); }); // v2.0.7: the first-launch screen returns elsewhere
   }
 })(window.LL);

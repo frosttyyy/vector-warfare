@@ -1,7 +1,7 @@
-// VECTOR WARFARE v2.0.1 — platform layer (LL.Platform). Loads right after util.js, before save.js.
+// VECTOR WARFARE v2.0.7 — platform layer (LL.Platform). Loads right after util.js, before save.js.
 // Every call that touches the host (persistent storage, file export / import, fullscreen, window close, focus loss,
-// first-gesture audio unlock) goes through this module, so a desktop shell (Tauri) can replace one backend object
-// instead of editing game code. The browser backend below is the only one shipped; nothing here makes network requests.
+// first-gesture audio unlock) goes through this module. The browser backend comes first; the desktop backend at the end
+// replaces the parts that differ when the game runs inside the Windows app (src-tauri/). Nothing here uses the network.
 (function (LL) {
   const P = LL.Platform = {};
   const W = typeof window !== 'undefined' ? window : {};
@@ -55,4 +55,37 @@
     W.addEventListener('visibilitychange', () => { if (W.document && W.document.hidden) P.blur(); });
   }
   P.backend = 'browser';
+  P.version = () => Promise.resolve(null); // app version, desktop only
+
+  // ---------------- desktop backend (v2.0.7, Tauri v2) ----------------
+  // Saves are JSON files written by src-tauri/src/saves.rs. withGlobalTauri provides window.__TAURI__, so no bundler is needed.
+  const T = W.__TAURI__;
+  if (!T) return;
+  const win = T.window.getCurrentWindow(), call = T.core.invoke;
+  P.backend = 'desktop';
+
+  // One write at a time, newest value per key wins: a burst of Save.save() calls becomes one or two file writes.
+  const pending = new Map(); let running = null;
+  const drain = async () => {
+    let failed = null;
+    while (pending.size) {
+      const [key, value] = pending.entries().next().value; pending.delete(key);
+      try { await (value === null ? call('save_remove', { key }) : call('save_write', { key, value })); } catch (e) { failed = new Error(String(e)); }
+    }
+    running = null; if (failed) throw failed;
+  };
+  const queue = (key, value) => { pending.set(key, value); return running || (running = drain()); };
+  P.useStorage({ name: 'desktop-file', get: key => call('save_read', { key }), set: queue, remove: key => queue(key, null) });
+
+  P.saveFile = (name, text) => call('export_file', { name, text });
+
+  let full = false;
+  P.isFullscreen = () => full;
+  P.setFullscreen = on => win.setFullscreen(!!on).then(() => { full = !!on; return true; }, () => false);
+  P.canQuit = () => true;
+  P.quit = () => win.close();
+  P.version = () => T.app.getVersion();
+  // Closing waits for the last save, but never longer than 3 seconds.
+  win.onCloseRequested(() => Promise.race([Promise.resolve(running).catch(() => {}), new Promise(r => setTimeout(r, 3000))]));
+  W.addEventListener('contextmenu', e => { if (!(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) e.preventDefault(); }); // no browser menu (Reload would end the run)
 })(window.LL);
