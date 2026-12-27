@@ -106,7 +106,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 ## For developers
 
-- **Windows app:** `src-tauri/` wraps the unchanged game with Tauri 2. With Node.js and Rust installed, run `npm ci` and then `npm run app:dev` to start it or `npm run app:build` to make the installer. Every push builds and tests the installer, and a version tag publishes it as a release.
+- **Windows app:** `src-tauri/` wraps the unchanged game with Tauri 2. With Node.js and Rust installed, run `npm ci` and then `npm run app:dev` to start it or `npm run app:build` to make the installer. Every push builds and tests the installer, and a new version number publishes it as a release.
 - **Stack:** HTML5 Canvas 2D and classic `<script>` files that share one `window.LL` namespace. The game has no build step, no module system and no external dependency. The script order in `index.html` matters.
 - **Layout:** `js/core/` (data, save, input), `js/game/` (simulation, weapons, enemies, modes, progression), `js/render/` (drawing and effects), `js/audio/` (procedural Web Audio) and `js/ui/` (menus, HUD, Codex), plus `css/style.css`.
 - **Rules:** `AGENTS.md` documents the architecture, save schema, design rules and the full technical notes for every version. Read it before changing anything.

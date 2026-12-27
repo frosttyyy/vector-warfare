@@ -1,11 +1,10 @@
 # Builds the Windows installer, installs it, launches the game and checks that it reads and writes a save.
-# Pushing a tag such as v2.0.7 also publishes the installer as a GitHub Release.
+# When package.json holds a version that has no GitHub Release yet, a passing build publishes it, with its README notes.
 name: Windows app
 
 on:
   push:
     branches: [main, 'v*']
-    tags: ['v*']
 
 permissions:
   contents: read
@@ -26,10 +25,6 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri
-      - name: Check that the tag matches the app version
-        if: github.ref_type == 'tag'
-        shell: bash
-        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - run: npm ci
       - run: npm run stage
       - name: Save file tests
@@ -50,7 +45,6 @@ jobs:
           if-no-files-found: warn
 
   release:
-    if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -65,7 +59,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          tag="v$(jq -r .version package.json)"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag is already published"; exit 0; fi
+          awk -v h="### $tag Update" '$0 == h { on = 1; next } on && (/^### / || /^## /) { exit } on' README.md > notes.md
+          test -s notes.md || { echo "README.md has no '### $tag Update' section"; exit 1; }
           mkdir dist
-          find out -name '*.exe' -exec cp {} "dist/Vector-Warfare-Setup-$GITHUB_REF_NAME.exe" \;
-          awk -v h="### $GITHUB_REF_NAME Update" '$0 == h { on = 1; next } on && /^### |^## / { exit } on' README.md > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/*.exe --verify-tag --title "Vector Warfare $GITHUB_REF_NAME" --notes-file notes.md
+          find out -name '*.exe' -exec cp {} "dist/Vector-Warfare-Setup-$tag.exe" \;
+          gh release create "$tag" dist/*.exe --target "$GITHUB_SHA" --title "Vector Warfare $tag" --notes-file notes.md
