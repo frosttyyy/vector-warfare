@@ -9,7 +9,7 @@
     I.keys[k] = true;
   });
   addEventListener('keyup', e => { I.keys[e.key.toLowerCase()] = false; });
-  addEventListener('blur', () => { I.keys = {}; I.mouse.down = false; if (LL.onBlur) LL.onBlur(); });
+  LL.Platform.onBlur(() => { I.keys = {}; I.mouse.down = false; if (LL.onBlur) LL.onBlur(); }); // v2.0.1: focus loss (window blur, hidden tab) arrives once through LL.Platform
   addEventListener('mousemove', e => { I.mouse.x = e.clientX; I.mouse.y = e.clientY; });
   addEventListener('mousedown', e => { if (e.button === 0 && e.target.tagName === 'CANVAS') I.mouse.down = true; });
   addEventListener('mouseup', e => { if (e.button === 0) I.mouse.down = false; });

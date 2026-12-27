@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><clipPath id="p"><path d="M168 40H856L984 168V856L856 984H168L40 856V168Z"/></clipPath></defs>
+  <g clip-path="url(#p)">
+    <rect width="1024" height="1024" fill="#15191a"/>
+    <path d="M40 40H984V984Z" fill="#1d2224"/>
+    <g fill="#d9a227"><path d="M-60 984L60 864H180L60 984Z"/><path d="M180 984L300 864H420L300 984Z"/><path d="M420 984L540 864H660L540 984Z"/><path d="M660 984L780 864H900L780 984Z"/><path d="M900 984L1020 864H1140L1020 984Z"/></g>
+    <rect y="846" width="1024" height="18" fill="#0c0e0f"/>
+  </g>
+  <path d="M168 40H856L984 168V856L856 984H168L40 856V168Z" fill="none" stroke="#59625f" stroke-width="24"/>
+  <path d="M512 148L800 770L512 636L224 770Z" fill="#f2b33d"/>
+  <path d="M512 148L800 770L512 636Z" fill="#c8851f"/>
+  <path d="M512 372L600 566L512 524L424 566Z" fill="#0c0e0f"/>
+  <path d="M512 430L548 512L512 494L476 512Z" fill="#fff4d6"/>
+</svg>

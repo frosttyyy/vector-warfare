@@ -301,8 +301,11 @@
     },
     display: st => panel('Resolution', (UI.displayHTML ? UI.displayHTML(st) : ''), 'Native / Auto caps the buffer at 1080p by default') +
       panel('Effects', '<div class="srow2"><div class="srl"><b>Glow & lighting</b></div>' + segRadio('glq', 'glowq', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], st.glowQ) + '</div>' +
-        '<div class="srow2"><div class="srl"><b>Damage numbers</b></div>' + segRadio('dmn', 'dmgnums', [['on', 'On'], ['crits', 'Crits only'], ['off', 'Off']], st.dmgNums) + '</div>' + tgl('fps', st.showFps, 'Live FPS counter', 'Shows FPS, internal buffer and auto-quality')),
-    audio: st => panel('Audio', slider('Master volume', 'vol', 0, 100, 1, Math.round(st.volume * 100), 'volv', '%') + tgl('mute', st.muted, 'Mute all', 'Silences every cue without losing the volume level')),
+        '<div class="srow2"><div class="srl"><b>Damage numbers</b></div>' + segRadio('dmn', 'dmgnums', [['on', 'On'], ['crits', 'Crits only'], ['off', 'Off']], st.dmgNums) + '</div>' +
+        tgl('clarity', st.clarity, 'Combat clarity', 'One running damage number per target, and your own effects dim while hostile warnings are on the field.') + tgl('fps', st.showFps, 'Live FPS counter', 'Shows FPS, internal buffer and auto-quality')),
+    audio: st => panel('Audio', slider('Master volume', 'vol', 0, 100, 1, Math.round(st.volume * 100), 'volv', '%') +
+      slider('Effects', 'volsfx', 0, 100, 1, Math.round(st.volSfx * 100), null, '%', 'Weapons, impacts, hostiles and warnings during a run.') +
+      slider('Interface', 'volui', 0, 100, 1, Math.round(st.volUi * 100), null, '%', 'Menus, drafts, crates and the Forge.') + tgl('mute', st.muted, 'Mute all', 'Silences every cue without losing the volume level')),
     drafts: st => panel('Auto-Draft', (UI.autoDraftHTML ? UI.autoDraftHTML(st) : '')) +
       panel('Automation', tgl('autopick', st.autoPickMaxed, 'Auto-pick when build is maxed', 'Once only Field Repair / Scrap Cache remain, one is taken with a toast instead of pausing.') + tgl('autodraft', st.autoDraftPortal, 'Auto-draft Deployment Portal levels', 'Resolve portal starting levels instantly at deploy.')),
     salvage: st => {
@@ -314,7 +317,7 @@
         '<div class="grid2"><div><label class="cap">Keep names containing</label><input type="text" data-set="askn" placeholder="e.g. Last Ember, Kessler" value="' + esc(as.keepNames) + '"></div><div><label class="cap">Keep stat roll ≥ % (0 = off)</label><input type="number" min="0" max="100" data-set="askr" value="' + as.keepRollAbove + '"></div></div>' +
         '<div class="row" style="margin-top:12px"><button class="btn small" data-act="applySalvage"' + (wouldGo ? '' : ' disabled') + '>Apply rules to inventory now (' + wouldGo + ')</button></div>');
     },
-    data: () => panel('Save Data', '<p class="note">Saves automatically to this browser (localStorage). Export a JSON backup before clearing site data.</p><div class="row"><button class="btn small" data-act="export">Export JSON</button><button class="btn small" data-act="import">Import JSON</button><input type="file" id="importFile" accept=".json,application/json" class="hidden">' +
+    data: () => panel('Save Data', '<p class="note">Saves automatically on this device. Export a JSON backup before clearing browser data or moving to another computer.</p><div class="row"><button class="btn small" data-act="export">Export JSON</button><button class="btn small" data-act="import">Import JSON</button><input type="file" id="importFile" accept=".json,application/json" class="hidden">' +
       '<button class="btn small danger" data-act="resetSave">' + (UI.resetArm ? 'Click again to wipe' : 'Reset save') + '</button></div>')
   };
   UI.showSettings = back => {
@@ -332,6 +335,8 @@
   };
   const baseSet2 = UI.onSetting2;
   UI.onSetting2 = (k, el, st) => {
+    if (k === 'volsfx' || k === 'volui') { st[k === 'volsfx' ? 'volSfx' : 'volUi'] = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
+    if (k === 'clarity') { st.clarity = !!el.checked; return true; }
     if (k === 'nativecap') { st.nativeCap = el.checked; LL.Render.resize(); return true; }
     if (k === 'vol') { const v = document.getElementById('volv'); if (v) v.textContent = el.value + '%'; }
     return baseSet2 ? baseSet2(k, el, st) : false;
@@ -353,7 +358,7 @@
   const buildStrip = () => '<div class="bstrip">' + (G.weapons || []).map(w => { const ev = w.evo && LL.EVOLVED[w.evo]; return '<span class="bw' + (ev ? ' evo' : '') + '" title="' + esc(ev ? ev.name : (LL.WEAPONS[w.id] || {}).name || '') + '">' + I.weapon(ev ? w.evo : w.id, !!ev) + '<b class="num">' + (ev ? 'EVO' : 'Lv.' + w.lv) + '</b></span>'; }).join('') +
     Object.entries(G.passives || {}).map(([id, lv]) => '<span class="bw p" title="' + esc((LL.PASSIVES[id] || {}).name || '') + '">' + I.passive(id) + '<b class="num">Lv.' + lv + '</b></span>').join('') + '</div>';
   UI.showPause = () => {
-    const p = G.stats ? M.power(G.stats) : 0, t = M.threatV(G.wave || 1, (G.run && G.run.pushes) || 0);
+    const tn = LL.V20 && G.stats ? LL.V20.threatNow() : null, p = tn ? tn.p : G.stats ? M.power(G.stats) : 0, t = tn ? tn.t : M.threatV(G.wave || 1, (G.run && G.run.pushes) || 0); // v2.0.0
     show('<div class="frame mid modal3"><div class="mhead"><h2>Paused</h2><span class="note">' + esc(M.operator().name) + ' · ' + esc(M.difficulty().name) + (G.sector ? ' · ' + esc(G.sector.name) : '') + '</span></div>' +
       '<div class="stiles">' + stat('Wave', G.wave || 1) + stat('Time', clock(G.time || 0)) + stat('Kills', fmt(G.kills || 0)) + stat('Run Scrap', fmt((G.run && G.run.scrap) || 0)) + stat('Loot ×', ((G.run && G.run.mult) || 1).toFixed(2), 'gold') + '</div>' +
       '<div class="pgrid"><div><label class="cap">Live Threat</label><div class="rdo-h">' + UI.tBadge(p, t) + '</div>' + UI.tBars(p, t, 'Power', 'Wave ' + (G.wave || 1)) + '<label class="cap" style="margin-top:12px">Build</label>' + buildStrip() + '</div>' +

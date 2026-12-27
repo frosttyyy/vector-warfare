@@ -8,6 +8,11 @@
   const scaleHp = () => LL.Meta.hpScale(G.wave, G.run.pushes) * G.diff.hp * (1 + (G.diff.grow || 0) * (G.wave - 1)) * (G.dg ? G.dg.hpMul : 1) * (G.sector && G.sector.tier && (G.mode === 'sector' || G.mode === 'swarm') ? G.sector.hp : 1); // v1.3: per-wave growth on Extreme/Cataclysmic · v1.4: Sector 04–06 hulls (Sector Ops / Swarm only)
   const scaleDmg = () => (1 + 0.07 * (G.wave - 1)) * (G.diff.dmg || 1) * (G.dg ? G.dg.dmgMul : 1) * ((G.sector && G.sector.dmg) || 1); // v1.4: endgame sectors hit harder
 
+  // v2.0.6: who is attacking right now (set per unit in E.update and around E.onDeath) and a readable name for any hostile
+  E.actor = null;
+  G.nameOf = e => { if (!e) return null; if (typeof e === 'string') return e; if (e.attached && e.parent) return G.nameOf(e.parent); const n = e.name || e.vname || (LL.ENEMIES[e.type] || {}).name || 'Hostile'; return e.elite && !e.boss ? 'Elite ' + n : n; };
+  const who = () => G.nameOf(E.actor);
+
   E.make = (type, x, y) => {
     const d = LL.ENEMIES[type], hp = d.hp * scaleHp();
     const e = { type, x, y, r: d.r, hp, max: hp, spd: d.spd * (1 + Math.min(0.35, G.wave * 0.015)) * G.diff.spd * (G.dg && G.dg.pacts.overclock ? 1.2 : 1), chillT: 0, frozenT: 0, stunT: 0, dmg: d.dmg * scaleDmg(), xp: d.xp, color: d.color, heavy: !!d.heavy,
@@ -48,7 +53,7 @@
     FX.ring(P.x, P.y, '#ff6a3d', 640, 560, 0.8, 4);
     return c;
   };
-  E.groundBlast = (x, y, r, T, dmg) => { G.shells.push({ sx: x, sy: y, tx: U.clamp(x, G.B.x0 + 40, G.B.x1 - 40), ty: U.clamp(y, G.B.y0 + 40, G.B.y1 - 40), t: 0, T, r, dmg, ground: true }); };
+  E.groundBlast = (x, y, r, T, dmg) => { G.shells.push({ sx: x, sy: y, tx: U.clamp(x, G.B.x0 + 40, G.B.x1 - 40), ty: U.clamp(y, G.B.y0 + 40, G.B.y1 - 40), t: 0, T, r, dmg, ground: true, src: who() }); };
   E.makePylons = b => {
     for (const side of [-1, 1]) { const p = E.make('aegis', b.x, b.y); Object.assign(p, { type: 'pylon', parent: b, side, hp: b.max * 0.07, max: b.max * 0.07, r: 17, spd: 0, xp: 0, noLoot: true, attached: true, shield: 0, shieldMax: 0, color: '#d9a227', heavy: true }); }
     b.guarded = true;
@@ -160,12 +165,12 @@
       case 'lanes':
         if (e.sub === 0) {
           e.sub = 1; const n = e.phase === 2 ? 5 : 3, base = Math.random() * Math.PI;
-          for (let i = 0; i < n; i++) { const a = base + i * Math.PI / n, ox = P.x + U.rand(-40, 40), oy = P.y + U.rand(-40, 40); G.lanes.push({ x1: ox - Math.cos(a) * 1400, y1: oy - Math.sin(a) * 1400, x2: ox + Math.cos(a) * 1400, y2: oy + Math.sin(a) * 1400, w: 26, t: 0, T: 1.1 + i * 0.12, dmg: e.dmg * 1.1, fired: false }); }
+          for (let i = 0; i < n; i++) { const a = base + i * Math.PI / n, ox = P.x + U.rand(-40, 40), oy = P.y + U.rand(-40, 40); G.lanes.push({ x1: ox - Math.cos(a) * 1400, y1: oy - Math.sin(a) * 1400, x2: ox + Math.cos(a) * 1400, y2: oy + Math.sin(a) * 1400, w: 26, t: 0, T: 1.1 + i * 0.12, src: who(), dmg: e.dmg * 1.1, fired: false }); }
           play('charge');
         }
         if (e.actT > 2.2) done(1.0); break;
       case 'mines':
-        if (e.sub === 0) { e.sub = 1; for (let i = 0; i < 7; i++) { const a = i / 7 * U.TAU + Math.random() * 0.4, r = U.rand(130, 280); G.mines.push({ x: U.clamp(P.x + Math.cos(a) * r, 60, G.W - 60), y: U.clamp(P.y + Math.sin(a) * r, 60, G.H - 60), arm: 0.9, life: 9, trig: -1, dmg: e.dmg }); } play('shell'); }
+        if (e.sub === 0) { e.sub = 1; for (let i = 0; i < 7; i++) { const a = i / 7 * U.TAU + Math.random() * 0.4, r = U.rand(130, 280); G.mines.push({ x: U.clamp(P.x + Math.cos(a) * r, 60, G.W - 60), y: U.clamp(P.y + Math.sin(a) * r, 60, G.H - 60), arm: 0.9, life: 9, trig: -1, dmg: e.dmg, src: who() }); } play('shell'); }
         if (e.actT > 1) done(1.2); break;
       case 'fan':
         if (e.sub < 3 && e.actT > e.sub * 0.35) { const a = Math.atan2(dy, dx); for (let i = -3; i <= 3; i++) E.bullet(e.x, e.y, a + i * 0.13, 300, e.dmg * 0.55, 6); e.sub++; play('shell'); }
@@ -198,8 +203,8 @@
   }
 
   // ---------- hostile projectiles ----------
-  E.bullet = (x, y, a, sp, dmg, r) => { if (G.eshots.length >= 500) return null; const b = { x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, dmg, life: 5, deb: G.sector.ice ? ['chilled', 2] : null }; G.eshots.push(b); return b; }; // cryo-sector rounds chill
-  E.shell = (sx, sy, tx, ty, T, r, dmg) => { G.shells.push({ sx, sy, tx: U.clamp(tx, G.B.x0 + 40, G.B.x1 - 40), ty: U.clamp(ty, G.B.y0 + 40, G.B.y1 - 40), t: 0, T, r, dmg }); play('shell'); };
+  E.bullet = (x, y, a, sp, dmg, r) => { if (G.eshots.length >= 500) return null; const b = { x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, dmg, src: who(), life: 5, deb: G.sector.ice ? ['chilled', 2] : null }; G.eshots.push(b); return b; }; // cryo-sector rounds chill
+  E.shell = (sx, sy, tx, ty, T, r, dmg) => { G.shells.push({ sx, sy, tx: U.clamp(tx, G.B.x0 + 40, G.B.x1 - 40), ty: U.clamp(ty, G.B.y0 + 40, G.B.y1 - 40), t: 0, T, r, dmg, src: who() }); play('shell'); };
 
   function segDist2(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
@@ -213,14 +218,14 @@
       const b = G.eshots[i];
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       let dead = b.life <= 0 || b.x < G.B.x0 || b.y < G.B.y0 || b.x > G.B.x1 || b.y > G.B.y1;
-      if (!dead && U.dist2(b.x, b.y, P.x, P.y) < (b.r + P.r - 3) ** 2) { G.damagePlayer(b.dmg, b.x - b.vx, b.y - b.vy, b.deb); dead = true; FX.burst(b.x, b.y, LL.PAL.eshot, 5, 0.5); }
+      if (!dead && U.dist2(b.x, b.y, P.x, P.y) < (b.r + P.r - 3) ** 2) { G.hitBy('round', b.src); G.damagePlayer(b.dmg, b.x - b.vx, b.y - b.vy, b.deb); dead = true; FX.burst(b.x, b.y, LL.PAL.eshot, 5, 0.5); }
       if (dead) { G.eshots[i] = G.eshots[G.eshots.length - 1]; G.eshots.pop(); }
     }
     for (let i = G.shells.length - 1; i >= 0; i--) {
       const s = G.shells[i]; s.t += dt;
       if (s.t >= s.T) {
         FX.explosion(s.tx, s.ty, s.r, LL.PAL.shell); play('explosion');
-        if (U.dist2(s.tx, s.ty, P.x, P.y) < (s.r + P.r * 0.5) ** 2) G.damagePlayer(s.dmg, s.tx, s.ty, ['corroded', s.ground ? 3 : 4]); // mortar/boss shells corrode
+        if (U.dist2(s.tx, s.ty, P.x, P.y) < (s.r + P.r * 0.5) ** 2) { G.hitBy(s.ground ? 'blast' : 'shell', s.src); G.damagePlayer(s.dmg, s.tx, s.ty, ['corroded', s.ground ? 3 : 4]); } // mortar/boss shells corrode
         G.shells.splice(i, 1);
       }
     }
@@ -230,7 +235,7 @@
       if (m.trig >= 0) m.trig -= dt;
       if ((m.trig < 0 && m.trig > -1 && m.trig !== -1) || m.life <= 0) {
         FX.explosion(m.x, m.y, 80, LL.PAL.shell); play('explosion');
-        if (U.dist2(m.x, m.y, P.x, P.y) < 85 * 85) G.damagePlayer(m.dmg, m.x, m.y, m.frost ? ['chilled', 3] : ['jammed', 3]);
+        if (U.dist2(m.x, m.y, P.x, P.y) < 85 * 85) { G.hitBy('mine', m.src); G.damagePlayer(m.dmg, m.x, m.y, m.frost ? ['chilled', 3] : ['jammed', 3]); }
         G.mines.splice(i, 1);
       }
     }
@@ -240,14 +245,14 @@
       if (bm.t > bm.T) {
         bm.ang += bm.spin * dt;
         const x2 = bm.boss.x + Math.cos(bm.ang) * bm.len, y2 = bm.boss.y + Math.sin(bm.ang) * bm.len;
-        if (segDist2(P.x, P.y, bm.boss.x, bm.boss.y, x2, y2) < (bm.w + P.r) ** 2) G.damagePlayer(bm.dmg, bm.boss.x, bm.boss.y, ['jammed', 2.5]); // EMP beams
+        if (segDist2(P.x, P.y, bm.boss.x, bm.boss.y, x2, y2) < (bm.w + P.r) ** 2) { G.hitBy('beam', bm.boss); G.damagePlayer(bm.dmg, bm.boss.x, bm.boss.y, ['jammed', 2.5]); } // EMP beams
       }
     }
     for (let i = G.lanes.length - 1; i >= 0; i--) {
       const l = G.lanes[i]; l.t += dt;
       if (!l.fired && l.t >= l.T) {
         l.fired = true; play('raillance'); G.shake(5);
-        if (segDist2(P.x, P.y, l.x1, l.y1, l.x2, l.y2) < (l.w + P.r) ** 2) G.damagePlayer(l.dmg, l.x1, l.y1, ['jammed', 3]);
+        if (segDist2(P.x, P.y, l.x1, l.y1, l.x2, l.y2) < (l.w + P.r) ** 2) { G.hitBy('lane', l.src); G.damagePlayer(l.dmg, l.x1, l.y1, ['jammed', 3]); }
       }
       if (l.t > l.T + 0.25) G.lanes.splice(i, 1);
     }
@@ -259,15 +264,16 @@
     const P = G.player, kdec = Math.pow(0.002, dt);
     for (const e of G.enemies) {
       if (e.dead) continue;
+      E.actor = e; // v2.0.6: attacks created during this unit's turn carry its name
       if (e.drT > 0) e.drT -= dt;
       if (e.fx) { LL.Status.update(e, dt); if (e.hp <= 0) { G.killEnemy(e); continue; } }
       if (e.boss) e.stunT = 0; // commanders are stun-immune
       if (e.stunT > 0 && Math.random() < dt * 12) FX.arc(e.x - e.r, e.y - e.r * 0.5, e.x + e.r, e.y + U.rand(-e.r, e.r), '#f4e27a', 0.06, 4);
       if (e.hp < e.max * 0.4 && Math.random() < dt * 5) FX.burst(e.x + U.rand(-e.r, e.r) * 0.6, e.y + U.rand(-e.r, e.r) * 0.6, '#ffd07a', 2, 0.5, 0.25, 1.4);
       if (e.burnT > 0) {
-        e.burnT -= dt; e.hp -= e.burn * dt;
+        e.burnT -= dt; G.dotHit(e, e.burn * dt, 'burn');
         e.burnAcc = (e.burnAcc || 0) + e.burn * dt; e.burnNumT = (e.burnNumT || 0) - dt;
-        if (e.burnNumT <= 0) { e.burnNumT = 0.45; if (LL.Save.data.settings.damageNumbers) FX.num(e.x, e.y - e.r, e.burnAcc, 'burn', null); e.burnAcc = 0; }
+        if (e.burnNumT <= 0) { e.burnNumT = 0.45; if (LL.Save.data.settings.damageNumbers) FX.num(e.x, e.y - e.r, e.burnAcc, 'burn', e); e.burnAcc = 0; }
         if (Math.random() < dt * 10) FX.add({ x: e.x + U.rand(-e.r, e.r) * 0.6, y: e.y, vx: 0, vy: -50, life: 0.35, max: 0.35, size: 2, color: LL.PAL.burn, drag: 1, kind: 'streak' });
         if (e.hp <= 0) { G.killEnemy(e); continue; }
       }
@@ -356,7 +362,7 @@
         const side = Math.sin(G.time * 0.9 + e.flank * 4), want = d > 420 ? 1 : d < 300 ? -0.7 : 0;
         e.x += (dx / d * want - dy / d * side * 0.7) * e.spd * mdt; e.y += (dy / d * want + dx / d * side * 0.7) * e.spd * mdt; e.ang = Math.atan2(dy, dx);
         e.atk -= mdt;
-        if (e.atk <= 0) { e.atk = U.rand(2.6, 3.4); let n = 0; for (const m of G.mines) if (m.frost) n++; if (n < 24) { G.mines.push({ x: e.x, y: e.y, arm: 0.8, life: 10, trig: -1, dmg: e.dmg, frost: true }); play('shell'); } }
+        if (e.atk <= 0) { e.atk = U.rand(2.6, 3.4); let n = 0; for (const m of G.mines) if (m.frost) n++; if (n < 24) { G.mines.push({ x: e.x, y: e.y, arm: 0.8, life: 10, trig: -1, dmg: e.dmg, frost: true, src: who() }); play('shell'); } }
       } else if (e.type === 'microdrone') {
         const a = Math.atan2(dy, dx) + Math.sin(G.time * 6 + e.flank * 9) * 0.5; e.x += Math.cos(a) * e.spd * mdt; e.y += Math.sin(a) * e.spd * mdt; e.ang = a;
       } else if (e.type === 'drone') {
@@ -374,8 +380,9 @@
         }
       }
       e.x = U.clamp(e.x, G.B.x0 + 30 + (G.dg ? e.r : 0), G.B.x1 - 30 - (G.dg ? e.r : 0)); e.y = U.clamp(e.y, G.B.y0 + 30 + (G.dg ? e.r : 0), G.B.y1 - 30 - (G.dg ? e.r : 0));
-      if (mdt > 0 && U.dist2(e.x, e.y, P.x, P.y) < (e.r + P.r) ** 2) G.damagePlayer(e.state === 'lunge' ? e.dmg * 1.4 : e.dmg, e.x, e.y, CONTACT_DEB[e.type]);
+      if (mdt > 0 && U.dist2(e.x, e.y, P.x, P.y) < (e.r + P.r) ** 2) { G.hitBy(e.state === 'lunge' ? 'charge' : 'contact', e); G.damagePlayer(e.state === 'lunge' ? e.dmg * 1.4 : e.dmg, e.x, e.y, CONTACT_DEB[e.type]); }
     }
+    E.actor = null;
     updateHostiles(dt);
     if (G.purgeHostiles) { G.purgeHostiles = false; G.eshots.length = 0; G.shells.length = 0; G.mines.length = 0; G.lanes.length = 0; G.beams = G.beams.filter(b => b.affix && !b.boss.dead); } // elite affix lasers survive revive/raid purges
   };

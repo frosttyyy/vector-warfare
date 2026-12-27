@@ -1,0 +1,68 @@
+# Builds the Windows installer, installs it, launches the game and checks that it reads and writes a save.
+# When package.json holds a version that has no GitHub Release yet, a passing build publishes it, with its README notes.
+name: Windows app
+
+on:
+  push:
+    branches: [main, 'v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run stage
+      - name: Save file tests
+        run: cargo test --lib --release --locked
+        working-directory: src-tauri
+      - name: Build the installer
+        run: npx tauri build -- --locked
+      - name: Install, launch and check the save
+        shell: pwsh
+        run: ./scripts/smoke.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-app
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            smoke.png
+          if-no-files-found: warn
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-app
+          path: out
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version package.json)"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag is already published"; exit 0; fi
+          awk -v h="### $tag Update" '$0 == h { on = 1; next } on && (/^### / || /^## /) { exit } on' README.md > notes.md
+          test -s notes.md || { echo "README.md has no '### $tag Update' section"; exit 1; }
+          mkdir dist
+          find out -name '*.exe' -exec cp {} "dist/Vector-Warfare-Setup-$tag.exe" \;
+          gh release create "$tag" dist/*.exe --target "$GITHUB_SHA" --title "Vector Warfare $tag" --notes-file notes.md

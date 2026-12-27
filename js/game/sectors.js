@@ -104,7 +104,7 @@
         e.hp -= e.max * Q.enemyPct * 0.25; e.flash = 0.05; e.burnT = Math.max(e.burnT || 0, 0.3); e.burn = e.burn || 0;
         if (e.hp <= 0) G.killEnemy(e);
       }
-      if (P.x > x0 - P.r * 0.4 && P.x < x1 + P.r * 0.4) G.damagePlayer(pDmg(Q.dmg), c.x, P.y, ['corroded', 2]);
+      if (P.x > x0 - P.r * 0.4 && P.x < x1 + P.r * 0.4) { G.hitBy('hazard', 'Slag channel'); G.damagePlayer(pDmg(Q.dmg), c.x, P.y, ['corroded', 2]); }
       if (Math.random() < dt * 40) FX.add({ x: U.rand(x0 + 8, x1 - 8), y: U.rand(G.cam.y - G.viewH / 2, G.cam.y + G.viewH / 2), vx: 0, vy: -60, life: 0.5, max: 0.5, size: 3, color: '#ffb04a', drag: 1, kind: 'streak' });
     }
   }
@@ -380,7 +380,7 @@
       if (s.boss && !s.boss.dead) { s.x = s.boss.x; s.y = s.boss.y; }
       if (s.t >= s.T) {
         FX.ring(s.x, s.y, '#fff4d6', 20, s.r, 0.35, 10); FX.ring(s.x, s.y, '#e8483a', 20, s.r * 1.1, 0.5, 5); G.shake(12); play('explosion', true);
-        if (U.dist2(s.x, s.y, P.x, P.y) < (s.r + P.r) ** 2) G.damagePlayer(s.dmg, s.x, s.y, ['jammed', 2]);
+        if (U.dist2(s.x, s.y, P.x, P.y) < (s.r + P.r) ** 2) { G.hitBy('shock', s.boss); G.damagePlayer(s.dmg, s.x, s.y, ['jammed', 2]); }
         for (const e of G.eshots) if (U.dist2(s.x, s.y, e.x, e.y) < s.r * s.r) e.life = 0;
         G.shocks.splice(i, 1);
       }
@@ -394,7 +394,7 @@
       if (c.t <= c.T) continue;
       c.p += c.v * dt;
       const q = c.ax === 'x' ? P.x : P.y;
-      if (Math.abs(q - c.p) < c.w + P.r * 0.7) G.damagePlayer(c.dmg, c.ax === 'x' ? c.p : P.x, c.ax === 'x' ? P.y : c.p, ['jammed', 2]);
+      if (Math.abs(q - c.p) < c.w + P.r * 0.7) { G.hitBy('grid', G.boss); G.damagePlayer(c.dmg, c.ax === 'x' ? c.p : P.x, c.ax === 'x' ? P.y : c.p, ['jammed', 2]); }
     }
   }
   function updGrav(dt) {

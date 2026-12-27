@@ -201,15 +201,16 @@
   const baseHurt = G.hurtEnemy;
   G.hurtEnemy = (e, dmg, o) => {
     const h0 = e.hp, r = baseHurt(e, dmg, o);
-    if (G.state === 'run' && h0 > 0) { const d = h0 - Math.max(0, e.hp); if (d > 0 && d < 1e15) T.acc += d; }
+    if (G.state === 'run' && h0 > 0) { const d = h0 - Math.max(0, e.hp); if (d > 0 && Number.isFinite(d)) T.acc += d; }
     return r;
   };
+  UI.dpsAdd = d => { T.acc += d; }; // v2.0.6: damage-over-time ticks
   UI.dps = () => {
     if (G.time < T.t - 1) { T.t = G.time; T.b.length = 0; T.acc = 0; }
     while (G.time - T.t >= 0.25) { T.b.push(T.acc); T.acc = 0; T.t += 0.25; if (T.b.length > 12) T.b.shift(); }
     return T.b.length ? T.b.reduce((a, b) => a + b, 0) / (T.b.length * 0.25) : 0;
   };
-  const fmtK = n => n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
+  const fmtK = n => LL.U.fmt(n); // v2.0.0: shared suffix formatter (T, Qa, Qi …)
   const $ = id => document.getElementById(id);
   let built = false, frame = 0, raidT = null, lastKills = 0;
   function build() {

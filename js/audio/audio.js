@@ -11,6 +11,8 @@
     comp.threshold.value = -16; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.15;
     A.master = A.ctx.createGain();
     A.master.connect(comp); comp.connect(A.ctx.destination);
+    A.bus = { sfx: A.ctx.createGain(), ui: A.ctx.createGain() }; // v2.0.6: effects and interface buses, both into the master
+    for (const k in A.bus) A.bus[k].connect(A.master);
     const len = A.ctx.sampleRate;
     A.noiseBuf = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
     const d = A.noiseBuf.getChannelData(0);
@@ -21,6 +23,7 @@
     if (!A.master) return;
     const s = LL.Save.data.settings;
     A.master.gain.setTargetAtTime(s.muted ? 0 : s.volume * 0.55, A.ctx.currentTime, 0.02);
+    A.bus.sfx.gain.setTargetAtTime(s.volSfx, A.ctx.currentTime, 0.02); A.bus.ui.gain.setTargetAtTime(s.volUi, A.ctx.currentTime, 0.02);
   };
 
   function gate(name, gap) {
@@ -35,6 +38,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   }
   // v0.3.3 per-play variation: one detune (±6–12%), filter jitter (±18%) and gain jitter (±12%) shared by every voice of a sound
+  let route = 'sfx'; // bus of the cue being built (set in A.play)
   let J = { p: 1, f: 1, g: 1 };
   const jit = (lo, hi) => (Math.random() < 0.5 ? -1 : 1) * (lo + Math.random() * (hi - lo));
   function tone(o) {
@@ -47,7 +51,7 @@
     env(g, t0, o.v || 0.1, o.atk || 0.003, dur);
     let node = osc;
     if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; node.connect(f); node = f; }
-    node.connect(g); g.connect(A.master);
+    node.connect(g); g.connect(A.bus[route]);
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
   function noise(o) {
@@ -59,7 +63,7 @@
     f.frequency.setValueAtTime(o.f || 1200, t0);
     if (o.f2) f.frequency.exponentialRampToValueAtTime(Math.max(30, o.f2), t0 + dur);
     const g = c.createGain(); env(g, t0, o.v || 0.2, o.atk || 0.002, dur);
-    src.connect(f); f.connect(g); g.connect(A.master);
+    src.connect(f); f.connect(g); g.connect(A.bus[route]);
     src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.02);
   }
 
@@ -170,11 +174,27 @@
     mapping: () => gate('mapping', .25) && (tone({ type: 'sine', f: 1460, f2: 1380, t: .18, v: .035 }), tone({ type: 'sine', f: 2190, t: .1, v: .02, delay: .09 })),
     // v1.8: boss telegraph warning (gated so dense patterns read as one cue), Command Rank purchase
     tele: () => gate('tele18', .35) && (tone({ type: 'square', f: 640, t: .06, v: .03, lp: 2200 }), tone({ type: 'square', f: 480, t: .08, v: .03, delay: .09, lp: 2200 })),
-    cmdrank: () => gate('cmdrank', .08) && ([392, 523, 659].forEach((f, i) => tone({ type: 'triangle', f, t: .16, v: .05, delay: i * .05 })), noise({ ft: 'bandpass', f: 3400, t: .06, v: .04, q: 4, delay: .12 }))
+    cmdrank: () => gate('cmdrank', .08) && ([392, 523, 659].forEach((f, i) => tone({ type: 'triangle', f, t: .16, v: .05, delay: i * .05 })), noise({ ft: 'bandpass', f: 3400, t: .06, v: .04, q: 4, delay: .12 })),
+    // v2.0: dodge whiff, Equip Best, tungsten rod (descent whistle + impact), Frostburn, Stun, tab swipe, Extinction select, Atlas node, tier change
+    dodge: () => gate('dodge', .12) && (noise({ ft: 'bandpass', f: 1800, f2: 5200, t: .12, v: .09, q: 2 }), tone({ type: 'sine', f: 900, f2: 1400, t: .08, v: .03 })),
+    equip: () => gate('equip', .1) && (tone({ type: 'square', f: 220, f2: 140, t: .06, v: .06, lp: 1400 }), tone({ type: 'triangle', f: 880, t: .08, v: .05, delay: .05 }), tone({ type: 'triangle', f: 1320, t: .1, v: .04, delay: .1 })),
+    rodfall: () => gate('rodfall', .18) && tone({ type: 'sine', f: 2600, f2: 380, t: .42, v: .035 }),
+    rod: () => gate('rod', .07) && (noise({ ft: 'lowpass', f: 1400, f2: 90, t: .42, v: .3 }), tone({ type: 'sine', f: 120, f2: 38, t: .4, v: .3 }), tone({ type: 'square', f: 70, f2: 40, t: .18, v: .06, lp: 500 }), noise({ ft: 'highpass', f: 3800, t: .06, v: .08 })),
+    frostburn: () => gate('frostburn', .2) && (noise({ ft: 'bandpass', f: 5200, f2: 2400, t: .18, v: .05, q: 3 }), tone({ type: 'triangle', f: 1760, f2: 1320, t: .12, v: .025 })),
+    stun: () => gate('stun', .15) && (tone({ type: 'square', f: 1240, f2: 620, t: .09, v: .035, lp: 3000 }), tone({ type: 'square', f: 1240, f2: 620, t: .09, v: .03, delay: .1, lp: 3000 })),
+    navswipe: () => gate('nav', .08) && (noise({ ft: 'bandpass', f: 600, f2: 2200, t: .14, v: .06, q: 1.5 }), tone({ type: 'sine', f: 180, f2: 260, t: .1, v: .04 })),
+    extinction: () => gate('extn', .8) && (tone({ type: 'sawtooth', f: 55, f2: 28, t: 1.4, v: .1, lp: 420 }), noise({ ft: 'lowpass', f: 700, f2: 60, t: 1.5, v: .22 }), tone({ type: 'sine', f: 1900, f2: 300, t: .6, v: .03 }), noise({ ft: 'highpass', f: 2400, t: .2, v: .06, delay: .55 })),
+    node: () => gate('node', .05) && (tone({ type: 'triangle', f: 660 + Math.random() * 60, t: .07, v: .045 }), noise({ ft: 'bandpass', f: 3600, t: .04, v: .035, q: 4 })),
+    tierup: () => gate('tierup', .3) && [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'triangle', f, t: .14, v: .045, delay: i * .045 }))
   };
-  const STEADY = new Set(['tele', 'cmdrank', 'calib', 'target', 'mapping', 'lock', 'socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
+  const STEADY = new Set(['equip', 'node', 'tierup', 'navswipe', 'tele', 'cmdrank', 'calib', 'target', 'mapping', 'lock', 'socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
+  // v2.0.6: interface cues use the interface bus. Everything played outside a run is interface too, so cues shared with
+  // combat (keystone, lock, perk, crate) land on the right slider in both places.
+  const UI_CUES = new Set(['ui', 'deny', 'equip', 'node', 'tierup', 'navswipe', 'reveal', 'tick', 'land', 'forge', 'fuse', 'socket', 'calib', 'cmdrank', 'extinction', 'levelup']);
+  A.busOf = name => UI_CUES.has(name) || !LL.G || LL.G.state !== 'run' ? 'ui' : 'sfx';
   A.play = (name, arg) => {
     if (!A.ctx || !S[name]) return;
+    route = A.busOf(name);
     const k = STEADY.has(name) ? 0.25 : 1;
     J = { p: 1 + jit(0.06, 0.12) * k, f: 1 + jit(0, 0.18) * k, g: 1 + jit(0, 0.12) * k };
     try { S[name](arg); } finally { J = { p: 1, f: 1, g: 1 }; }

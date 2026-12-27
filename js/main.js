@@ -1,17 +1,17 @@
 // LAST LIGHT v0.3.3 — boot + main loop (fast-forward sub-stepping)
 (function (LL) {
   const G = LL.G, I = LL.Input;
-  LL.Save.load();
+  // v2.0.1 boot gate: nothing renders until the save has loaded (a file-based storage backend answers asynchronously)
+  LL.Save.loadAsync().catch(err => { console.warn('save load failed: fresh profile, stored save left untouched', err); return LL.Save.fresh(); }).then(boot);
+  function boot() {
   LL.Render.init();
   LL.UI.init();
   LL.UI.showMenu();
 
-  // Audio needs a user gesture; any key/click unlocks it.
-  const unlock = () => LL.Audio.init();
-  addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+  // Audio needs a user gesture; LL.Platform fires the first one.
+  LL.Platform.onFirstGesture(() => LL.Audio.init());
 
-  LL.onBlur = () => { if (G.state === 'run') LL.UI.togglePause(); };
-  addEventListener('visibilitychange', () => { if (document.hidden) LL.onBlur(); });
+  LL.onBlur = () => { if (G.state === 'run') LL.UI.togglePause(); }; // called by input.js through LL.Platform.onBlur
 
   LL.Perf = { ema: 1 / 60, fps: 60 };
   let last = performance.now();
@@ -38,4 +38,5 @@
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+  }
 })(window.LL);

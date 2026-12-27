@@ -72,7 +72,7 @@
   const baseStUpd = St.update;
   St.update = (e, dt) => {
     baseStUpd(e, dt);
-    if (St.has(e, 'severed') && !e.dead) { const d = e.max * (e.boss ? 0.0015 : 0.015) * dt; e.hp -= d; e.sevAcc = (e.sevAcc || 0) + d; if ((e.sevT = (e.sevT || 0) - dt) <= 0) { e.sevT = 0.5; if (S().settings.damageNumbers) FX.num(e.x, e.y - e.r, e.sevAcc, 'bleed', null); e.sevAcc = 0; } }
+    if (St.has(e, 'severed') && !e.dead) { const d = e.max * (e.boss ? 0.0015 : 0.015) * dt; G.dotHit(e, d, 'severed'); e.sevAcc = (e.sevAcc || 0) + d; if ((e.sevT = (e.sevT || 0) - dt) <= 0) { e.sevT = 0.5; if (S().settings.damageNumbers) FX.num(e.x, e.y - e.r, e.sevAcc, 'bleed', e); e.sevAcc = 0; } }
   };
 
   // =====================================================================================================

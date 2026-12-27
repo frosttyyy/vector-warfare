@@ -25,7 +25,8 @@
 
   FX.add = p => { if (FX.parts.length < FX.max * FX.q) FX.parts.push(p); };
   // v0.3.3 Projectile & VFX intensity (settings.vfx 0.25–1): scales additive opacity and particle density
-  FX.vfx = () => (LL.Save && LL.Save.data && LL.Save.data.settings.vfx) || 1;
+  FX.dim = 1; // v2.0.6: Combat clarity dims your own effects while hostile warnings are up (report206.js)
+  FX.vfx = () => ((LL.Save && LL.Save.data && LL.Save.data.settings.vfx) || 1) * FX.dim;
   FX.q = 1; // adaptive quality (main.js governor): 0.4–1
   const dens = n => Math.max(1, Math.round(n * (0.35 + 0.65 * FX.vfx()) * FX.q));
   // ejected brass casing (drawn as a small tumbling rectangle in the smoke/debris pass)
@@ -123,11 +124,23 @@
   const NUM_N = 96; FX.nums = []; FX.ni = 0;
   for (let i = 0; i < NUM_N; i++) FX.nums.push({ life: 0 });
   FX.NUM_COL = { norm: '#d8d2c0', crit: '#ffd36b', burn: '#ff8a3d', cryo: '#c9ddd2', evo: '#ffb347', bleed: '#d8404a', over: '#ff4a5a' }; // v1.7: Overcrit
+  const NUM_RANK = t => t === 'over' ? 2 : t === 'crit' ? 1 : 0;
   FX.num = (x, y, v, type, tgt) => {
     const md = LL.Save.data.settings.dmgNums; if (md === 'off' || (md === 'crits' && type !== 'crit' && type !== 'over')) return;
+    if (tgt && LL.Save.data.settings.clarity) { // Combat clarity: one running number per target, restarted every 0.8 s
+      if (v < 1) return;
+      const t = LL.G.time || 0;
+      for (const m of FX.nums) if (m.life > 0 && m.tgt === tgt && t - m.t0 < 0.8 && t >= m.t0) {
+        m.v += Math.round(v); m.x = x; m.y = Math.min(m.y, y); m.life = Math.max(m.life, m.max * 0.75);
+        const nt = FX.NUM_COL[type] ? type : 'norm';
+        if (NUM_RANK(nt) > NUM_RANK(m.type)) m.type = nt;
+        if (nt === 'over') m.oc = Math.max(m.oc || 1, FX.ocTier || 1);
+        return;
+      }
+    }
     if (tgt) for (const m of FX.nums) if (m.life > m.max - 0.15 && m.tgt === tgt && m.type === (FX.NUM_COL[type] ? type : 'norm')) { m.v += Math.round(v); m.x = x; if (type === 'over') m.oc = Math.max(m.oc || 1, FX.ocTier || 1); return; }
     if (v < 1) return;
-    const n = FX.nums[FX.ni = (FX.ni + 1) % NUM_N]; n.tgt = tgt || null;
+    const n = FX.nums[FX.ni = (FX.ni + 1) % NUM_N]; n.tgt = tgt || null; n.t0 = LL.G.time || 0;
     n.x = x + (Math.random() - 0.5) * 16; n.y = y; n.v = Math.round(v); n.type = FX.NUM_COL[type] ? type : 'norm'; n.oc = type === 'over' ? (FX.ocTier || 1) : 0; // v1.9: Overcrit tier
     const hi = type === 'crit' || type === 'over'; n.max = n.life = type === 'over' ? 0.95 : hi ? 0.8 : 0.55; n.vy = type === 'over' ? -110 : hi ? -90 : -60;
   };
@@ -141,11 +154,11 @@
       // v1.6: larger numbers with a short pop on spawn; big hits read bigger
       const age = n.max - n.life, pop = age < 0.09 ? 1 + 0.35 * (1 - age / 0.09) : 1, sz = (over ? 28 + 3 * (n.oc || 1) : crit ? 24 : 16) * pop * (n.v >= 1e4 ? 1.15 : 1);
       ctx.font = 'bold ' + Math.round(sz) + 'px Bahnschrift, Arial Narrow, sans-serif';
-      const txt = n.v >= 1e9 ? (n.v / 1e9).toFixed(2) + 'B' : n.v >= 1e6 ? (n.v / 1e6).toFixed(1) + 'M' : n.v >= 1e4 ? (n.v / 1e3).toFixed(1) + 'k' : n.v;
+      const txt = typeof n.v === 'string' ? n.v : n.v >= 1e4 ? LL.U.fmt(n.v) : n.v; // v2.0.0: shared suffix formatter; text tags (DODGE) pass through
       if (over) { // v1.9: OVERCRIT X1 … X5 tag above the number; higher tiers burn hotter
         const oc = n.oc || 1, ts = Math.round(11 + oc), ty = n.y - sz * 0.78;
         ctx.font = '900 ' + ts + 'px Bahnschrift, Arial Narrow, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,0,4,0.9)';
-        const tag = 'OVERCRIT X' + oc; ctx.strokeText(tag, n.x, ty); ctx.fillStyle = oc >= 4 ? '#fff1b8' : oc >= 3 ? '#ffd36b' : oc >= 2 ? '#ff8a5e' : '#ff4a5a'; ctx.fillText(tag, n.x, ty);
+        const tag = 'OVERCRIT X' + oc; ctx.strokeText(tag, n.x, ty); ctx.fillStyle = oc >= 6 ? '#ffffff' : oc >= 4 ? '#fff1b8' : oc >= 3 ? '#ffd36b' : oc >= 2 ? '#ff8a5e' : '#ff4a5a'; ctx.fillText(tag, n.x, ty);
         ctx.font = 'bold ' + Math.round(sz) + 'px Bahnschrift, Arial Narrow, sans-serif';
       }
       if (over) { ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(40,0,8,0.85)'; } ctx.strokeText(txt, n.x, n.y); if (over) { ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; } ctx.fillStyle = over && n.oc >= 3 ? (n.oc >= 4 ? '#fff1b8' : '#ffd36b') : FX.NUM_COL[n.type]; ctx.fillText(txt, n.x, n.y);

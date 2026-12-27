@@ -16,18 +16,21 @@
 // ---------- Pause menu: damage report per source (Hull actually removed) ----------
 (function (LL) {
   const UI = LL.UI, G = LL.G, U = LL.U, esc = U.esc, I = LL.Icons;
-  const log = new Map();
+  const log = new Map(); let total = 0;
   const key = o => G.inSkill ? 'skill' : G.tpCtx ? 'w:' + G.tpCtx.id : (o && o.kind === 'evo' && G.skillWinT > G.time) ? 'skill' : (o && o.src === 'sentry') || G.sentryCtx ? 'sentry' : 'other';
+  UI.dmgKey = key; UI.dmgTotal = () => total;
+  // n = hits to count (0 for damage-over-time ticks). v2.0.6: any finite Hull counts (single hits above 1e15 used to be dropped)
+  UI.dmgAdd = (k, d, n, crit) => { if (!(d > 0) || !Number.isFinite(d)) return; const m = log.get(k) || log.set(k, { d: 0, n: 0, crit: 0 }).get(k); m.d += d; m.n += n; if (crit) m.crit++; total += d; };
   const baseHurt = G.hurtEnemy;
   G.hurtEnemy = (e, dmg, o) => {
     const h0 = e.hp, r = baseHurt(e, dmg, o);
-    if (G.state === 'run' && h0 > 0) { const d = h0 - Math.max(0, e.hp); if (d > 0 && d < 1e15) { const k = key(o), m = log.get(k) || log.set(k, { d: 0, n: 0, crit: 0 }).get(k); m.d += d; m.n++; if (o && o.crit) m.crit++; } }
+    if (G.state === 'run' && h0 > 0) UI.dmgAdd(key(o), h0 - Math.max(0, e.hp), 1, o && o.crit);
     return r;
   };
   const baseNew = G.newRun;
-  G.newRun = (...a) => { log.clear(); return baseNew(...a); };
+  G.newRun = (...a) => { log.clear(); total = 0; return baseNew(...a); };
   UI.dmgLog = () => log;
-  const fmtK = n => n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
+  const fmtK = n => LL.U.fmt(n); // v2.0.0: shared suffix formatter (T, Qa, Qi …)
   UI.dmgReportHTML = () => {
     const rows = [...log.entries()].filter(([, m]) => m.d > 0).sort((a, b) => b[1].d - a[1].d);
     if (!rows.length) return '<p class="note">No damage dealt yet.</p>';
@@ -36,6 +39,7 @@
       let name = 'Other sources', ic = UI.glyph('status');
       if (k === 'skill') { name = 'Active skills 1–4'; ic = UI.glyph('amp'); }
       else if (k === 'sentry') { name = 'Sentries'; ic = UI.glyph('drone'); }
+      else if (k === 'dot') { name = 'Damage over time'; ic = UI.glyph('status'); }
       else if (k.startsWith('w:')) { const id = k.slice(2), w = G.weapons.find(x => x.id === id), d = w ? G.weaponDef(w) : LL.WEAPONS[id]; name = d ? d.name : id; ic = I.weapon(id, w && w.evo); }
       return '<div class="dmr' + (i === 0 ? ' top' : '') + '" style="--w:' + (m.d / top * 100).toFixed(1) + '%"><span class="dmi">' + ic + '</span><span class="dmn"><b>' + esc(name) + '</b><small class="num">' + fmtK(m.d / t) + ' DPS · ' + m.n + ' hits · ' + Math.round(m.crit / Math.max(1, m.n) * 100) + '% crit</small></span><b class="num dmv">' + fmtK(m.d) + '<small>' + Math.round(m.d / tot * 100) + '%</small></b><i class="dmb"></i></div>';
     }).join('') + '<div class="dmtot"><span>Total</span><b class="num">' + fmtK(tot) + '</b><span class="num">' + fmtK(tot / t) + ' avg DPS</span></div></div>';
