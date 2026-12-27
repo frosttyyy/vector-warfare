@@ -11,8 +11,9 @@
     comp.threshold.value = -16; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.15;
     A.master = A.ctx.createGain();
     A.master.connect(comp); comp.connect(A.ctx.destination);
-    A.bus = { sfx: A.ctx.createGain(), ui: A.ctx.createGain() }; // v2.0.6: effects and interface buses, both into the master
-    for (const k in A.bus) A.bus[k].connect(A.master);
+    A.bus = { sfx: A.ctx.createGain(), ui: A.ctx.createGain(), music: A.ctx.createGain() }; // v2.0.6: effects and interface buses, both into the master; v2.2.0: music
+    A.musicLp = A.ctx.createBiquadFilter(); A.musicLp.type = 'lowpass'; A.musicLp.frequency.value = 9000; A.bus.music.connect(A.musicLp); A.musicLp.connect(A.master); // music22.js closes it on low Hull and in menus
+    for (const k of ['sfx', 'ui']) A.bus[k].connect(A.master);
     const len = A.ctx.sampleRate;
     A.noiseBuf = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
     const d = A.noiseBuf.getChannelData(0);
@@ -24,6 +25,7 @@
     const s = LL.Save.data.settings;
     A.master.gain.setTargetAtTime(s.muted ? 0 : s.volume * 0.55, A.ctx.currentTime, 0.02);
     A.bus.sfx.gain.setTargetAtTime(s.volSfx, A.ctx.currentTime, 0.02); A.bus.ui.gain.setTargetAtTime(s.volUi, A.ctx.currentTime, 0.02);
+    A.bus.music.gain.setTargetAtTime(s.volMusic === undefined ? 0.5 : s.volMusic, A.ctx.currentTime, 0.05);
   };
 
   function gate(name, gap) {
@@ -185,11 +187,25 @@
     navswipe: () => gate('nav', .08) && (noise({ ft: 'bandpass', f: 600, f2: 2200, t: .14, v: .06, q: 1.5 }), tone({ type: 'sine', f: 180, f2: 260, t: .1, v: .04 })),
     extinction: () => gate('extn', .8) && (tone({ type: 'sawtooth', f: 55, f2: 28, t: 1.4, v: .1, lp: 420 }), noise({ ft: 'lowpass', f: 700, f2: 60, t: 1.5, v: .22 }), tone({ type: 'sine', f: 1900, f2: 300, t: .6, v: .03 }), noise({ ft: 'highpass', f: 2400, t: .2, v: .06, delay: .55 })),
     node: () => gate('node', .05) && (tone({ type: 'triangle', f: 660 + Math.random() * 60, t: .07, v: .045 }), noise({ ft: 'bandpass', f: 3600, t: .04, v: .035, q: 4 })),
-    tierup: () => gate('tierup', .3) && [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'triangle', f, t: .14, v: .045, delay: i * .045 }))
+    tierup: () => gate('tierup', .3) && [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'triangle', f, t: .14, v: .045, delay: i * .045 })),
+    // v2.2.0: cover, squads, objectives, commander arrival and breakup, hit marks by damage type
+    wallhit: () => gate('wallhit', .07) && (noise({ ft: 'bandpass', f: 1500, f2: 700, t: .07, v: .07, q: 2 }), tone({ type: 'square', f: 210, f2: 130, t: .05, v: .03, lp: 900 })),
+    wallbreak: () => gate('wallbreak', .1) && (noise({ f: 1100, f2: 90, t: .6, v: .34 }), noise({ ft: 'bandpass', f: 2400, f2: 700, t: .3, v: .1, q: 2, delay: .08 }), tone({ type: 'sine', f: 90, f2: 34, t: .4, v: .26 })),
+    crateopen: () => gate('crateopen', .06) && (noise({ ft: 'bandpass', f: 800, f2: 300, t: .16, v: .18, q: 1.2 }), tone({ type: 'square', f: 260, f2: 120, t: .07, v: .05, lp: 1100 }), tone({ type: 'triangle', f: 740, t: .08, v: .04, delay: .08 })),
+    tankfuse: () => gate('tankfuse', .15) && (tone({ type: 'sawtooth', f: 260, f2: 1200, t: .7, v: .05, lp: 2600 }), noise({ ft: 'highpass', f: 3400, f2: 6200, t: .7, v: .06 })),
+    squad: () => gate('squad', .5) && (tone({ type: 'square', f: 196, t: .12, v: .05, lp: 900 }), tone({ type: 'square', f: 196, t: .12, v: .05, lp: 900, delay: .18 }), tone({ type: 'square', f: 147, t: .24, v: .06, lp: 900, delay: .36 })),
+    objective: () => gate('objective', .3) && (tone({ type: 'triangle', f: 587, t: .12, v: .07 }), tone({ type: 'triangle', f: 440, t: .12, v: .07, delay: .13 }), tone({ type: 'triangle', f: 880, t: .22, v: .07, delay: .26 })),
+    relay: k => gate('relay', .2) && tone({ type: 'triangle', f: 440 * Math.pow(2, (k || 0) * 12 / 12), t: .09, v: .05 }),
+    objdone: () => gate('objdone', .3) && [440, 587, 740, 880].forEach((f, i) => tone({ type: 'triangle', f, t: .2, v: .08, delay: i * .08 })),
+    canister: () => gate('canister', .2) && (noise({ ft: 'highpass', f: 2600, f2: 900, t: .22, v: .1 }), tone({ type: 'square', f: 330, f2: 660, t: .1, v: .05, lp: 2400, delay: .06 }), tone({ type: 'triangle', f: 990, t: .16, v: .06, delay: .14 })),
+    arrive: () => gate('arrive', .4) && (noise({ ft: 'bandpass', f: 3200, f2: 260, t: .75, v: .16, q: 1.6 }), tone({ type: 'sawtooth', f: 420, f2: 60, t: .7, v: .06, lp: 1200 })),
+    land22: () => gate('land22', .4) && (noise({ f: 1300, f2: 40, t: .9, v: .55 }), tone({ type: 'sine', f: 84, f2: 24, t: .85, v: .5 }), tone({ type: 'square', f: 132, f2: 66, t: .3, v: .07, lp: 700 }), noise({ ft: 'bandpass', f: 2100, f2: 900, t: .5, v: .08, q: 6, delay: .12 })),
+    breakup: () => gate('breakup', .08) && (noise({ f: 2000, f2: 120, t: .34, v: .3 }), tone({ type: 'sine', f: 130, f2: 40, t: .3, v: .26 }), noise({ ft: 'bandpass', f: 3000, f2: 1100, t: .2, v: .12, q: 5, delay: .04 }))
   };
-  const STEADY = new Set(['equip', 'node', 'tierup', 'navswipe', 'tele', 'cmdrank', 'calib', 'target', 'mapping', 'lock', 'socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
+  const STEADY = new Set(['relay', 'objective', 'objdone', 'equip', 'node', 'tierup', 'navswipe', 'tele', 'cmdrank', 'calib', 'target', 'mapping', 'lock', 'socket', 'keystone', 'frequp', 'tick', 'land', 'forge', 'levelup', 'extract', 'evolve', 'perk', 'reveal', 'fuse', 'siren', 'swarm', 'ui', 'deny']); // musical cues: lighter variation
   // v2.0.6: interface cues use the interface bus. Everything played outside a run is interface too, so cues shared with
   // combat (keystone, lock, perk, crate) land on the right slider in both places.
+  A.voice = (r, fn) => { const p = route; route = r; J = { p: 1, f: 1, g: 1 }; try { fn(tone, noise); } finally { route = p; } }; // v2.2.0: raw voices for the score
   const UI_CUES = new Set(['ui', 'deny', 'equip', 'node', 'tierup', 'navswipe', 'reveal', 'tick', 'land', 'forge', 'fuse', 'socket', 'calib', 'cmdrank', 'extinction', 'levelup']);
   A.busOf = name => UI_CUES.has(name) || !LL.G || LL.G.state !== 'run' ? 'ui' : 'sfx';
   A.play = (name, arg) => {

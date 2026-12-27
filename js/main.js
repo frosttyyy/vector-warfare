@@ -33,6 +33,7 @@
     else if (G.state !== 'menu') LL.FX.update(dt * 0.2);
     LL.Render.draw();
     LL.UI.updateHUD();
+    if (LL.Music) LL.Music.tick(); // v2.2.0 score: schedules a quarter second ahead
     if (LL.Save.data.settings.showFps && (LL.Perf.n = (LL.Perf.n || 0) + 1) % 15 === 0) document.getElementById('fps').textContent = Math.round(LL.Perf.fps) + ' FPS · ' + LL.Render.internal + (LL.FX.q < 1 ? ' · auto-quality ' + Math.round(LL.FX.q * 100) + '%' : '');
     I.endFrame();
     requestAnimationFrame(loop);

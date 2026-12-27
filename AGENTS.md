@@ -391,11 +391,12 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 | Hull card | Lifetime blank until a 20 s run on that exact front | Estimate from nearby fronts | Keyed by mode, sector / depth / tier and difficulty | Fall back to the nearest recorded front scaled by difficulty Hull |
 | Rendering | Volume shading tints floor at narrow hostiles' edges | Inside the body only | Radial sprite drawn at body radius | Clip to the body path |
 | Rendering | Commander plates re-seat silently on VULCAN-IX heals | Flash on re-seat | `draw19` only reads the current plate count | Track the previous count, flash on increase |
-| Codex | 8 tabs wrap on narrow windows | One row | Tab row is `flex-wrap` | Scrollable tab strip |
+| Codex | 9 tabs wrap on narrow windows | One row | Tab row is `flex-wrap` | Scrollable tab strip |
 | Results | Recap estimate covers the last hit only | Whole defence | Dodge, revives and healing are not modelled in `R206.need` | Replay the window against changed stats |
 | Windows app | SmartScreen warns on the first install | No warning | The installer is not code signed | Buy a code signing certificate and sign in the workflow |
 | Windows app | New versions are installed by hand | In-app update | No updater; it needs a signing key in the repository secrets and a network request, which the no-network rule excludes | Add tauri-plugin-updater if Frost approves both |
-| Balance | v2.0 numbers from simulation and bench only | Playtested | No browser playtest in this pass | Tune after Frost's feedback |
+| Cover | Hostiles bunch up behind a bulkhead before walking round it | Path around it early | No path finding: `updateCover` slides units along the wall after contact | Steer around walls inside 200 px |
+| Balance | v2.0 to v2.2 numbers from simulation and bench only | Playtested | No browser playtest in this pass | Tune after Frost's feedback |
 
 ## 23. v2.1 changes — build lab and goals (`js/game/lab21.js` = `LL.L21` after report206.js, `js/ui/ui19.js` after ui18.js, CSS block `v2.1.0`)
 - **Branches:** from v2.1 each minor version has its own branch and stacked draft PR: `v2.1-build-lab` (base `v2.0-overhaul`), then `v2.2-…` and so on.
@@ -408,3 +409,18 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Builds:** `B19.snapshot()`, `B19.applyBuild(p)` and `B19.cleanBuild(p)` are the shared preset format (presets, history, Proving Ground).
 - **Tabs:** `UI.recPages` and `UI.recTabs` hold the Record pages. `UI.tabFX(k)` adds the tab transition to a new bottom-bar tab.
 - **Save schema:** stays 20. New field `l21: {c:{field,ops,command:{k,g,p,x?}}, sw:{<slot>:yyyymmdd}, cn, ms:{<id>:1}, r:{raidClean,evo,ops}, h:[last 20 runs], b:[last 16 range results]}`, cleaned by `L.sanitize`.
+
+## 24. v2.2 changes — living battlefield (`js/game/field22.js` = `LL.F22` after lab21.js, `js/render/draw22.js` = `LL.D22` after draw20.js, `js/audio/music22.js` = `LL.Music` after audio.js, `js/ui/ui20.js` after ui19.js, CSS block `v2.2.0`)
+- **State:** `G.f22 = {cover, marks, squads, sqT, sqDone, seen, obj, cans, canT, canArm, armT, done, odT}`, created before the base `G.newRun`. `F.on()` = Sector Ops or Swarm, never the Proving Ground, Boss Rush or a Dungeon. `F.ops()` = Sector Ops only.
+- **Cover:** `cover` items are `{t:'wall'|'tank'|'crate', x, y, ...}` (walls are centred rectangles `w`, `h`). `F.LAYOUT[sector]` holds counts and the tank kind, `F.TANK` the effects, `F.MARKS` the Hollowline landmarks with fixed walls. A new sector needs a LAYOUT row and a `D.AIR` row. `F.solid()` pushes the Operator out twice per frame; hostiles are pushed out in `updateCover`. Your own rounds never collide with walls: auto-aim cannot see them, so blocking would only cost DPS. Tanks take a share of max Hull from hostiles and only apply their status to commanders, so no boss gate is bypassed.
+- **New hostile that ignores walls:** add its type to `FLY` in field22.js. New moving hazards for the Operator must run before `F.solid()` (end of `G.update`).
+- **Squads:** `F.SQUADS[k].units = [type, forward, sideways]`. The cost is taken from `G.spawnAcc`, never added on top. Members keep their own AI; the formation adds a correction after `E.update` while `sq.on`. `releaseSquad` hands them back.
+- **Objectives:** `F.startObj(k)`, `endObj(ok)`; at most one, cancelled when a commander is announced. Rewards are world canisters (`F.REWARDS`), so there is no new `G.state`. The courier is hostile type `courier`, moved by `updateObj`.
+- **Drawing new hostile types:** add a function to `LL.D22.kinds[type]`; `drawEnemy` asks `R.drawKind` first. `R.extraPointers(arrow)` adds edge arrows.
+- **Arrival and breakup:** `e.arrT > 0` means still landing (E.update gives it no time, draw19 skips its armour). `G.breakup(e, scale)` draws the staged death from a copy of the hostile and returns true; the old blast in game.js is the fallback.
+- **Wear:** painted into the cached floor through `R.floorCanvas()`, at most 10 stamps per frame and 5 per 60 px cell so the floor stays readable. `G.newRun` drops a dirty floor with `R.dropFloor()`. `R.floorExtra(g, sc)` paints static art while a floor is built.
+- **Hit marks:** `D.typeOf(weaponKey, shotKind)` returns ball, heat, cold or arc. A new weapon that is not ballistic needs a row in `TYPE`.
+- **Music:** `A.bus.music` → `A.musicLp` → master. `M.tick()` runs in main.js and schedules up to 0.25 s ahead; `M.read()` returns the mode and intensity. A new sector needs a `M.KEY` row. Raw voices go through `A.voice(bus, (tone, noise) => …)`.
+- **Hits:** kind `tank` added to `R206.KIND`.
+- **Save schema:** stays 20. New field `f22: {relay, crawler, courier, sq}`; settings `volMusic` (0 to 1, default 0.5) and `atmos` (default on), cleaned by `F.sanitize`.
+- **Checks:** harness `t4.js` (cover in all sectors, collision, tanks, objectives won and lost, rewards, squads, arrival, breakup, music scheduling, saves). Not played in a browser: hit marks, atmosphere, floor wear and the music mix need eyes and ears.

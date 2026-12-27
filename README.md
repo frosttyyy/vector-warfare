@@ -89,7 +89,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.1.0 (newest) | `v2.1-build-lab` | [vector-warfare-v2.1-build-lab.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.1-build-lab.zip) |
+| v2.2.0 (newest) | `v2.2-living-battlefield` | [vector-warfare-v2.2-living-battlefield.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.2-living-battlefield.zip) |
+| v2.1.0 | `v2.1-build-lab` | [vector-warfare-v2.1-build-lab.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.1-build-lab.zip) |
 | v2.0.7 | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
 | v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
 | v1.8.4 | `v1.8-content-overhaul` | [vector-warfare-v1.8-content-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.8-content-overhaul.zip) |
@@ -117,6 +118,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.2.0](#v220-update)
 - [v2.1.0](#v210-update)
 - [v2.0.7](#v207-update) · [v2.0.6](#v206-update) · [v2.0.5](#v205-update) · [v2.0.4](#v204-update) · [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
 - [v1.9.4](#v194-update) · [v1.9.3](#v193-update) · [v1.9.2](#v192-update) · [v1.9.1](#v191-update) · [v1.9.0](#v190-update)
@@ -126,6 +128,47 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.2.0 Update
+
+Living battlefield. The field now has cover, tasks, formations, weather and music, so a run is about where you stand as well as what you drafted.
+
+**Cover and breakables (Sector Ops and Swarm Mode)**
+- **Bulkheads:** stop hostile rounds and ground units. Your own rounds pass over them, so they never cost you damage. A bulkhead breaks after 45 hits, and commanders walk straight through.
+- **Rammers:** a charge that hits a bulkhead stuns the Rammer for 1.2 seconds.
+- **Tanks:** burst 0.8 seconds after enough hits, and the blast ring is marked on the floor. Fuel tanks burn, coolant tanks freeze, and capacitor banks stun. The sector decides which kind you find. The blast can hurt you too.
+- **Supply crates:** open when you touch or shoot them, for Scrap, XP shards or a Med-Pack.
+- **Layout:** each sector has its own mix. The field is restocked out of sight after every commander.
+- **Hollowline landmarks:** the largest map now has a Crawler Wreck, a Relay Mast, a Gun Pit and a Supply Yard, each with cover around it.
+
+**Hostile squads (Sector Ops)**
+- **Five formations:** Ram wedge (from wave 3), Shield line (4), Hunter cell (7), Siege nest (9) and Carrier screen (11). They hold formation as they close in and scatter when half of them are gone.
+- **Same Hull:** a squad is paid for out of the normal spawns, so waves get smarter, not heavier.
+- **Scrap:** destroying a whole squad drops a little extra Scrap.
+
+**Field objectives (Sector Ops)**
+- **One optional task** on waves 2, 7, 12 and so on: hold a relay for 14 seconds, escort a supply crawler, or stop a courier before it leaves.
+- **Pick your reward:** success drops three canisters around you, and walking onto one takes it. They offer Scrap, 50% Hull, +25% damage for 30 seconds, an extra level draft, or an item of Rare or better. After 14 seconds the first one is taken for you.
+- **No penalty:** missing an objective costs nothing.
+- **Record:** one new contract, plus two new milestones for objectives and squads.
+
+**Commanders**
+- **Arrival:** every commander, lieutenant and raid boss now drops in over one second with a stencilled nameplate. It cannot move or attack until it lands.
+- **Breakup:** a destroyed commander comes apart in stages and leaves a wreck, instead of one single blast.
+
+**Look**
+- **Battlefield wear:** wrecks, scorch marks, rubble and shell casings stay on the floor for the whole run.
+- **Atmosphere:** each sector has its own air (ash, sleet, sparks or dust) and a slow change of light.
+- **Hit marks by damage type:** ballistic hits throw sparks back, thermal hits puff embers, cryo hits splinter, and arc hits jump.
+
+**Sound**
+- **Reactive score:** the game now has music. It builds with the number of hostiles near you and the sector's Threat, shifts for commanders, and closes down when your Hull is low or a menu is open. Each sector plays in its own key.
+- **New cues:** cover, tanks, crates, squads, objectives, canisters and commander landings.
+
+**Settings and Codex**
+- **Music volume:** a new slider under Settings, Audio. 0 turns the score off.
+- **Battlefield detail:** a new switch under Settings, Display, for wear and atmosphere.
+- **Battlefield tab:** the Codex now lists cover, tanks, squads, objectives and canister rewards.
 
 ### v2.1.0 Update
 
@@ -1128,15 +1171,16 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.1.0. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.2.0. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
 | Hull card | Lifetime shows "No combat data" until you finish a run of 20 seconds or more on that exact sector and difficulty. | A first estimate from nearby fronts. |
 | Rendering | Volume shading on narrow hostiles (Skitterer, Stalker) can tint a sliver of floor at the body edge. | Shading only inside the body. |
 | Rendering | Commander armour plates reappear without an effect when a VULCAN-IX repair totem heals. | A flash when a plate re-seats. |
-| Codex | The 8 tabs wrap to two rows on narrow windows. | One row. |
+| Codex | The 9 tabs wrap to two rows on narrow windows. | One row. |
 | Results | The death recap estimates what the last hit needed from that hit alone. Dodge, revives and healing are not part of the estimate. | An estimate that covers the whole defence. |
 | Windows app | Windows SmartScreen warns when you run the installer, because it is not code signed. | No warning. |
 | Windows app | Updates are installed by running the new installer. | The app updates itself. |
-| Balance | v2.0 numbers (Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |
+| Cover | Skitterers can bunch up behind a bulkhead for a moment before they walk around it. | They path around it from a distance. |
+| Balance | v2.0 to v2.2 numbers (Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives) come from simulation and a damage benchmark only. | Verified by playtesting. |

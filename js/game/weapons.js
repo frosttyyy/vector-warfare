@@ -190,7 +190,7 @@
       }
       const vl = Math.hypot(s.vx, s.vy) || 1, kb = s.kind === 'pellet' || s.kind === 'flak' ? 240 : s.kind === 'slug' ? 180 : 80;
       const dmg = s.dmg * (s.crit ? G.stats.critMul : 1);
-      FX.burst(s.x, s.y, s.color, s.crit ? 7 : 3, 0.5, 0.25, 1.8);
+      if (!(FX.impact && FX.impact(s, e))) FX.burst(s.x, s.y, s.color, s.crit ? 7 : 3, 0.5, 0.25, 1.8); // v2.2.0: hit mark by damage type
       G.hurtEnemy(e, dmg, { crit: s.crit, kx: s.vx / vl * kb, ky: s.vy / vl * kb, canIgnite: true, kind: s.evo ? 'evo' : s.kind === 'shard' ? 'cryo' : null });
       if (s.kind === 'shard') e.chillT = Math.max(e.chillT || 0, 1.5);
       if (s.onHit) s.onHit(s, e);

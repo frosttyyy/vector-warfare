@@ -302,10 +302,11 @@
     display: st => panel('Resolution', (UI.displayHTML ? UI.displayHTML(st) : ''), 'Native / Auto caps the buffer at 1080p by default') +
       panel('Effects', '<div class="srow2"><div class="srl"><b>Glow & lighting</b></div>' + segRadio('glq', 'glowq', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], st.glowQ) + '</div>' +
         '<div class="srow2"><div class="srl"><b>Damage numbers</b></div>' + segRadio('dmn', 'dmgnums', [['on', 'On'], ['crits', 'Crits only'], ['off', 'Off']], st.dmgNums) + '</div>' +
-        tgl('clarity', st.clarity, 'Combat clarity', 'One running damage number per target, and your own effects dim while hostile warnings are on the field.') + tgl('fps', st.showFps, 'Live FPS counter', 'Shows FPS, internal buffer and auto-quality')),
+        tgl('clarity', st.clarity, 'Combat clarity', 'One running damage number per target, and your own effects dim while hostile warnings are on the field.') + tgl('atmos', st.atmos, 'Battlefield detail', 'Wrecks, scorch marks and casings stay on the floor, and each sector has its own air and light.') + tgl('fps', st.showFps, 'Live FPS counter', 'Shows FPS, internal buffer and auto-quality')),
     audio: st => panel('Audio', slider('Master volume', 'vol', 0, 100, 1, Math.round(st.volume * 100), 'volv', '%') +
       slider('Effects', 'volsfx', 0, 100, 1, Math.round(st.volSfx * 100), null, '%', 'Weapons, impacts, hostiles and warnings during a run.') +
-      slider('Interface', 'volui', 0, 100, 1, Math.round(st.volUi * 100), null, '%', 'Menus, drafts, crates and the Forge.') + tgl('mute', st.muted, 'Mute all', 'Silences every cue without losing the volume level')),
+      slider('Interface', 'volui', 0, 100, 1, Math.round(st.volUi * 100), null, '%', 'Menus, drafts, crates and the Forge.') +
+      slider('Music', 'volmusic', 0, 100, 1, Math.round(st.volMusic * 100), null, '%', 'A score that builds with the fight and shifts for commanders. 0 turns it off.') + tgl('mute', st.muted, 'Mute all', 'Silences every cue without losing the volume level')),
     drafts: st => panel('Auto-Draft', (UI.autoDraftHTML ? UI.autoDraftHTML(st) : '')) +
       panel('Automation', tgl('autopick', st.autoPickMaxed, 'Auto-pick when build is maxed', 'Once only Field Repair / Scrap Cache remain, one is taken with a toast instead of pausing.') + tgl('autodraft', st.autoDraftPortal, 'Auto-draft Deployment Portal levels', 'Resolve portal starting levels instantly at deploy.')),
     salvage: st => {
@@ -336,6 +337,8 @@
   const baseSet2 = UI.onSetting2;
   UI.onSetting2 = (k, el, st) => {
     if (k === 'volsfx' || k === 'volui') { st[k === 'volsfx' ? 'volSfx' : 'volUi'] = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
+    if (k === 'volmusic') { st.volMusic = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
+    if (k === 'atmos') { st.atmos = !!el.checked; return true; }
     if (k === 'clarity') { st.clarity = !!el.checked; return true; }
     if (k === 'nativecap') { st.nativeCap = el.checked; LL.Render.resize(); return true; }
     if (k === 'vol') { const v = document.getElementById('volv'); if (v) v.textContent = el.value + '%'; }
