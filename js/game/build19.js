@@ -375,13 +375,17 @@
   // =====================================================================================================
   B.PRESETS = 3;
   B.bd = () => { const d = S(); if (!Array.isArray(d.builds)) d.builds = [null, null, null]; while (d.builds.length < B.PRESETS) d.builds.push(null); return d.builds; };
-  B.savePreset = i => {
-    const d = S(); if (i < 0 || i >= B.PRESETS) return false;
-    B.bd()[i] = { n: (LL.OPERATORS[d.armory.operator] || {}).name + ' · ' + ((M.weaponItem() || {}).name || 'Build'), op: d.armory.operator, eq: Object.assign({}, d.armory.equipped), ch: (d.armory.charms || []).slice(), art: B.d().eq || null, art2: LL.A20 ? LL.A20.rack().slice(0, 2) : [null, null] };
-    LL.Save.save(); return true;
+  B.snapshot = () => { // v2.1: the build as a preset object (presets and run history)
+    const d = S();
+    return { n: (LL.OPERATORS[d.armory.operator] || {}).name + ' · ' + ((M.weaponItem() || {}).name || 'Build'), op: d.armory.operator, eq: Object.assign({}, d.armory.equipped), ch: (d.armory.charms || []).slice(), art: B.d().eq || null, art2: LL.A20 ? LL.A20.rack().slice(0, 2) : [null, null] };
   };
-  B.loadPreset = i => {
-    const d = S(), p = B.bd()[i]; if (!p) return { ok: false, missing: 0 };
+  B.savePreset = i => {
+    if (i < 0 || i >= B.PRESETS) return false;
+    B.bd()[i] = B.snapshot(); LL.Save.save(); return true;
+  };
+  B.loadPreset = i => B.applyBuild(B.bd()[i]);
+  B.applyBuild = p => {
+    const d = S(); if (!p) return { ok: false, missing: 0 };
     const has = id => id && d.inventory.some(it => it.id === id); let missing = 0;
     if (LL.Save.opUnlocked(p.op)) d.armory.operator = p.op;
     for (const k in p.eq) { if (!p.eq[k]) { if (k !== 'weapon') d.armory.equipped[k] = null; continue; } if (has(p.eq[k])) d.armory.equipped[k] = p.eq[k]; else missing++; }
@@ -399,6 +403,7 @@
   // =====================================================================================================
   // Save (part of schema v19)
   // =====================================================================================================
+  B.cleanBuild = p => { if (!p || typeof p !== 'object' || !LL.OPERATORS[p.op] || !p.eq || typeof p.eq !== 'object') return null; return { n: String(p.n || 'Build').slice(0, 60), op: p.op, eq: Object.assign({}, p.eq), ch: Array.isArray(p.ch) ? p.ch.filter(x => typeof x === 'string') : [], art: typeof p.art === 'string' ? p.art : null, ...(Array.isArray(p.art2) ? { art2: [0, 1].map(k => typeof p.art2[k] === 'string' ? p.art2[k] : null) } : {}) }; };
   B.sanitize = d => {
     const a = d.arts && typeof d.arts === 'object' ? d.arts : null;
     if (!a) {
@@ -432,6 +437,6 @@
     for (const sl in B.SM_MILE) { const v = Math.max(0, Math.floor(+sm[sl] || 0)); if (v) smo[sl] = v; }
     d.smast = smo;
     const bl = Array.isArray(d.builds) ? d.builds : [];
-    d.builds = [0, 1, 2].map(i => { const p = bl[i]; if (!p || typeof p !== 'object' || !LL.OPERATORS[p.op] || !p.eq || typeof p.eq !== 'object') return null; return { n: String(p.n || 'Build').slice(0, 60), op: p.op, eq: Object.assign({}, p.eq), ch: Array.isArray(p.ch) ? p.ch.filter(x => typeof x === 'string') : [], art: typeof p.art === 'string' ? p.art : null, ...(Array.isArray(p.art2) ? { art2: [0, 1].map(k => typeof p.art2[k] === 'string' ? p.art2[k] : null) } : {}) }; });
+    d.builds = [0, 1, 2].map(i => B.cleanBuild(bl[i]));
   };
 })(window.LL);

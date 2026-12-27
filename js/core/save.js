@@ -179,6 +179,7 @@
     if (LL.V20) LL.V20.sanitize(d); // v2.0: auto-equip, tips, tier list, SS Talismans, front best
     if (LL.T20) LL.T20.sanitize(d); // v2.0.3: Foundry Atlas + Reactor Core trees
     if (LL.A20) LL.A20.sanitize(d); // v2.0.2: artifact rack
+    if (LL.L21) LL.L21.sanitize(d); // v2.1.0: contracts, milestones, run history, Proving Ground results
     // a difficulty that is no longer unlocked (stricter gates, imported save) falls back to the highest unlocked tier
     const gateOk = k => { const g = LL.DIFF_GATES[k]; return !g || !!d.progress.cleared[g.clear] || d.progress.bestPower >= g.power; };
     if (!gateOk(d.settings.difficulty)) d.settings.difficulty = Object.keys(LL.DIFFICULTIES).filter(gateOk).pop() || 'standard';

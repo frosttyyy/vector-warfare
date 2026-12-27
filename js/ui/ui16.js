@@ -100,8 +100,8 @@
   // =====================================================================================================
   // D. Tab transitions: the current screen drops away, the new one pushes up. Fast (180 ms).
   // =====================================================================================================
-  for (const k of ['deploy', 'armory', 'crates', 'skills', 'codex', 'settings']) {
-    const base = A[k]; if (!base) continue;
+  UI.tabFX = k => { // v2.1: later files add their tabs with this
+    const base = A[k]; if (!base) return;
     A[k] = el => {
       const r = root(), old = r && r.firstChild;
       if (!motion() || !old || !old.cloneNode || UI.tab === k) return base(el);
@@ -113,7 +113,8 @@
       nu.classList.add('in20');
       setTimeout(() => { if (clone.parentNode) clone.parentNode.removeChild(clone); if (nu.classList) nu.classList.remove('in20'); }, 200);
     };
-  }
+  };
+  for (const k of ['deploy', 'armory', 'crates', 'skills', 'codex', 'settings']) UI.tabFX(k);
 
   // =====================================================================================================
   // E. Action feedback: every control gets a press pulse; selections get their own animation

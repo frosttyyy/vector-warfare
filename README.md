@@ -41,6 +41,7 @@ Vector Warfare is a survivor-style shooter with a grounded, military-industrial 
 - **Sets and Uniques:** seven equipment sets, two command sets and nine Mythic Uniques.
 - **Crafting:** Supply Crates with pity, 3-to-1 Fusion, Twin Fusion, the Forge and Celestial Forge, Tech-Parts, Overdrive Tech-Mods and Field Calibrations.
 - **Progression:** the Foundry Skill Tree, Core Ascension, Command Ranks, Operator Specializations, Slot Mastery and build presets.
+- **Build lab and goals:** a Proving Ground that measures real DPS, contracts, milestones, run history and a Power breakdown.
 - **Codex:** an in-game reference for every weapon, evolution, set, enemy, boss and mechanic, with values read from live game data.
 
 ## How to install and play
@@ -88,7 +89,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.0.7 (newest) | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
+| v2.1.0 (newest) | `v2.1-build-lab` | [vector-warfare-v2.1-build-lab.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.1-build-lab.zip) |
+| v2.0.7 | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
 | v1.9.4 | `v1.9-buildcraft` | [vector-warfare-v1.9-buildcraft.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.9-buildcraft.zip) |
 | v1.8.4 | `v1.8-content-overhaul` | [vector-warfare-v1.8-content-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.8-content-overhaul.zip) |
 | v1.7.0 | `v1.7-sss-tree-forge` | [vector-warfare-v1.7-sss-tree-forge.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v1.7-sss-tree-forge.zip) |
@@ -115,6 +117,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.1.0](#v210-update)
 - [v2.0.7](#v207-update) · [v2.0.6](#v206-update) · [v2.0.5](#v205-update) · [v2.0.4](#v204-update) · [v2.0.3](#v203-update) · [v2.0.2](#v202-update) · [v2.0.1](#v201-update) · [v2.0.0](#v200-update)
 - [v1.9.4](#v194-update) · [v1.9.3](#v193-update) · [v1.9.2](#v192-update) · [v1.9.1](#v191-update) · [v1.9.0](#v190-update)
 - [v1.8.4](#v184-update) · [v1.8.3](#v183-update) · [v1.8.2](#v182-update) · [v1.8.1](#v181-update) · [v1.8.0](#v180-update)
@@ -123,6 +126,28 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.1.0 Update
+
+Build lab and goals. You can now measure a build instead of guessing from its Power, and there is always something specific to work toward.
+
+**Proving Ground (new Armory tab)**
+- **Test any build:** fire the build you have equipped, or any saved preset, for 20 seconds and get its real DPS.
+- **Three targets:** a single stationary hull with no armor, a pack of 24 hostiles that is refilled at once, or a commander with its real armor and hit limits.
+- **Three stages:** the build as you drop, a wave 10 build or a wave 20 build. Drafts use the same offers in every test, so two builds are compared fairly.
+- **Saved results:** each test is saved and ranked against your other builds for the same target, stage and difficulty. The last 16 results are kept.
+- **No strings:** nothing is earned, spent or lost, and hostiles cannot hurt you. Targets do not adapt to your Power there.
+
+**Service Record (new Record tab in the bottom bar)**
+- **Contracts:** three at a time, one each for Field, Operations and Command. They progress in every run and pay when the run ends, in Scrap, Keys, Divine and Void Cores. Command contracts also pay 1 Solaris. A finished contract is replaced at once, and each slot can be swapped once a day.
+- **Milestones:** 26 permanent goals across every mode, such as clearing Raid Tier VI without falling below 50% Hull. Together they hold 56 Solaris, enough for one SSS-Grade forge, so the first one no longer depends on luck. Progress you already have is credited the first time you open the menu.
+- **Run history:** your last 20 runs with mode, build, DPS, peak DPS, Power, time and cause of death. Load build equips what you deployed with.
+
+**Menus**
+- **Next goal:** one line on Deploy shows the upgrade you are closest to, what is missing and where to earn it. Select it to go there.
+- **Power breakdown:** select your Power in the top bar, on Deploy or in the Armory to see how much you would lose without each source: weapon, equipment, Talismans, artifacts, trees, Atlas, Reactor Core, Command Ranks and more.
+- **Armory search:** search your inventory by name, set, perk, modifier or stat. It works together with the filters and sorting.
+- **Results:** contracts and milestones paid by the run are listed under the run summary.
 
 ### v2.0.7 Update
 
@@ -1103,7 +1128,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.0.7. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.1.0. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
