@@ -54,6 +54,9 @@
     W.addEventListener('blur', () => P.blur());
     W.addEventListener('visibilitychange', () => { if (W.document && W.document.hidden) P.blur(); });
   }
+  // v2.4.0 gamepads: a snapshot array, polled by input.js, and one short vibration
+  P.gamepads = () => { try { const n = W.navigator; return n && n.getGamepads ? Array.from(n.getGamepads()) : []; } catch (e) { return []; } };
+  P.rumble = (index, strong, weak, ms) => { try { const g = P.gamepads()[index], v = g && g.vibrationActuator; if (v && v.playEffect) v.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {}); } catch (e) { /* not supported */ } };
   P.backend = 'browser';
   P.version = () => Promise.resolve(null); // app version, desktop only
 

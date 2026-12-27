@@ -464,8 +464,8 @@
   }
 
   function drawPlayer() {
-    const P = G.player, op = G.op || LL.OPERATORS.deadeye, K = LL.Input.keys;
-    const mvx = (K.d ? 1 : 0) - (K.a ? 1 : 0), mvy = (K.s ? 1 : 0) - (K.w ? 1 : 0);
+    const P = G.player, op = G.op || LL.OPERATORS.deadeye, mv = LL.Input.move();
+    const mvx = mv.x, mvy = mv.y;
     ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(P.x + 3, P.y + 5, P.r * 1.1, P.r * 0.85, 0, 0, U.TAU); ctx.fill();
     // thruster wash opposite to movement
     if (mvx || mvy || P.dashT > 0) {

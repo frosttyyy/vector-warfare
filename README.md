@@ -31,6 +31,7 @@ Vector Warfare is a survivor-style shooter with a grounded, military-industrial 
 - **Boss Raid:** fight raid bosses back to back across Raid Tiers I to X, with a raid clock and repeatable raid cycles.
 - **Swarm Mode:** dense, fast waves built for high kill counts.
 - **Dungeon Expedition:** room-by-room floors with a minimap, special rooms, Run Augments, Floor Conditions and a Sanctum boss at the bottom of each floor.
+- **Weekly Operation:** a fixed sector, difficulty and three modifiers that change every Monday, with your own best score.
 - **Boss Rush:** boss after boss with no minions; a raid boss every fifth fight and an apex commander every third.
 
 ### Loadout and progression
@@ -65,22 +66,24 @@ The game runs fully offline from your own computer. A current version of Chrome,
 
 ## Controls
 
-| Action | Key |
-|---|---|
-| Move | W A S D or arrow keys |
-| Dash | Space |
-| Aim (Manual targeting mode) | Mouse |
-| Active skills | 1 to 4 |
-| Pick a draft card | 1 to 6 |
-| Pick a dungeon shrine or Augment | 1 to 3 |
-| Pause | P or Esc |
-| Fullscreen (Windows app) | F11 |
-| Open the Codex in a run | Tab |
-| Class ability | Q |
-| Toggle Auto-Draft | G |
-| Cycle game speed (1x to 5x) | F |
-| Tactical map (Dungeon Expedition) | M |
-| Foundry Atlas map | Tab to focus, arrow keys to move, Enter or Space to take a node |
+| Action | Key | Controller |
+|---|---|---|
+| Move | W A S D or arrow keys | Left stick |
+| Dash | Space | A or RB |
+| Aim (Manual targeting mode) | Mouse | Right stick, RT to fire |
+| Active skills | 1 to 4 | D-pad |
+| Pick a draft card | 1 to 6 | D-pad to choose, A to pick |
+| Pick a dungeon shrine or Augment | 1 to 3 | D-pad to choose, A to pick |
+| Pause | P or Esc | Start |
+| Fullscreen (Windows app) | F11 | |
+| Open the Codex in a run | Tab | Back |
+| Class ability | Q | X or LB |
+| Toggle Auto-Draft | G | R3 |
+| Cycle game speed (1x to 5x) | F | L3 |
+| Tactical map (Dungeon Expedition) | M | Y |
+| Foundry Atlas map | Tab to focus, arrow keys to move, Enter or Space to take a node | D-pad to move, A to take a node |
+
+Every key in the table except the arrow keys, Esc, F11 and the draft digits can be changed in **Settings**, **Controls**. In menus, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls.
 
 Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and draft rules are all in **Settings**.
 
@@ -90,7 +93,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.3.0 (newest) | `v2.3-class-identity` | [vector-warfare-v2.3-class-identity.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.3-class-identity.zip) |
+| v2.4.0 (newest) | `v2.4-field-kit` | [vector-warfare-v2.4-field-kit.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.4-field-kit.zip) |
+| v2.3.0 | `v2.3-class-identity` | [vector-warfare-v2.3-class-identity.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.3-class-identity.zip) |
 | v2.2.0 | `v2.2-living-battlefield` | [vector-warfare-v2.2-living-battlefield.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.2-living-battlefield.zip) |
 | v2.1.0 | `v2.1-build-lab` | [vector-warfare-v2.1-build-lab.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.1-build-lab.zip) |
 | v2.0.7 | `v2.0-overhaul` | [vector-warfare-v2.0-overhaul.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.0-overhaul.zip) |
@@ -120,6 +124,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.4.0](#v240-update)
 - [v2.3.0](#v230-update)
 - [v2.2.0](#v220-update)
 - [v2.1.0](#v210-update)
@@ -131,6 +136,40 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.4.0 Update
+
+Field kit. A new operation every week, runs you can put on hold, full controller play and your own keys.
+
+**Weekly Operation**
+- **A new one every Monday:** a fixed sector, difficulty and three modifiers. It is worked out from the date on your PC, so it needs no connection.
+- **Thirteen modifiers:** each week draws two that help the hostiles and one that helps you. Hostile side: Hardened plating, Forced march, Full deployment, Officer corps, Reinforced command, Volatile cores and Field rationing. Your side: Stripped armor, Rapid systems, Supply windfall, Hot barrels, Light frame and Combat study.
+- **Open to everyone:** the sector does not need to be unlocked. If it is out of reach, hostile Hull and damage come down to your Power. Sectors and difficulties you have not reached stay locked afterwards.
+- **Your own best score:** 100 per wave, 1 per hostile, 500 per commander and 200 per objective. The run is Endless, and it scores the same if you extract or fall.
+- **Weekly reward:** reaching wave 10 pays 5 Keys, 10 Designs, 2 Divine Cores and 2 Void Cores once per week.
+- **Where to find it:** a panel on Deploy with the modifiers, your best score and the time left. The Record tab keeps the last eight weeks, the pause menu shows the running score, and Results shows how the score was made.
+
+**Suspend and resume**
+- **Suspend Run:** a new button in the pause menu for Sector Ops and Swarm Mode. The run is saved and waits on Deploy, even after you close the game.
+- **What is kept:** Hull, weapons, Evolutions, modules, synergies, run level, Scrap, gear, kills, loot multiplier, rerolls, the locked draft card and the damage report. Loot on the floor is collected.
+- **What restarts:** the current wave starts over with a clear field. On a commander wave the commander arrives again.
+- **Your build comes with it:** the gear and class you deployed with are equipped again when you resume.
+- **One run at a time:** suspending a second run asks before it replaces the first. Resuming uses the saved run up. Boss Raid, Boss Rush, Dungeon Expedition and the Weekly Operation cannot be suspended.
+
+**Controller**
+- **In a run:** left stick moves at any speed from a walk to full, right stick aims, RT fires in Full Manual, A or RB dashes, X or LB uses the class ability, the D-pad fires skills 1 to 4, Start pauses, Back opens the Codex.
+- **In menus:** the D-pad or left stick moves a highlight to the nearest control, A selects, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls. Sliders, dropdowns, draft cards and the Foundry Atlas all work.
+- **Labels follow you:** the skill bar, ability chip, draft screen and hint line show controller buttons while you use one, with PlayStation symbols for a PlayStation pad. Touching the mouse or keyboard switches back.
+- **Safe by default:** the game pauses if the controller disconnects during a run, and a dash press cannot pick a draft card that has just appeared.
+- **Settings:** stick dead zone and vibration.
+
+**Custom keys**
+- **Settings, Controls:** a new tab where all 15 actions can have their own key. Select a key, press the new one. A key that is already in use swaps places, so no action is left without one.
+- **Always available:** the arrow keys move, Esc pauses and 1 to 6 pick draft cards whatever you change.
+- **Typing is safe:** letters typed into a text field no longer trigger game keys behind the menu.
+
+**Sound**
+- **New cues:** suspending, resuming, assigning a key and starting a Weekly Operation.
 
 ### v2.3.0 Update
 
@@ -1210,7 +1249,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.3.0. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.4.0. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1223,4 +1262,6 @@ Open minor and medium issues in v2.3.0. Critical and major bugs are fixed as the
 | Windows app | Updates are installed by running the new installer. | The app updates itself. |
 | Cover | Skitterers can bunch up behind a bulkhead for a moment before they walk around it. | They path around it from a distance. |
 | Audio | The Viper Gauss-Carbine's Lv.5 Signature rail fires without a sound. | It plays a rail cue. |
-| Balance | v2.0 to v2.3 numbers (Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties) come from simulation and a damage benchmark only. | Verified by playtesting. |
+| Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
+| Controller | Text and number fields in Settings are skipped by the controller highlight. | An on-screen keyboard. |
+| Balance | v2.0 to v2.4 numbers (Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

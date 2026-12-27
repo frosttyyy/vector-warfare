@@ -286,7 +286,7 @@
   };
 
   // ======================= SETTINGS =======================
-  const STABS = [['play', 'Gameplay'], ['display', 'Display'], ['audio', 'Audio'], ['drafts', 'Drafts'], ['salvage', 'Auto-Salvage'], ['data', 'Save Data']];
+  const STABS = [['play', 'Gameplay'], ['controls', 'Controls'], ['display', 'Display'], ['audio', 'Audio'], ['drafts', 'Drafts'], ['salvage', 'Auto-Salvage'], ['data', 'Save Data']];
   UI.setTab = UI.setTab || 'play';
   A.setTab = el => { UI.setTab = el.dataset.id; UI.showSettings(); };
   const panel = (title, body, sub) => '<section class="spanel"><div class="sph"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + body + '</section>';
@@ -297,8 +297,9 @@
       return panel('Targeting Mode', '<div class="rmodes">' + aim.map(([k, n, d]) => '<label class="rmode' + (st.aimMode === k ? ' on' : '') + '"><input type="radio" name="aim" data-set="aim" value="' + k + '"' + (st.aimMode === k ? ' checked' : '') + '><b>' + n + '</b><small>' + d + '</small></label>').join('') + '</div>') +
         panel('Feel', slider('Screen shake', 'shake', 0, 100, 1, Math.round(st.shake * 100), null, '%') +
           slider('Projectile & VFX intensity', 'vfx', 25, 100, 5, Math.round((st.vfx || 1) * 100), 'vfxv', '%', 'Dims your projectiles, glows and particles. Hostile shots and telegraphs stay at full strength.') +
-          '<div class="srow2"><div class="srl"><b>Game speed</b><small>F in-run</small></div>' + segRadio('spd', 'speed', [[1, '1×'], [2, '2×'], [3, '3×'], [4, '4×'], [5, '5×']], st.gameSpeed || 1) + '</div>');
+          '<div class="srow2"><div class="srl"><b>Game speed</b><small>' + UI.keyName('speed') + ' during a run</small></div>' + segRadio('spd', 'speed', [[1, '1×'], [2, '2×'], [3, '3×'], [4, '4×'], [5, '5×']], st.gameSpeed || 1) + '</div>');
     },
+    controls: st => UI.controlsHTML(st), // v2.4.0, ui22.js
     display: st => panel('Resolution', (UI.displayHTML ? UI.displayHTML(st) : ''), 'Native / Auto caps the buffer at 1080p by default') +
       panel('Effects', '<div class="srow2"><div class="srl"><b>Glow & lighting</b></div>' + segRadio('glq', 'glowq', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], st.glowQ) + '</div>' +
         '<div class="srow2"><div class="srl"><b>Damage numbers</b></div>' + segRadio('dmn', 'dmgnums', [['on', 'On'], ['crits', 'Crits only'], ['off', 'Off']], st.dmgNums) + '</div>' +
