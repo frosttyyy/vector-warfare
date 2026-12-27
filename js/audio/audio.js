@@ -198,6 +198,19 @@
     relay: k => gate('relay', .2) && tone({ type: 'triangle', f: 440 * Math.pow(2, (k || 0) * 12 / 12), t: .09, v: .05 }),
     objdone: () => gate('objdone', .3) && [440, 587, 740, 880].forEach((f, i) => tone({ type: 'triangle', f, t: .2, v: .08, delay: i * .08 })),
     canister: () => gate('canister', .2) && (noise({ ft: 'highpass', f: 2600, f2: 900, t: .22, v: .1 }), tone({ type: 'square', f: 330, f2: 660, t: .1, v: .05, lp: 2400, delay: .06 }), tone({ type: 'triangle', f: 990, t: .16, v: .06, delay: .14 })),
+    // v2.3.0: class abilities, Marked Commanders, Hull plates
+    ready23: () => gate('ready23', .3) && (tone({ type: 'triangle', f: 660, t: .07, v: .05 }), tone({ type: 'triangle', f: 990, t: .1, v: .05, delay: .07 })),
+    post23: () => gate('post23', .2) && (noise({ f: 900, f2: 120, t: .16, v: .24 }), tone({ type: 'square', f: 220, f2: 110, t: .1, v: .06, lp: 900 }), tone({ type: 'triangle', f: 523, t: .16, v: .06, delay: .12 }), tone({ type: 'triangle', f: 784, t: .22, v: .06, delay: .22 })),
+    lane23: () => gate('lane23', .2) && (noise({ ft: 'highpass', f: 5200, f2: 900, t: .22, v: .2 }), tone({ type: 'sawtooth', f: 1400, f2: 90, t: .28, v: .11, lp: 3800 }), tone({ type: 'sine', f: 110, f2: 40, t: .3, v: .28 })),
+    vent23: () => gate('vent23', .2) && (noise({ ft: 'bandpass', f: 700, f2: 3600, t: .4, v: .2, q: .8 }), tone({ type: 'sawtooth', f: 90, f2: 240, t: .35, v: .09, lp: 900 })),
+    vshot23: () => gate('vshot23', .05) && (noise({ f: 2600, f2: 500, t: .05, v: .11 }), tone({ type: 'square', f: 190, f2: 80, t: .05, v: .05, lp: 1100 })),
+    barrier23: () => gate('barrier23', .2) && (noise({ f: 700, f2: 60, t: .3, v: .34 }), tone({ type: 'sine', f: 96, f2: 44, t: .32, v: .34 }), tone({ type: 'square', f: 310, f2: 150, t: .14, v: .05, lp: 1300, delay: .05 })),
+    black23: () => gate('black23', .2) && (noise({ ft: 'lowpass', f: 2600, f2: 180, t: .45, v: .18 }), tone({ type: 'sine', f: 320, f2: 70, t: .45, v: .12 })),
+    strike23: () => gate('strike23', .2) && (noise({ ft: 'highpass', f: 3000, f2: 7000, t: .12, v: .16 }), tone({ type: 'sawtooth', f: 880, f2: 170, t: .18, v: .09, lp: 3000 }), tone({ type: 'sine', f: 140, f2: 50, t: .22, v: .24 })),
+    charge23: () => gate('charge23', .2) && [0, .07, .14, .21].forEach(d => tone({ type: 'square', f: 420, f2: 300, t: .05, v: .05, lp: 1600, delay: d })),
+    marked23: () => gate('marked23', .5) && (tone({ type: 'sawtooth', f: 98, t: .5, v: .09, lp: 700 }), tone({ type: 'sawtooth', f: 92.5, t: .7, v: .09, lp: 600, delay: .4 }), noise({ ft: 'bandpass', f: 1800, f2: 500, t: .5, v: .07, q: 5, delay: .1 })),
+    bounty23: () => gate('bounty23', .3) && [392, 494, 587, 784].forEach((f, i) => tone({ type: 'triangle', f, t: .26, v: .08, delay: i * .09 })),
+    plate23: () => gate('plate23', .3) && (noise({ ft: 'bandpass', f: 2600, f2: 800, t: .22, v: .16, q: 3 }), tone({ type: 'square', f: 240, f2: 90, t: .16, v: .07, lp: 1200 }), noise({ ft: 'bandpass', f: 3400, f2: 1500, t: .12, v: .08, q: 6, delay: .14 })),
     arrive: () => gate('arrive', .4) && (noise({ ft: 'bandpass', f: 3200, f2: 260, t: .75, v: .16, q: 1.6 }), tone({ type: 'sawtooth', f: 420, f2: 60, t: .7, v: .06, lp: 1200 })),
     land22: () => gate('land22', .4) && (noise({ f: 1300, f2: 40, t: .9, v: .55 }), tone({ type: 'sine', f: 84, f2: 24, t: .85, v: .5 }), tone({ type: 'square', f: 132, f2: 66, t: .3, v: .07, lp: 700 }), noise({ ft: 'bandpass', f: 2100, f2: 900, t: .5, v: .08, q: 6, delay: .12 })),
     breakup: () => gate('breakup', .08) && (noise({ f: 2000, f2: 120, t: .34, v: .3 }), tone({ type: 'sine', f: 130, f2: 40, t: .3, v: .26 }), noise({ ft: 'bandpass', f: 3000, f2: 1100, t: .2, v: .12, q: 5, delay: .04 }))
@@ -206,7 +219,7 @@
   // v2.0.6: interface cues use the interface bus. Everything played outside a run is interface too, so cues shared with
   // combat (keystone, lock, perk, crate) land on the right slider in both places.
   A.voice = (r, fn) => { const p = route; route = r; J = { p: 1, f: 1, g: 1 }; try { fn(tone, noise); } finally { route = p; } }; // v2.2.0: raw voices for the score
-  const UI_CUES = new Set(['ui', 'deny', 'equip', 'node', 'tierup', 'navswipe', 'reveal', 'tick', 'land', 'forge', 'fuse', 'socket', 'calib', 'cmdrank', 'extinction', 'levelup']);
+  const UI_CUES = new Set(['ready23', 'bounty23', 'ui', 'deny', 'equip', 'node', 'tierup', 'navswipe', 'reveal', 'tick', 'land', 'forge', 'fuse', 'socket', 'calib', 'cmdrank', 'extinction', 'levelup']);
   A.busOf = name => UI_CUES.has(name) || !LL.G || LL.G.state !== 'run' ? 'ui' : 'sfx';
   A.play = (name, arg) => {
     if (!A.ctx || !S[name]) return;

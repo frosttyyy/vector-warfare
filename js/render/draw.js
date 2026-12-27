@@ -495,7 +495,7 @@
     if (P.charge > 0) { ctx.strokeStyle = '#f4e27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, gr + 5, -B - P.charge * Math.PI, -B + P.charge * Math.PI); ctx.stroke(); }
     // chassis
     ctx.rotate(P.face);
-    const blink = P.inv > 0 && Math.floor(G.time * 20) % 2, body = blink ? '#fff' : P.hurtFlash > 0 ? '#ff9a7a' : op.color;
+    const dark = G.q23 && G.q23.black > 0, blink = !dark && P.inv > 0 && Math.floor(G.time * 20) % 2, body = dark ? '#3c4446' : blink ? '#fff' : P.hurtFlash > 0 ? '#ff9a7a' : op.color;
     // v1.1 Operator silhouettes: DEADEYE long-rifle kite, VULCAN twin rotary pods, BULWARK octagon + front plate, SPECTRE slim delta
     const sides = op.id === 'bulwark' ? 8 : op.id === 'spectre' ? 3 : op.id === 'deadeye' ? 5 : 6, rot0 = op.id === 'spectre' ? 0 : Math.PI / sides;
     ctx.fillStyle = '#16130c'; poly(sides, P.r + 4, rot0); ctx.fill();
@@ -507,10 +507,13 @@
     else if (op.id === 'spectre') { ctx.fillStyle = '#2a2e30'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-P.r * 0.4, sd * P.r * 0.5); ctx.lineTo(-P.r - 8, sd * (P.r + 6)); ctx.lineTo(-P.r * 0.9, sd * P.r * 0.2); ctx.closePath(); ctx.fill(); } }
     ctx.fillStyle = body; poly(sides, P.r, rot0); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,0.25)'; poly(sides, P.r * 0.62, rot0); ctx.fill();
+    if (R.drawRig) R.drawRig(ctx, P, op); // v2.3.0: plating, set stripe, Hull damage
     // rotating multi-barrel
     const spin = G.time * 18, kick = -(P.recoil || 0) * 5; // barrel recoil kickback
-    ctx.fillStyle = '#2a2414'; ctx.fillRect(2 + kick * 0.5, -5, P.r + 12, 10);
-    ctx.fillStyle = '#4a3c22'; for (let i = 0; i < 3; i++) { const o = Math.sin(spin + i * 2.1) * 3; ctx.fillRect(P.r - 2 + kick, o - 1, 14, 2); }
+    if (!(R.drawPrimary && R.drawPrimary(ctx, P, kick))) {
+      ctx.fillStyle = '#2a2414'; ctx.fillRect(2 + kick * 0.5, -5, P.r + 12, 10);
+      ctx.fillStyle = '#4a3c22'; for (let i = 0; i < 3; i++) { const o = Math.sin(spin + i * 2.1) * 3; ctx.fillRect(P.r - 2 + kick, o - 1, 14, 2); }
+    }
     if (P.recoil > 0.3) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, (G.weapons[0] && G.weaponDef(G.weapons[0]).color) || '#ffe2a0', P.r + 14 + kick, 0, 10 * P.recoil); ctx.globalCompositeOperation = 'source-over'; }
     ctx.fillStyle = '#5a4a2a'; ctx.fillRect(-P.r + 3, -P.r * 0.55, 5, P.r * 1.1);
     ctx.restore();
@@ -829,7 +832,8 @@
     ctx.drawImage(vignette, 0, 0);
     drawPointers();
     if (G.dg && G.mode === 'dungeon') LL.Dungeon.drawMap(ctx, G.viewW, G.viewH);
-    if (G.player.hp < G.player.maxHp * 0.3) { ctx.fillStyle = FX.rgba('#e2503a', 0.08 + 0.06 * Math.sin(G.time * 6)); ctx.fillRect(0, 0, G.viewW, G.viewH); }
+    if (R.hullEdge) R.hullEdge(ctx); // v2.3.0: crimson edge instead of the flat tint
+    else if (G.player.hp < G.player.maxHp * 0.3) { ctx.fillStyle = FX.rgba('#e2503a', 0.08 + 0.06 * Math.sin(G.time * 6)); ctx.fillRect(0, 0, G.viewW, G.viewH); }
   };
 
   // animated menu backdrop (floor + drifting embers), keeps menus alive without a run
