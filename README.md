@@ -199,18 +199,22 @@ A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live p
 
 **Music and sound**
 - **Menu music:** a slower, calmer version of Iron March over a soft heartbeat, with bells from the older menu music.
-- **Night Shift (regular waves):** darker and slower, with lower synths and without the bright chords. It alternates between a full drive, a stripped stretch and a dark turn.
-- **Siege Engine (commanders):** 88 seconds instead of 32. The slow opening plays once and never returns. After it come full weight, a hollow half-speed stretch, a climb, a second peak with its own tune and a way down that lands on the first peak.
-- **Last Rites (raids):** two minutes instead of 44 seconds. A hymn, a long climb, a beat of silence, then a half-speed drop with a falling sub-bass. A choir break and a shorter climb lead to a second, wider drop.
+- **Night Shift (regular waves):** darker and slower at 90 beats per minute, with lower synths and without the bright chords. It alternates between a full drive, a stripped stretch and a dark turn.
+- **Siege Engine (commanders):** 96 seconds instead of 32. The slow opening plays once and never returns. After it come full weight, a hollow half-speed stretch, a climb that starts heavy and gathers speed, a second peak with its own tune and a way down that lands on the first peak.
+- **Last Rites (raids):** 141 seconds instead of 44. The speed follows the music: a slow hymn, a climb that speeds up, a beat of silence, then a half-speed drop with a falling sub-bass that breaks into a full-speed charge. A choir break and a shorter climb lead to a second, wider drop, and the ending stays dark.
+- **Raid boss pressure:** the raid music plays up to 4% faster as the boss loses Hull.
 - **Choosing music:** Settings, Audio has a Soundtrack list. Auto plays Night Shift for waves, Siege Engine for commanders and Last Rites for raids. A chosen track plays in every fight. The faster Iron March can still be chosen.
 - **Layers:** each track adds instruments as the fight gets harder, and the commander and raid music grows as the commander's Hull falls.
 - **No cymbals:** the cymbals and bright hi-hats are gone, and the snare is darker.
 - **Sound effects (rebuilt):** 243 effects with 624 takes replace the shared sounds. Weapons, evolutions, skills, Siege Cores, hostiles, commander attacks, hazards, objectives and menu actions have their own sounds, with 2 to 6 takes each.
+- **Gunfire and blasts:** starting weapons fire real gunshots and cannons that match their look and name. Explosions are a crack, a body and falling debris, without ringing or sparkling parts.
+- **Borrowed Time and Null Meridian:** the clock hands cut the air like a heavy blade, and the ground slam is a low thud.
+- **Operator:** dashing, blocking and taking damage are armor, cloth and breath sounds.
 - **Detail by importance:** a button is one short tick and an early weapon has one or two parts. SS and SSS weapons, commander attacks and big blasts are built from many layers.
 - **Ambience:** each sector has its own background sound with distant events.
-- **Volume:** Settings has Master, Sound effects, Music, UI and Ambience, each with a live level meter.
+- **Volume:** Settings has Master, Sound effects, Music, Menu music, UI and Ambience, each with a live level meter.
 - **Fallback:** if a recording cannot be loaded, the game plays the old live sound instead.
-- **Size:** the sound adds about 26 MB to the game folder.
+- **Size:** the sound adds about 28 MB to the game folder.
 
 **Early game and routes**
 - **Hostile Hull:** in Sector Ops and Swarm Mode, Hull now also grows by 22% per wave up to wave 12, 12% up to wave 30 and 5% after that. Before, hostiles fell on contact from about wave 8, even on a new save.

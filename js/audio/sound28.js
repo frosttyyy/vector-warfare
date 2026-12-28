@@ -106,9 +106,9 @@
   const PAD = 0.1, TRACK = Snd.TRACK = { // len: loop in seconds; bars in the loop; intro: seconds in front of the loop that play once
     menu: { len: 48, bars: 16 },
     march: { name: 'Iron March', len: 38.4, bars: 16, note: 'Steady and restrained. A calm version plays in the menus.' },
-    pulse: { name: 'Night Shift', len: 128 * 60 / 106, bars: 32, note: 'Dark, driving synths. Regular waves.' },
-    siege: { name: 'Siege Engine', len: 80, bars: 40, intro: 8, note: 'War drums and brass. Commanders.' },
-    choir: { name: 'Last Rites', len: 160 * 60 / 88, bars: 40, intro: 16 * 60 / 88, note: 'Choir and kettledrums, with two drops. Raids.' }
+    pulse: { name: 'Night Shift', len: 128 * 60 / 90, bars: 32, note: 'Dark, driving synths. Regular waves.' },
+    siege: { name: 'Siege Engine', len: 86.618947, bars: 40, intro: 9.389474, note: 'War drums and brass. Commanders.' },
+    choir: { name: 'Last Rites', len: 129.125455, bars: 48, intro: 12.218182, note: 'Choir and kettledrums that slow down, race and drop twice. Raids.' }
   };
   const up = (x, a, b) => { const t = U.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   Snd.LAYER = { // volume of each layer for a fight intensity of 0 to 1 (M.read)
@@ -123,20 +123,22 @@
   const start = (track, mode) => {
     const c = A.ctx, t = c.currentTime + 0.03, p = { track, src: {}, gain: {}, out: c.createGain() }, T = TRACK[track], id = G.sector ? G.sector.id : LL.Save.data.progress.sector;
     const rate = track === 'march' || track === 'pulse' ? Math.pow(2, U.clamp(((M.KEY[id] || [38])[0] - 38), -3, 3) / 12) : 1, from = PAD + (mode === 'boss' || T.intro ? 0 : T.len / T.bars * 4 * Math.floor(Math.random() * T.bars / 4)); // sectors keep their own key in the wave music; a commander always opens on the first bar
-    p.sector = id; p.out.gain.value = 0; p.out.gain.setTargetAtTime(0.55, t, mode === 'boss' ? 0.08 : 0.6); p.out.connect(A.bus.music);
+    p.sector = id; p.out.gain.value = 0; p.out.gain.setTargetAtTime(0.55, t, mode === 'boss' ? 0.08 : 0.6); p.out.connect(mode === 'menu' ? A.bus.menu : A.bus.music);
     for (const k in Snd.LAYER[mode]) {
       const s = p.src[k] = c.createBufferSource(), g = p.gain[k] = c.createGain(); s.buffer = buf[track][track + '_' + k]; s.loop = true; s.loopStart = PAD + (T.intro || 0); s.loopEnd = s.loopStart + T.len; s.playbackRate.value = rate;
       g.gain.value = Snd.LAYER[mode][k](M.i); s.connect(g); g.connect(p.out); s.start(t, from);
     }
     return p;
   };
+  // a raid boss close to death pulls the whole score up to 4% faster; every layer gets the same change at the same moment, so they stay together
+  const pace = (p, t) => { const b = G.boss, v = p.track === 'choir' && b && !b.dead && b.max > 0 ? 1 + 0.04 * U.clamp(1 - b.hp / b.max, 0, 1) : 1; if (Math.abs(v - (p.pace || 1)) < 0.004) return; p.pace = v; for (const k in p.src) p.src[k].playbackRate.setTargetAtTime(v, t + 0.05, 1.5); };
   Snd.now = () => cur;
   const baseTick = M.tick; let sec = 0, tidy = 0;
   M.tick = () => {
     if (!A.ctx || A.ctx.state !== 'running' || !A.bus || !LL.Save.data) return;
-    G = LL.G;     Snd.need('sfx'); Snd.need('amb'); const t = now(); if (t > sec) { sec = t + 0.5; Snd.prepare(); if (state.amb === 'ready') Snd.ambience(); }
-    const s = st(); if (s.muted || !(s.volMusic > 0) || !(s.volume > 0)) { if (cur) { stop(cur, 0.2); cur = null; } M.next = 0; return; }
-    let [mode, want] = M.read(); const track = Snd.pick(mode), next = mode === 'field' ? Snd.pick('boss') : null; Snd.need(track);
+    G = LL.G; Snd.need('sfx'); Snd.need('amb'); const t = now(); if (t > sec) { sec = t + 0.5; Snd.prepare(); if (state.amb === 'ready') Snd.ambience(); }
+    let [mode, want] = M.read(); const s = st(); if (s.muted || !((mode === 'menu' ? s.volMenu : s.volMusic) > 0) || !(s.volume > 0)) { if (cur) { stop(cur, 0.2); cur = null; } M.next = 0; return; }
+    const track = Snd.pick(mode), next = mode === 'field' ? Snd.pick('boss') : null; Snd.need(track);
     if (mode === 'boss' && G.boss && !G.boss.dead) want = Math.max(want, 0.74 + 0.26 * (1 - Math.max(0, G.boss.hp) / G.boss.max)); // the closer to the end, the bigger the score
     if (state[track] === 'fail') { if (cur) { stop(cur, 1); cur = null; } return baseTick(); }
     if (state[track] !== 'ready') return; // a short silence while a score loads
@@ -149,6 +151,6 @@
     if (t > tidy) { tidy = t + 1; for (const k in TRACK) if (k !== track && k !== next && (k !== Snd.pick('field') || mode === 'menu')) Snd.free(k); } // also catches a track that finished loading after it was no longer needed
     const held = G.state !== 'run' && mode !== 'menu', low = !held && G.player && mode !== 'menu' && G.player.hp < G.player.maxHp * 0.3, lp = held ? 620 : low ? 1100 : 16000;
     if (lp !== M.lp) { M.lp = lp; A.musicLp.frequency.setTargetAtTime(lp, t, 0.25); }
-    if (!(cur.at > t - 0.1)) { cur.at = t; for (const k in cur.gain) cur.gain[k].gain.setTargetAtTime(Snd.LAYER[mode][k](M.i), t, 0.35); }
+    if (!(cur.at > t - 0.1)) { cur.at = t; pace(cur, t); for (const k in cur.gain) cur.gain[k].gain.setTargetAtTime(Snd.LAYER[mode][k](M.i), t, 0.35); }
   };
 })(window.LL);

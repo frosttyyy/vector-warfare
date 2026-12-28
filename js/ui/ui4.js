@@ -307,7 +307,7 @@
       panel('Performance', tgl('gpufx', st.gpuFx !== false, 'GPU effects', 'Draws sparks, flames, smoke and pickups on the graphics card. Turn off if effects look wrong.') + tgl('dynres', st.dynRes !== false, 'Automatic sharpness', 'Lowers sharpness for a while when frames run late.')),
     audio: st => {
       const vol = (name, k, v, bus, note) => slider(name, k, 0, 100, 1, Math.round(v * 100), k === 'vol' ? 'volv' : null, '%', note).replace(/<\/div>$/, '') + '<i class="vu28" data-bus="' + bus + '"><b></b></i></div>', T = LL.Snd ? LL.Snd.TRACK : {}, cur = T[st.score] ? st.score : 'auto';
-      return panel('Volume', vol('Master', 'vol', st.volume, 'master') + vol('Sound effects', 'volsfx', st.volSfx, 'sfx') + vol('Music', 'volmusic', st.volMusic, 'music') + vol('UI', 'volui', st.volUi, 'ui') + vol('Ambience', 'volamb', st.volAmb, 'amb') +
+      return panel('Volume', vol('Master', 'vol', st.volume, 'master') + vol('Sound effects', 'volsfx', st.volSfx, 'sfx') + vol('Music', 'volmusic', st.volMusic, 'music') + vol('Menu music', 'volmenu', st.volMenu, 'menu') + vol('UI', 'volui', st.volUi, 'ui') + vol('Ambience', 'volamb', st.volAmb, 'amb') +
           tgl('mute', st.muted, 'Mute all', 'Silences everything without losing the volume levels')) +
         panel('Soundtrack', '<div class="rmodes score28">' + [['auto', 'Auto', 'Picks a track for each kind of fight.']].concat(Object.keys(T).filter(k => T[k].name).map(k => [k, T[k].name, T[k].note])).map(([k, n, d]) => '<label class="rmode' + (cur === k ? ' on' : '') + '"><input type="radio" name="score" data-set="score" value="' + k + '"' + (cur === k ? ' checked' : '') + '><b>' + n + '</b><small>' + d + '</small></label>').join('') + '</div>', 'A chosen track plays in every fight');
     },
@@ -353,6 +353,7 @@
   UI.onSetting2 = (k, el, st) => {
     if (k === 'volsfx' || k === 'volui') { st[k === 'volsfx' ? 'volSfx' : 'volUi'] = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
     if (k === 'volmusic') { st.volMusic = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
+    if (k === 'volmenu') { st.volMenu = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
     if (k === 'volamb') { st.volAmb = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
     if (k === 'score') { st.score = el.value; return true; }
     if (k === 'gpufx') { st.gpuFx = !!el.checked; return true; }

@@ -16,7 +16,7 @@
     inventory: [],
     settings: {
       aimMode: 'auto', volume: 0.7, volSfx: 1, volUi: 1, volMusic: 0.5, atmos: true, muted: false, fullscreen: false, clarity: false, shake: 1, difficulty: 'standard', damageNumbers: true,
-      gpuFx: true, dynRes: true, volAmb: 0.6, score: 'auto', vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
+      gpuFx: true, dynRes: true, volAmb: 0.6, volMenu: 0.5, score: 'auto', vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
       autoSalvage: {
         enabled: false,
         rarities: { common: true, rare: true, epic: false, legendary: false, mythic: false },
@@ -114,7 +114,9 @@
     d.settings.shake = U.clamp(+d.settings.shake, 0, 1);
     // v6: VFX intensity, game speed, mode/raid/portal selections, raid progress, grounded name remap
     for (const k of ['gpuFx', 'dynRes']) d.settings[k] = d.settings[k] !== false; // v2.7.0
-    { const v = d.settings.volAmb; d.settings.volAmb = typeof v === 'number' && Number.isFinite(v) ? U.clamp(v, 0, 1) : 0.6; if (!['auto', 'march', 'siege', 'choir', 'pulse'].includes(d.settings.score)) d.settings.score = 'auto'; }
+    { const v = d.settings.volAmb; d.settings.volAmb = typeof v === 'number' && Number.isFinite(v) ? U.clamp(v, 0, 1) : 0.6;
+      const old = raw && raw.settings, m = old && old.volMenu === undefined ? +old.volMusic : d.settings.volMenu; d.settings.volMenu = typeof m === 'number' && Number.isFinite(m) ? U.clamp(m, 0, 1) : 0.5; // an older save starts at its music volume
+      if (!['auto', 'march', 'siege', 'choir', 'pulse'].includes(d.settings.score)) d.settings.score = 'auto'; }
     for (const k of ['volSfx', 'volUi']) { const v = +d.settings[k]; d.settings[k] = Number.isFinite(v) ? U.clamp(v, 0, 1) : 1; } // v2.0.6 volume buses
     d.settings.clarity = d.settings.clarity === true;
     d.settings.fullscreen = d.settings.fullscreen === true; // v2.0.7 desktop app only
