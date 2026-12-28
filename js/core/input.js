@@ -6,7 +6,7 @@
   // action → [canonical name, default key, label]
   const ACT = I.ACTIONS = {
     up: ['w', 'w', 'Move up'], down: ['s', 's', 'Move down'], left: ['a', 'a', 'Move left'], right: ['d', 'd', 'Move right'],
-    dash: [' ', ' ', 'Dash'], ability: ['q', 'q', 'Class ability'], overdrive: ['e', 'e', 'Overdrive'],
+    dash: [' ', ' ', 'Dash'], ability: ['q', 'q', 'Class ability'], overdrive: ['e', 'e', 'Overdrive'], mode: ['mode27', 'c', 'Weapon mode'],
     sk1: ['sk1', '1', 'Skill 1'], sk2: ['sk2', '2', 'Skill 2'], sk3: ['sk3', '3', 'Skill 3'], sk4: ['sk4', '4', 'Skill 4'],
     pause: ['p', 'p', 'Pause'], codex: ['tab', 'tab', 'Codex'], map: ['m', 'm', 'Dungeon map'], speed: ['f', 'f', 'Game speed'], draft: ['g', 'g', 'Auto-draft']
   };
@@ -69,7 +69,7 @@
   // ---------------- gamepad (standard mapping), polled once per frame by main.js ----------------
   const pad = I.pad = { on: false, id: '', index: -1, fire: false, aim: null, scroll: 0, prev: [], hold: null, holdT: 0, since: 0, state: '' };
   const RUN = { 0: ' ', 5: ' ', 2: 'q', 4: 'q', 1: 'e', 6: 'e', 3: 'm', 8: 'tab', 9: 'p', 10: 'f', 11: 'g' }, DPAD = { 12: 'sk1', 15: 'sk2', 13: 'sk3', 14: 'sk4' };
-  pad.LABEL = { dash: ['A', '✕'], ability: ['X', '□'], overdrive: ['B', '○'], sk1: ['↑'], sk2: ['→'], sk3: ['↓'], sk4: ['←'], map: ['Y', '△'], codex: ['Back', 'Create'], pause: ['Start', 'Options'], speed: ['L3'], draft: ['R3'], confirm: ['A', '✕'], cancel: ['B', '○'] };
+  pad.LABEL = { dash: ['A', '✕'], ability: ['X', '□'], overdrive: ['B', '○'], sk1: ['↑'], sk2: ['→'], sk3: ['↓'], sk4: ['←'], map: ['Y', '△'], mode: ['Y', '△'], codex: ['Back', 'Create'], pause: ['Start', 'Options'], speed: ['L3'], draft: ['R3'], confirm: ['A', '✕'], cancel: ['B', '○'] };
   pad.label = a => { const l = pad.LABEL[a]; return l ? l[/054c|dualsense|dualshock|playstation|^wireless controller/i.test(pad.id) && l[1] ? 1 : 0] : ''; };
   const stick = (x, y) => { const dz = LL.Save.data.settings.deadzone || 0.18, n = Math.hypot(x || 0, y || 0); if (n < dz) return { x: 0, y: 0, n: 0 }; const k = Math.min(1, (n - dz) / (0.95 - dz)); return { x: x / n * k, y: y / n * k, n: k }; };
   pad.poll = dt => {
@@ -95,7 +95,7 @@
       if (!L.n && !sk && (down(12) || down(13) || down(14) || down(15))) { I.axis.x = (down(15) ? 1 : 0) - (down(14) ? 1 : 0); I.axis.y = (down(13) ? 1 : 0) - (down(12) ? 1 : 0); }
       pad.fire = down(7);
       if (R.n > 0.2) pad.aim = Math.atan2(R.y, R.x); else if (L.n > 0.2 && !pad.fire) pad.aim = Math.atan2(L.y, L.x); // no right stick: aim where you walk
-      for (const i of hit) { if (RUN[i]) I.pressed[RUN[i]] = true; if (DPAD[i] && sk) I.pressed[DPAD[i]] = true; }
+      for (const i of hit) { if (+i === 3 && LL.T27 && LL.T27.ready()) I.pressed.mode27 = true; else if (RUN[i]) I.pressed[RUN[i]] = true; if (DPAD[i] && sk) I.pressed[DPAD[i]] = true; }
       return;
     }
     I.axis.x = I.axis.y = 0; pad.fire = false;

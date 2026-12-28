@@ -110,6 +110,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
+| v2.6.2 (in progress, not released) | `v2.6.2-sss-rework` | [vector-warfare-v2.6.2-sss-rework.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.2-sss-rework.zip) |
 | v2.6.1 (in progress, not released) | `v2.6.1-polish` | [vector-warfare-v2.6.1-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.1-polish.zip) |
 | v2.6.0 (newest release) | `v2.6.0-blackout` | [vector-warfare-v2.6.0-blackout.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.0-blackout.zip) |
 | v2.5.4 | `v2.5.4-frame-polish` | [vector-warfare-v2.5.4-frame-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.4-frame-polish.zip) |
@@ -148,6 +149,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.6.2](#v262-update)
 - [v2.6.1](#v261-update)
 - [v2.6.0](#v260-update)
 - [v2.5.4](#v254-update) · [v2.5.3](#v253-update) · [v2.5.2](#v252-update) · [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
@@ -163,6 +165,62 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.6.2 Update
+
+A third SSS item, reworked older weapons, and new effects for every weapon. This version is not released yet.
+
+**VX-12 Escapement (SSS weapon)**
+- **New weapon:** a time weapon, forged in the Celestial Forge for the same cost as the Null Meridian. It has its own Divine and Void ranks and three Overdrive designs.
+- **Stasis Field (support mode):** a blast of temporal energy hits for 500% ATK, freezes hostiles and leaves a glowing clock on the ground. Hostiles on the clock are slowed and take damage over time, you fire 15% faster on it, and it strikes twelve for 400% ATK when it runs out.
+- **Lost in Time:** hostiles caught by the clock move at 40% speed and take 20% more damage. Commanders keep 80% of their speed. A small watch marks them.
+- **Clock Hands (damage mode):** three hands swing around you. The second hand is fast and light (90% ATK a pass), the minute hand lands heavy ticks (450% ATK) and the hour hand is slow and crushing (1,600% ATK).
+- **Escapement: Midnight:** the evolution adds stronger clocks and a full strike of all three hands every 12 seconds.
+
+**Temporal Energy**
+- **Charge:** kills fill it, a kill chain fills it faster, and so does hitting commanders. It never fills without combat, and the mode never changes by itself.
+- **Global slow:** every hostile is slowed as it builds, from 5% up to 28%. Commanders are slowed by half as much.
+- **Switching modes:** the panel on the left shows the current mode, the charge and the key. At full charge, press C, click the panel or press Y on a controller. The key can be changed in Settings.
+- **Release:** switching spends the charge and stuns every hostile for 2 seconds. Commanders are Staggered, and hostile rounds hang in the air for a moment.
+
+**Two SSS weapons at once**
+- **Either slot:** SS and SSS weapons now fit in the Secondary slot as well as the Primary slot. You cannot carry two of the same weapon.
+- **Own ranks:** each weapon uses the Divine and Void ranks of its own blueprint.
+- **Secondary strength:** an SS or SSS weapon in the Secondary slot deals 80% damage at Lv.0 and 100% at Lv.100.
+- **Meridian Triad:** any SSS weapon in either slot counts as the weapon piece.
+
+**SSS and SS weapons**
+- **Null Meridian lances:** the lances are black splinters with burning edges. Every 6th volley tears the ground open along its line for 500% ATK, then 100% ATK every 0.3 seconds.
+- **Null Meridian wells:** the Void Well is an eclipse with a burning rim and debris falling in.
+- **Eclipse Sentence:** a black sun falls on the target while four blades close in, and the ground stays torn.
+- **Terminus Array:** the satellite, its targeting grid, its strike and its killbox are now visible. None of them were drawn before.
+- **Sovereign:** the two blades are a gold sabre and a crimson pike with hilts and heat trails.
+- **Cataclysm:** the sphere is a caged star held by three clamps, and it bursts into branching plasma.
+
+**Older weapons**
+- **Viper Gauss-Carbine:** flechettes stay in the target. At 12 they are ripped out for 360% damage and fly at 4 other hostiles.
+- **Scattergun:** every 3rd blast adds a breaching slug for 500% damage that pierces, knocks back and Staggers.
+- **Tri-Burst Carbine:** 3 rounds on one target within half a second detonate for 150% damage.
+- **Orbit Drone:** the drones are real machines now, and they fire cutting beams for 60% damage.
+- **Singularity Projector:** each implosion throws out 5 heavy shards for 45% damage.
+- **Arc-Welder Coil:** arcs stay lit between targets for 0.9 seconds and burn whatever crosses them.
+- **Razor-Disc Launcher:** discs dig into elites and commanders for extra hits before they move on.
+- **Cryo-Chem Sprayer:** coolant freezes to the floor in sheets that Chill hostiles.
+- **Mag-Spike Launcher:** Sabots nail a hostile to the floor and reel in the nearest one.
+- **Ion Beacon:** rods stay standing for 2.4 seconds with current running between them.
+- **Seeker Micro-Pod:** 4 warheads on one spot set off a 150px saturation blast for 180% damage.
+- **Repulsor Shock-Wave:** the kinetic pulse slams hostiles close to you for 170% damage and Staggers them.
+
+**Effects**
+- **Hammerfall and Hellstorm:** craters are broken ground with glowing cracks, and corner brackets with arrowheads mark where shells land. The old ones looked like clock faces.
+- **Blast shapes:** each weapon has its own shape in place of the same rings: flying debris, floor cracks, ice shards, crossing cuts, live current, torn crescents, plasma or a locked triangle.
+- **MR-9 and TK-5 Siege Cores:** incoming shells and the killbox are now marked on the ground. They were described but not drawn.
+- **Weapon crest:** a crest of small plates replaces the spinning rings under the Operator.
+
+**Operator and HUD**
+- **Operator:** all six classes have new art with armour plates, arms, boots that walk, a helmet with a lit visor, and a backpack for each class. Plating rarity and set colours show on the shoulders. The hit area has not changed.
+- **Operator marker:** four corner brackets replace the ring, which would cut through the armour.
+- **Commander bar:** the bar sits slightly higher.
 
 ### v2.6.1 Update
 
@@ -1485,7 +1543,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.6.1. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.6.2. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1495,4 +1553,6 @@ Open minor and medium issues in v2.6.1. Critical and major bugs are fixed as the
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
 | Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
+| Balance | Two SSS weapons, Temporal Energy and the reworked older weapons are checked in simulation only. | Verified by playtesting. |
+| Armory | On small weapon tiles, the grade tag covers a corner of the weapon icon. | The tag sits clear of the icon. |
 | Balance | v2.0 to v2.6 numbers (kill chain upgrades, Overdrive, Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

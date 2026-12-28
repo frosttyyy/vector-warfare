@@ -124,6 +124,7 @@
     FX.ring(o.x, o.y, '#fff0c0', o.r * 0.4, R, 0.42, o.lance ? 6 : 4);
     FX.ring(o.x, o.y, '#ffb347', o.r * 0.2, o.r * 1.1, 0.25, 3);
     if (G.fxBudget === undefined || G.fxBudget > 0) { FX.burst(o.x, o.y, '#d8cfbd', o.lance ? 26 : 14, 1.6, 0.6, 2.6); FX.smoke(o.x, o.y, o.lance ? 6 : 3, '#4a423a', 20); }
+    if (LL.A27) LL.A27.plant(o); // v2.6.2: the rod stays standing
     G.shake(o.lance ? 9 : 5); play('rod');
   }
   const baseWU = Wp.update;

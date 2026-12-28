@@ -326,7 +326,7 @@
       const cur = eq.secondary, curIt = cur && inv.find(i => i.id === cur);
       if (!(curIt && curIt.lk)) {
         // Secondary weapons fire at a fraction of their rating: rank blueprints by rarity, grade and level
-        const sc = it => RI(it.rarity) * 100 + (it.lvl || 0) + (it.fz || 0) * 30;
+        const sc = it => ({ s: 40, ss: 1000, sss: 2000 }[LL.Grade.of(it)] || 0) + RI(it.rarity) * 100 + (it.lvl || 0) + (it.fz || 0) * 30;
         const pool = inv.filter(i => LL.A18.secOk(i, sv)).sort((a, b) => sc(b) - sc(a));
         if (pool[0] && (!curIt || sc(pool[0]) > sc(curIt))) { eq.secondary = pool[0].id; ch.push('secondary'); }
       }

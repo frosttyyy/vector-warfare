@@ -218,8 +218,8 @@
         U2.shells.splice(i, 1);
         if (s.lance) {
           const e = s.tgt && !s.tgt.dead ? s.tgt : null, x = e ? e.x : s.x, y = e ? e.y : s.y;
-          FX.explosion(x, y, s.r, '#e8183a', true); G.shake(6);
-          FX.ring(x, y, '#ffd8e0', 10, s.r * 1.5, 0.45, 6); FX.ring(x, y, '#7a1f5c', s.r * 0.4, s.r * 2.2, 0.7, 3);
+          (U2.hits || (U2.hits = [])).push({ x, y, t: 0.5, max: 0.5, k: s.k || 1 }); FX.explosion(x, y, s.r, '#e8183a', true); G.shake(6);
+          G.craters.push({ x, y, r: s.r * 0.62, t: 7, max: 7, seed: Math.random() * 99, hex: '#e8183a' }); if (G.craters.length > 40) G.craters.shift();
           const hf = s.ta ? T.hull * (s.k || 1) : 0.04, hb = s.ta ? T.hullBoss * (s.k || 1) : 0.015;
           if (e) { G.hurtEnemy(e, s.dmg + e.max * (e.boss ? hb : hf), { kind: 'ult' }); if (s.mark && !e.dead && LL.Status) { LL.Status.apply(e, 'unmade', 4, 5); LL.Status.apply(e, 'severed', 4, 1); } }
           G.blast(x, y, s.r, s.dmg * 0.3, '#e8183a', true);

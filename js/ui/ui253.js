@@ -29,7 +29,7 @@
 
   // Command Ranks and the Codex status cards each get their own glyph instead of a plain label or one shared clock
   const CMDI = { fire: 'cal_dmg', cadence: 'cal_rate', lethal: 'cal_crit', bulwark: 'cal_armor', mobility: 'cal_move', fortune: 'hud_scrap' };
-  const STATI = { Gravitized: 'S:singularity', Ruptured: 'G:shred', Corroded: 'S:tp_cluster', Bleeding: 'S:cal_regen', Shocked: 'G:r_amp', Scorched: 'G:ignite', Burning: 'G:ignite', Chilled: 'G:cool', 'Chilled / Frozen': 'S:tp_cryo', Frozen: 'S:tp_cryo', Stunned: 'S:hud_power', Staggered: 'G:d_heavy', Concussed: 'S:cal_range', Frostburn: 'G:cool', Shredded: 'G:shred', Jammed: 'S:cal_cdr', Unmade: 'S:singularity', Severed: 'G:b_exec' };
+  const STATI = { Gravitized: 'S:singularity', Ruptured: 'G:shred', Corroded: 'S:tp_cluster', Bleeding: 'S:cal_regen', Shocked: 'G:r_amp', Scorched: 'G:ignite', Burning: 'G:ignite', Chilled: 'G:cool', 'Chilled / Frozen': 'S:tp_cryo', Frozen: 'S:tp_cryo', Stunned: 'S:hud_power', Staggered: 'G:d_heavy', Concussed: 'S:cal_range', Frostburn: 'G:cool', Shredded: 'G:shred', Jammed: 'S:cal_cdr', Unmade: 'S:singularity', 'Lost in Time': 'S:escapement', Severed: 'G:b_exec' };
   const statIcon = n => { const v = STATI[n]; return !v ? null : v[0] === 'S' ? LL.Icons.svg(v.slice(2)) : UI.glyph(v.slice(2)); };
 
   function arrange(scr, f) {

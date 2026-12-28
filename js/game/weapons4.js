@@ -254,6 +254,7 @@
     if (kind === 'A') { // kinetic burst + knockback
       FX.ring(P.x, P.y, col, P.r, R, 0.35, 6); FX.ring(P.x, P.y, '#fff0c0', P.r, R * 0.8, 0.25, 2);
       for (const e of G.query(P.x, P.y, R)) { if (e.dead || U.dist2(P.x, P.y, e.x, e.y) > (R + e.r) ** 2) continue; const a = Math.atan2(e.y - P.y, e.x - P.x); G.hurtEnemy(e, dmg, { silent: true, kx: Math.cos(a) * 460, ky: Math.sin(a) * 460 }); }
+      if (LL.A27) LL.A27.slam(P, R, dmg); // v2.6.2
       play('bastionA');
     } else if (kind === 'B') { // cryo-static: heavy chill, strips weak rounds
       FX.ring(P.x, P.y, '#c9ddd2', P.r, R * 1.1, 0.45, 5); FX.ring(P.x, P.y, '#8fd6d8', P.r, R * 0.7, 0.3, 2);

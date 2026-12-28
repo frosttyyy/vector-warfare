@@ -132,7 +132,7 @@
         return '<div class="trk ' + cls + '"><div class="trk-h"><b>' + nm + ' ' + (k === 'e' ? 'E' : 'V') + r + '</b>' + pips(r) + '</div><small>' + desc + '</small>' +
           '<button class="btn small" data-act="ssTrack" data-id="' + sel.id + ':' + k + '"' + (can ? '' : ' disabled') + '>' + (cost ? 'Advance · ' + (cost.solar || cost.voidc) + (k === 'e' ? ' Divine' : ' Void') : 'Track complete') + '</button></div>';
       };
-      tracks = '<div class="tracks">' + row('e', 'Divine', 'sol', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.SSS_TXT : LL.SS_TRACK_TXT).e) + row('v', 'Void', 'vd', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.SSS_TXT : LL.SS_TRACK_TXT).v) + '</div>';
+      tracks = '<div class="tracks">' + row('e', 'Divine', 'sol', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.sssTxt(sel) : LL.SS_TRACK_TXT).e) + row('v', 'Void', 'vd', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.sssTxt(sel) : LL.SS_TRACK_TXT).v) + '</div>';
     }
     const opts = LL.SS_WEAPONS.map(id => { const wd = LL.WEAPONS[id]; return '<button class="fopt" data-act="ssForge" data-id="' + id + '"' + (ok ? '' : ' disabled') + ' style="--bc:' + wd.color + '"><span class="g">' + I.weapon(id) + '</span><span class="gcrest ss">SS</span><b>' + esc(wd.name) + '</b><small>' + esc(wd.cls || '') + '</small></button>'; }).join('');
     const have = (v, need) => '<b class="' + (v >= need ? 'okc' : 'noc') + '">' + U.fmt(v) + '</b>/' + U.fmt(need);

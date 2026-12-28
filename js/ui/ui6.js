@@ -106,7 +106,7 @@
       const done = i < r, next = i === r, cls = done ? ' done' : next ? (can ? ' next ok' : ' next') : '';
       return '<button class="anode' + cls + '"' + (next && can ? ' data-act="ssTrack" data-id="' + it.id + ':' + k + '"' : ' disabled') + ' title="' + (done ? 'Installed' : c + (k === 'e' ? ' Divine' : ' Void') + ' Cores') + '"><b>' + (k === 'e' ? 'E' : 'V') + (i + 1) + '</b><small>' + (done ? 'ONLINE' : c + (k === 'e' ? ' SOL' : ' VOID')) + '</small></button>' + (i < 4 ? '<i class="alink' + (done ? ' on' : '') + '"></i>' : '');
     }).join('');
-    return '<div class="atrack ' + (k === 'e' ? 'sol' : 'vd') + '"><div class="atrack-h"><b>' + (k === 'e' ? 'Divine Track' : 'Void Track') + '</b><span>' + (k === 'e' ? 'E' : 'V') + r + ' / 5</span></div><div class="anodes">' + nodes + '</div><small class="note">' + (LL.Grade.isSSS && LL.Grade.isSSS(it) ? LL.SSS_TXT : it.slot === 'weapon' ? (LL.SS_TRACK_TXT || TRACK_TXT.weapon) : TRACK_TXT.gear)[k] + '</small></div>';
+    return '<div class="atrack ' + (k === 'e' ? 'sol' : 'vd') + '"><div class="atrack-h"><b>' + (k === 'e' ? 'Divine Track' : 'Void Track') + '</b><span>' + (k === 'e' ? 'E' : 'V') + r + ' / 5</span></div><div class="anodes">' + nodes + '</div><small class="note">' + (LL.Grade.isSSS && LL.Grade.isSSS(it) ? LL.sssTxt(it) : it.slot === 'weapon' ? (LL.SS_TRACK_TXT || TRACK_TXT.weapon) : TRACK_TXT.gear)[k] + '</small></div>';
   };
   UI.ssgBase = UI.ssgBase || {};
   UI.forgeTabHTML = () => {

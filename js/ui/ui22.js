@@ -12,7 +12,7 @@
   UI.keyName = a => In.device === 'pad' && In.pad.label(a) ? In.pad.label(a) : UI.keyText(In.binds()[a] || '');
   UI.hint = () => {
     const n = UI.keyName, el = $('hud-hint'), b = In.binds(), pad = In.device === 'pad', move = ['up', 'left', 'down', 'right'].map(a => UI.keyText(b[a])), m = move.join('').length === 4 ? move.join('') : move.join(' ');
-    if (el) el.textContent = (pad ? ['Left stick move', 'Right stick aim'] : [m + ' move']).concat([n('dash') + ' dash', n('ability') + ' ability', n('overdrive') + ' Overdrive', n('speed') + ' speed', n('draft') + ' auto-draft', n('pause') + ' pause', n('codex') + ' codex'], pad ? ['D-pad skills'] : ['1–6 draft', n('sk1') + '–' + n('sk4') + ' skills (Dungeon, Sectors 04–06)']).join(' · ');
+    if (el) el.textContent = (pad ? ['Left stick move', 'Right stick aim'] : [m + ' move']).concat([n('dash') + ' dash', n('ability') + ' ability', n('overdrive') + ' Overdrive'].concat(LL.T27 && LL.T27.weapon() ? [n('mode') + ' weapon mode'] : [], [ n('speed') + ' speed', n('draft') + ' auto-draft', n('pause') + ' pause', n('codex') + ' codex']), pad ? ['D-pad skills'] : ['1–6 draft', n('sk1') + '–' + n('sk4') + ' skills (Dungeon, Sectors 04–06)']).join(' · ');
     const sp = $('hud-speed'), au = $('hud-auto'); if (sp) sp.title = 'Game speed (' + n('speed') + ')'; if (au) au.title = 'Auto-Draft (' + n('draft') + ')';
   };
   UI.pickHint = n => In.device === 'pad' ? In.pad.label('confirm') + ' to pick' : '1–' + n + ' to pick';
@@ -114,8 +114,8 @@
   // =====================================================================================================
   // C. Settings: Controls
   // =====================================================================================================
-  const GROUPS = [['Movement', ['up', 'left', 'down', 'right', 'dash']], ['Combat', ['ability', 'overdrive', 'sk1', 'sk2', 'sk3', 'sk4']], ['Run', ['pause', 'codex', 'map', 'speed', 'draft']]];
-  const PADROWS = [['Left stick', 'Move'], ['Right stick', 'Aim'], ['RT', 'Fire (Full Manual)'], ['A or RB', 'Dash'], ['X or LB', 'Class ability'], ['B or LT', 'Overdrive'], ['D-pad', 'Skills 1 to 4: up, right, down, left'], ['Start', 'Pause'], ['Back', 'Codex'], ['Y', 'Dungeon map'], ['L3', 'Game speed'], ['R3', 'Auto-draft']];
+  const GROUPS = [['Movement', ['up', 'left', 'down', 'right', 'dash']], ['Combat', ['ability', 'overdrive', 'mode', 'sk1', 'sk2', 'sk3', 'sk4']], ['Run', ['pause', 'codex', 'map', 'speed', 'draft']]];
+  const PADROWS = [['Left stick', 'Move'], ['Right stick', 'Aim'], ['RT', 'Fire (Full Manual)'], ['A or RB', 'Dash'], ['X or LB', 'Class ability'], ['B or LT', 'Overdrive'], ['D-pad', 'Skills 1 to 4: up, right, down, left'], ['Start', 'Pause'], ['Back', 'Codex'], ['Y', 'Dungeon map, or weapon mode when Temporal Energy is full'], ['L3', 'Game speed'], ['R3', 'Auto-draft']];
   const PADMENU = [['D-pad or left stick', 'Move the highlight, change sliders'], ['A', 'Select'], ['B', 'Back'], ['LB and RB', 'Main tabs'], ['LT and RT', 'Tabs inside a screen'], ['Right stick', 'Scroll']];
   const rows = l => l.map(([k, t]) => '<div class="pr24"><kbd>' + esc(k) + '</kbd><span>' + esc(t) + '</span></div>').join('');
   UI.binding = null;

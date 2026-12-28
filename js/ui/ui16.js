@@ -209,7 +209,7 @@
   V.TL_BASE = { pulse: [4343, 4309], scatter: [1679, 3673], tri: [1999, 2479], arcwelder: [1892, 3046], razor: [2247, 3238], cryo: [2977, 3293], magspike: [2558, 3034], ionbeacon: [3356, 4744], seeker: [1678, 3237], repulsor: [2170, 2826],
     voidcore: [24086, 88679], glaive: [5182, 9512], chrono: [3123, 10052], mortar: [5507, 9630], sovereign: [2678, 11992], cataclysm: [11626, 19258] };
   // Null Meridian deals % Max Hull damage, so the dummy bench cannot rank it; it uses your runs only
-  const GRADE = id => { const w = LL.WEAPONS[id]; return !!(w && (w.sgrade || w.ss || w.sss || w.ult)) || ['voidcore', 'glaive', 'chrono', 'mortar', 'sovereign', 'cataclysm', 'nullmeridian'].includes(id); };
+  const GRADE = id => { const w = LL.WEAPONS[id]; return !!(w && (w.sgrade || w.ss || w.sss || w.ult)) || ['voidcore', 'glaive', 'chrono', 'mortar', 'sovereign', 'cataclysm', 'nullmeridian', 'escapement'].includes(id); };
   UI.tierRows = grade => {
     const tl = S().tl || { w: {}, runs: 0 }, ids = Object.keys(LL.WEAPONS).filter(k => !LL.WEAPONS[k].retired && GRADE(k) === !!grade);
     const benchMax = Math.max(1, ...ids.filter(k => V.TL_BASE[k]).map(k => V.TL_BASE[k][1]));

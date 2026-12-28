@@ -206,13 +206,7 @@
     baseOver(c);
     const FX = LL.FX;
     if (G.nmMarks) for (const m of G.nmMarks) {
-      if (m.x === undefined) continue; const k = m.t / m.T, r = (m.e ? m.e.r : 30) + 60 * (1 - k) + 10;
-      c.save(); c.translate(m.x, m.y); c.rotate(G.time * 3);
-      c.strokeStyle = 'rgba(232,24,58,' + (0.5 + 0.5 * k) + ')'; c.lineWidth = 3;
-      for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(0, 0, r, i * Math.PI / 2, i * Math.PI / 2 + 0.9); c.stroke(); }
-      c.strokeStyle = 'rgba(122,31,92,0.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-r - 14, 0); c.lineTo(-r + 6, 0); c.moveTo(r - 6, 0); c.lineTo(r + 14, 0); c.moveTo(0, -r - 14); c.lineTo(0, -r + 6); c.moveTo(0, r - 6); c.lineTo(0, r + 14); c.stroke();
-      c.restore();
-      c.globalCompositeOperation = 'lighter'; FX.drawGlow(c, '#b0123a', m.x, m.y, r * (1 + k)); c.globalCompositeOperation = 'source-over';
+      if (m.x !== undefined) LL.K27.sentence(c, m);
     }
     if (G.nmAsc && G.nmAscT > G.time && G.player) { const P = G.player; c.globalCompositeOperation = 'lighter'; FX.drawGlow(c, '#7a1f5c', P.x, P.y, P.r * (2.4 + 0.12 * G.nmAsc) * (1 + 0.06 * Math.sin(G.time * 8))); c.globalCompositeOperation = 'source-over'; }
   };

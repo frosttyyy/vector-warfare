@@ -268,6 +268,7 @@
         const sh = Wp.mkShot(P.x + nx * off, P.y + ny * off, face + nm.side * 0.02, sp, 2.2 * A * (1 + 0.2 * E), range * 1.2 / sp, 7, 99, i % 2 ? '#7a1f5c' : '#e8183a', 'lance', G.rollCrit());
         sh.evo = true; sh.src = 'nullmeridian'; sh.onHit = (q, e) => St.apply(e, 'unmade', 4, 1); G.shots.push(sh);
       }
+      if (LL.A27 && (nm.vol = (nm.vol || 0) + 1) % LL.A27.N.sever.every === 0) LL.A27.sever(w, P.x + Math.cos(face) * 30, P.y + Math.sin(face) * 30, face, range, A * (1 + 0.2 * E)); // v2.6.2
       FX.ring(P.x + Math.cos(face) * 20, P.y + Math.sin(face) * 20, '#e8183a', 3, 34, 0.18, 3); play('voidlance');
     }
     // Void Well on the densest cluster in range
@@ -292,7 +293,8 @@
       const R = 240 * G.stats.area;
       if (m.e && !m.e.dead) { G.sentHit = true; try { G.hurtEnemy(m.e, m.e.max * (G.mode === 'dungeon' ? (m.e.boss ? 0.21 : 0.4) : (m.e.boss ? 0.06 : 0.15)), { kind: 'evo', crit: false, sentence: true }); } finally { G.sentHit = false; } } // v1.8: Dungeon +25 / +15 points (40% / 21%), and the Sentence ignores the 5% commander hit cap (gates still apply)
       for (const e of G.query(m.x, m.y, R)) if (!e.dead && U.dist2(m.x, m.y, e.x, e.y) < (R + e.r) ** 2) { strike(e, 6 * m.A, { kind: 'evo', blast: true, nmSent: true }); St.apply(e, 'severed', 5); }
-      FX.ring(m.x, m.y, '#e8183a', 10, R * 1.3, 0.5, 9); FX.ring(m.x, m.y, '#7a1f5c', R * 1.6, 12, 0.45, 6); FX.explosion(m.x, m.y, R * 0.8, '#b0123a', true);
+      FX.hint = 'rift'; FX.ring(m.x, m.y, '#e8183a', 10, R * 1.3, 0.55, 9); FX.ring(m.x, m.y, '#c02a8a', R * 1.3, 12, 0.45, 7); FX.hint = null; FX.explosion(m.x, m.y, R * 0.8, '#b0123a', true); // v2.6.2: the ground tears
+      G.craters.push({ x: m.x, y: m.y, r: R * 0.45, t: 7, max: 7, seed: Math.random() * 99, hex: '#e8183a' }); if (G.craters.length > 40) G.craters.shift();
       G.shake(10); G.hitstop = Math.max(G.hitstop || 0, 0.05); play('collapse');
     }
   };

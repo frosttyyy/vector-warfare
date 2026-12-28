@@ -51,8 +51,9 @@
     if (under) under(c);
   };
   const outline = c => {
-    const P = G.player; if (G.q23 && G.q23.black > 0) return; c.lineWidth = 3; c.strokeStyle = '#4384d2'; c.beginPath(); c.arc(P.x, P.y, P.r + 6, 0, TAU); c.stroke(); c.lineWidth = 1.4; c.strokeStyle = '#eaf3ff'; c.stroke();
-    const od = G.odMul ? G.odMul() - 1 : 0; if (od > 0) { add(c); c.globalAlpha = Math.min(1, od * 1.6); FX.drawGlow(c, '#ffdca0', P.x, P.y, 90 + od * 60); c.strokeStyle = '#fff3dc'; c.lineWidth = 3; c.beginPath(); c.arc(P.x, P.y, P.r + 16 + (still() ? 0 : Math.sin(G.time * 22) * 2), 0, TAU); c.stroke(); c.globalAlpha = 1; src(c); }
+    const P = G.player; if (G.q23 && G.q23.black > 0) return; const q = P.r + 26, l = 7; // four corners mark the Operator; a ring here would cut through the armour
+    for (const [w, k] of [[4, '#0a1420'], [2, '#7db4f4']]) { c.lineWidth = w; c.strokeStyle = k; c.beginPath(); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(P.x + u * q, P.y + v * (q - l)); c.lineTo(P.x + u * q, P.y + v * q); c.lineTo(P.x + u * (q - l), P.y + v * q); } c.stroke(); }
+    const od = G.odMul ? G.odMul() - 1 : 0; if (od > 0) { add(c); c.globalAlpha = Math.min(1, od * 1.6); FX.drawGlow(c, '#ffdca0', P.x, P.y, 90 + od * 60); c.strokeStyle = '#fff3dc'; c.lineWidth = 3; c.beginPath(); c.arc(P.x, P.y, P.r + 31 + (still() ? 0 : Math.sin(G.time * 22) * 2), 0, TAU); c.stroke(); c.globalAlpha = 1; src(c); }
   };
 
   // ---------------- C. objectives: number, light, arrow, label, edge plate ----------------

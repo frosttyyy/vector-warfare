@@ -52,9 +52,10 @@
     siege: (c, s) => { const a = Math.atan2(s.vy, s.vx); c.save(); c.translate(s.x, s.y); c.rotate(a); add(c); const f = 0.8 + flick(1, 40) * 0.5; c.drawImage(tracer('#ff7a2a'), -14 - 70 * f, -13, 74 * f, 26); src(c); c.fillStyle = '#16120d'; poly(c, [-18, -11, -8, -6, -8, 6, -18, 11, -14, 0]); c.fill(); c.fillStyle = '#4a3a22'; c.fillRect(-13, -6, 22, 12); c.fillStyle = '#8a7248'; c.fillRect(-13, -6, 22, 4); c.fillStyle = '#d3b25f'; c.fillRect(-2, -6, 3, 12); c.fillStyle = '#e0582a'; poly(c, [9, -6, 18, 0, 9, 6]); c.fill(); c.fillStyle = '#ffc08a'; poly(c, [9, -6, 18, 0, 9, -1]); c.fill(); c.restore(); }
   };
 
+  S.own = own; S.tracer = tracer; // look27.js adds the Null Meridian lance
   S.shots = c => {
     const A = FX.vfx(), list = []; c.globalAlpha = A;
-    for (const s of G.shots) { if (!G.vis(s.x, s.y, 90)) continue; const f = own[s.kind] || (s.siege && own.siege); if (f) { c.globalAlpha = A; f(c, s); } else list.push(s); }
+    for (const s of G.shots) { if (!G.vis(s.x, s.y, 90)) continue; const f = s.src === 'nullmeridian' ? own.nullance : own[s.kind] || (s.siege && own.siege); if (f) { c.globalAlpha = A; f(c, s); } else list.push(s); }
     // trails for everyone, then bodies: two passes, so the blend mode changes twice and not per round
     add(c); c.globalAlpha = A;
     for (const s of list) {
