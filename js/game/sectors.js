@@ -12,7 +12,7 @@
   // hp calibrated (Node harness) so Medium wave-10 ThreatV ≈ rec: 45k / 115k / 260k Power.
   LL.SECTORS.push(
     { id: 'drydock', name: 'Orbital Drydock', num: '04', tier: 4, rec: 45000, hp: 34, dmg: 1.35, reward: 3.4, eliteChance: 0.16, unlock: 'reactor', hazard: 'rail',
-      floor: { base: '#111517', plate: [29, 35, 39], mark: '#39424a', accent: '#d9a227' },
+      floor: { base: '#0d0d0c', plate: [33, 33, 32], mark: '#57503f', accent: '#d9a227' },
       weights: W8({ skitterer: 0.8, rammer: 0.9, hulk: 0.8, aegis: 1.2, sniper: 1.6, hopper: 0.7, medic: 0.8, stalker: 1, turret: 1.7, brood: 1.5, sapper: 0.6 }),
       bosses: ['valiant', 'juggernaut', 'valiant', 'carrier'], loot: { cores: [1, 2], gearMin: 3, mythic: 0.15, parts: 1 },
       desc: 'Zero-G hangar deck. Turret nests, marksmen and drone carriers.', hazardName: 'Mag-Rail Currents',

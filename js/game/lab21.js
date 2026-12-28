@@ -292,7 +292,7 @@
     const rt = LL.RAID_TIERS.find(t => LL.Save.raidUnlocked(t.id) && !S().progress.raid.cleared[t.id]);
     if (rt && (S().progress.raid.best[rt.id] || 0) > 0) { const b = Math.min(99, S().progress.raid.best[rt.id]); out.push({ name: 'Raid Tier ' + ROMAN[rt.id], f: b / 100, left: (100 - b) + '% of its Hull left on your best attempt', where: 'Rewards ×' + rt.reward, act: 'goalRaid' }); }
     const m = L.MILES.filter(x => !L.d().ms[x.id] && x.goal > 1).map(x => ({ x, v: x.val() })).filter(q => q.v > 0).sort((p, q) => q.v / q.x.goal - p.v / p.x.goal)[0];
-    if (m) out.push({ name: 'Milestone: ' + m.x.name, f: Math.min(0.99, m.v / m.x.goal), left: m.v + ' of ' + m.x.goal, where: m.x.txt, act: 'record' });
+    if (m) out.push({ name: 'Milestone: ' + m.x.name, f: Math.min(0.99, m.v / m.x.goal), left: Math.min(m.v, m.x.goal) + ' of ' + m.x.goal, where: m.x.txt, act: 'record' });
     const cs = L.contracts();
     for (const s of L.SLOTS) { const c = cs[s]; if (c.p > 0) out.push({ name: L.SLOT_NAME[s] + ' contract', f: Math.min(0.99, c.p / c.g), left: U.fmt(c.p) + ' of ' + U.fmt(c.g), where: L.text(c), act: 'record' }); }
     return out.sort((x, y) => (y.ready ? 2 : y.f) - (x.ready ? 2 : x.f));

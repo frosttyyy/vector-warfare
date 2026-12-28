@@ -232,3 +232,23 @@ input[type=text],input[type=number],.srch21 input{font-family:var(--font);backgr
 #kbd24 .kgrid24{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
 #kbd24 .kgrid24 button{min-width:0;padding:8px 0}
 #kbd24 .kfoot24{display:flex;gap:6px;margin-top:10px;justify-content:flex-end}
+
+/* ---------- 12. v2.5.3: scrolling and results ---------- */
+/* every scroll area on every screen gets the same thin rail; the browser's own white bar must never show */
+:root{color-scheme:dark}
+*{scrollbar-color:var(--rail) transparent;scrollbar-width:thin}
+/* one scroll area per screen: long lists grow and the screen scrolls */
+.res3 .lgrid,.lgrid{max-height:none;overflow:visible;padding-right:0}
+.tpclist,.a3 .grid,.a3-r .grid,.arm20 .a3-r .grid{max-height:none;overflow:visible}
+/* stat tiles fill whole rows, so no tile is left alone on a second line */
+.stiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr))}
+.stiles:has(>:nth-child(9)){grid-template-columns:repeat(5,minmax(0,1fr))}
+.stiles:has(>:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.stiles:has(>:nth-child(11)){grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1000px){.stiles:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+#toast{bottom:84px;padding:12px 22px;font:600 16px/1.2 var(--font);border:12px solid transparent;border-image:var(--pan) 64 fill/12px stretch;background:none;padding:2px 12px;filter:drop-shadow(0 6px 14px #000c)}
+#toast.show{animation:toast253 .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes toast253{from{transform:translate(-50%,10px)}to{transform:translate(-50%,0)}}
+body.nomotion #toast.show{animation:none}
+/* names wrap instead of ending in dots */
+.recipe .rb b,.rk20 b{white-space:normal;overflow:visible}

@@ -64,7 +64,7 @@
   // New statuses (Null Meridian): UNMADE (stacking vulnerability + slow), SEVERED (Hull decay)
   // =====================================================================================================
   St.DEF.unmade = { name: 'Unmade', color: '#b0123a', max: 10, take: 0.05 };
-  St.DEF.severed = { name: 'Severed', color: '#7a1f5c' };
+  St.DEF.severed = { name: 'Severed', color: '#7a1f5c', desc: 'Loses 1.5% Max Hull per second, 0.15% for commanders.' };
   const baseTaken = St.takenMul;
   St.takenMul = e => baseTaken(e) + (St.has(e, 'unmade') ? 0.05 * e.fx.unmade.n : 0);
   const baseSlow = St.slowMul;

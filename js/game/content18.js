@@ -17,7 +17,7 @@
   const W8 = o => Object.assign({ skitterer: 1, rammer: 1, hulk: 1, aegis: 1, sniper: 1, hopper: 1, medic: 1, stalker: 1, turret: 1, brood: 1, sapper: 1 }, o);
   LL.SECTORS.push(
     { id: 'shipbreak', name: 'Shipbreaker Gantry', num: '07', tier: 7, rec: 750000, hp: 700, dmg: 2.5, reward: 8, eliteChance: 0.24, unlock: 'blacksite', hazard: 'rail',
-      floor: { base: '#101314', plate: [31, 34, 36], mark: '#4a4130', accent: '#e0a030' },
+      floor: { base: '#0e0d0b', plate: [35, 33, 30], mark: '#5c4c2c', accent: '#e0a030' },
       weights: W8({ skitterer: 0.9, rammer: 1.5, hulk: 1.2, aegis: 1.3, sniper: 1.1, hopper: 0.8, medic: 0.9, stalker: 1, turret: 1.4, brood: 1.1, sapper: 1.2 }),
       bosses: ['maulwerk', 'valiant', 'halberd', 'maulwerk'], loot: { cores: [4, 5], gearMin: 4, mythic: 1, parts: 2 },
       desc: 'Hull-cutting gantries over a scrapped carrier. Cutter crews, plated rams and siege crawlers.', hazardName: 'Gantry Rails',

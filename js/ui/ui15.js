@@ -7,7 +7,8 @@
   const q = sel => { const r = root(); return r && r.querySelector ? r.querySelector(sel) : null; };
   const VIEWS = [['atlas', 'Atlas'], ['foundry', 'Foundry'], ['command', 'Command'], ['cores', 'Cores']];
   UI.skView = UI.skView || 'atlas';
-  UI.atlV = UI.atlV || { x: 0, y: 0, k: 0.62 };
+  const FIT = 0.43; // the whole web in view
+  UI.atlV = UI.atlV || { x: 0, y: 0, k: FIT };
   const GLY = { dmg: 'velo', crit: 'b_cal', critMul: 'lethal', rate: 'multi', hull: 'plate', dr: 'h_kin', move: 'vector', dash: 'd_intc', dodge: 'vector', area: 'radius', dur: 'potency', cdr: 'cool',
     blast: 'd_heavy', burn: 'potency', stHit: 'r_amp', boss: 'shred', far: 'b_range', oc: 'lethal', ocd: 'lethal', regen: 'regen', xp: 'magnet', scrap: 'scrap', luck: 'luck', pickup: 'magnet' };
   const KEYGLY = { gun: 'b_myth', ord: 'd_heavy', mob: 'd_intc', arm: 'h_myth', rea: 'r_myth', log: 'salvage' };
@@ -15,7 +16,8 @@
   const svgGlyph = (k, x, y, s) => UI.glyph(k).replace('<svg class="ic"', '<svg class="ic" x="' + (x - s / 2).toFixed(1) + '" y="' + (y - s / 2).toFixed(1) + '" width="' + s + '" height="' + s + '" style="width:' + s + 'px;height:' + s + 'px"');
 
   // ---------------- Atlas map ----------------
-  const R_OF = { small: 11, notable: 19, key: 27, hub: 30 };
+  const R_OF = { small: 15, notable: 25, key: 35, hub: 38 };
+  if (!T.wide) { T.wide = true; for (const n of Object.values(T.NODES)) n.x *= 1.62; } // v2.5.3: the web is drawn wider than tall, so whole branches fit the map and links have room
   const sectCol = n => n.sect ? T.SECT.find(s => s.k === n.sect).col : '#f2b33d';
   // v2.0.6 keyboard: one node is in the tab order (roving), arrow keys walk the links, Enter / Space acts like a click
   const focusId = () => T.NODES[UI.atlFocus] ? UI.atlFocus : 'hub';
@@ -41,11 +43,11 @@
       const cls = 'an20 k-' + x.kind + (on ? ' on' : '') + (can ? ' can' : reach ? ' reach' : '') + (pl ? ' plan' : '') + (UI.atlSel === x.id ? ' sel' : '');
       const shape = x.kind === 'key' ? '<polygon points="' + [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 6 + i * Math.PI / 3; return (x.x + Math.cos(a) * r).toFixed(1) + ',' + (x.y + Math.sin(a) * r).toFixed(1); }).join(' ') + '"/>'
         : '<circle cx="' + x.x.toFixed(1) + '" cy="' + x.y.toFixed(1) + '" r="' + r + '"/>';
-      n += '<g class="' + cls + '" style="--sc:' + sectCol(x) + '" data-act="atlNode" data-id="' + x.id + '" data-atl="' + x.id + '" tabindex="' + (x.id === focusId() ? 0 : -1) + '" role="button" aria-pressed="' + (on || x.kind === 'hub') + '" aria-label="' + esc(nodeLabel(x, on)) + '">' + shape + (x.kind === 'small' ? '' : svgGlyph(glyphFor(x), x.x, x.y, x.kind === 'notable' ? 18 : 26)) + '</g>';
+      n += '<g class="' + cls + '" style="--sc:' + sectCol(x) + '" data-act="atlNode" data-id="' + x.id + '" data-atl="' + x.id + '" tabindex="' + (x.id === focusId() ? 0 : -1) + '" role="button" aria-pressed="' + (on || x.kind === 'hub') + '" aria-label="' + esc(nodeLabel(x, on)) + '">' + shape + (x.kind === 'small' ? '' : svgGlyph(glyphFor(x), x.x, x.y, x.kind === 'notable' ? 28 : 38)) + '</g>';
     }
-    T.SECT.forEach((s, i) => { const a = -Math.PI / 2 + i * Math.PI / 3, R = 90 + 8 * 82 + 70; lab += '<text class="as20" x="' + (Math.cos(a) * R).toFixed(1) + '" y="' + (Math.sin(a) * R + 4).toFixed(1) + '" style="--sc:' + s.col + '">' + esc(s.name.toUpperCase()) + '</text>'; });
+    for (const s of T.SECT) { const k = Object.values(T.NODES).find(x => x.kind === 'key' && x.sect === s.k); if (k) lab += '<text class="as20" x="' + k.x.toFixed(1) + '" y="' + (k.y + (k.y < 0 ? -54 : 78)).toFixed(1) + '" style="--sc:' + s.col + '">' + esc(s.name.toUpperCase()) + '</text>'; }
     const v = UI.atlV;
-    return '<svg class="atl20svg" viewBox="-500 -400 1000 800" preserveAspectRatio="xMidYMid meet"><g class="atlcam" transform="translate(' + v.x.toFixed(1) + ' ' + v.y.toFixed(1) + ') scale(' + v.k.toFixed(3) + ')"><g class="ae20">' + e + '</g>' + lab + n + '</g></svg>';
+    return '<svg class="atl20svg" viewBox="-500 -400 1000 800" overflow="visible" preserveAspectRatio="xMidYMid meet"><g class="atlcam" transform="translate(' + v.x.toFixed(1) + ' ' + v.y.toFixed(1) + ') scale(' + v.k.toFixed(3) + ')"><g class="ae20">' + e + '</g>' + lab + n + '</g></svg>';
   }
   function atlInsp(id) {
     const n = T.NODES[id];
@@ -143,7 +145,7 @@
   A.atlRefund = el => { if (T.refund(el.dataset.id)) { play('ui'); UI.atlSel = null; } else play('deny'); UI.showSkills(); };
   A.atlRespec = () => { if (!UI.atlArm) { UI.atlArm = true; play('ui'); UI.showSkills(); return; } UI.atlArm = false; const n = T.respec(); play(n ? 'fuse' : 'deny'); if (n) UI.toast('Atlas reset · ' + n + ' nodes refunded'); UI.showSkills(); };
   A.atlZoom = el => { const v = UI.atlV, f = +el.dataset.id || 1, k2 = U.clamp(v.k * f, 0.35, 1.8); v.x *= k2 / v.k; v.y *= k2 / v.k; v.k = k2; play('ui'); UI.showSkills(); };
-  A.atlCenter = () => { UI.atlV = { x: 0, y: 0, k: 0.62 }; play('ui'); UI.showSkills(); };
+  A.atlCenter = () => { UI.atlV = { x: 0, y: 0, k: FIT }; play('ui'); UI.showSkills(); };
 
   // ---------------- Reactor Core tree ----------------
   const CGLY = { c_amp: 'amp', c_hull: 'a_hull', c_salv: 'a_scrap', c_crit: 'a_crit', c_boss: 'a_boss', c_dodge: 'vector', c_regen: 'regen', c_relic: 'relic', c_start: 'start', c_k_over: 'apex', c_k_bast: 'salvage', c_k_harv: 'a_luck', c_mast: 'a_core' };

@@ -15,7 +15,7 @@ Install the Windows app, or download the files and open `index.html` in any mode
 
 ## About
 
-Vector Warfare is a survivor-style shooter with a grounded, military-industrial look: black lacquer and gold plating, stencil markings, hazard stripes, an amber and brass Operator, and warm additive glow on every shot and blast. Everything you see and hear is drawn and synthesized in code. There are no image, audio or font files.
+Vector Warfare is a survivor-style shooter with a grounded, military-industrial look: black lacquer and gold plating, stencil markings, hazard stripes, an amber and brass Operator, and warm additive glow on every shot and blast. The battlefield is drawn and every sound is synthesized in code. The menus use bundled vector frames and fonts.
 
 ### The core loop
 
@@ -58,12 +58,26 @@ To update, run the newer installer over the old one. Your save is kept.
 
 ### Browser version
 
-1. **Download the .zip.** On this repository page, click the green **Code** button and choose **Download ZIP**. To get a specific version, use the links in [Versions and downloads](#versions-and-downloads).
+1. **Download the .zip.** Open the [latest release](https://github.com/frosttyyy/vector-warfare/releases/latest) and download the file named `Vector-Warfare-Browser`. For versions before v2.5.3, use the links in [Versions and downloads](#versions-and-downloads).
 2. **Extract the .zip.** Right-click the downloaded file and choose **Extract All** (Windows) or double-click it (macOS). On Linux, use your file manager or `unzip`.
 3. **Double-click `index.html`.** Open the extracted folder and double-click `index.html`.
 4. **Play in your browser.** The game opens in your default web browser. Click once inside the page to enable sound.
 
 The game runs fully offline from your own computer. A current version of Chrome, Edge, Firefox or Safari is recommended. If `index.html` opens in a text editor instead, right-click it and choose **Open with** and then your browser.
+
+#### Downsides of the browser version
+
+The game content is the same, but the browser version runs worse:
+
+- **Lower performance:** frame rate is less steady than in the app, most of all in late waves, Swarm Mode and at 4x or 5x speed. Other tabs, extensions and a browser with hardware acceleration turned off all make it slower. Chrome or Edge works best. Firefox and Safari can be slower.
+- **Weaker save safety:** the save lives in the browser's site data. Clearing that data deletes it, there is no automatic backup, and moving the folder or changing browser can start a new save. Export your save in **Settings > Save Data** now and then.
+- **Separate save:** progress is not shared with the Windows app. Move it with Export and Import.
+- **Sound:** nothing plays until the first click or key press. A controller button does not count.
+- **Browser keys and window:** shortcuts such as Ctrl+W still close the tab, and the tab bar takes up space unless you go fullscreen.
+- **Background tabs:** the browser stops the game while its tab is hidden.
+- **No installer or shortcut:** each new version is a new download.
+
+If it runs slowly, close other tabs, turn on hardware acceleration, and lower **Projectile & VFX intensity** and the resolution in **Settings**.
 
 ## Controls
 
@@ -84,17 +98,18 @@ The game runs fully offline from your own computer. A current version of Chrome,
 | Tactical map (Dungeon Expedition) | M | Y |
 | Foundry Atlas map | Tab to focus, arrow keys to move, Enter or Space to take a node | D-pad to move, A to take a node |
 
-Every key in the table except the arrow keys, Esc, F11 and the draft digits can be changed in **Settings**, **Controls**. In menus, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls.
+Every key in the table except the arrow keys, Esc, F11 and the draft digits can be changed in **Settings**, **Controls**. In menus, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls. Page Up, Page Down and the mouse wheel turn the pages of a long list.
 
 Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and draft rules are all in **Settings**.
 
 ## Versions and downloads
 
-`main` holds the last version merged through review. Newer versions live on their own branches until they are merged. Each link downloads the browser version as a .zip. Windows installers are on the [releases page](https://github.com/frosttyyy/vector-warfare/releases), starting with v2.0.7.
+`main` holds the last version merged through review. Newer versions live on their own branches until they are merged. Each link downloads the browser version as a .zip. Windows installers are on the [releases page](https://github.com/frosttyyy/vector-warfare/releases), starting with v2.0.7. From v2.5.3 each release also has a browser zip with only the game files.
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.5.2 (newest) | `v2.5.2-icons` | [vector-warfare-v2.5.2-icons.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.2-icons.zip) |
+| v2.5.3 (newest) | `v2.5.3-match-visuals` | [vector-warfare-v2.5.3-match-visuals.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.3-match-visuals.zip) |
+| v2.5.2 | `v2.5.2-icons` | [vector-warfare-v2.5.2-icons.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.2-icons.zip) |
 | v2.5.1 | `v2.5.1-bugfix` | [vector-warfare-v2.5.1-bugfix.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.1-bugfix.zip) |
 | v2.5.0 | `v2.5-command-doctrine` | [vector-warfare-v2.5-command-doctrine.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5-command-doctrine.zip) |
 | v2.4.0 | `v2.4-field-kit` | [vector-warfare-v2.4-field-kit.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.4-field-kit.zip) |
@@ -128,7 +143,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v2.5.2](#v252-update) · [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
+- [v2.5.3](#v253-update) · [v2.5.2](#v252-update) · [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
 - [v2.4.0](#v240-update)
 - [v2.3.0](#v230-update)
 - [v2.2.0](#v220-update)
@@ -141,6 +156,36 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.5.3 Update
+
+Matches now share the look of the menus, every screen fits the window without scrolling, and releases include a browser version.
+
+**In a match**
+- **HUD:** the Hull bar, stats, weapon slots, status chips, commander bar, objectives and banners use the same lacquer and gold plates as the menus. Experience is a gold rail along the top edge.
+- **Hazard striping:** striped tape marks what can hurt you: attack warnings, bulkhead ends, the arena border, a low Hull bar and commander banners.
+- **Arena:** floors have plating, seams, stencils and lit border lamps, with warmer colours in every sector.
+- **Effects:** warning circles, beams, damage numbers and off-screen arrows are redrawn with soft gradients and short animations. Turning off animations in Settings still removes the movement.
+- **Quieter screen:** the key hints fade after 25 seconds, and the HUD dims behind a draft or pause screen.
+
+**Menus without scrolling**
+- **Every screen fits:** menus are laid out for the whole window and scale with it. Long lists have pages, turned with the arrows, the mouse wheel or Page Up and Page Down.
+- **Deploy:** Mission, Sector, Operator and Weekly Operation are tabs. The readout and Launch stay beside all four. Pointing at an Operator shows its full dossier.
+- **Armory:** Build has tabs for Class Mastery, Artifacts, Specialization, and slots and presets. Sets & Uniques has tabs for Tactical Sets, Mythic Uniques and Command Sets.
+- **Foundry Atlas:** the whole web is in view when it opens, spread wider, with sector names that no longer cover nodes.
+- **Foundry Skill Tree:** all rows are visible at once, and names no longer run into links or tags. Locked nodes are easier to read.
+- **Command Ranks:** rebuilt as six large plates, each with its own symbol.
+- **Crates, Orders and Milestones:** crates stand in one row, Orders fits on one screen, and Milestones are split by mode.
+- **Codex:** each status effect has its own symbol, and the ones without a description now have one.
+- **Messages:** pop-up messages in menus appear in the top bar, so they no longer cover buttons.
+
+**Fixed**
+- **Results:** the white scrollbar, the cropped Banked Gear list and the uneven stat tiles.
+- **Names:** long item names wrap instead of being cut.
+- **Next goal:** progress no longer shows more than its target, such as 9 of 3.
+
+**Releases**
+- **Browser version:** each release has a zip of the browser version. Its lower performance and other downsides are listed under [Browser version](#browser-version).
 
 ### v2.5.2 Update
 
@@ -235,7 +280,7 @@ Field kit. A new operation every week, runs you can put on hold, full controller
 
 **Controller**
 - **In a run:** left stick moves at any speed from a walk to full, right stick aims, RT fires in Full Manual, A or RB dashes, X or LB uses the class ability, the D-pad fires skills 1 to 4, Start pauses, Back opens the Codex.
-- **In menus:** the D-pad or left stick moves a highlight to the nearest control, A selects, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls. Sliders, dropdowns, draft cards and the Foundry Atlas all work.
+- **In menus:** the D-pad or left stick moves a highlight to the nearest control, A selects, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls. Page Up, Page Down and the mouse wheel turn the pages of a long list. Sliders, dropdowns, draft cards and the Foundry Atlas all work.
 - **Labels follow you:** the skill bar, ability chip, draft screen and hint line show controller buttons while you use one, with PlayStation symbols for a PlayStation pad. Touching the mouse or keyboard switches back.
 - **Safe by default:** the game pauses if the controller disconnects during a run, and a dash press cannot pick a draft card that has just appeared.
 - **Settings:** stick dead zone and vibration.
@@ -1326,7 +1371,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.5.2. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.5.3. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1334,4 +1379,5 @@ Open minor and medium issues in v2.5.2. Critical and major bugs are fixed as the
 | Windows app | Windows SmartScreen warns when you run the installer, because it is not code signed. | No warning. |
 | Windows app | Updates are installed by running the new installer. | The app updates itself. |
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
+| Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
 | Balance | v2.0 to v2.5 numbers (Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

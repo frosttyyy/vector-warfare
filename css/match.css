@@ -1,0 +1,112 @@
+/* VECTOR WARFARE v2.5.3 — the in-match HUD in the plate look. Loads after plates.css.
+   Gold rails carry information, hazard stripes mean danger: low Hull, the commander, a new wave.
+   Motion is slow and only on transform, opacity or background position. It stops with the Motion setting and prefers-reduced-motion. */
+#hud{--tape:repeating-linear-gradient(-45deg,var(--hazard) 0 7px,#12100b 7px 14px);--sheen:linear-gradient(100deg,transparent 0 42%,#fff4d066 50%,transparent 58%)}
+@keyframes sheen253{0%,55%{background-position:160% 0}100%{background-position:-60% 0}}
+@keyframes tape253{to{background-position:19.8px 0}}
+@keyframes glow253{50%{opacity:.45}}
+
+/* ---------- XP rail and level ---------- */
+#xpbar{height:7px;background:linear-gradient(180deg,#050504,#1a150c);border-bottom:1px solid var(--rail);box-shadow:0 2px 0 #0b0a09,0 3px 0 #33280f}
+#xpbar i{position:relative;background:linear-gradient(180deg,#fff0c0,#d9a441 45%,#8d6a2c);box-shadow:0 0 12px #d9a44155}
+#xpbar i::after{content:'';position:absolute;inset:0;background:var(--sheen) 160% 0/40% 100% no-repeat;animation:sheen253 5s linear infinite}
+#hud #hud-lvl{top:7px;padding:4px 26px 6px;font:800 19px/1 var(--disp);letter-spacing:.06em;color:var(--amber2);text-shadow:none;background:linear-gradient(180deg,#b98a35,#6f5424);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%);isolation:isolate}
+#hud #hud-lvl::before{content:'';position:absolute;z-index:-1;inset:0 2.500px 1.500px;background:linear-gradient(180deg,#1d170b,#0b0a09);clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,13px 100%)}
+
+/* ---------- Hull block ---------- */
+#hud-tl{left:0;top:16px;padding:6px 26px 14px 16px;background:linear-gradient(90deg,#080706e0,#080706a8 45%,#08070600)!important;border-left:3px solid var(--rail)}
+#hud.v18 #hud-tl{width:min(430px,36vw)}
+#hud-oplbl{font:700 17px/1 var(--disp);letter-spacing:.05em}
+#hud-hpnum{font:600 16px/1 var(--font)}
+#hud.v18 .hpwrap{height:26px;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);border:0;background:linear-gradient(180deg,#b98a35,#6f5424);box-shadow:none}
+#hud.v18 .hpwrap::before{content:'';position:absolute;inset:1.500px;background:linear-gradient(180deg,#0a0807,#1c1310);clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+#hud.v18 #hp-fill{top:3px;bottom:3px;left:3px;max-width:calc(100% - 6px);background:linear-gradient(180deg,#ffa277,#e2593a 40%,#8f2a1a);box-shadow:none}
+#hud.v18 #hp-fill::after{background:var(--sheen) 160% 0/45% 100% no-repeat,repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#0000003d calc(10% - 1px) 10%);animation:sheen253 6s linear infinite}
+#hud.v18 #sh-fill{left:3px;top:3px;height:6px;max-width:calc(100% - 6px);background:linear-gradient(180deg,#fffbe8,#f3d791);box-shadow:none}
+#hp-pct{right:12px;font:800 19px/1 var(--disp)}
+#hp-sub{font:500 13px/1 var(--font);letter-spacing:0;margin:5px 0 7px}
+#hud.v18 .hpwrap.low{animation:none;background:var(--tape);background-size:19.8px 100%}
+body:not(.nomotion) #hud.v18 .hpwrap.low{animation:tape253 1.1s linear infinite}
+#hud.v18 .hpwrap.low::before{inset:4px}
+
+/* status chips: no boxes, a coloured rail and a fading wash; they no longer replay their entrance on every change */
+#hud .bchip{animation:none;box-shadow:none;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,#0b0a09),#0b0a09d9 70%);border:0;border-left:2px solid var(--c)}
+#hud .bchip b{font:700 14px/1 var(--disp);letter-spacing:.05em}#hud .bchip span{font:600 13px/1 var(--font)}
+#hud .bchip em{background:#ffffff14}#hud .bchip em i{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,#0b0a09),var(--c))}
+#hud .bchip.hot{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 42%,#0b0a09),#0b0a09d9 85%)}
+
+/* weapon slots */
+#hud .hslot{border:0;background:linear-gradient(160deg,#211a0f,#0b0a09 60%);box-shadow:inset 0 0 0 1px #6f5424,inset 0 0 0 2px #0b0a09,inset 0 0 0 3px #33280f;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
+#hud .hslot.prim{box-shadow:inset 0 0 0 1px #b98a35,inset 0 0 0 2px #0b0a09,inset 0 0 0 3px #6f5424}
+#hud .hslot.evo{background:linear-gradient(160deg,#5a4214,#17110a 65%);box-shadow:inset 0 0 0 1.500px #f3d791,inset 0 0 0 3px #0b0a09,inset 0 0 0 4px #8d6a2c}
+#hud .hslot em{font:700 12px/1 var(--disp);letter-spacing:.02em}
+
+/* ---------- Stat plate: one plate, ruled cells ---------- */
+#hud.v18 #hud-tr{gap:0;top:18px;border:10px solid transparent;border-image:url(img/panel-gold.svg) 64 fill/16px stretch}
+#hud.v18 #hud-tr .stat{background:none;box-shadow:none;border:0;border-left:1px solid #3a2e19;padding:4px 12px 5px 10px}
+#hud.v18 #hud-tr .stat:nth-child(5n+1){border-left:0}
+#hud #hud-tr .stat label{font:500 13px/1.1 var(--font);color:var(--dim)}
+#hud.v18 #hud-tr .stat b{font:700 20px/1.1 var(--disp);letter-spacing:.02em}
+#hud.v18 #hud-wv b{font-size:23px}
+#hud #hud-tr .stat .hico{color:#b98a35!important}
+#hud.v18 #hud-tr .stat small,#hud.v18 #hud-tr .stat em{font-size:13px;letter-spacing:0}
+#hud.v18 #hud-tr .stat.bump{animation:none}
+body:not(.nomotion) #hud.v18 #hud-tr .stat.bump b{animation:bump253 .45s ease-out}
+@keyframes bump253{0%{color:#fff;text-shadow:0 0 14px #f3d791}100%{text-shadow:0 0 0 #f3d79100}}
+#hud.locked #hud-pt{box-shadow:none;background:linear-gradient(90deg,#e8483a26,transparent)}
+#hud #hud-auto.on{box-shadow:inset 0 -2px 0 var(--amber)}#hud #hud-auto.on b{color:var(--amber2)}
+
+/* ---------- Commander bar ---------- */
+#bossbar .track{height:22px;border:0;padding:0;background:repeating-linear-gradient(-45deg,#2b1a0c 0 7px,#120c08 7px 14px);box-shadow:0 0 0 1px #0a0908,0 0 0 2px #8d6a2c}
+#bossbar #boss-fill,#bossbar.raid .track i#boss-fill{background:linear-gradient(180deg,#ffb27a,#e2503a 42%,#7e2014)}
+#bossbar.raid .track i#boss-fill{background:linear-gradient(180deg,#ffe09a,#f08a2a 42%,#8a3d0e)}
+#boss-fill::after{content:'';position:absolute;inset:0;background:var(--sheen) 160% 0/30% 100% no-repeat;animation:sheen253 4.500s linear infinite}
+#boss-ghost{background:linear-gradient(180deg,#fff8e4,#e0c890)}
+#boss-pct{font:800 26px/1 var(--disp)}#boss-phase{font:600 14px/1 var(--font);letter-spacing:.02em;color:#d9c39a;margin-top:7px}
+#bossbar.low #boss-name{color:#ff8a5e}
+.bbembers{display:none}
+
+/* ---------- Banner, commander plate, objective ---------- */
+#banner{top:24%;padding:16px 74px 17px;font-size:42px;background:linear-gradient(90deg,transparent,#0a0908e6 18% 82%,transparent);text-shadow:0 2px 0 #000;transition:opacity .22s}
+#banner::before,#banner::after{content:'';position:absolute;left:0;right:0;height:7px;background:var(--tape);background-size:19.8px 100%;-webkit-mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent);transform:scaleX(.2);transition:transform .4s cubic-bezier(.2,.9,.2,1)}
+#banner::before{top:0}#banner::after{bottom:0}
+#banner.show::before,#banner.show::after{transform:none}
+body:not(.nomotion) #banner.show::before{animation:tape253 .9s linear infinite}body:not(.nomotion) #banner.show::after{animation:tape253 .9s linear infinite reverse}
+#hud:has(#plate22.show) #banner{opacity:0}
+#plate22{bottom:auto;top:27%;padding:0 34px 4px;z-index:2}
+#hud #plate22 small{color:var(--hazard)}#hud #plate22 b{font:800 46px/1.05 var(--head)}
+#obj22{top:44px;padding:4px 14px 8px;border:10px solid transparent;border-image:url(img/panel-hazard.svg) 64 fill/14px stretch;background:none}
+#obj22.hurt{border-image-source:url(img/panel-red.svg)}
+#obj22 b{font:700 20px/1 var(--disp);letter-spacing:.03em}#obj22 span{font-size:15px}#obj22 em{font:700 20px/1 var(--disp)}
+#obj22 i{background:linear-gradient(90deg,#8d6a2c,var(--hazard))}
+
+/* ---------- Ability and skill keys ---------- */
+#hud .sk{border:0;background:linear-gradient(160deg,#241c0f,#0b0a09 62%);box-shadow:inset 0 0 0 1px #6f5424,inset 0 0 0 3px #0b0a09,inset 0 0 0 4px #33280f}
+#hud .sk.ready{box-shadow:inset 0 0 0 1.500px #d9a441,inset 0 0 0 3px #0b0a09,inset 0 0 0 4px #6f5424}
+#hud .sk.ready::before{content:'';position:absolute;inset:4px;background:radial-gradient(circle at 50% 60%,#f3d79138,transparent 70%);animation:glow253 2.600s ease-in-out infinite}
+#hud .sk.live{box-shadow:inset 0 0 0 2px #fff1b8,inset 0 0 0 4px #0b0a09,0 0 18px #f3d79155}
+#hud .sk b{left:7px;top:6px;font:700 14px/1 var(--disp);z-index:1}
+#hud .sk em{font:800 24px/1 var(--disp);right:0;left:0;bottom:16px;text-align:center;text-shadow:0 1px 3px #000}
+#hud .sk i{inset:4px;background:conic-gradient(#050403d9 var(--cd,0%),transparent 0)}
+#hud .sk span,#hud #q23~#skillbar .sk span{font:600 13px/1 var(--font);letter-spacing:0;color:var(--text);text-shadow:0 1px 2px #000,0 0 6px #000}
+#hud:not(.hidden)~#toast{bottom:112px}
+
+#hud-hint{right:14px;bottom:10px;color:#a49b8b;font-size:12px;text-shadow:0 1px 2px #000;opacity:.7}
+
+/* sheets over a run: the HUD steps back instead of showing through the frame */
+body:has(#screens .screen) #hud{opacity:.16}
+
+body.nomotion #xpbar i::after,body.nomotion #hp-fill::after,body.nomotion #boss-fill::after,body.nomotion #hud .sk.ready::before{animation:none!important}
+@media(prefers-reduced-motion:reduce){#xpbar i::after,#hud.v18 #hp-fill::after,#boss-fill::after,#hud .sk.ready::before,#banner::before,#banner::after,#hud.v18 .hpwrap.low,#hud-tr .stat.bump b,#toast.show{animation:none!important}}
+@media(max-width:1180px){#hud.v18 #hud-tr .stat:nth-child(n){border-left:0}}
+
+/* ---------- Placement: nothing in the centre lane covers anything else ---------- */
+#banner{max-width:min(980px,46vw);white-space:normal;text-align:center;font-size:clamp(24px,2.600vw,42px)}
+#bossbar:not(.hidden)~#banner{top:33%}
+#plate22{top:136px}
+#hud:has(#plate22.show) #bossbar{opacity:0}
+#obj22{top:138px}
+/* the key list is for the first moments of a run, then it leaves */
+#hud-hint{animation:hint253 1s 25s linear forwards}@keyframes hint253{to{opacity:0}}
+/* the pips already show the level; the corner text only says EVO or that an evolution is ready */
+#hud .hslot:not(.evo):not(.ready) em{display:none}
