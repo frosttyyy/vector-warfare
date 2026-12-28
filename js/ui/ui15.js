@@ -17,7 +17,6 @@
 
   // ---------------- Atlas map ----------------
   const R_OF = { small: 15, notable: 25, key: 35, hub: 38 };
-  if (!T.wide) { T.wide = true; for (const n of Object.values(T.NODES)) n.x *= 1.62; } // v2.5.3: the web is drawn wider than tall, so whole branches fit the map and links have room
   const sectCol = n => n.sect ? T.SECT.find(s => s.k === n.sect).col : '#f2b33d';
   // v2.0.6 keyboard: one node is in the tab order (roving), arrow keys walk the links, Enter / Space acts like a click
   const focusId = () => T.NODES[UI.atlFocus] ? UI.atlFocus : 'hub';
