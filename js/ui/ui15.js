@@ -41,8 +41,7 @@
     for (const x of Object.values(T.NODES)) {
       const r = R_OF[x.kind], on = T.has(x.id), can = !on && T.canTake(x.id), reach = !on && T.reach(x.id), pl = plan.has(x.id);
       const cls = 'an20 k-' + x.kind + (on ? ' on' : '') + (can ? ' can' : reach ? ' reach' : '') + (pl ? ' plan' : '') + (UI.atlSel === x.id ? ' sel' : '');
-      const shape = x.kind === 'key' ? '<polygon points="' + [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 6 + i * Math.PI / 3; return (x.x + Math.cos(a) * r).toFixed(1) + ',' + (x.y + Math.sin(a) * r).toFixed(1); }).join(' ') + '"/>'
-        : '<circle cx="' + x.x.toFixed(1) + '" cy="' + x.y.toFixed(1) + '" r="' + r + '"/>';
+      const shape = '<polygon class="nd20" points="' + (x.kind === 'small' ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5]).map(i => { const a = x.kind === 'small' ? i * Math.PI / 2 : Math.PI / 6 + i * Math.PI / 3; return (x.x + Math.cos(a) * r).toFixed(1) + ',' + (x.y + Math.sin(a) * r).toFixed(1); }).join(' ') + '"/>'; // v2.6.1: diamonds and hexes, no circles
       n += '<g class="' + cls + '" style="--sc:' + sectCol(x) + '" data-act="atlNode" data-id="' + x.id + '" data-atl="' + x.id + '" tabindex="' + (x.id === focusId() ? 0 : -1) + '" role="button" aria-pressed="' + (on || x.kind === 'hub') + '" aria-label="' + esc(nodeLabel(x, on)) + '">' + shape + (x.kind === 'small' ? '' : svgGlyph(glyphFor(x), x.x, x.y, x.kind === 'notable' ? 28 : 38)) + '</g>';
     }
     for (const s of T.SECT) { const k = Object.values(T.NODES).find(x => x.kind === 'key' && x.sect === s.k); if (k) lab += '<text class="as20" x="' + k.x.toFixed(1) + '" y="' + (k.y + (k.y < 0 ? -54 : 78)).toFixed(1) + '" style="--sc:' + s.col + '">' + esc(s.name) + '</text>'; }

@@ -60,7 +60,7 @@ label.cap{margin:0 0 8px}.cap small{letter-spacing:.02em}
 .btn small{font-family:var(--font);letter-spacing:0;text-transform:none}
 .btn:focus-visible,.atab:focus-visible,.dk:focus-visible,[data-act]:focus-visible{outline:2px solid #fff0c0;outline-offset:-3px}
 .menu-list .btn{align-items:flex-start;font-size:18px;padding:14px 20px}.menu-list .btn small{font-size:12px;font-weight:500}
-.pill,.chipb{font-weight:600;font-size:14px;letter-spacing:.03em;border-radius:0}
+.pill,.chipb{font-weight:600;font-size:14px;letter-spacing:.03em}
 .chipb{border:1px solid var(--line2);background:#141210}.chipb.on{border-color:var(--amber);background:#33270f;color:var(--amber2);box-shadow:none}
 .tbadge{font:700 13px/1 var(--disp);letter-spacing:.05em;padding:4px 8px;clip-path:none;border:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 65%,transparent);background:color-mix(in srgb,var(--tc) 13%,#0c0b0a)}
 .mtr,.tb{background:#231f19;height:5px}.mtr i,.segbar i.on{animation:none;background-image:none}

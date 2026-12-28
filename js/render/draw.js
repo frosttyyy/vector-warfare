@@ -298,11 +298,7 @@
     const big = e.mini || e.lieutenant, k = Math.max(0, Math.min(1, e.hp / e.max)), w = big ? Math.max(84, e.r * 2.6) : Math.max(30, e.r * 2.2), h = big ? 8 : 5;
     const x = e.x - w / 2, y = e.y - e.r - (big ? 24 : 13);
     if (e.hpG === undefined || e.hpG < k) e.hpG = k; else e.hpG = Math.max(k, e.hpG - 0.6 * (1 / 60));
-    ctx.fillStyle = 'rgba(8,8,8,0.85)'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
-    ctx.fillStyle = '#2a1512'; ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#f4e2c0'; ctx.fillRect(x, y, w * e.hpG, h);
-    ctx.fillStyle = e.mini ? PAL.rarity.legendary : e.lieutenant ? '#e8603e' : e.elite ? '#e2503a' : '#d8cfb8'; ctx.fillRect(x, y, w * k, h);
-    ctx.fillStyle = 'rgba(8,8,8,0.7)'; for (let i = 1; i < 4; i++) ctx.fillRect(x + w * i / 4 - 0.5, y, 1, h);
+    LL.Vit.field(ctx, x, y, w, h, k, e.hpG, e.mini ? '#e0a63a' : e.lieutenant ? '#e8603e' : e.elite ? '#e8404f' : '#c9543f', big ? 10 : 4);
     if (big) {
       ctx.font = '700 15px ' + R.F_NUM; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
       ctx.textAlign = 'left'; ctx.strokeText(e.name, x, y - 5); ctx.fillStyle = '#e8dcc0'; ctx.fillText(e.name, x, y - 5);
@@ -484,60 +480,6 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  function drawShots() {
-    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-    const A = vfxA(); ctx.globalAlpha = A;
-    for (const s of G.shots) {
-      if (!G.vis(s.x, s.y, 90)) continue;
-      if (s.kind === 'disc') {
-        s.spin = (s.spin || 0) + 0.5;
-        FX.drawGlow(ctx, s.color, s.x, s.y, 26);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.spin);
-        ctx.fillStyle = '#3a3630'; ctx.beginPath(); ctx.arc(0, 0, s.r + 2, 0, U.TAU); ctx.fill();
-        ctx.fillStyle = '#d8cfbd'; for (let i = 0; i < 6; i++) { const a = i / 6 * U.TAU; ctx.beginPath(); ctx.moveTo(Math.cos(a) * s.r, Math.sin(a) * s.r); ctx.lineTo(Math.cos(a + 0.5) * (s.r + 4), Math.sin(a + 0.5) * (s.r + 4)); ctx.lineTo(Math.cos(a + 0.7) * s.r, Math.sin(a + 0.7) * s.r); ctx.fill(); }
-        ctx.fillStyle = '#16130e'; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, U.TAU); ctx.fill();
-        ctx.restore(); ctx.globalCompositeOperation = 'lighter';
-        continue;
-      }
-      if (s.kind === 'shard') {
-        const a = Math.atan2(s.vy, s.vx);
-        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(a); ctx.fillStyle = '#f2f7f0';
-        ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(0, -3); ctx.lineTo(-8, 0); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill(); ctx.restore();
-        FX.drawGlow(ctx, '#dfe8e2', s.x, s.y, 14);
-        continue;
-      }
-      if (s.kind === 'crescent') { // Twin-Helix / Valkyrie plasma crescent
-        const a = Math.atan2(s.vy, s.vx); ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(a);
-        ctx.strokeStyle = FX.rgba(s.color, 0.35); ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(-8, 0, s.r, -1.1, 1.1); ctx.stroke();
-        ctx.strokeStyle = '#f2fbfb'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-8, 0, s.r, -1.0, 1.0); ctx.stroke();
-        if (s.ret) { ctx.rotate(G.time * 14); ctx.strokeStyle = FX.rgba(s.color, 0.8); ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(12, 4); ctx.stroke(); } }
-        ctx.restore(); FX.drawGlow(ctx, s.color, s.x, s.y, s.r * 1.4); continue;
-      }
-      if (s.kind === 'flakshell') { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#3a2414'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r + 1, 0, U.TAU); ctx.fill(); ctx.fillStyle = '#ff7a2a'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.55, 0, U.TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, s.color, s.x, s.y, 26); continue; }
-      if (s.siege) { const a = Math.atan2(s.vy, s.vx); ctx.globalCompositeOperation = 'source-over'; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(a); ctx.fillStyle = '#3a2c1a'; ctx.fillRect(-12, -5, 20, 10); ctx.fillStyle = '#ff7a2a'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(8, -5); ctx.lineTo(8, 5); ctx.fill(); ctx.fillStyle = '#2a2014'; ctx.fillRect(-14, -8, 5, 16); ctx.restore(); ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#ff7a2a', s.x - Math.cos(a) * 14, s.y - Math.sin(a) * 14, 22 + Math.random() * 6); continue; }
-      const tl = s.kind === 'rail' ? 0.06 : s.kind === 'gauss' ? 0.03 : s.kind === 'sabot' ? 0.045 : s.kind === 'slug' || s.kind === 'lance' ? 0.05 : s.kind === 'stream' ? 0.035 : s.kind === 'missile' ? 0.025 : s.kind === 'heavy' ? 0.04 : 0.022;
-      const tx = s.x - s.vx * tl, ty = s.y - s.vy * tl;
-      ctx.strokeStyle = FX.rgba(s.color, 0.35); ctx.lineWidth = s.r * 3;
-      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(s.x, s.y); ctx.stroke();
-      ctx.strokeStyle = s.crit ? '#ffffff' : '#fff6dc'; ctx.lineWidth = Math.max(1.2, s.r * 0.9);
-      ctx.beginPath(); ctx.moveTo(U.lerp(tx, s.x, 0.4), U.lerp(ty, s.y, 0.4)); ctx.lineTo(s.x, s.y); ctx.stroke();
-      if (s.kind === 'stream') { // helios: twin heat filaments
-        const nx = -s.vy / 1500 * 3, ny = s.vx / 1500 * 3, w = Math.sin(G.time * 60 + s.x) * 1;
-        ctx.strokeStyle = FX.rgba('#ffb347', 0.6); ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(tx + nx * w, ty + ny * w); ctx.lineTo(s.x - nx * w, s.y - ny * w); ctx.stroke();
-      }
-      if (s.kind === 'rail') { ctx.strokeStyle = FX.rgba('#e8483a', 0.45); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(s.x, s.y); ctx.stroke(); }
-      if (s.kind === 'slug' || s.kind === 'lance' || s.kind === 'rail') { ctx.strokeStyle = FX.rgba(s.color, 0.5); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 2.2, 0, U.TAU); ctx.stroke(); }
-      FX.drawGlow(ctx, s.color, s.x, s.y, s.r * (s.kind === 'slug' || s.kind === 'lance' || s.kind === 'heavy' ? 9 : 6));
-      if (s.evo) { FX.drawGlow(ctx, '#fff0c0', s.x, s.y, s.r * 2.6); ctx.strokeStyle = FX.rgba(s.color, 0.25); ctx.lineWidth = s.r * 5; ctx.beginPath(); ctx.moveTo(s.x - s.vx * tl * 1.8, s.y - s.vy * tl * 1.8); ctx.lineTo(s.x, s.y); ctx.stroke(); }
-    }
-    ctx.globalAlpha = 1;
-    for (const b of G.eshots) { if (!G.vis(b.x, b.y, 40)) continue; if (b.rail) { ctx.strokeStyle = FX.rgba('#ffcf6a', 0.8); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(b.x - b.vx * 0.04, b.y - b.vy * 0.04); ctx.lineTo(b.x, b.y); ctx.stroke(); } FX.drawGlow(ctx, b.rail ? '#ffcf6a' : PAL.eshot, b.x, b.y, b.r * 5); }
-    ctx.globalCompositeOperation = 'source-over';
-    for (const b of G.eshots) { if (!G.vis(b.x, b.y, 40)) continue; ctx.fillStyle = '#ffe2c8'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.6, 0, U.TAU); ctx.fill(); }
-  }
-
   // v0.3.3 Singularity / Event Horizon: lensing disc, tilted accretion rings, spiral infall arms, distortion waves, layered glow
   function drawWell(wl, A) {
     if (wl.state === 'fly') {
@@ -556,32 +498,10 @@
     gr.addColorStop(0, 'rgba(4,3,2,' + 0.85 * A + ')'); gr.addColorStop(0.45, 'rgba(8,6,5,' + 0.5 * A + ')'); gr.addColorStop(1, 'rgba(8,6,5,0)');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, R, 0, U.TAU); ctx.fill();
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-    // distortion waves collapsing inward + one outward ripple
-    for (let i = 0; i < (wl.evo ? 5 : 3); i++) {
-      const f = 1 - ((G.time * (wl.evo ? 1.3 : 0.9) + i / (wl.evo ? 5 : 3)) % 1);
-      ctx.globalAlpha = A * 0.55 * f; ctx.strokeStyle = wl.color; ctx.lineWidth = 1 + 3 * f;
-      ctx.beginPath(); ctx.arc(x, y, R * f, 0, U.TAU); ctx.stroke();
-    }
-    const rip = (G.time * 1.6) % 1; ctx.globalAlpha = A * 0.3 * (1 - rip); ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R * (0.3 + rip * 0.9), 0, U.TAU); ctx.stroke();
-    // spiral infall arms
-    const arms = wl.evo ? 5 : 3;
-    for (let a = 0; a < arms; a++) {
-      ctx.beginPath();
-      for (let j = 0; j <= 14; j++) { const t = j / 14, rr = R * (1 - t * 0.85), an = sp + a * U.TAU / arms + t * 2.6; ctx[j ? 'lineTo' : 'moveTo'](x + Math.cos(an) * rr, y + Math.sin(an) * rr); }
-      ctx.globalAlpha = A * 0.45; ctx.strokeStyle = wl.color; ctx.lineWidth = wl.evo ? 4 : 2.5; ctx.stroke();
-      ctx.globalAlpha = A * 0.7; ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 1; ctx.stroke();
-    }
-    // tilted accretion disk: segmented hot rings (inner white-hot, outer amber)
-    ctx.save(); ctx.translate(x, y); ctx.rotate(wl.evo ? 0.5 : -0.4); ctx.scale(1, 0.36);
-    const rings = wl.evo ? [[0.22, '#fff6dc', 3], [0.34, '#ffd07a', 4], [0.48, wl.color, 5], [0.62, '#ff8a3d', 3]] : [[0.24, '#fff6dc', 2], [0.38, '#ffd07a', 3], [0.52, wl.color, 3]];
-    rings.forEach(([f, c, w], i) => {
-      const off = sp * (1.6 - i * 0.3);
-      for (let s = 0; s < 6; s++) { ctx.globalAlpha = A * (0.35 + 0.45 * ((s % 2) ? 0.5 : 1)); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R * f, off + s * U.TAU / 6, off + s * U.TAU / 6 + 0.7); ctx.stroke(); }
-    });
-    ctx.restore();
+    LL.S26.swirl(ctx, x, y, R, sp, wl.color, A, wl.evo);
     // layered additive glow
-    ctx.globalAlpha = A * 0.55; FX.drawGlow(ctx, wl.color, x, y, R * 0.9);
-    ctx.globalAlpha = A * 0.8; FX.drawGlow(ctx, '#ffb04a', x, y, R * 0.42);
+    ctx.globalAlpha = A * 0.4; FX.drawGlow(ctx, wl.color, x, y, R * 0.8);
+    ctx.globalAlpha = A * 0.6; FX.drawGlow(ctx, '#ffb04a', x, y, R * 0.36);
     ctx.globalAlpha = A; FX.drawGlow(ctx, '#fff0c0', x, y, 14 + k * 22);
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     // event horizon core + photon ring
@@ -597,8 +517,7 @@
     ctx.globalCompositeOperation = 'lighter';
     for (const b of G.bolts) {
       const k = b.t / b.max;
-      ctx.strokeStyle = FX.rgba('#fff1a0', k * 0.5); ctx.lineWidth = 22 * k; ctx.beginPath(); ctx.moveTo(b.x, b.y - 900); ctx.lineTo(b.x, b.y); ctx.stroke();
-      ctx.strokeStyle = FX.rgba('#fffbe8', k); ctx.lineWidth = 4 * k; ctx.stroke();
+      LL.S26.beam(ctx, b.x, b.y - 900, b.x, b.y, 3 + 7 * k, '#ffe27a', k);
       FX.drawGlow(ctx, '#fff1a0', b.x, b.y, b.r * 1.5 * k);
       ctx.strokeStyle = FX.rgba('#fffbe8', 0.7 * k); ctx.lineWidth = 1.5; ctx.beginPath();
       for (let i = 0; i < 3; i++) { let px = b.x, py = b.y - 200 - i * 190; ctx.moveTo(px, py); for (let j = 0; j < 4; j++) { px += (Math.random() - 0.5) * 60 + (i % 2 ? 22 : -22); py += 34; ctx.lineTo(px, py); } }
@@ -610,16 +529,9 @@
       if (w.id !== 'razor' || !w.evo || !w.saws) continue;
       for (const s of w.saws) {
         ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#ff6a2a', s.x, s.y, s.r * 3.6); FX.drawGlow(ctx, '#fff0c0', s.x, s.y, s.r * 1.1);
-        const P = G.player, ra = Math.atan2(s.y - P.y, s.x - P.x), rd = Math.hypot(s.x - P.x, s.y - P.y);
-        ctx.strokeStyle = FX.rgba('#ff8a3d', 0.4); ctx.lineWidth = s.r * 0.9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(P.x, P.y, rd, ra - 0.55, ra); ctx.stroke();
-        ctx.strokeStyle = FX.rgba('#fff0c0', 0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(P.x, P.y, rd, ra - 0.3, ra); ctx.stroke();
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(G.time * 25);
-        ctx.fillStyle = '#ffb04a';
-        ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * U.TAU, r = i % 2 ? s.r : s.r * 0.78; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fff0c0'; ctx.beginPath(); ctx.arc(0, 0, s.r * 0.45, 0, U.TAU); ctx.fill();
-        ctx.fillStyle = '#3a2414'; ctx.beginPath(); ctx.arc(0, 0, s.r * 0.2, 0, U.TAU); ctx.fill();
-        ctx.restore();
+        const P = G.player, ra = Math.atan2(s.y - P.y, s.x - P.x), rd = Math.hypot(s.x - P.x, s.y - P.y); ctx.lineCap = 'butt';
+        for (let i = 0; i < 6; i++) { ctx.strokeStyle = FX.rgba(i > 3 ? '#fff0c0' : '#ff8a3d', 0.13); ctx.lineWidth = s.r * (1.3 - i * 0.2); ctx.beginPath(); ctx.arc(P.x, P.y, rd, ra - 0.8 + i * 0.12, ra); ctx.stroke(); } // the wake narrows and heats towards the blade
+        ctx.globalCompositeOperation = 'source-over'; LL.S26.saw(ctx, s.x, s.y, s.r, G.time * 25, '#ff6a2a');
       }
     }
     ctx.globalAlpha = 1;
@@ -686,15 +598,13 @@
       const x2 = bm.boss.x + Math.cos(bm.ang) * bm.len, y2 = bm.boss.y + Math.sin(bm.ang) * bm.len;
       if (bm.t < bm.T) { // sightline telegraph: dashed track + fill sweeping outward from the emitter
         const k = bm.t / bm.T, fx = bm.boss.x + Math.cos(bm.ang) * bm.len * k, fy = bm.boss.y + Math.sin(bm.ang) * bm.len * k;
-        ctx.strokeStyle = FX.rgba(PAL.telegraph, 0.3 + 0.3 * k); ctx.lineWidth = 2; ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.moveTo(bm.boss.x, bm.boss.y); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = FX.rgba('#ffb04a', 0.35 + 0.35 * k); ctx.lineWidth = bm.w * (0.6 + 0.8 * k); ctx.beginPath(); ctx.moveTo(bm.boss.x, bm.boss.y); ctx.lineTo(fx, fy); ctx.stroke();
-        FX.drawGlow(ctx, '#ffcf6a', fx, fy, 14 + 10 * k);
+        ctx.globalCompositeOperation = 'source-over'; ctx.save(); ctx.translate(bm.boss.x, bm.boss.y); ctx.rotate(bm.ang); LL.D253.warnLane(ctx, bm.len, bm.w * 0.9, k, LL.D253.WARN); ctx.restore(); ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, LL.D253.WARN, fx, fy, 16 + 12 * k);
         continue;
       }
-      for (const [w, c, a] of [[bm.w * 2.6, '#ff8a3d', 0.25], [bm.w, '#ffcf6a', 0.6], [4, '#fffbe8', 0.95]]) { ctx.strokeStyle = FX.rgba(c, a); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(bm.boss.x, bm.boss.y); ctx.lineTo(x2, y2); ctx.stroke(); }
+      LL.S26.beam(ctx, bm.boss.x, bm.boss.y, x2, y2, bm.w, '#ff3a4a', 1);
     }
     ctx.globalAlpha = vfxA();
-    for (const L of G.lasers || []) { const k = L.t / L.max; for (const [w, c, a] of [[L.w * 3, L.col, 0.25], [L.w, L.col, 0.7], [Math.max(1.5, L.w * 0.35), '#fffbe8', 0.95]]) { ctx.strokeStyle = FX.rgba(c, a * k); ctx.lineWidth = w * (0.6 + 0.4 * k); ctx.beginPath(); ctx.moveTo(L.x1, L.y1); ctx.lineTo(L.x2, L.y2); ctx.stroke(); } FX.drawGlow(ctx, L.col, L.x2, L.y2, 18 * k); }
+    for (const L of G.lasers || []) LL.S26.beam(ctx, L.x1, L.y1, L.x2, L.y2, L.w, L.col, L.t / L.max);
     if (G.pylons && G.pylons.length) {
       const P = G.player, col = LL.EVOLVED.tesla.color, pts = G.pylons.concat([{ x: P.x, y: P.y }]);
       for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
@@ -711,7 +621,7 @@
     for (const b of G.ions || []) {
       if (b.kind === 'conv' || b.kind === 'sol2') {
         const pts = LL.Weapons.ionPts(b), sol = b.kind === 'sol2', k = sol ? Math.min(1, b.t / b.conv) : Math.min(1, b.t / b.life), col = sol ? '#c4f07a' : '#8fd14f';
-        if (sol && b.t >= b.conv) { const kk = 1 - (b.t - b.conv) / b.strikeT; ctx.strokeStyle = FX.rgba('#c4f07a', 0.4 * kk); ctx.lineWidth = b.r * 1.8; ctx.beginPath(); ctx.moveTo(b.x, b.y - 1200); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.strokeStyle = FX.rgba('#fffbe8', 0.9 * kk); ctx.lineWidth = 18 * kk; ctx.stroke(); FX.drawGlow(ctx, '#c4f07a', b.x, b.y, b.r * 2.6 * kk); continue; }
+        if (sol && b.t >= b.conv) { const kk = 1 - (b.t - b.conv) / b.strikeT; LL.S26.beam(ctx, b.x, b.y - 1200, b.x, b.y, b.r * 0.55, '#c4f07a', kk); FX.drawGlow(ctx, '#c4f07a', b.x, b.y, b.r * 2.6 * kk); continue; }
         // v2.6.0: a planted emitter, pulse rings and one forked arc to every node
         const R0 = Math.max(70, Math.hypot(pts[0][0] - b.x, pts[0][1] - b.y)); ctx.lineWidth = 2;
         for (let i = 0; i < 3; i++) { const f = (G.time * 0.9 + i / 3) % 1; ctx.strokeStyle = FX.rgba(col, 0.5 * (1 - f)); ctx.beginPath(); ctx.arc(b.x, b.y, 16 + f * R0 * 1.25, 0, U.TAU); ctx.stroke(); }
@@ -727,18 +637,16 @@
       }
       if (b.kind === 'beam') {
         const k = Math.min(1, b.t / 0.3);
-        ctx.strokeStyle = FX.rgba('#ffcf6a', 0.25 * k); ctx.lineWidth = b.r * 1.4; ctx.beginPath(); ctx.moveTo(b.x, b.y - 900); ctx.lineTo(b.x, b.y); ctx.stroke();
-        ctx.strokeStyle = FX.rgba('#fff0c0', 0.8 * k); ctx.lineWidth = 5; ctx.stroke();
+        LL.S26.beam(ctx, b.x, b.y - 900, b.x, b.y, b.r * 0.4, '#ffcf6a', k * 0.85);
         FX.drawGlow(ctx, '#ffcf6a', b.x, b.y, b.r * 2.2);
       } else {
         const conv = b.t < b.conv, R = conv ? 240 * (1 - b.t / b.conv) : 0;
         if (conv) {
           ctx.strokeStyle = FX.rgba(PAL.telegraph, 0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, U.TAU); ctx.stroke();
-          for (let k = 0; k < b.n; k++) { const a = b.rot + k * U.TAU / b.n, x = b.x + Math.cos(a) * R, y = b.y + Math.sin(a) * R; ctx.strokeStyle = FX.rgba('#ffe08a', 0.35); ctx.lineWidth = 26; ctx.beginPath(); ctx.moveTo(x, y - 900); ctx.lineTo(x, y); ctx.stroke(); ctx.strokeStyle = FX.rgba('#fffbe8', 0.8); ctx.lineWidth = 4; ctx.stroke(); FX.drawGlow(ctx, '#ffe08a', x, y, 40); }
+          for (let k = 0; k < b.n; k++) { const a = b.rot + k * U.TAU / b.n, x = b.x + Math.cos(a) * R, y = b.y + Math.sin(a) * R; LL.S26.beam(ctx, x, y - 900, x, y, 9, '#ffe08a', 0.8); FX.drawGlow(ctx, '#ffe08a', x, y, 40); }
         } else {
           const k = 1 - (b.t - b.conv) / b.strikeT;
-          ctx.strokeStyle = FX.rgba('#ffe08a', 0.35 * k); ctx.lineWidth = b.r * 1.6; ctx.beginPath(); ctx.moveTo(b.x, b.y - 1200); ctx.lineTo(b.x, b.y); ctx.stroke();
-          ctx.strokeStyle = FX.rgba('#fffbe8', 0.9 * k); ctx.lineWidth = 16 * k; ctx.stroke();
+          LL.S26.beam(ctx, b.x, b.y - 1200, b.x, b.y, b.r * 0.5, '#ffe08a', k);
           FX.drawGlow(ctx, '#ffe08a', b.x, b.y, b.r * 2.4 * k);
           for (let i = 0; i < 3; i++) { const f = ((b.t - b.conv) / b.strikeT * 1.5 + i / 3) % 1; ctx.strokeStyle = FX.rgba('#ffe08a', 0.5 * (1 - f) * k); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.4 + f * 1.4), 0, U.TAU); ctx.stroke(); }
         }
@@ -746,9 +654,9 @@
     }
     for (const w of G.weapons || []) {
       if (w.id !== 'repulsor' || !w.evo || !w.auraR) continue;
-      if (w.beatFlash > 0) { w.beatFlash -= 1 / 60; FX.drawGlow(ctx, ['#ffd36b', '#c9ddd2', '#8fd6d8'][w.beat || 0], G.player.x, G.player.y, w.auraR * 1.3); }
+      if (w.beatFlash > 0) { w.beatFlash -= 1 / 60; const q = w.auraR * 1.05; ctx.drawImage(FX.wave(['#ffd36b', '#c9ddd2', '#8fd6d8'][w.beat || 0]), G.player.x - q, G.player.y - q, q * 2, q * 2); }
       const P = G.player, R = w.auraR;
-      FX.drawGlow(ctx, '#ffd36b', P.x, P.y, R * 1.1);
+      ctx.globalAlpha *= 0.5; FX.drawGlow(ctx, '#ffd36b', P.x, P.y, R * 1.1); ctx.globalAlpha = vfxA();
       ctx.strokeStyle = FX.rgba('#ffd36b', 0.35 + 0.15 * Math.sin(G.time * 20)); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.x, P.y, R, 0, U.TAU); ctx.stroke();
       ctx.strokeStyle = FX.rgba('#fff0c0', 0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(P.x, P.y, R * (0.5 + 0.5 * ((G.time * 3) % 1)), 0, U.TAU); ctx.stroke();
       ctx.strokeStyle = FX.rgba('#ffd36b', 0.3); ctx.lineWidth = 2; ctx.beginPath(); // rotating hex lattice
@@ -784,8 +692,8 @@
     drawBeamsIonsAura();
     drawPlayer();
     drawOrbs();
-    drawShots();
-    LL.Weapons.drawSGrade(ctx); LL.Loadout.draw(ctx);
+    LL.S26.shots(ctx); // js/render/shots26.js
+    LL.Weapons.drawSGrade(ctx); LL.Loadout.draw(ctx); LL.S26.hostile(ctx); // hostile rounds stay on top of your own effects
     if (R.drawEndgameOver) R.drawEndgameOver(ctx); // v1.4 cutter grids, barrier shells, phase shockwaves
     FX.drawAdditive(ctx);
     if (LL.Save.data.settings.damageNumbers) FX.drawNums(ctx);

@@ -24,8 +24,8 @@
   // ---------- Armory: Secondary + Ultimate slots, Inspector actions, sort + automation strip ----------
   const extraSlot = (kind, it, label) => '<button class="eqslot x18 ' + kind + (it ? UI.borderClass(it) : '') + '" data-act="' + (it ? 'armSel' : 'armFilter') + '" data-id="' + (it ? it.id : kind === 'sec' ? 'weapon' : 'ultimate') + '">' +
     '<span class="g">' + (it ? I.item(it) : I.svg(kind === 'sec' ? 'slot_secondary' : 'slot_ultimate')) + '</span>' +
-    (it ? '<span class="lvb">+' + it.lvl + '</span><span class="eqtxt"><small class="x18k">' + label + (kind === 'sec' ? ' · ' + Math.round(A.secMul(it) * 100) + '% dmg' : '') + '</small><b class="' + UI.rarityClass(it) + '">' + esc(it.name) + '</b></span>'
-      : '<span class="eqtxt"><small class="x18k">' + label + '</small><b class="note">' + (kind === 'sec' ? 'Select a blueprint' : 'Raid / Sanctum drops') + '</b></span>') + '</button>';
+    (it ? '<span class="lvb">+' + it.lvl + '</span><span class="eqtxt"><small class="x18k">' + label + (kind === 'sec' ? ' · ' + Math.round(A.secMul(it) * 100) + '%' : '') + '</small><b class="' + UI.rarityClass(it) + '">' + esc(it.name) + '</b></span>'
+      : '<span class="eqtxt"><small class="x18k">' + label + '</small><b class="note">' + (kind === 'sec' ? 'Select a blueprint' : 'Boss drops') + '</b></span>') + '</button>';
   const autoStrip = () => {
     const af = S().settings.autoFuse, so = S().settings.invSort;
     const sorts = Object.entries(A.SORTS).map(([k, n]) => '<button class="chipb' + (so === k ? ' on' : '') + '" data-act="invSort" data-id="' + k + '">' + n + '</button>').join('');

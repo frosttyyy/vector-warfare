@@ -57,7 +57,7 @@
 .atlmap20::after{background:radial-gradient(ellipse at 50% 50%,transparent 60%,#0009)}
 .as20{font:800 40px/1 var(--disp);letter-spacing:.08em;opacity:.95;paint-order:stroke;stroke:#0b0a08;stroke-width:8px}
 .ae20 line{stroke:#3a3022;stroke-width:4}.ae20 line.open{stroke:#b98a35}.ae20 line.lit{stroke-width:7}
-.an20{color:#a49b8b}.an20 circle,.an20 polygon{fill:#16130e;stroke:#a2782f;stroke-width:3.5}
+.an20{color:#a49b8b}.an20 .nd20,.an20 polygon{fill:#16130e;stroke:#a2782f;stroke-width:3.5}
 
 /* Orders */
 .tcols25{grid-template-columns:2fr 2fr 1.1fr}.tcol25.draw,.tcol25.boon{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}.tcol25 .tch25{grid-column:1/-1}.tcol25 .tm25{margin:0}
@@ -81,7 +81,7 @@ body:has(.screen.docked) #toast{bottom:auto;top:12px;left:auto;right:92px;transf
 .slist .srow>div>b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:has(.screen.docked) #toast.show{animation:toastm253 .22s cubic-bezier(.2,.9,.3,1)}@keyframes toastm253{from{transform:translateY(-10px)}to{transform:none}}
 body.nomotion:has(.screen.docked) #toast.show{animation:none}@media(prefers-reduced-motion:reduce){body:has(.screen.docked) #toast.show{animation:none}}
-.stdot20:has(svg){background:none!important;width:40px;height:40px;border-radius:0;box-shadow:none;display:grid;place-items:center}.stdot20 svg{width:34px;height:34px}
+.stdot20:has(svg){background:none!important;width:40px;height:40px;box-shadow:none;display:grid;place-items:center}.stdot20 svg{width:34px;height:34px}
 
 /* ---------- v2.5.4: fewer tabs, quieter screens ---------- */
 .dep3 .dside{margin-top:0}.dep3 .dside .launch{padding-top:12px;padding-bottom:12px}.dep3 .dprim+*{margin-top:12px}

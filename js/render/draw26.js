@@ -58,7 +58,7 @@
   // ---------------- C. objectives: number, light, arrow, label, edge plate ----------------
   const GOLD = '#ffd23f', INK = '#0b0a08';
   const metres = d => Math.max(1, Math.round(d / 20)) + ' m';
-  const disc = (c, n, x, y, r, hurt) => { c.fillStyle = INK; c.beginPath(); c.arc(x, y, r + 3, 0, TAU); c.fill(); c.fillStyle = hurt ? '#e8404f' : GOLD; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = hurt ? '#fff' : INK; c.font = '600 ' + Math.round(r * 1.35) + 'px ' + R.F_NUM; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y + 1); c.textBaseline = 'alphabetic'; };
+  const disc = (c, n, x, y, r, hurt) => { c.fillStyle = INK; c.fillRect(x - r - 3, y - r - 3, r * 2 + 6, r * 2 + 6); c.fillStyle = hurt ? '#e8404f' : GOLD; c.fillRect(x - r, y - r, r * 2, r * 2); c.fillStyle = hurt ? '#fff' : INK; c.font = '600 ' + Math.round(r * 1.35) + 'px ' + R.F_NUM; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y + 1); c.textBaseline = 'alphabetic'; };
   // plate with number, name and one line; returns its width
   const plate = (c, o, line, x, y) => { // x, y: centre
     c.font = '600 20px ' + R.F_NUM; const w = Math.max(c.measureText(o.name).width, (c.font = '600 15px ' + R.F_TXT, c.measureText(line).width)) + 78, h = 58, X = x - w / 2, Y = y - h / 2, col = o.hurt ? '#e8404f' : GOLD;
@@ -75,7 +75,7 @@
       add(c); B.beam(c, GOLD, o.x, o.y, 1100); c.globalAlpha = 0.45 + 0.25 * t; FX.drawGlow(c, GOLD, o.x, o.y, 120); c.globalAlpha = 1; src(c);
       if (d > 260) { c.strokeStyle = FX.rgba(GOLD, 0.5); c.lineWidth = 4; c.lineCap = 'round'; c.setLineDash([1, 22]); c.beginPath(); c.moveTo(P.x + Math.cos(a) * 190, P.y + Math.sin(a) * 190); c.lineTo(o.x - Math.cos(a) * 70, o.y - Math.sin(a) * 70); c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; }
       if (o.can) { disc(c, o.n, o.x, o.y - 92, 15); continue; }
-      const r = 56 + 8 * t; c.strokeStyle = FX.rgba(GOLD, 0.9); c.lineWidth = 3; c.beginPath(); c.arc(o.x, o.y, r, 0, TAU); c.stroke();
+      const r = 52 + 7 * t, q = 20; c.strokeStyle = FX.rgba(GOLD, 0.9); c.lineWidth = 4; c.beginPath(); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(o.x + u * (r - q), o.y + v * r); c.lineTo(o.x + u * r, o.y + v * r); c.lineTo(o.x + u * r, o.y + v * (r - q)); } c.stroke();
       plate(c, o, (o.p > 0 ? Math.floor(o.p * 100) + '%. ' : '') + Math.ceil(o.left) + ' s left', o.x, o.y - 118);
     }
   };
