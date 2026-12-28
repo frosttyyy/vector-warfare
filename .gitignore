@@ -3,3 +3,4 @@ app-dist/
 src-tauri/target/
 src-tauri/gen/
 .test-code
+__pycache__/

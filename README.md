@@ -143,7 +143,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 - **Windows app:** `src-tauri/` wraps the unchanged game with Tauri 2. With Node.js and Rust installed, run `npm ci` and then `npm run app:dev` to start it or `npm run app:build` to make the installer. Every push builds and tests the installer, and a new version number publishes it as a release.
 - **Stack:** HTML5 Canvas 2D and classic `<script>` files that share one `window.LL` namespace. The game has no build step, no module system and no external dependency. The script order in `index.html` matters.
-- **Layout:** `js/core/` (data, save, input), `js/game/` (simulation, weapons, enemies, modes, progression), `js/render/` (drawing and effects), `js/audio/` (procedural Web Audio) and `js/ui/` (menus, HUD, Codex), plus `css/style.css`.
+- **Layout:** `js/core/` (data, save, input), `js/game/` (simulation, weapons, enemies, modes, progression), `js/render/` (drawing and effects), `js/audio/` (live Web Audio and the recorded sound in `data/`, made with `tools/audio/`) and `js/ui/` (menus, HUD, Codex), plus `css/style.css`.
 - **Rules:** `AGENTS.md` documents the architecture, save schema, design rules and the full technical notes for every version. Read it before changing anything.
 
 ## Changelog
@@ -170,7 +170,7 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 ### v2.7.0 Update
 
-A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game and a test mode. This version is not released yet.
+A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, a new score with heavier sound effects and a test mode. This version is not released yet.
 
 **Live pictures**
 - **Commander portraits:** every commander has a face at the left of its Hull bar. It follows you with its eyes, flinches when hit and cracks as its Hull falls.
@@ -196,6 +196,15 @@ A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live p
 - **Milestones:** every 10th rank in a track pays extra. Firepower: +5% damage. Cadence: +3% fire rate. Lethality: +10% crit damage. Bulwark: +5% Max Hull. Mobility: +5% pickup radius. Fortune: +5% Scrap.
 - **Mobility:** each rank also gives +2% pickup radius, so ranks past the speed limit still count.
 - **Buying:** a second button buys up to the next milestone. Each track shows its total bonus and what comes next.
+
+**Music and sound**
+- **New score:** menus, runs and commanders each have their own recorded music. The run music has four layers (pads, bass, drums and strings) that enter as the fight gets harder.
+- **Sectors:** each sector plays the score in its own key, so darker sectors sound lower and slower.
+- **Heavier effects:** explosions, siege blasts, rail weapons, slug weapons, kills, Hull hits, gravity weapons and clock strikes are now layered recordings with debris, metal and room echo. Most have two or three takes, so they repeat less.
+- **Events:** commander alarms, Overdrive, level-ups, evolutions, crates, Mythic reveals, extraction and death have new sounds.
+- **Volume:** music is easier to hear next to the effects than before. The sliders in Settings work as before.
+- **Fallback:** if a recording cannot be loaded, the game plays the old live sound instead.
+- **Size:** the sound adds about 6 MB to the game folder.
 
 **Test mode**
 - **Where:** Settings, Controls and data, Save Data. It needs a code that changes with every build.
