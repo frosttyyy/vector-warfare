@@ -54,6 +54,7 @@
       if (it.set && LL.SETS[it.set].pieces[it.slot]) it.name = LL.SETS[it.set].pieces[it.slot];
       if (it.unique && !(LL.UNIQUES[it.unique] && LL.UNIQUES[it.unique].slot === it.slot && it.rarity === 'mythic')) delete it.unique;
       if (it.unique) { delete it.set; it.name = LL.UNIQUES[it.unique].name; }
+      if (it.ssg && LL.SS_GEAR[it.ssg]) it.name = LL.SS_GEAR[it.ssg].name;
       it.stats = it.stats.filter(st => st && typeof st.k === 'string').map(st => ({ k: it.slot === 'core' && st.k === 'crit' ? 'cdr' : st.k, q: U.clamp(+st.q || 0, 0, 1) }))
         .filter(st => LL.GEAR_STATS[it.slot].some(g => g[0] === st.k));
       if (!it.stats.length) it.stats = [{ k: LL.GEAR_STATS[it.slot][0][0], q: 0.5 }];

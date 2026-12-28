@@ -1,5 +1,5 @@
 // VECTOR WARFARE v1.6 — game systems: Operator rebalance, SS / E-V buffs, base-weapon Signatures, five new Mythic Uniques,
-// Tech-Mod Crate, Divine (ex-Solar) + Solaris Cores, Celestial Forge and the SSS-Grade Mythic Unique "VX-99 Null Meridian".
+// Tech-Mod Crate, Divine (ex-Solar) + Solaris Cores, Celestial Forge and the SSS-Grade Mythic Unique "Null Meridian".
 (function (LL) {
   const G = LL.G, U = LL.U, FX = LL.FX, Wp = LL.Weapons, St = LL.Status, TP = LL.TechParts;
   const S = () => LL.Save.data, TAU = Math.PI * 2;
@@ -51,11 +51,11 @@
   // Mythic Uniques: one more per slot (thruster gets its first). Drops pick randomly among the slot's Uniques.
   // =====================================================================================================
   Object.assign(LL.UNIQUES, {
-    afterimage: { slot: 'thruster', name: 'KS-9 Afterimage Drive', kit: ['afterburner', 'breach', 'voidtread'], desc: 'Dashing resets your Primary cooldown; that next volley deals +80% damage.' },
-    heliostat: { slot: 'core', name: 'HX-3 Heliostat Reactor', kit: ['overcharge', 'redline', 'static'], desc: 'Every 20 kills vents for 3s: +40% fire rate and +20% damage.' },
-    lattice: { slot: 'plating', name: 'BW-11 Bastion Lattice', kit: ['spall', 'scavenger', 'phoenix'], desc: 'Above 70% Hull, damage taken −30%. Falling below 40% Hull grants a 50% Max Hull shield (30s cooldown).' },
-    headsman: { slot: 'gauntlets', name: 'EX-2 Headsman Rig', kit: ['executioner', 'hollowpoint', 'swarm'], desc: 'Hits on hostiles below 25% Hull deal +60% damage. Elite kills restore 3% Hull.' },
-    oracle: { slot: 'optics', name: 'OR-5 Oracle Array', kit: ['rangelaser', 'triangulate', 'ballistic'], desc: '+25% range. Every 6s marks the toughest hostile in range: it takes +35% damage for 4s.' }
+    afterimage: { slot: 'thruster', name: 'Afterimage', kit: ['afterburner', 'breach', 'voidtread'], desc: 'Dashing resets your Primary cooldown; that next volley deals +80% damage.' },
+    heliostat: { slot: 'core', name: 'Sunhouse', kit: ['overcharge', 'redline', 'static'], desc: 'Every 20 kills vents for 3s: +40% fire rate and +20% damage.' },
+    lattice: { slot: 'plating', name: 'Stone Wall', kit: ['spall', 'scavenger', 'phoenix'], desc: 'Above 70% Hull, damage taken −30%. Falling below 40% Hull grants a 50% Max Hull shield (30s cooldown).' },
+    headsman: { slot: 'gauntlets', name: 'Headsman', kit: ['executioner', 'hollowpoint', 'swarm'], desc: 'Hits on hostiles below 25% Hull deal +60% damage. Elite kills restore 3% Hull.' },
+    oracle: { slot: 'optics', name: 'Oracle', kit: ['rangelaser', 'triangulate', 'ballistic'], desc: '+25% range. Every 6s marks the toughest hostile in range: it takes +35% damage for 4s.' }
   });
   // weighted pick among a slot's Uniques (v1.5 always took the first one)
   V.pickUnique = slot => { const ks = Object.keys(LL.UNIQUES).filter(k => LL.UNIQUES[k].slot === slot); return ks.length ? U.pick(ks) : null; };
@@ -76,7 +76,7 @@
   };
 
   // =====================================================================================================
-  // SS buffs: VX-09 Cataclysm faster and harder-hitting; E/V tracks scale +20% per rank (was +12%) — see arsenal.js
+  // SS buffs: Captive Star faster and harder-hitting; E/V tracks scale +20% per rank (was +12%) — see arsenal.js
   // =====================================================================================================
   const cat = LL.WEAPONS.cataclysm;
   cat.lv = [null, { dmg: 56, cd: 2.8, n: 1, chain: 6 }, { dmg: 64, cd: 2.6, n: 1, chain: 6 }, { dmg: 72, cd: 2.4, n: 2, chain: 7 }, { dmg: 82, cd: 2.2, n: 2, chain: 7 }, { dmg: 96, cd: 2.0, n: 3, chain: 8 }];
@@ -221,7 +221,7 @@
   };
 
   // =====================================================================================================
-  // Divine (ex-Solar) + Solaris Cores, Celestial Forge, SSS-Grade Mythic Unique "VX-99 Null Meridian"
+  // Divine (ex-Solar) + Solaris Cores, Celestial Forge, SSS-Grade Mythic Unique "Null Meridian"
   // =====================================================================================================
   V.SSS_COST = { solaris: 24, scrap: 250000 }; // v1.7: 20,000 → 250,000 Scrap (Frost)
   V.isSSS = it => LL.Grade.of(it) === 'sss'; // v1.7: real grade tier
@@ -244,12 +244,12 @@
   };
   // grade plumbing (v1.7): SSS is its own grade in LL.GRADES / LL.Grade (×1.35 on the SS curve lives there now)
 
-  LL.WEAPONS.nullmeridian = { id: 'nullmeridian', name: 'VX-99 Null Meridian', cls: 'Twin Lance / Void Well', short: 'V99', sgrade: true, ss: true, sss: true, grade: 'sss', pair: 'sensor', evo: 'nullcrown',
+  LL.WEAPONS.nullmeridian = { id: 'nullmeridian', name: 'Null Meridian', cls: 'Twin Void Lances', short: 'V99', sgrade: true, ss: true, sss: true, grade: 'sss', pair: 'sensor', evo: 'nullcrown',
     color: '#b0123a', color2: '#7a1f5c', speed: 2000, range: 720,
     desc: 'Twin void lances fire alternately (220% ATK, pierce everything, Unmade +1). Every 3.8s a Void Well collapses on the densest target (90% ATK per 0.4s, pulls hostiles). Every 10s Eclipse Sentence marks the toughest hostile: after 0.8s it takes 15% of its Max Hull (Commanders 6%) plus 600% ATK in 240px and everything hit is Severed.',
     lv: [null, { dmg: 60, cd: 0.6, n: 2 }, { dmg: 68, cd: 0.56, n: 2 }, { dmg: 78, cd: 0.52, n: 2 }, { dmg: 90, cd: 0.48, n: 2 }, { dmg: 104, cd: 0.44, n: 2 }],
     lvText: ['', 'Twin lances, Void Well, Eclipse Sentence.', '+ATK, faster.', '+ATK, faster.', '+ATK, faster.', '+ATK, faster.'] };
-  LL.EVOLVED.nullcrown = { id: 'nullcrown', name: 'Null Meridian: Absolute', short: 'NMA', base: 'nullmeridian', color: '#e8183a', color2: '#7a1f5c', dmg: 120, cd: 0.4, n: 3, speed: 2200, range: 780,
+  LL.EVOLVED.nullcrown = { id: 'nullcrown', name: 'Longest Night', short: 'NMA', base: 'nullmeridian', color: '#e8183a', color2: '#7a1f5c', dmg: 120, cd: 0.4, n: 3, speed: 2200, range: 780,
     desc: 'Three lances per volley, Void Wells every 3s and Eclipse Sentence every 8s.' };
   LL.SSS_TXT = {
     e: 'Per rank: +20% lance damage. E5 adds a third lance.',

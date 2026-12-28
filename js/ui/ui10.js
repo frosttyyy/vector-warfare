@@ -118,9 +118,9 @@
   const baseForge = UI.forgeTabHTML;
   if (baseForge) UI.forgeTabHTML = () => {
     const h = baseForge(), c = A.SSS_ULT_COST, a = S().account, f = A.sssUltFodder(), ok = A.canForgeUlt(), has = S().inventory.some(i => i.usss);
-    const card = '<div class="ult18' + (ok ? ' ready' : '') + '"><span class="g">' + I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }) + '</span><div><b>VX-100 Terminus Array</b><small class="sssk">SSS SIEGE CORE</small><p>' + esc(LL.ULTIMATES.vx100.desc(2.2)) + '</p>' +
+    const card = '<div class="ult18' + (ok ? ' ready' : '') + '"><span class="g">' + I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }) + '</span><div><b>Terminus</b><small class="sssk">SSS SIEGE CORE</small><p>' + esc(LL.ULTIMATES.vx100.desc(2.2)) + '</p>' +
       '<div class="ucost"><span class="' + ((a.solaris || 0) >= c.solaris ? 'ok' : 'no') + '">' + (a.solaris || 0) + ' / ' + c.solaris + ' Solaris</span><span class="' + (a.scrap >= c.scrap ? 'ok' : 'no') + '">' + fmt(a.scrap) + ' / ' + fmt(c.scrap) + ' Scrap</span><span class="' + (f ? 'ok' : 'no') + '">' + (f ? 'Sacrifice: ' + esc(f.name) + ' +' + f.lvl : 'Needs an unequipped Mythic Siege Core') + '</span></div>' +
-      '<button class="btn primary" data-act="forgeUlt"' + (ok ? '' : ' disabled') + '>' + (has ? 'Forge another' : 'Forge VX-100') + '</button></div></div>';
+      '<button class="btn primary" data-act="forgeUlt"' + (ok ? '' : ' disabled') + '>' + (has ? 'Forge another' : 'Forge Terminus') + '</button></div></div>';
     return h + card;
   };
   UI.A.forgeUlt = () => { const it = A.forgeUlt(); if (it) { play('forge'); UI.toast('Forged: ' + it.name); UI.armSel = it.id; UI.armTab = 'gear'; } else play('deny'); UI.showArmory(); };

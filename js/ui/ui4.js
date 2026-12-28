@@ -224,7 +224,7 @@
     if (l1 && l1.n) rows.push(['Volley', l1.n + (l5 && l5.n ? ' → ' + l5.n : '')]); if (w.range) rows.push(['Range', w.range]);
     // v1.7: large grade plate + rarity ("SSS-GRADE | MYTHIC UNIQUE"), SSS card gets the crimson / violet tint
     const pl = g ? (UI.gradePlate ? UI.gradePlate({ slot: 'weapon', weapon: w.id, grade: g, rarity: g === 's' ? null : 'mythic' }) : UI.gradeTag({ grade: g })) : '<span class="rtag mini rt-common">STANDARD</span>';
-    return '<div class="ccard' + (g === 'sss' ? ' sss' : g === 'ss' ? ' ssc' : '') + '" style="--bc:' + (w.color || 'var(--line2)') + '"><div class="cch"><span class="ccic">' + I.weapon(w.id) + '</span><div><b' + (g === 'sss' ? ' class="r-sss"' : '') + '>' + esc(w.name) + '</b><div class="badges">' + pl + (g === 'ss' || g === 'sss' ? '<span class="hcraft">HANDCRAFTED</span>' : '') + (w.retired ? '<span class="rtag mini">RETIRED</span>' : '') + '</div></div></div>' +
+    return '<div class="ccard' + (g === 'sss' ? ' sss' : g === 'ss' ? ' ssc' : '') + '" style="--bc:' + (w.color || 'var(--line2)') + '"><div class="cch"><span class="ccic">' + I.weapon(w.id) + '</span><div><b' + (g === 'sss' ? ' class="r-sss"' : '') + '>' + esc(w.name) + '</b><div class="badges">' + pl + (g === 'ss' || g === 'sss' ? '<span class="hcraft">HANDCRAFTED</span>' : '') + (w.retired ? '<span class="rtag mini">RETIRED</span>' : '') + '</div>' + (w.cls ? '<small class="cls">' + esc(w.cls) + '</small>' : '') + '</div></div>' +
       '<p>' + esc(w.desc || '') + '</p>' + (rows.length ? kt(rows) : '') +
       (e ? '<div class="ccevo"><label class="cap">Evolution</label>' + LL.Drafts.recipeHTML(w.id) + '<small>' + esc(e.desc || '') + '</small></div>' : '') + '</div>';
   }

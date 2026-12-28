@@ -1,5 +1,5 @@
 // VECTOR WARFARE v1.7 — game systems (LL.V17): BASELINE class, SAPPER buff, linear difficulty ladder, crate lineup without the
-// Standard Field Crate, weapon buffs, Handcrafted rules, two command sets (VX Command Protocol, Meridian Triad), 2-of-a-kind
+// Standard Field Crate, weapon buffs, Handcrafted rules, two command sets (Crown Guard, Meridian Triad), 2-of-a-kind
 // Twin Fusion, per-item Astral respec, Tech-Part auto-fit. SSS grade data lives in defs.js (LL.GRADES.sss / LL.Grade).
 (function (LL) {
   const G = LL.G, U = LL.U, FX = LL.FX, St = LL.Status, L = LL.Loadout, M = LL.Meta, TP = LL.TechParts, Gear = LL.Gear;
@@ -78,16 +78,16 @@
 
   // =====================================================================================================
   // Command sets (counted from equipped items, not item.set, so SS gear / Uniques never lose their identity)
-  //   VX Command Protocol: SS-Grade equipment or Mythic Uniques (Core, Plating, Thruster, Gauntlets, Optics) → 2 / 4 pieces
-  //   Meridian Triad: VX-99 Null Meridian + VX-54 Breaker Fists + VX-65 Overwatch Array → 1 / 2 / 3 pieces
+  //   Crown Guard: SS-Grade equipment or Mythic Uniques (Core, Plating, Thruster, Gauntlets, Optics) → 2 / 4 pieces
+  //   Meridian Triad: Null Meridian + Wrecking Hands + High Watch → 1 / 2 / 3 pieces
   // =====================================================================================================
   LL.CMD_SETS = {
-    // v1.9 (Frost): the SS weapons VX-00 Sovereign / VX-09 Cataclysm join VX Command Protocol (6 pieces, bonuses at 4 | 6);
-    // VX-100 Terminus Array (SSS Ultimate) joins the Meridian Triad as its 4th piece.
-    vxcmd: { name: 'VX Command Protocol', color: '#ff4d6d', icon: 'vxcmd', max: 6, tiers: [4, 6], src: 'SS-Grade equipment or Mythic Uniques (Core, Plating, Thruster, Gauntlets, Optics) and an SS-Grade Primary: VX-00 Sovereign or VX-09 Cataclysm.',
+    // v1.9 (Frost): the SS weapons Sovereign / Captive Star join Crown Guard (6 pieces, bonuses at 4 | 6);
+    // Terminus (SSS Ultimate) joins the Meridian Triad as its 4th piece.
+    vxcmd: { name: 'Crown Guard', color: '#ff4d6d', icon: 'vxcmd', max: 6, tiers: [4, 6], src: 'SS-Grade equipment or Mythic Uniques (Core, Plating, Thruster, Gauntlets, Optics) and an SS-Grade Primary: Sovereign or Captive Star.',
       b: { 4: '+12% damage, +10% Max Hull, +25% crit damage, +6% damage reduction. Every 10s Command Uplink: +30% fire rate for 3s.', 6: '+20% damage, +10% crit chance. Uplink every 7s for 4s at +45% fire rate, and your SS Primary fires an Uplink salvo of 6 seekers (40% ATK each) when it starts.' } },
-    triad: { name: 'Meridian Triad', color: '#e8183a', icon: 'triad', max: 4, tiers: [1, 2, 3, 4], src: 'VX-99 Null Meridian (weapon), VX-54 Breaker Fists (gauntlets), VX-65 Overwatch Array (optics), VX-100 Terminus Array (Siege Core).',
-      pieces: [['weapon', 'VX-99 Null Meridian'], ['gauntlets', 'VX-54 Breaker Fists'], ['optics', 'VX-65 Overwatch Array'], ['ultimate', 'VX-100 Terminus Array']],
+    triad: { name: 'Meridian Triad', color: '#e8183a', icon: 'triad', max: 4, tiers: [1, 2, 3, 4], src: 'Null Meridian (weapon), Wrecking Hands (gauntlets), High Watch (optics), Terminus (Siege Core).',
+      pieces: [['weapon', 'Null Meridian'], ['gauntlets', 'Wrecking Hands'], ['optics', 'High Watch'], ['ultimate', 'Terminus']],
       b: { 1: '+8% damage, +10% crit damage.', 2: 'Crits apply 1 Unmade stack. Unmade caps at 15 stacks (was 10).', 3: 'Eclipse Sentence cooldown −30%; Sentence blasts add 6 Fracture stacks. Ascendant caps at 20 stacks.', 4: 'Terminus lances apply 5 Unmade and Severed, Terminus cooldown −25%, +15% damage. Ascendant caps at 25 stacks.' } }
   };
   const eqAll = sv => { sv = sv || S(); const w = sv.inventory.find(i => i.id === sv.armory.equipped.weapon); return { w, gear: L.equippedItems(sv).filter(i => i.slot !== 'weapon') }; };

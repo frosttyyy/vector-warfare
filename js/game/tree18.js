@@ -8,7 +8,7 @@
   const byId = {}; for (const n of LL.SKILLS) byId[n.id] = n;
 
   // ---- wording: no drones left in the draft pool ----
-  if (byId.drone) Object.assign(byId.drone, { name: 'Field Emitter Overclock', desc: '+12% damage from Field weapons (Arc-Welder Coil, Cryo-Chem Sprayer, Repulsor Shock-Wave)' });
+  if (byId.drone) Object.assign(byId.drone, { name: 'Field Emitter Overclock', desc: '+12% damage from Field weapons (Stray Current, Cold Snap, Stand Clear)' });
   if (byId.d_prec) byId.d_prec.desc = '+10% weapon cooldown recovery, +10% Field weapon damage, but −10% area';
   if (byId.r_myth) byId.r_myth.desc = '+20% area, +25% status duration, +15% Field weapon damage and +10% damage.';
   if (byId.b_myth) byId.b_myth.desc = '+25% damage and +35% crit damage. Every gun in the loadout counts as the Primary for Apex Fire-Control salvos.';

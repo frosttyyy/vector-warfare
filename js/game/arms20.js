@@ -70,7 +70,7 @@
   };
 
   // =====================================================================================================
-  // B. Ion Beacon → Tungsten Rods. A reticle marks the ground, a rod falls from orbit 0.55 s later.
+  // B. Lightning Rod → Tungsten Rods. A reticle marks the ground, a rod falls from orbit 0.55 s later.
   //    Impact: explosion + a stunning shockwave that Concusses. Solstice walks a rod salvo onto the target,
   //    then drops one heavy Kinetic Lance.
   // =====================================================================================================
@@ -80,7 +80,7 @@
     lvText: ['', '1 rod.', '+Damage, faster.', '2 rods.', '+Damage, faster.', '3 rods.']
   });
   Object.assign(LL.EVOLVED.solstice, {
-    name: 'Solstice Kinetic Barrage', desc: 'Walks a salvo of tungsten rods onto the target, then drops one heavy Kinetic Lance. Every impact stuns and Concusses.'
+    name: 'Steel Rain', desc: 'Walks a salvo of tungsten rods onto the target, then drops one heavy Kinetic Lance. Every impact stuns and Concusses.'
   });
   G.rods = [];
   const rodAt = (w, x, y, delay, dmg, r, lance) => G.rods.push({ x, y, t: -delay, fall: A.ROD.fall, dmg, r, tp: w, lance: !!lance, evo: !!w.evo, snd: false });
@@ -140,8 +140,8 @@
   };
 
   // =====================================================================================================
-  // C. Cryo-Chem Sprayer: constant wide spray (1.8× range, 1.6× arc), Chill builds Frost to Freeze, small Stun chance.
-  //    Absolute-Zero Torrent also inflicts Frostburn.
+  // C. Cold Snap: constant wide spray (1.8× range, 1.6× arc), Chill builds Frost to Freeze, small Stun chance.
+  //    Dead Winter also inflicts Frostburn.
   // =====================================================================================================
   A.CRYO = { range: 1.8, arc: 1.6, dmg: 0.9, dmgEvo: 0.6, frost: 0.09, frostEvo: 0.16, freeze: 1.0, stun: 0.02, fbK: 0.4 };
   Object.assign(LL.WEAPONS.cryo, {

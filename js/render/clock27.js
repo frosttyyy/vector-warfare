@@ -1,4 +1,4 @@
-// VECTOR WARFARE v2.6.2 — looks of the VX-12 Escapement (LL.D27): clock dials on the ground, the three hands, Temporal Energy.
+// VECTOR WARFARE v2.6.2 — looks of the Escapement (LL.D27): clock dials on the ground, the three hands, Temporal Energy.
 // Loads after shots26.js. A dial is one painted sprite, drawn upright (no rotated full-size sprites); only the hands move.
 (function (LL) {
   const D = LL.D27 = {}, G = LL.G, U = LL.U, FX = LL.FX, Wp = LL.Weapons, St = LL.Status, TAU = U.TAU, lift = FX.lift, rgba = FX.rgba, UP = -Math.PI / 2;

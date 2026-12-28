@@ -1,4 +1,4 @@
-// VECTOR WARFARE v2.6.2 — VX-12 Escapement (SSS time weapon), Temporal Energy, and SS / SSS weapons in both weapon slots (LL.T27).
+// VECTOR WARFARE v2.6.2 — Escapement (SSS time weapon), Temporal Energy, and SS / SSS weapons in both weapon slots (LL.T27).
 // Loads after chain26.js. Looks: js/render/clock27.js. Mode panel on the left of the HUD: js/ui/ui27.js.
 //
 // The weapon has two modes. Stasis Field drops clock dials that freeze, slow and mark hostiles "Lost in Time". Clock Hands swings a
@@ -12,12 +12,12 @@
   // =====================================================================================================
   // A. Definitions
   // =====================================================================================================
-  LL.WEAPONS[ID] = { id: ID, name: 'VX-12 Escapement', cls: 'Temporal Regulator', short: 'V12', sgrade: true, ss: true, sss: true, grade: 'sss', pair: 'gyro', evo: 'midnight',
+  LL.WEAPONS[ID] = { id: ID, name: 'Escapement', cls: 'Temporal Regulator', short: 'V12', sgrade: true, ss: true, sss: true, grade: 'sss', pair: 'gyro', evo: 'midnight',
     color: '#ffd84a', color2: '#e08a1e', speed: 0, range: 620,
     desc: 'Two modes, switched by hand once Temporal Energy is full. Stasis Field: every 1.6s a temporal blast (500% ATK) freezes hostiles and leaves a clock dial that slows, burns down and strikes twelve for 400% ATK. Clock Hands: a second hand (90% ATK per pass), a minute hand (450% ATK) and an hour hand (1,600% ATK) swing around you.',
     lv: [null, { dmg: 60, cd: 1.6, n: 1 }, { dmg: 68, cd: 1.5, n: 1 }, { dmg: 78, cd: 1.4, n: 1 }, { dmg: 90, cd: 1.3, n: 1 }, { dmg: 104, cd: 1.2, n: 1 }],
     lvText: ['', 'Stasis Field, Clock Hands, Temporal Energy.', '+ATK, faster.', '+ATK, faster.', '+ATK, faster.', '+ATK, faster.'] };
-  LL.EVOLVED.midnight = { id: 'midnight', name: 'Escapement: Midnight', short: 'MID', base: ID, color: '#ffe27a', color2: '#e08a1e', dmg: 120, cd: 1.1, n: 2, speed: 0, range: 700,
+  LL.EVOLVED.midnight = { id: 'midnight', name: 'Stroke of Midnight', short: 'MID', base: ID, color: '#ffe27a', color2: '#e08a1e', dmg: 120, cd: 1.1, n: 2, speed: 0, range: 700,
     desc: 'Stasis Field drops two larger dials at once. In Clock Hands, midnight strikes every 12s: all three hands swing a full turn together for 1,200% ATK.' };
   LL.WEAPON_FAM[ID] = ['gravity', 'field', 'plasma'];
   T.TXT = { e: 'Per rank: +20% Clock Hands damage. E5 adds a second second hand.', v: 'Per rank: +20% Stasis Field damage. V5 dials stay 2 seconds longer.' };
@@ -28,7 +28,7 @@
     od_esc2: OD('Dead-Beat Pallet', true, 'Non-commanders below 12% Hull stop for good; +25% damage to commanders.', { exec: 0.12, boss: 1.25 }),
     od_esc3: OD('High-Beat Movement', false, '+25% fire rate, +20% damage, +30% crit damage.', { rate: 1.25, dmg: 1.2, crit: 1.3 })
   });
-  if (LL.A20 && LL.A20.STATUS) LL.A20.STATUS.push(['lost', 'Lost in Time', '#ffd84a', 'Moves at 40% speed (commanders 80%) and takes 20% more damage. From the VX-12 Escapement.']);
+  if (LL.A20 && LL.A20.STATUS) LL.A20.STATUS.push(['lost', 'Lost in Time', '#ffd84a', 'Moves at 40% speed (commanders 80%) and takes 20% more damage. From the Escapement.']);
 
   T.MODES = [
     { id: 'stasis', name: 'Stasis Field', role: 'Support', txt: 'Clock dials freeze, slow and mark hostiles' },
@@ -192,7 +192,7 @@
   const bindRanks = () => { if (!S()) return; const p = prim(S()), s = A18.secItem(); for (const w of G.weapons) { const d = LL.WEAPONS[w.id]; if (d && d.ss) w.ssev = ranks(s && s.weapon === w.id && w.secondary ? s : p && p.weapon === w.id ? p : null); } };
   const basePieces = V17.triadPieces; V17.triadPieces = sv => { sv = sv || S(); const t = basePieces(sv), p = prim(sv), s = A18.secItem(sv); t.weapon = [p, s].some(i => i && LL.Grade.of(i) === 'sss'); return t; };
   const baseCounts = V17.cmdCounts; V17.cmdCounts = sv => { const c = baseCounts(sv), t = V17.triadPieces(sv); c.triad = ['weapon', 'gauntlets', 'optics', 'ultimate'].filter(k => t[k]).length; return c; };
-  { const d = LL.CMD_SETS.triad; d.src = 'Any SSS weapon (Primary or Secondary), VX-54 Breaker Fists (gauntlets), VX-65 Overwatch Array (optics), VX-100 Terminus Array (Siege Core).'; d.pieces[0][1] = 'Any SSS weapon'; }
+  { const d = LL.CMD_SETS.triad; d.src = 'Any SSS weapon (Primary or Secondary), Wrecking Hands (gauntlets), High Watch (optics), Terminus (Siege Core).'; d.pieces[0][1] = 'Any SSS weapon'; }
 
   // forge by weapon; the cost is shared
   V16.forgeSSS = (id = 'nullmeridian') => { if (!V16.canForgeSSS()) return null; const a = S().account; a.solaris -= V16.SSS_COST.solaris; a.scrap -= V16.SSS_COST.scrap; const it = LL.Gear.makeWeapon('mythic', id); it.grade = 'sss'; it.ev = { e: 0, v: 0 }; S().inventory.push(it); LL.Save.save(); return it; };

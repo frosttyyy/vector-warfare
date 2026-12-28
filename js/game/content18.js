@@ -7,8 +7,8 @@
   const S = () => LL.Save.data, play = (n, a) => LL.Audio.play(n, a);
   const C = LL.C18 = {};
   const TAU = U.TAU;
-  // Frost (v1.8): "remove field drones" = the Orbit Drone line (and its Tesla Pylon Grid evolution) leaves drafts and drops.
-  // Existing blueprints keep working, like the retired Singularity Projector.
+  // Frost (v1.8): "remove field drones" = the Orbit Drone line (and its Live Fence evolution) leaves drafts and drops.
+  // Existing blueprints keep working, like the retired Sinkhole.
   if (LL.WEAPONS.orbit) LL.WEAPONS.orbit.retired = true;
 
   // =====================================================================================================

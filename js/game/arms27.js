@@ -42,7 +42,7 @@
     FX.muzzle(s.x, s.y, a, '#ffd08a', 120); G.shake(4, a + Math.PI); play('hammer');
   };
 
-  // Seeker Micro-Pod: four warheads on one spot set each other off
+  // Hornet Nest: four warheads on one spot set each other off
   const baseSeek = Wp.custom.seeker;
   Wp.custom.seeker = (w, dt) => { const n = G.shots.length; baseSeek(w, dt); for (let i = n; i < G.shots.length; i++) if (G.shots[i].kind === 'missile') G.shots[i].onBoom = A.saturate; };
   A.saturate = s => {
@@ -51,23 +51,23 @@
     let x = 0, y = 0; for (const b of near) { x += b.x / near.length; y += b.y / near.length; } G.blast(x, y, N.sat.r * G.stats.area, s.dmg * N.sat.k, '#ff7a2a', true, ['scorch', 2.5, 1]); FX.ring(x, y, '#ffe0a0', 16, N.sat.r * 1.35, 0.42, 7); G.shake(6); play('siege');
   };
 
-  // Singularity Projector: what was pulled in is thrown back out
+  // Sinkhole: what was pulled in is thrown back out
   A.shards = wl => { const a0 = Math.random() * TAU; for (let i = 0; i < N.mass.n; i++) { const s = Wp.mkShot(wl.x, wl.y, a0 + i / N.mass.n * TAU, 620, wl.dmg * N.mass.k, 0.55, 7, 3, '#f0a848', 'slug', false); s.a27 = 'mass'; s.tp = wl.tp || null; G.shots.push(s); } };
 
-  // Arc-Welder Coil: the arc stays lit between the hostiles it welded together
+  // Stray Current: the arc stays lit between the hostiles it welded together
   A.link = (w, a, b, dmg) => { const L = A.st().links; L.push({ w, a, b, dmg, t: N.link.t, tick: N.link.tick, s: Math.random() * 99 }); cap(L, N.link.cap); };
-  // Razor-Disc Launcher: a disc that meets an elite or commander digs in before it moves on. True = the disc is taken over.
+  // Loose Teeth: a disc that meets an elite or commander digs in before it moves on. True = the disc is taken over.
   A.grind = (s, e) => { if (!(e.boss || e.elite) || e.dead || s.dug || A.st().grind.length >= 8) return false; s.dug = true; s.hits.add(e); const g = { s: Object.assign({}, s), e, a: Math.atan2(s.y - e.y, s.x - e.x), t: N.grind.t, tick: 0, w: s.tp }; s.life = -2; A.st().grind.push(g); return true; };
-  // Ion Beacon: rods stay upright and carry current between them
+  // Lightning Rod: rods stay upright and carry current between them
   A.plant = o => { if (o.skill) return; const L = A.st().rods; L.push({ x: o.x, y: o.y, t: N.rod.t * (G.stats.dur || 1), max: N.rod.t * (G.stats.dur || 1), dmg: o.dmg, w: o.tp, lance: o.lance }); cap(L, N.rod.cap); };
-  // Cryo-Chem Sprayer: coolant freezes to the floor
+  // Cold Snap: coolant freezes to the floor
   const baseCryo = Wp.custom.cryo;
   Wp.custom.cryo = (w, dt) => {
     baseCryo(w, dt); if (w.sprayT > 0) w.sprayT -= dt; else return; w.iceT = (w.iceT || 0) - dt; if (w.iceT > 0) return; w.iceT = N.ice.every;
     const P = G.player, L = A.st().ice, R = Wp.stats(w).range * G.stats.spray * LL.A20.CRYO.range, a = w.ang + U.rand(-0.5, 0.5), d = R * U.rand(0.35, 0.9), x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d, r = U.rand(52, 78) * G.stats.area;
     const old = L.find(i => U.dist2(i.x, i.y, x, y) < (r * 0.7) ** 2); if (old) { old.t = Math.max(old.t, N.ice.t * 0.85); return; } L.push({ x, y, r, t: N.ice.t, max: N.ice.t, v: Math.random() * 4 | 0 }); cap(L, N.ice.cap);
   };
-  // Repulsor Shock-Wave: the kinetic pulse slams what stands close
+  // Stand Clear: the kinetic pulse slams what stands close
   A.slam = (P, R, dmg) => { for (const e of G.query(P.x, P.y, R * N.slam.r)) if (!e.dead && U.dist2(P.x, P.y, e.x, e.y) < (R * N.slam.r + e.r) ** 2) { G.hurtEnemy(e, dmg * (N.slam.k - 1), { silent: true }); St.apply(e, 'stagger', 1.5); } A.st().slabs.push({ x: P.x, y: P.y, R, t: 0, T: 0.42, s: Math.random() * 9 }); };
   // Orbit Drone: the drones carry cutters
   const baseOrbit = Wp.custom.orbit;

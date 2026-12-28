@@ -1,7 +1,7 @@
 // VECTOR WARFARE v1.9 — Tier 1 / Tier 2 systems (LL.V19). Loads after tree18.js, before drafts.js.
 // Tier 1: locked gear, rules-free Fusion + Fuse All, boss damage tracking, Elite Den cap, Command XP on Results, HUD lanes.
-// Tier 2: SSS forge choice (Null Meridian | Terminus Array) with new costs, Terminus Array buffs + Divine / Void tracks,
-// Uplink salvo (VX Command Protocol 6-pc), VULCAN Heat (crit identity), SAPPER rework (Breach Engineer).
+// Tier 2: SSS forge choice (Null Meridian | Terminus) with new costs, Terminus buffs + Divine / Void tracks,
+// Uplink salvo (Crown Guard 6-pc), VULCAN Heat (crit identity), SAPPER rework (Breach Engineer).
 (function (LL) {
   const V = LL.V19 = {}, G = LL.G, U = LL.U, M = LL.Meta, Gear = LL.Gear, L = LL.Loadout, FX = LL.FX, A = LL.A18, E = LL.Enemies;
   const S = () => LL.Save.data, RI = r => LL.RARITIES.indexOf(r), play = (n, a) => LL.Audio.play(n, a);
@@ -156,9 +156,9 @@
   }
 
   // =====================================================================================================
-  // E. SSS forge (Frost): one choice between VX-99 Null Meridian and VX-100 Terminus Array in the Celestial Forge.
-  // Null Meridian 50 Solaris + 1M Scrap (was 80 + 1.5M). Terminus Array 40 Solaris + 750k Scrap, no Mythic Ultimate
-  // sacrifice (was 120 + 2.5M + a Mythic Ultimate). Terminus Array gets Divine / Void tracks like an SS / SSS weapon.
+  // E. SSS forge (Frost): one choice between Null Meridian and Terminus in the Celestial Forge.
+  // Null Meridian 50 Solaris + 1M Scrap (was 80 + 1.5M). Terminus 40 Solaris + 750k Scrap, no Mythic Ultimate
+  // sacrifice (was 120 + 2.5M + a Mythic Ultimate). Terminus gets Divine / Void tracks like an SS / SSS weapon.
   // =====================================================================================================
   if (LL.V16 && LL.V16.SSS_COST) Object.assign(LL.V16.SSS_COST, { solaris: 50, scrap: 1000000 });
   if (A) {
@@ -232,7 +232,7 @@
       U2.cdMax = cd;
     };
   }
-  // VX Command Protocol 6-pc: Uplink salvo of 6 seekers from the SS Primary
+  // Crown Guard 6-pc: Uplink salvo of 6 seekers from the SS Primary
   V.uplinkSalvo = () => {
     const P = G.player; if (!P || !LL.Weapons.mkShot) return;
     for (let i = 0; i < 6; i++) { const a = (P.face || 0) + (i - 2.5) * 0.4 + Math.PI, s = LL.Weapons.mkShot(P.x, P.y, a, 420, 0.4 * (G.v18 && G.v18.dps ? Math.max(40 * G.stats.dmg, G.v18.dps * 0.15) : 40 * G.stats.dmg), 2.2, 3.2, 0, '#ff4d6d', 'missile', G.rollCrit()); s.blastR = 70 * (G.stats.area || 1); s.boomCol = '#ff4d6d'; G.shots.push(s); }

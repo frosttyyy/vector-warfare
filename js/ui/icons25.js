@@ -118,13 +118,13 @@
   I.plate = (key, it) => {
     it = it || {}; const g0 = I.has(key) ? key : 'slot_core', raw = I.raw(g0), vb = (I.VB[g0] || '0 0 24 24').split(' ').map(Number), ri = Math.max(0, (LL.RARITIES || []).indexOf(it.rarity)), g = LL.Grade ? LL.Grade.of(it) : null, ss = g === 'ss' || g === 'sss';
     const rim = g === 'sss' ? '#e8183a' : g === 'ss' ? '#fff1b8' : RCOL[it.rarity] || RCOL.common, glyph = ri === 0 && !g ? '#cfc9bc' : rim, id = 'pl' + (++uid);
-    const sc = 44 / Math.max(vb[2], vb[3]), tf = 'translate(' + (32 - (vb[0] + vb[2] / 2) * sc).toFixed(2) + ' ' + (29 - (vb[1] + vb[3] / 2) * sc).toFixed(2) + ') scale(' + sc.toFixed(3) + ')';
+    const cr = g === 'sss' ? ['SSS'] : g === 'ss' ? ['SS'] : g === 's' ? ['S'] : it.unique ? ['M'] : null; // the Grade has the top strip to itself, so the glyph starts below it
+    const sc = (cr ? 37 : 44) / Math.max(vb[2], vb[3]), tf = 'translate(' + (32 - (vb[0] + vb[2] / 2) * sc).toFixed(2) + ' ' + ((cr ? 33.5 : 29) - (vb[1] + vb[3] / 2) * sc).toFixed(2) + ') scale(' + sc.toFixed(3) + ')';
     let o = '<svg class="ic plated" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="' + id + 'g" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="' + rim + '" stop-opacity="' + (0.14 + ri * 0.05 + (g ? 0.08 : 0)).toFixed(2) + '"/><stop offset="1" stop-color="' + rim + '" stop-opacity="0"/></radialGradient>' + '</defs><circle cx="32" cy="30" r="27" fill="url(#' + id + 'g)"/>' +
       '<g transform="' + tf + '" style="color:' + glyph + '">' + raw + '</g>';
     const n = ri + 1, x0 = 32 - (n - 1) * 3.6; for (let i = 0; i < n; i++) o += '<path d="M' + (x0 + i * 7.2).toFixed(1) + ' 54.6l3 3-3 3-3-3z" fill="' + rim + '"/>'; // rarity marks, 1 to 5
     if (it.set && LL.SETS && LL.SETS[it.set]) o += '<path d="M56 3L62 9 56 15 50 9Z" fill="' + LL.SETS[it.set].color + '" stroke="#0c0b0a" stroke-width="1.6"/>';
-    const cr = g === 'sss' ? ['SSS'] : g === 'ss' ? ['SS'] : g === 's' ? ['S'] : it.unique ? ['M'] : null;
-    if (cr) o += '<g class="icrest"><text x="1" y="13" font-family="Saira,Bahnschrift,sans-serif" font-weight="700" font-size="15" fill="' + (g === 'sss' ? '#ff5a6e' : g === 'ss' ? '#fff1b8' : g === 's' ? '#e6c25a' : '#ff8a8a') + '" stroke="#0b0a0e" stroke-width="3" paint-order="stroke">' + cr[0] + '</text></g>';
+    if (cr) o += '<g class="icrest"><text x="1" y="11.5" font-family="Saira,Bahnschrift,sans-serif" font-weight="700" font-size="14" fill="' + (g === 'sss' ? '#ff5a6e' : g === 'ss' ? '#fff1b8' : g === 's' ? '#e6c25a' : '#ff8a8a') + '" stroke="#0b0a0e" stroke-width="3" paint-order="stroke">' + cr[0] + '</text></g>';
     return o + '</svg>';
   };
 

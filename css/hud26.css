@@ -77,6 +77,7 @@
 #hud.b26 .hslot{--w:color-mix(in srgb,currentColor 78%,#8a8478);position:relative;width:65px;height:58px;border:1px solid var(--ln0);clip-path:none;box-shadow:none;background:linear-gradient(0deg,color-mix(in srgb,currentColor 30%,#0b0a0e),#0d0c11 75%)}
 #hud.b26 .hslot svg.ic{position:absolute;left:50%;top:7px;width:32px;height:32px;margin-left:-16px}
 #hud.b26 .hslot .hn26{display:none}
+#hud.b26 .hslot:is(.evo,.ready) svg.ic{top:16px;width:28px;height:28px;margin-left:-14px}
 #hud.b26 [data-n=few] .hslot{width:101px;height:85px}#hud.b26 [data-n=few] .hslot svg.ic{width:38px;height:38px;margin-left:-19px;top:9px}
 #hud.b26 [data-n=few] .hslot .hn26{display:block;position:absolute;left:4px;right:4px;bottom:16px;font:600 14px/1.1 var(--ovt);color:#f4f1e8;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hud.b26 .hslot .pips{position:absolute;left:8px;right:8px;bottom:7px;display:flex;gap:3px}#hud.b26 .hslot .pips i{flex:1;width:auto;height:4px;background:#2a2730;box-shadow:none}#hud.b26 .hslot .pips i.on{background:currentColor}
@@ -135,7 +136,7 @@ body.nomotion #kc26 #kc-n{transform:none}
 #hud.b26 [data-n=few] .hslot .hn26{font-size:13px;letter-spacing:-.01em;left:2px;right:2px}
 #hud.b26 #hp-pct{color:#fff!important;animation:none!important}#hud.b26 #bossbar .track{animation:none!important}
 
-/* ---- left: weapon mode of the VX-12 Escapement (v2.6.2) ---- */
+/* ---- left: weapon mode of the Escapement (v2.6.2) ---- */
 #hud.b26 #tm27{position:relative;width:317px;height:88px;padding:0;display:block;text-align:left;cursor:pointer;pointer-events:auto;color:#f4f1e8;border:1px solid var(--ln0);background:linear-gradient(90deg,#2a2008f2,#0d0b08f0 58%);overflow:hidden}
 #hud.b26 #tm27.hidden{display:none}#tm27 canvas{position:absolute;left:8px;top:8px;width:72px;height:72px}
 #tm27 #tm-r{position:absolute;left:92px;top:9px;font:500 13px/1.1 var(--ovt);color:#c8b27a}#tm27 #tm-n{position:absolute;left:92px;top:24px;font:600 29px/1 var(--head);letter-spacing:.04em;color:#ffe9a8;text-transform:uppercase;white-space:nowrap}

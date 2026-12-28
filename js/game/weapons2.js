@@ -1,5 +1,5 @@
-// LAST LIGHT v0.3.1 — expansion arsenal: Singularity Projector, Arc-Welder Coil, Razor-Disc Launcher, Cryo-Chem Sprayer
-// (+ evolutions Event Horizon Launcher, Storm-Grid Pylon, Ripper Saw-Storm, Absolute-Zero Torrent). Registers into Weapons.custom.
+// LAST LIGHT v0.3.1 — expansion arsenal: Sinkhole, Stray Current, Loose Teeth, Cold Snap
+// (+ evolutions No Return, Grid Failure, Sawmill, Dead Winter). Registers into Weapons.custom.
 (function (LL) {
   const U = LL.U, FX = LL.FX, G = LL.G, Wp = LL.Weapons;
   const play = n => LL.Audio.play(n);
@@ -24,7 +24,7 @@
     return best;
   }
 
-  // ---------------- Singularity Projector / Event Horizon Launcher ----------------
+  // ---------------- Sinkhole / No Return ----------------
   Wp.custom.singularity = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player;
     const ang = ready(w, dt, s.cd, range); if (ang === null) return;
@@ -80,7 +80,7 @@
     }
   }
 
-  // ---------------- Arc-Welder Coil / Storm-Grid Pylon ----------------
+  // ---------------- Stray Current / Grid Failure ----------------
   Wp.custom.arcwelder = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player, dmg = s.dmg * G.stats.dmg * G.stats.zap;
     if (w.evo) {
@@ -115,7 +115,7 @@
     play(w.evo ? 'storm' : 'arcweld');
   };
 
-  // ---------------- Razor-Disc Launcher / Ripper Saw-Storm ----------------
+  // ---------------- Loose Teeth / Sawmill ----------------
   function discBounce(s, e) {
     if (LL.A27 && LL.A27.grind(s, e)) return; // v2.6.2: digs into elites and commanders
     s.hits.add(e);
@@ -163,7 +163,7 @@
     if (Math.random() < dt) w.hits.forEach((_, e) => { if (e.dead) w.hits.delete(e); });
   };
 
-  // ---------------- Cryo-Chem Sprayer / Absolute-Zero Torrent ----------------
+  // ---------------- Cold Snap / Dead Winter ----------------
   Wp.custom.cryo = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.spray, P = G.player;
     const ang = ready(w, dt, s.cd, range); if (ang === null) return;
@@ -186,7 +186,7 @@
     play('cryo');
   };
 
-  // Frozen enemies shatter into piercing ice shrapnel when Absolute-Zero Torrent is equipped
+  // Frozen enemies shatter into piercing ice shrapnel when Dead Winter is equipped
   Wp.onKill = e => {
     if (!(e.frozenT > 0)) return;
     const w = G.weapons.find(x => x.id === 'cryo' && x.evo); if (!w) return;

@@ -1,10 +1,10 @@
-// LAST LIGHT v0.3.2 — Mag-Spike Launcher, Ion Beacon, Seeker Micro-Pod, Repulsor Shock-Wave
-// (+ Swarm-Needle Array, Solstice Orbital Strike, Hellstorm Cluster Barrage, Aegis Nova Field) and Mythic blueprint procs.
+// LAST LIGHT v0.3.2 — Coffin Nails, Lightning Rod, Hornet Nest, Stand Clear
+// (+ Swarm-Needle Array, Solstice Orbital Strike, Kicked Hive, Aegis Nova Field) and Mythic blueprint procs.
 (function (LL) {
   const U = LL.U, FX = LL.FX, G = LL.G, Wp = LL.Weapons;
   const play = n => LL.Audio.play(n);
 
-  // ---------------- Mag-Spike Launcher / Swarm-Needle Array ----------------
+  // ---------------- Coffin Nails / Swarm-Needle Array ----------------
   function splitOnKill(s, e) {
     if (!e.dead || s.child) return;
     for (let i = 0; i < 2; i++) { const c = Wp.mkShot(e.x, e.y, Math.random() * U.TAU, 700, s.dmg * 0.6, 0.6, 2.2, 1, '#fff0b0', 'needle', false); c.child = true; c.evo = true; G.shots.push(c); }
@@ -21,7 +21,7 @@
     play(w.evo ? 'needle' : 'magspike');
   };
 
-  // ---------------- Ion Beacon / Solstice Orbital Strike ----------------
+  // ---------------- Lightning Rod / Solstice Orbital Strike ----------------
   Wp.custom.ionbeacon = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player;
     const ang = Wp.ready(w, dt, s.cd, range); if (ang === null) return;
@@ -76,7 +76,7 @@
     }
   }
 
-  // ---------------- Seeker Micro-Pod / Hellstorm Cluster Barrage ----------------
+  // ---------------- Hornet Nest / Kicked Hive ----------------
   Wp.custom.seeker = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player;
     const ang = Wp.ready(w, dt, s.cd, range); if (ang === null) return;
@@ -91,7 +91,7 @@
     play('missile'); if (w.evo) G.shake(3, ang + Math.PI);
   };
 
-  // ---------------- Repulsor Shock-Wave / Aegis Nova Field ----------------
+  // ---------------- Stand Clear / Aegis Nova Field ----------------
   Wp.custom.repulsor = (w, dt) => {
     const s = Wp.stats(w), P = G.player;
     if (!w.evo) {

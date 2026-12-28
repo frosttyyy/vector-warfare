@@ -81,15 +81,15 @@
   // =====================================================================================================
   // E track (Divine): +6% to every base stat per rank. V track (Void): +15% to the piece's SS power per rank.
   LL.SS_GEAR = {
-    vx21: { slot: 'core', name: 'VX-21 Furnace Heart', cls: 'Fusion Reactor Core', kit: ['overclock', 'overcharge', 'static'],
+    vx21: { slot: 'core', name: 'Furnace Heart', cls: 'Fusion Reactor Core', kit: ['overclock', 'overcharge', 'static'],
       desc: a => 'Every 14s the reactor vents: 4s of Furnace Surge (+' + Math.round(35 * a) + '% damage, +25% fire rate) opened by a 260px thermal shock for ' + Math.round(140 * a) + '% ATK that Scorches.' },
-    vx32: { slot: 'plating', name: 'VX-32 Bulkhead Monolith', cls: 'Reactive Monoplate', kit: ['spall', 'era', 'phoenix'],
+    vx32: { slot: 'plating', name: 'Last Wall', cls: 'Reactive Monoplate', kit: ['spall', 'era', 'phoenix'],
       desc: a => '+12% damage reduction. A hit that removes more than 6% Max Hull refunds ' + Math.round(40 * a) + '% of it as shield and triggers a 300px retaliation ring for ' + Math.round(150 * a) + '% ATK (3s cooldown).' },
-    vx43: { slot: 'thruster', name: 'VX-43 Slipstream Drive', cls: 'Plasma Vector Drive', kit: ['afterburner', 'breach', 'voidtread'],
+    vx43: { slot: 'thruster', name: 'Comet Tail', cls: 'Plasma Vector Drive', kit: ['afterburner', 'breach', 'voidtread'],
       desc: a => '−30% Dash cooldown. Dashing lays a 2.5s plasma wake that burns hostiles for ' + Math.round(45 * a) + '% ATK every 0.25s and grants +25% move speed for 2s.' },
-    vx54: { slot: 'gauntlets', name: 'VX-54 Breaker Fists', cls: 'Hydraulic Breaching Rig', kit: ['hollowpoint', 'executioner', 'detonator'],
+    vx54: { slot: 'gauntlets', name: 'Wrecking Hands', cls: 'Hydraulic Breaching Rig', kit: ['hollowpoint', 'executioner', 'detonator'],
       desc: a => '+40% Crit Damage. Crits on commanders and elites stack Fracture (max 12, 5s): +' + (3 * a).toFixed(1) + '% damage taken per stack.' },
-    vx65: { slot: 'optics', name: 'VX-65 Overwatch Array', cls: 'Multi-Target Fire Director', kit: ['triangulate', 'ballistic', 'rangelaser'],
+    vx65: { slot: 'optics', name: 'High Watch', cls: 'Multi-Target Fire Director', kit: ['triangulate', 'ballistic', 'rangelaser'],
       desc: a => '+15% range. Every 3s designates the 3 toughest hostiles within 700px; your next hit on each deals +' + Math.round(200 * a) + '% damage.' }
   };
   V.ssOfSlot = slot => Object.keys(LL.SS_GEAR).find(k => LL.SS_GEAR[k].slot === slot);
@@ -125,19 +125,19 @@
   // =====================================================================================================
   const mk = (pre, n) => ({ core: pre + ' ' + n[0], plating: pre + ' ' + n[1], thruster: pre + ' ' + n[2], gauntlets: pre + ' ' + n[3], optics: pre + ' ' + n[4] });
   Object.assign(LL.SETS, {
-    ironclad: { name: 'Ironclad Bulkhead Rig', color: '#a9b3a6', icon: 'ironclad', pieces: mk('Ironclad', ['Ballast Core', 'Bulkhead Plate', 'Crawler Treads', 'Rivet Fists', 'Periscope']),
+    ironclad: { name: 'Ironclad', color: '#a9b3a6', icon: 'ironclad', pieces: mk('Ironclad', ['Ballast', 'Hull Plate', 'Crawler Treads', 'Rivet Fists', 'Periscope']),
       b2: '+25% Max Hull, +8% damage reduction', b4: 'Every 8s gain a 20% Max Hull shield; while any shield holds, +30% damage',
       src: 'Dungeon Expedition drops (3× set weight), plus any Epic+ crate or drop', mode: ['dungeon'],
       kit: { core: ['siphon', 'overcharge', 'static'], plating: ['spall', 'era', 'scavenger'], thruster: ['smelter', 'breach', 'voidtread'], gauntlets: ['detonator', 'executioner', 'hollowpoint'], optics: ['uplink', 'ballistic', 'rangelaser'] } },
-    overrun: { name: 'Overrun Assault Rig', color: '#d4583a', icon: 'overrun', pieces: mk('Overrun', ['Hot-Feed Core', 'Assault Vest', 'Sprint Jets', 'Breacher Gloves', 'Snap Sight']),
+    overrun: { name: 'Overrun', color: '#d4583a', icon: 'overrun', pieces: mk('Overrun', ['Hot Feed', 'Assault Vest', 'Sprint Jets', 'Breacher Gloves', 'Snap Sight']),
       b2: '+15% Move Speed, +15% Fire Rate', b4: 'Kills stack Momentum (+3% damage each, max 20, 4s); at 20 stacks your next dash fires a 12-round shrapnel nova',
       src: 'Swarm Mode drops (3× set weight), plus any Epic+ crate or drop', mode: ['swarm'],
       kit: { core: ['redline', 'overclock', 'overcharge'], plating: ['scavenger', 'spall', 'phoenix'], thruster: ['afterburner', 'smelter', 'breach'], gauntlets: ['swarm', 'executioner', 'detonator'], optics: ['ballistic', 'triangulate', 'uplink'] } },
-    hivelink: { name: 'Hive-Link Drone Rig', color: '#b9e86a', icon: 'hivelink', pieces: mk('Hive-Link', ['Relay Core', 'Carrier Plating', 'Tender Jets', 'Uplink Gloves', 'Swarm Optic']),
+    hivelink: { name: 'Hive', color: '#b9e86a', icon: 'hivelink', pieces: mk('Hive', ['Relay', 'Carrier Plate', 'Tender Jets', 'Uplink Gloves', 'Swarm Eye']),
       b2: '+25% damage from non-Primary weapons', b4: 'Two escort drones orbit you and fire 45% ATK rounds at the nearest hostile every 0.6s',
       src: 'Sector Operations drops (3× set weight), plus any Epic+ crate or drop', mode: ['sector'],
       kit: { core: ['static', 'overclock', 'siphon'], plating: ['era', 'scavenger', 'spall'], thruster: ['afterburner', 'voidtread', 'breach'], gauntlets: ['swarm', 'hollowpoint', 'executioner'], optics: ['uplink', 'triangulate', 'ballistic'] } },
-    glacier: { name: 'Glacier Containment Rig', color: '#dfe8e2', icon: 'glacier', pieces: mk('Glacier', ['Cryo Core', 'Frost-Lined Plate', 'Coolant Jets', 'Rime Gauntlets', 'Frostline Optic']),
+    glacier: { name: 'Permafrost', color: '#dfe8e2', icon: 'glacier', pieces: mk('Permafrost', ['Heart', 'Plate', 'Coolant Jets', 'Rime Gauntlets', 'Visor']),
       b2: '+40% Chill duration, +15% damage to Chilled hostiles', b4: 'Hostiles killed while Chilled shatter: 130px burst for 60% ATK that Chills everything it hits',
       src: 'Boss Raid rewards (3× set weight), plus any Epic+ crate or drop', mode: ['raid'],
       kit: { core: ['static', 'siphon', 'overclock'], plating: ['spall', 'phoenix', 'era'], thruster: ['voidtread', 'breach', 'smelter'], gauntlets: ['executioner', 'hollowpoint', 'swarm'], optics: ['rangelaser', 'ballistic', 'triangulate'] } }
@@ -321,7 +321,7 @@
     const R = 150 * G.stats.area; FX.ring(s.x, s.y, '#a3b86c', 8, R, 0.4, 6);
     G.blast(s.x, s.y, R, 90 * G.stats.dmg + G.wave * 6, '#d9a23a', true); G.shake(4);
   }
-  // VX-32 Bulkhead Monolith: post-hit buffer + retaliation ring
+  // Last Wall: post-hit buffer + retaliation ring
   const baseDmgP = G.damagePlayer;
   G.damagePlayer = (dmg, fx, fy, deb) => {
     const P = G.player, before = P.hp + (P.shield || 0);
@@ -344,7 +344,7 @@
     if (ld.monoCd > 0) ld.monoCd -= dt;
     if (ld.momT > 0 && (ld.momT -= dt) <= 0) { ld.mom = 0; ld.momReady = false; }
     if (ld.slipT > 0) { ld.slipT -= dt; G.stats.move *= 1.25; } // base L.update re-derives move from moveBase every frame
-    // VX-21 Furnace Heart
+    // Furnace Heart
     if (ssOn('vx21')) {
       if (ld.furOn > 0) ld.furOn -= dt;
       if ((ld.furT -= dt) <= 0) {
@@ -376,7 +376,7 @@
       ld.ironT = 8;
       if (!LL.Status.pHas('corroded')) { P.shield = Math.min(P.maxHp * 0.5, Math.max(P.shield || 0, 0) + P.maxHp * 0.2); FX.ring(P.x, P.y, '#a9b3a6', P.r, P.r + 40, 0.3, 4); }
     }
-    // Hive-Link 4-pc escort drones
+    // Hive 4-pc escort drones
     if (setN('hivelink') >= 4) {
       ld.droneA += dt * 2.2;
       if ((ld.droneT -= dt) <= 0) {

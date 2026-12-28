@@ -1,4 +1,4 @@
-// VECTOR WARFARE v2.6.2 — looks of the older weapons' second layer (js/game/arms27.js), of Null Meridian's lances and of the Terminus Array (LL.L27).
+// VECTOR WARFARE v2.6.2 — looks of the older weapons' second layer (js/game/arms27.js), of Null Meridian's lances and of the Terminus (LL.L27).
 // Loads after shock27.js. Ground pieces go under the hostiles, everything else over them.
 (function (LL) {
   const L = LL.L27 = {}, K = LL.K27, G = LL.G, U = LL.U, FX = LL.FX, Wp = LL.Weapons, TAU = U.TAU, lift = FX.lift, rgba = FX.rgba;

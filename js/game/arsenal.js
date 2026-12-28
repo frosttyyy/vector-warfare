@@ -1,6 +1,6 @@
 // VECTOR WARFARE v1.1 — S-Grade / SS-Grade arsenal (replaces the v1.0 S-Grade handlers from weapons5.js; ids kept for saves).
-// X-12 Blackwell (voidcore) / Event Horizon · K-9 Maelstrom (glaive) / Tempest Saw-Array · M84 Ballista (chrono) / Bifurcation Rail-Cannon
-// G7 Hammerfall (mortar) / Hellstorm Orbital Array · VX-00 Sovereign / Zero-Meridian Cross-Cut · VX-09 Cataclysm / Zero-Hour Payload.
+// Blackwell (voidcore) / Event Horizon · Maelstrom (glaive) / Ninth Wave · Ballista (chrono) / Split Decision
+// Hammerfall (mortar) / Falling Sky · Sovereign / Two Crowns · Captive Star / Last Daylight.
 // Weapon level tables store ATK in `dmg`; every effect below is a % of that ATK (× run damage), matching the design sheet.
 (function (LL) {
   const U = LL.U, FX = LL.FX, G = LL.G, Wp = LL.Weapons, St = LL.Status;
@@ -32,12 +32,12 @@
   // ---------- shared: lobbed artillery (Blackwell gravity shells, Hammerfall rounds, orbital strikes) ----------
   function lob(o) { G.arty.push(Object.assign({ t: 0, sx: G.player.x, sy: G.player.y }, o)); }
   function landArty(m) {
-    if (m.kind === 'bw') { // X-12 Blackwell: 220% blast, then singularity
+    if (m.kind === 'bw') { // Blackwell: 220% blast, then singularity
       hurtIn(m.x, m.y, m.r, m.dmg, { kind: m.evo ? 'evo' : null, blast: true, status: ['grav', 2.5, 1] });
       FX.explosion(m.x, m.y, m.r, '#4f93ea', true); FX.spark4(m.x, m.y, '#cfe4ff', m.r * 0.9); FX.ring(m.x, m.y, '#cfe4ff', m.r * 0.2, m.r * 1.25, 0.4, 6);
       G.vortex.push({ x: m.x, y: m.y, r: m.vR, t: 0, T: m.vT, tick: 0, dmg: m.tickDmg, evo: m.evo, acc: 0, atk: m.atk, col: m.evo ? '#8cc0ff' : '#4f93ea', rot: Math.random() * TAU });
       heavyHit(m.evo ? 9 : 6, 0.03); play('blackwell');
-    } else if (m.kind === 'hf' || m.kind === 'orb') { // G7 Hammerfall / Hellstorm orbital: 170px blast + scorch zone + crater
+    } else if (m.kind === 'hf' || m.kind === 'orb') { // Hammerfall / Hellstorm orbital: 170px blast + scorch zone + crater
       G.blast(m.x, m.y, m.r, m.dmg, m.kind === 'orb' ? '#ff5a1f' : '#ff7a2a', true, ['scorch', 3, 1.2]);
       FX.ring(m.x, m.y, '#fff0c0', 10, m.r * 1.35, 0.45, 7); FX.smoke(m.x, m.y, 6, '#2a2420', m.r * 0.35);
       scorch(m.x, m.y, m.r * 0.72, m.burn, 4 * G.stats.dur, 'scorch');
@@ -52,7 +52,7 @@
     }
   }
 
-  // ---------- X-12 Blackwell / Event Horizon ----------
+  // ---------- Blackwell / Event Horizon ----------
   Wp.custom.voidcore = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player;
     const ang = Wp.ready(w, dt, s.cd, range); if (ang === null) return;
@@ -104,7 +104,7 @@
     G.pImmune = inside ? 0.15 : Math.max(0, G.pImmune - dt);
   }
 
-  // ---------- sweeps (K-9 Maelstrom crescents, VX-00 Divine blade) ----------
+  // ---------- sweeps (Maelstrom crescents, VX-00 Divine blade) ----------
   // a sweep is a rotating plasma blade: it travels a0 -> a1 (radians, either direction) over T and hits each enemy once.
   function sweep(o) { G.sweeps.push(Object.assign({ t: 0, hit: new Set(), cur: o.a0, follow: true }, o)); }
   const ease = k => 1 - Math.pow(1 - k, 2.2);
@@ -137,7 +137,7 @@
     }
   }
 
-  // ---------- K-9 Maelstrom / Tempest Saw-Array ----------
+  // ---------- Maelstrom / Ninth Wave ----------
   Wp.custom.glaive = (w, dt) => {
     const s = Wp.stats(w), P = G.player, R = s.range * G.stats.area, A = atk(s);
     if (w.evo) tempestSaws(w, s, dt, A);
@@ -167,7 +167,7 @@
     if (Math.random() < dt) w.hits.forEach((_, e) => { if (e.dead) w.hits.delete(e); });
   }
 
-  // ---------- M84 Ballista / Bifurcation Rail-Cannon ----------
+  // ---------- Ballista / Split Decision ----------
   const M84_WIN = 1.6;
   function m84Check(e, A, chain) {
     if (e.dead || !e.m84r || !e.m84b || G.time - e.m84r > M84_WIN || G.time - e.m84b > M84_WIN) return;
@@ -227,7 +227,7 @@
     }
   }
 
-  // ---------- G7 Hammerfall / Hellstorm Orbital Array ----------
+  // ---------- Hammerfall / Falling Sky ----------
   Wp.custom.mortar = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player, A = atk(s);
     const ang = Wp.ready(w, dt, s.cd, range); if (ang === null) return;
@@ -250,7 +250,7 @@
     }
   };
 
-  // ---------- VX-00 Sovereign / Zero-Meridian Cross-Cut ----------
+  // ---------- Sovereign / Two Crowns ----------
   function svMark(e, k, A) {
     e[k] = G.time;
     if (e.svS && e.svV && Math.abs(e.svS - e.svV) < 1 && G.time - Math.min(e.svS, e.svV) < 1.2 && G.sovEvo) {
@@ -302,7 +302,7 @@
     }
   };
 
-  // ---------- VX-09 Cataclysm / Zero-Hour Payload ----------
+  // ---------- Captive Star / Last Daylight ----------
   Wp.custom.cataclysm = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player, A = atk(s), E = ssE(), V = ssV();
     const ang = Wp.ready(w, dt, s.cd, range); if (ang === null) return;
@@ -333,7 +333,7 @@
         if (impact) { sp.state = 'collapse'; sp.ct = 0; play('implode'); FX.ring(sp.x, sp.y, '#ff4d6d', sp.implR, 10, 0.55, 5); }
       } else {
         sp.ct += dt;
-        // v1.2: thermobaric charge-up only (no gravity pull; X-12 Blackwell is the sole singularity source)
+        // v1.2: thermobaric charge-up only (no gravity pull; Blackwell is the sole singularity source)
         if (sp.ct >= 0.55) {
           G.spheres.splice(i, 1);
           G.blast(sp.x, sp.y, sp.implR, sp.blast, '#ff4d6d', true, ['scorch', 3, 1.5]);

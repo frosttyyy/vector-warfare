@@ -198,7 +198,7 @@
       '<div class="fcol side"><label class="cap">Dissolve for Solaris</label><p class="note">SS weapons give 6 Solaris + 1 per E/V rank. SS equipment gives 4 + 1 per two E/V ranks. Dissolving is permanent.</p><div class="slist">' + list + '</div></div></div>';
   };
   UI.A.celSalv = el => { const id = el.dataset.id; if (UI.celArm !== id) { UI.celArm = id; return UI.showArmory(); } UI.celArm = null; const n = V.salvageSS(id); LL.Audio.play(n ? 'implode' : 'deny'); if (n) UI.toast('+' + n + ' Solaris Cores'); UI.showArmory(); };
-  UI.A.celForge = () => { const it = V.forgeSSS(); if (it) { LL.Audio.play('keystone'); UI.toast('VX-99 Null Meridian forged'); UI.armSel = it.id; } else LL.Audio.play('deny'); UI.showArmory(); };
+  UI.A.celForge = () => { const it = V.forgeSSS(); if (it) { LL.Audio.play('keystone'); UI.toast('Null Meridian forged'); UI.armSel = it.id; } else LL.Audio.play('deny'); UI.showArmory(); };
 
   // ---- Null Meridian world rendering: Eclipse Sentence reticles + Ascendant aura ----
   const R = LL.Render, baseOver = R.drawEndgameOver;

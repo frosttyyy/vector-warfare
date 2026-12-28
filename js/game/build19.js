@@ -23,43 +23,43 @@
   B.ASSEMBLE = 60; // Fragments for a random artifact
   const pct = v => Math.round(v * 1000) / 10 + '%';
   B.ARTS = {
-    gunsight: { name: 'AR-1 Gunsight Relay', kind: 'crit', icon: 'art_gunsight', col: '#e8483a',
+    gunsight: { name: 'Cold Eye', kind: 'crit', icon: 'art_gunsight', col: '#e8483a',
       apply: (st, m) => { st.crit += 0.01 * m + 0.025 * m * Math.max(0, st.crit); },
       txt: m => '+' + pct(0.01 * m) + ' crit chance, plus ' + pct(0.025 * m) + ' of your own crit chance',
       cls: 'deadeye', clsK: { oc: 0.08 }, clsT: '+8% Overcrit chance', wep: 'chrono', wepK: { crit: 0.1 }, wepT: '+10% crit chance' },
-    breaker: { name: 'BX-7 Breaker Lens', kind: 'critdmg', icon: 'art_breaker', col: '#ff8a3d',
+    breaker: { name: 'Fault Finder', kind: 'critdmg', icon: 'art_breaker', col: '#ff8a3d',
       apply: (st, m) => { st.critMul += 0.04 * m + 0.03 * m * Math.max(0, st.critMul - 1); },
       txt: m => '+' + pct(0.04 * m) + ' crit damage, plus ' + pct(0.03 * m) + ' of your own crit damage bonus',
       cls: 'vulcan', clsK: { heat: 0.3 }, clsT: 'Heat bonuses +30%', wep: 'voidcore', wepK: { cdmg: 0.5 }, wepT: '+50% crit damage' },
-    governor: { name: 'RG-3 Rate Governor', kind: 'rate', icon: 'art_governor', col: '#f2c14e',
+    governor: { name: 'Metronome', kind: 'rate', icon: 'art_governor', col: '#f2c14e',
       apply: (st, m) => { st.rate *= 1 + 0.022 * m + 0.015 * m * Math.max(0, st.rate - 1); },
       txt: m => '+' + pct(0.022 * m) + ' fire rate, plus ' + pct(0.015 * m) + ' of your own fire rate bonus',
       cls: 'vulcan', clsK: { heatGain: 0.25 }, clsT: 'Heat builds 25% faster', wep: 'glaive', wepK: { rate: 0.12 }, wepT: '+12% fire rate' },
-    cyclic: { name: 'CY-9 Cyclic Feed', kind: 'atk', icon: 'art_cyclic', col: '#d9a23a',
+    cyclic: { name: 'Hungry Belt', kind: 'atk', icon: 'art_cyclic', col: '#d9a23a',
       apply: () => {},
       txt: m => 'Kills load Feed (max 30, drains after 2s without a kill): +' + pct(0.004 * m) + ' damage per Feed',
       cls: 'spectre', clsK: { feedCap: 15 }, clsT: 'Feed cap 45', wep: 'pulse', wepK: { feedMul: 0.5 }, wepT: 'Feed +50% stronger' },
-    tungsten: { name: 'TK-5 Tungsten Breech', kind: 'atk', icon: 'art_tungsten', col: '#c9b48a',
+    tungsten: { name: 'Dead Weight', kind: 'atk', icon: 'art_tungsten', col: '#c9b48a',
       apply: (st, m, lv) => { st.dmg *= 1 + 0.025 * m + 0.0015 * m * Math.min(100, lv || 1); },
       txt: m => '+' + pct(0.025 * m) + ' damage, plus ' + pct(0.0015 * m) + ' per run level (up to Lv.100)',
       cls: 'bulwark', clsK: { veng: 0.03 }, clsT: 'Vengeance +3% per stack', wep: 'mortar', wepK: { area: 0.15, blast: 0.15 }, wepT: '+15% area, +15% explosion damage' },
-    hammer: { name: 'HD-2 Hardpoint Driver', kind: 'atk', icon: 'art_hammer', col: '#e0883a',
+    hammer: { name: 'Door Knocker', kind: 'atk', icon: 'art_hammer', col: '#e0883a',
       apply: (st, m) => { st.dmg *= 1 + 0.015 * m; },
       txt: m => '+' + pct(0.015 * m) + ' damage, +' + pct(0.05 * m) + ' damage to commanders and raid bosses',
       cls: 'spectre', clsK: { phase: 0.2 }, clsT: 'Phase Strike +20% damage', wep: 'sovereign', wepK: { boss: 0.25 }, wepT: '+25% damage to commanders' },
-    bulkhead: { name: 'BK-4 Bulkhead Matrix', kind: 'dr', icon: 'art_bulkhead', col: '#9aa39d',
+    bulkhead: { name: 'Watertight', kind: 'dr', icon: 'art_bulkhead', col: '#9aa39d',
       apply: (st, m) => { st.armor = Math.min(0.85, 1 - (1 - st.armor) * (1 - Math.min(0.4, 0.02 * m))); st.maxHp = Math.round(st.maxHp * (1 + 0.02 * m)); },
       txt: m => 'Cuts remaining damage taken by ' + pct(Math.min(0.4, 0.02 * m)) + ', +' + pct(0.02 * m) + ' Max Hull',
       cls: 'bulwark', clsK: { dr: 0.06 }, clsT: '+6% damage reduction', wep: 'repulsor', wepK: { hull: 0.1 }, wepT: '+10% Max Hull' },
-    ablative: { name: 'AB-6 Ablative Weave', kind: 'dr', icon: 'art_ablative', col: '#b8c2b0',
+    ablative: { name: 'Shed Skin', kind: 'dr', icon: 'art_ablative', col: '#b8c2b0',
       apply: () => {},
       txt: m => 'Damage reduction rises as Hull drops: up to ' + pct(Math.min(0.5, 0.05 * m)) + ' at 0% Hull',
       cls: 'spectre', clsK: { regen: 0.3 }, clsT: 'Regeneration +30%', wep: 'cryo', wepK: { dr: 0.04 }, wepT: '+4% damage reduction' },
-    demo: { name: 'DC-8 Demolition Governor', kind: 'atk', icon: 'art_demo', col: '#a3b86c',
+    demo: { name: 'Short Fuse', kind: 'atk', icon: 'art_demo', col: '#a3b86c',
       apply: (st, m) => { if (st.area !== undefined) st.area *= 1 + 0.02 * m; },
       txt: m => '+' + pct(0.02 * m) + ' area, +' + pct(0.04 * m) + ' explosion damage',
       cls: 'sapper', clsK: { sapN: 1 }, clsT: '+1 Breach Sentry', wep: 'cataclysm', wepK: { blast: 0.3 }, wepT: '+30% explosion damage' },
-    lattice: { name: 'NX-0 Null Lattice', kind: 'crit', icon: 'art_lattice', col: '#c23a4a', minR: 2,
+    lattice: { name: 'Empty Quarter', kind: 'crit', icon: 'art_lattice', col: '#c23a4a', minR: 2,
       apply: (st, m) => { st.crit += 0.008 * m; st.critMul += 0.03 * m; st.dmg *= 1 + 0.01 * m; },
       txt: m => '+' + pct(0.008 * m) + ' crit chance, +' + pct(0.03 * m) + ' crit damage, +' + pct(0.01 * m) + ' damage',
       cls: 'baseline', clsK: { dmg: 0.1, rate: 0.1 }, clsT: '+10% damage and fire rate', wep: 'nullmeridian', wepK: { dmg: 0.18 }, wepT: '+18% damage' }
@@ -408,7 +408,7 @@
     const a = d.arts && typeof d.arts === 'object' ? d.arts : null;
     if (!a) {
       d.arts = { inv: [], eq: null, seq: 1, frag: 0, g: 1 };
-      const s = { u: 'a1', id: 'tungsten', r: 'rare', lv: 1, fs: 0 }; d.arts.inv.push(s); d.arts.eq = 'a1'; d.arts.seq = 2; // starter: TK-5 Tungsten Breech
+      const s = { u: 'a1', id: 'tungsten', r: 'rare', lv: 1, fs: 0 }; d.arts.inv.push(s); d.arts.eq = 'a1'; d.arts.seq = 2; // starter: Dead Weight
     } else {
       const inv = Array.isArray(a.inv) ? a.inv : [], seen = new Set(); let seq = Math.max(1, Math.floor(+a.seq || 1));
       a.inv = inv.filter(x => x && B.ARTS[x.id] && B.ART_R.includes(x.r)).map(x => {

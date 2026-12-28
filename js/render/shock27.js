@@ -1,7 +1,7 @@
 // VECTOR WARFARE v2.6.2 — what a hit looks like (LL.K27). Loads after clock27.js. Looks only.
 // A blast used to be a circle whatever made it, so every weapon ended up as the same stack of rings (and Hammerfall's craters read as
 // clocks). Each weapon now has its own shock shape, drawn as one filled path. A plain circle is left to the Repulsor and to real area limits;
-// a dial with ticks is left to the VX-12 Escapement.
+// a dial with ticks is left to the Escapement.
 (function (LL) {
   const K = LL.K27 = {}, G = LL.G, U = LL.U, FX = LL.FX, TAU = U.TAU, lift = FX.lift, rgba = FX.rgba;
   const add = c => { c.globalCompositeOperation = 'lighter'; }, src = c => { c.globalCompositeOperation = 'source-over'; };
@@ -134,7 +134,7 @@
     add(c); c.globalAlpha = A * open; c.fillStyle = '#ffb0b8'; for (let i = 0; i < 7; i++) { const p = (N(i * 5 + o.s) + G.time * 0.9) % 1, x = o.len * (0.08 + 0.84 * N(i * 9 + o.s)), y = (i % 2 ? 1 : -1) * (6 + p * 42); c.globalAlpha = A * open * (1 - p); poly(c, [x, y - 5, x + 2.5, y, x, y + 5, x - 2.5, y]); c.fill(); } c.restore(); src(c); c.globalAlpha = 1;
   };
 
-  // ---------------- F. Terminus Array: the satellite itself, its lattice, the lance and the killbox ----------------
+  // ---------------- F. Terminus: the satellite itself, its lattice, the lance and the killbox ----------------
   K.sat = (c, x, y, s, a, k) => { // seen from below: hub, two panel wings, a lens that charges
     c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); for (const e of [-1, 1]) { c.fillStyle = '#0b0a0d'; c.fillRect(e > 0 ? 20 : -98, -17, 78, 34); for (let i = 0; i < 3; i++) { c.fillStyle = i % 2 ? '#3a1820' : '#4c1e28'; c.fillRect((e > 0 ? 23 : -95) + i * 25, -14, 22, 13); c.fillRect((e > 0 ? 23 : -95) + i * 25, 1, 22, 13); } c.fillStyle = '#d9a227'; c.fillRect(e > 0 ? 14 : -22, -3, 8, 6); }
     c.fillStyle = '#0b0a0d'; poly(c, [-16, -26, 16, -26, 24, -10, 24, 10, 16, 26, -16, 26, -24, 10, -24, -10]); c.fill(); c.fillStyle = '#4a4450'; poly(c, [-13, -22, 13, -22, 20, -8, 0, -4, -20, -8]); c.fill(); c.fillStyle = '#2b2730'; poly(c, [-20, 8, 0, 4, 20, 8, 13, 22, -13, 22]); c.fill(); c.fillStyle = '#d9a227'; c.fillRect(-13, -24, 26, 2); c.fillStyle = '#e8183a'; poly(c, [0, -9, 9, 0, 0, 9, -9, 0]); c.fill(); add(c); FX.drawGlow(c, '#ff4d5a', 0, 0, 14 + 40 * k); src(c); c.restore();

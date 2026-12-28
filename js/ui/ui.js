@@ -99,7 +99,7 @@
       '<div class="tb-item"><label>Designs</label><b style="color:var(--rare)">' + a.designs + '</b></div>' +
       '<div class="tb-item"><label>Divine</label><b style="color:var(--ss1)">' + (a.solar || 0) + '</b></div>' +
       '<div class="tb-item"><label>Void</label><b style="color:var(--ss2)">' + (a.voidc || 0) + '</b></div>' +
-      '<div class="tb-item tb-solaris" title="Solaris Cores — dissolve SS-Grade gear in the Celestial Forge; spent on the SSS-Grade VX-99 Null Meridian"><label>Solaris</label><b>' + (a.solaris || 0) + '</b></div>' + // v1.7
+      '<div class="tb-item tb-solaris" title="Solaris Cores — dissolve SS-Grade gear in the Celestial Forge; spent on the SSS-Grade Null Meridian"><label>Solaris</label><b>' + (a.solaris || 0) + '</b></div>' + // v1.7
       '<button class="tb-gear" data-act="settings" title="Settings">⚙</button>';
     const free = LL.Save.perkTotal() - LL.Save.perkSpent();
     $('dock').innerHTML = [['deploy', 'Deploy'], ['armory', 'Armory'], ['crates', 'Crates'], ['skills', 'Skills' + (free ? '<i class="nd26"></i>' : '')], ['codex', 'Codex']]
@@ -232,7 +232,7 @@
     const g = LL.Grade.of(it), wd = it.slot === 'weapon' && LL.WEAPONS[it.weapon];
     return '<div class="detail"><div class="big ' + UI.rarityClass(it) + '">' + esc(it.name) + ' <span class="note">+' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + '</span></div>' + UI.badges(it) + setInfo + // v1.7: HANDCRAFTED sits inside the badge row
       '<div class="note">' + (g ? '' : '<span class="' + rc(it.rarity) + '">' + LL.RARITY_NAME[it.rarity] + '</span> ') + LL.SLOT_NAME[it.slot] + (it.fz ? ' · <b class="twinb">TWIN ' + ['', 'I', 'II', 'III'][it.fz] + '</b>' : '') + ' · ×' + LL.Grade.mul(it).toFixed(2) + ' stats · roll ' + it.roll + '%' + (eq ? ' · <b style="color:var(--green)">EQUIPPED</b>' : '') + '</div>' +
-      (wd ? '<div class="note" style="margin-top:4px">' + (g ? '<b style="color:var(--legendary)">' + (wd.cls ? wd.cls + '. ' : '') + 'Equip-only: enters in-run drafts only as your Primary Weapon.</b><br>' : '') + wd.desc + '<br><span class="mod">Tier perk:</span> ' + LL.WEAPON_TIER_PERKS[it.rarity] +
+      (wd ? '<div class="note" style="margin-top:4px">' + (wd.cls ? '<b style="color:var(--legendary)">' + wd.cls + (g ? '. Equip-only: enters in-run drafts only as your Primary Weapon.' : '') + '</b><br>' : '') + wd.desc + '<br><span class="mod">Tier perk:</span> ' + LL.WEAPON_TIER_PERKS[it.rarity] +
         (LL.Grade.isSS(it) ? '<br><span class="mod">Tracks:</span> Divine E' + ((it.ev && it.ev.e) || 0) + '/5 · Void V' + ((it.ev && it.ev.v) || 0) + '/5' : '') + '</div>' + LL.Drafts.recipeHTML(it.weapon) : '') +
       '<ul>' + compareHTML(it) + '</ul>' +
       it.mods.map(m => '<div class="mod">◆ ' + LL.MODS[m].name + ' — <span style="color:#c8c6bc">' + LL.MODS[m].desc + '</span></div>').join('') +

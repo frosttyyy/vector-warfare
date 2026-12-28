@@ -68,7 +68,7 @@
     const P = G.player; if (!P || P.dashT > 0) return;
     const d = P.deb || (P.deb = {});
     if (!(d[kind] > 0)) LL.Audio.play('debuff');
-    dur *= LL.Loadout ? LL.Loadout.debuffMul() : 1; // Glacial Ward Charm
+    dur *= LL.Loadout ? LL.Loadout.debuffMul() : 1; // Cold Shoulder
     d[kind] = Math.max(d[kind] || 0, dur); P.debMax = P.debMax || {}; P.debMax[kind] = Math.max(P.debMax[kind] || 0, d[kind]);
   };
   St.pHas = kind => !!(G.player && G.player.deb && G.player.deb[kind] > 0);

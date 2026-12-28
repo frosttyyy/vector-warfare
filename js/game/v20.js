@@ -268,7 +268,7 @@
     if (G.mode === 'dungeon' && G.dg && G.dg.depth >= 5) return V.SS_RATE.deep;
     return V.SS_RATE.other;
   };
-  V.SS_CHARM = 'VX-88';
+  V.SS_CHARM = 'Crowned';
   V.makeSS = it => {
     if (!it || it.slot === 'ultimate') return null;
     if (it.slot === 'weapon') { const w = Gear.makeWeapon('mythic', U.pick(LL.SS_WEAPONS)); w.grade = 'ss'; w.ev = w.ev || { e: 0, v: 0 }; return w; }
