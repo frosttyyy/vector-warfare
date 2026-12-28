@@ -216,7 +216,14 @@ body:has(.screen.docked) #toast.show{animation:toastm253 .22s cubic-bezier(.2,.9
 .atlmap20{background:none!important;border:0!important}.atlmap20::after{display:none}.wed26{fill:var(--sc);opacity:.11}.wed26.has{opacity:.22}
 .ae20 line{stroke:#2f2b37}.ae20 line.open{stroke:color-mix(in srgb,var(--sc,#c9a45c) 55%,#1a1720)}.ae20 line.lit{stroke:var(--sc,#e6d6a4)}
 .an20 .nd20,.an20 polygon{fill:#0d0b11;stroke:color-mix(in srgb,var(--sc) 42%,#26222e)}.an20{color:color-mix(in srgb,var(--sc) 60%,#55505c)}.an20.reach .nd20,.an20.can .nd20,.an20.can polygon,.an20.reach polygon{stroke:var(--sc)}.an20.on .nd20,.an20.on polygon{fill:var(--sc);stroke:#fff3cf}
-.as20{font:600 34px/1 var(--disp);letter-spacing:0;fill:var(--sc);text-transform:none}
+.as20{font:600 30px/1 var(--disp);letter-spacing:0;fill:var(--sc);text-transform:none;opacity:1}
+/* v2.7.0 Crossfire */
+.atl20svg{overflow:hidden}.ae20 line.plan{stroke:#ffe2a0}.pip28{fill:#1d1922;stroke:#4a4352;stroke-width:1.2}.pip28.on{fill:#ffe9b0;stroke:#ffe9b0}
+.an20.on:not(.full) .nd20{fill:color-mix(in srgb,var(--sc) 42%,#0d0b11);stroke:var(--sc)}.an20.on:not(.full){color:#fff}.an20.k-hub .nd20{fill:#e0a83c}.an20.k-hub{color:#1a1206}.an20 .in28{fill:none;stroke:color-mix(in srgb,var(--sc) 55%,#26222e);stroke-width:2}.an20.on .in28{fill:none;stroke:#1a1206}
+.an28{font:600 17px/1 var(--font);fill:#a49cab;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#08070a;stroke-width:5px}.an28.on{fill:#fff3cf}
+.ai20 .stier{font:600 13px/1.25 var(--font);letter-spacing:0}.tx28{min-height:84px}.tx28 p{margin:8px 0}.nx28{margin-top:10px;padding-top:8px;border-top:1px solid var(--ln0)}.nx28 span{font:600 13px/1 var(--font);color:#e0a83c}.nx28 p{color:var(--dim);margin:5px 0 0}.bt28{display:flex;gap:8px;margin-top:10px}.bt28 .btn{flex:1;margin:0}
+.abr28{display:grid;gap:5px;padding-top:8px}.abr28 .cap{margin:0 4px 2px}.abr28 button{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid #2a2530;border-left:3px solid var(--sc);background:#0b0a0e;color:var(--dim);cursor:pointer}.abr28 button:hover{border-color:#c9a45c}.abr28 button.on{color:var(--text)}.abr28 b{font:600 15px/1.2 var(--font)}.abr28 em{font:600 15px/1 var(--font);font-style:normal}
+.nt28{margin:0 0 12px;padding:10px 12px;border-left:3px solid #e0a83c;background:#e0a83c1f;font-size:14px}
 .atlside20{border:1px solid var(--ln0);background:linear-gradient(180deg,#8254c050,#0b0a0e 24%);padding:18px;align-self:start}.atlside20 .sinsp{border:0;background:none;padding:0}.sih b{font:800 26px/1.05 var(--midh)!important}
 /* ---------- 11. Crates, Record, Codex, Settings ---------- */
 .crates2 .cbanner:nth-child(1){--cbc:#8254c0}.crates2 .cbanner:nth-child(2){--cbc:#d6b864}.crates2 .cbanner:nth-child(3){--cbc:#d23a50}.crates2 .cbanner:nth-child(4){--cbc:#4384d2}.crates2 .cbanner{background:linear-gradient(180deg,color-mix(in srgb,var(--cbc,#c9a45c) 40%,#0b0a0e),#0b0a0e 32%)}.crates2 .cart{border:0!important;background:none!important}

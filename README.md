@@ -110,6 +110,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
+| v2.7.0 (in progress, not released) | `v2.7.0-skill-web` | [vector-warfare-v2.7.0-skill-web.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.7.0-skill-web.zip) |
 | v2.6.2 (in progress, not released) | `v2.6.2-sss-rework` | [vector-warfare-v2.6.2-sss-rework.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.2-sss-rework.zip) |
 | v2.6.1 (in progress, not released) | `v2.6.1-polish` | [vector-warfare-v2.6.1-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.1-polish.zip) |
 | v2.6.0 (newest release) | `v2.6.0-blackout` | [vector-warfare-v2.6.0-blackout.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.0-blackout.zip) |
@@ -149,6 +150,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.7.0](#v270-update)
 - [v2.6.2](#v262-update)
 - [v2.6.1](#v261-update)
 - [v2.6.0](#v260-update)
@@ -165,6 +167,81 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.7.0 Update
+
+A new passive tree. This version is not released yet.
+
+**Crossfire (replaces the Atlas)**
+- **Four paths:** direct damage at the top, area damage on the right, damage over time at the bottom, and Hull, shield and speed on the left.
+- **48 nodes, 103 points:** most nodes hold 1 to 3 ranks and every rank costs 1 Perk Point.
+- **Four bridges:** each joins two paths next to each other and opens from either side.
+- **Four corners:** a stronger version of each bridge, with a price. A corner needs the full bridge and 6 points in both paths.
+- **Buying:** click a node for a rank, or click a locked node to buy the way to it. Right click takes a rank back. The panel shows the current rank and the next one.
+- **Refund:** points spent in the old Atlas are free again the first time you load your save.
+- **After-Action Report:** a new Field Logistics node in the Foundry with +6% XP and +4% scrap per rank, 3 ranks. It replaces the XP and scrap nodes of the old Atlas.
+- **Removed with the Atlas:** its loot luck, pickup radius and cooldown nodes, and its keystones. The Foundry still has loot luck, pickup radius and cooldown nodes.
+
+**Firing Line (direct damage)**
+- **First Round:** +10% damage.
+- **Steady Aim (3 ranks):** +4% crit chance, per rank.
+- **Quick Hands (3 ranks):** +5% fire rate, per rank.
+- **Hollow Points (3 ranks):** +15% crit damage, per rank.
+- **Follow-Up (3 ranks):** Each hit on the same hostile adds 2% damage to the next one, up to 3 times, per rank.
+- **Between the Eyes:** Crits deal 40% more damage to hostiles above 80% Hull.
+- **Lucky Eight:** Every 8th hit deals double damage.
+- **Red Mist:** Each kill gives +2% fire rate for 5 seconds, up to 30%.
+- **Headhunter (3 ranks):** +8% damage to commanders, per rank.
+- **Long Reach (3 ranks):** +8% damage to targets beyond 300px, per rank.
+
+**Blast Radius (area damage)**
+- **Wide Berth:** +10% area.
+- **Packed Charge (3 ranks):** +8% explosion damage, per rank.
+- **Through and Through (2 ranks):** +1 pierce, per rank.
+- **Ricochet (3 ranks):** 8% chance for a hit to jump to a nearby hostile for 40% damage, per rank.
+- **Crowd Work (3 ranks):** +2% damage for each other hostile close to the target, up to 6, per rank.
+- **Aftershock:** Explosions go off again after 0.4 seconds for 35% damage.
+- **Domino:** Killed hostiles explode for 30% of the killing hit.
+- **Overbuilt:** +30% area, −8% fire rate.
+- **Shaped Charge (3 ranks):** +10% explosion damage, per rank.
+- **Blast Doors (3 ranks):** +6% area, per rank.
+
+**Slow Burn (damage over time)**
+- **Pilot Light:** Hits set hostiles smouldering for 20% of the damage dealt, over 3 seconds.
+- **Fuel Mix (3 ranks):** +10% damage over time, per rank.
+- **Long Fuse (3 ranks):** +10% effect duration, per rank.
+- **Open Wounds (3 ranks):** 8% chance for a hit to open a wound: 80% of the damage dealt again, over 3 seconds, per rank.
+- **Kindling (3 ranks):** Damage over time is 4% stronger for each different status on the hostile, per rank.
+- **Fever Pitch:** Damage over time can crit, for double damage.
+- **Incubation:** When a hostile dies, the damage over time left on it moves to the 3 nearest hostiles.
+- **Terminal:** Damage over time is 60% stronger on hostiles below 35% Hull.
+- **Slow Poison (3 ranks):** +5% damage to targets with a status, per rank.
+- **Hot Coals (3 ranks):** +12% damage over time, per rank.
+
+**Staying Power (hull, shield and speed)**
+- **Thick Skin:** +10% Max Hull.
+- **Laminate (3 ranks):** +5% Max Hull, +1% damage reduction, per rank.
+- **Light Feet (3 ranks):** +5% move speed, per rank.
+- **Spare Shield (3 ranks):** After 4 seconds without a hit, a shield charges up to 8% of Max Hull, per rank.
+- **Side Step (3 ranks):** +2% dodge chance, -4% dash cooldown, per rank.
+- **Shatterglass:** When your shield breaks it explodes for 600% ATK around you. 3 second cooldown.
+- **Second Wind:** Dropping below 35% Hull repairs 25% of it over 3 seconds. 25 second cooldown.
+- **Never Stop:** You take 15% less damage while moving.
+- **Deep Reserves (3 ranks):** +6% Max Hull, per rank.
+- **Overtime (3 ranks):** Regenerate 0.2% Max Hull per second, per rank.
+
+**Bridges**
+- **Shatter (Firing Line and Blast Radius):** Crits burst for 18% of the hit in a small area, at 3 ranks.
+- **Contagion (Blast Radius and Slow Burn):** Smouldering and wounded hostiles pass 18% of each tick to 4 others close by, at 3 ranks.
+- **Scorched Earth (Slow Burn and Staying Power):** Moving leaves burning ground for 180% ATK per second. Damage over time restores up to 1.5% Max Hull as shield per second, at 3 ranks.
+- **Momentum (Staying Power and Firing Line):** While moving, +15% damage per 300 move speed, up to 36%. While shielded, +12% damage, at 3 ranks.
+
+**Corners**
+- **Glass Storm (Firing Line and Blast Radius):** Shatter bursts are 60% wider, 50% stronger, and also hit the first target. −15% Max Hull.
+- **Epidemic (Blast Radius and Slow Burn):** Contagion reaches twice as far, and infected hostiles take 20% more damage. −10% damage.
+- **Walking Fire (Slow Burn and Staying Power):** Burning ground is 60% wider, lasts twice as long and slows hostiles by 30%. −10% Max Hull.
+- **Full Tilt (Staying Power and Firing Line):** Momentum counts twice while you move. After 1 second of standing still you take 25% more damage.
+
 
 ### v2.6.2 Update
 
@@ -1601,7 +1678,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.6.2. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.7.0. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|

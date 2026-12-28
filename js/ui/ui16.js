@@ -243,7 +243,7 @@
     const list = (LL.A20 && LL.A20.STATUS || []).slice(), s = UI.cxSort === 'name' ? 'name' : 'type';
     const NEW = new Set(['frostburn', 'concussed', 'shredded', 'stagger', 'stun']);
     if (s === 'name') list.sort((a, b) => a[1].localeCompare(b[1]));
-    return cx.sec('Status Effects', 'Effects that weapons, Tech-Parts, artifacts and the Atlas apply to hostiles. Commanders resist control: they are Staggered instead of Stunned and cannot be Frozen.') +
+    return cx.sec('Status Effects', 'Effects that weapons, Tech-Parts, artifacts and Crossfire apply to hostiles. Commanders resist control: they are Staggered instead of Stunned and cannot be Frozen.') +
       sortBar('type', [['type', 'Default'], ['name', 'Name']]) +
       '<div class="cgrid sm4">' + list.map(([k, n, col, d]) => '<div class="ccard sm st20" style="--bc:' + col + '"><div class="cch"><span class="stdot20" style="background:' + col + '"></span><div><b>' + esc(n) + '</b>' + (NEW.has(k) ? '<span class="tbadge" style="--tc:var(--amber)">NEW</span>' : '') + '</div></div><p>' + esc(d) + '</p></div>').join('') + '</div>';
   };

@@ -51,7 +51,7 @@
     else if (is('rec21') && bar) group('rec', bar, '.atab', [['Contracts', ['contracts']], ['Milestones', ['miles']], ['History', ['runs', 'marked', 'weekly']]]);
     else if (is('codex3') && bar) group('cdx', bar, '.atab', [['Arsenal', ['weapons', 'tier', 'tech', 'gear', 'build']], ['Field', ['hostiles', 'orders25', 'field22']], ['Reference', ['mech', 'status20']]]);
     else if (is('set3') && bar) group('set', bar, '.atab', [['Gameplay', ['play', 'drafts', 'salvage']], ['Display and audio', ['display', 'audio']], ['Controls and data', ['controls', 'data']]]);
-    if (is('sk7') && q('.skseg20', f)) group('sk', q('.skseg20', f), 'button', [['Atlas', ['atlas']], ['Foundry', ['foundry']], ['Ranks and cores', ['command', 'cores']]]);
+    if (is('sk7') && q('.skseg20', f)) group('sk', q('.skseg20', f), 'button', [['Crossfire', ['atlas']], ['Foundry', ['foundry']], ['Ranks and cores', ['command', 'cores']]]);
     const h2 = q('h2', f); if (h2 && scr.classList.contains('docked')) { const T = { 'Service Record': 'Record', 'Foundry Skill Tree': 'Skills', 'Supply Crates': 'Crates' }; if (T[h2.textContent]) h2.textContent = T[h2.textContent]; }
   };
 })(window.LL);

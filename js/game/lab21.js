@@ -256,7 +256,7 @@
     ['arts', 'Artifacts', 'Primary, supports and their Links', d => { if (d.arts) { d.arts.eq = null; d.arts.eq2 = [null, null]; } }],
     ['tech', 'Tech-Parts', 'Socketed weapon mods', d => { if (d.techparts) { d.techparts.sockets = {}; } }],
     ['tree', 'Foundry tree', 'Perk Points in the Skill Tree', d => { d.skills = {}; }],
-    ['atlas', 'Foundry Atlas', 'Perk Points in the Atlas web', d => { if (d.atlas) d.atlas.n = {}; }],
+    ['atlas', 'Crossfire', 'Perk Points in the Crossfire web', d => { if (d.atlas) d.atlas.n = {}; }],
     ['cores', 'Reactor Core', 'Ascension Cores spent', d => { d.ascension.nodes = {}; }],
     ['cmd', 'Command Ranks', 'Permanent ranks from run XP', d => { if (d.account.cmd) d.account.cmd.ranks = {}; }],
     ['spec', 'Specialization', 'Points in this Operator class tree', d => { if (d.spec && d.spec.n) d.spec.n = {}; }],
