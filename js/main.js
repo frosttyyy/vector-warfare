@@ -23,10 +23,11 @@
     I.pad.poll(dt); // v2.4.0 gamepad
     if (I.consume('p') || I.consume('escape')) { if (G.state === 'shrine') LL.Dungeon.shrineLeave(); else if (G.state === 'run' || G.state === 'paused') LL.UI.togglePause(); }
     if (I.consume('tab') && G.state === 'run') { G.state = 'paused'; LL.UI.showCodex('pause'); }
+    if (G.state === 'run' && I.consume('e')) LL.C26.use(); // v2.6.0 Overdrive
     if (G.state === 'run' && I.consume('q')) LL.Q23.use(); // v2.3.0 class ability
     if (G.state === 'run' && LL.Skills.active()) { for (let k = 1; k <= 4; k++) if (I.consume('sk' + k)) LL.Skills.use(k - 1); }
     if (G.state === 'shrine') { for (const k of ['1', '2', '3']) if (I.consume(k)) LL.Dungeon.shrinePick(+k - 1); }
-    if (G.state === 'draft') { for (const k of ['1', '2', '3', '4', '5', '6', '7']) if (I.consume(k)) LL.Drafts.choose(+k - 1); }
+    if (G.state === 'draft') { for (const k of ['1', '2', '3', '4', '5', '6', '7']) if (I.consume(k)) LL.Drafts.choose(+k - 1); if (I.consume('r') && LL.UI.A.reroll) LL.UI.A.reroll(); }
     if (I.consume('m') && G.dg && G.mode === 'dungeon' && (G.state === 'run' || G.state === 'paused')) LL.Dungeon.toggleMap();
     if (I.consume('f') && (G.state === 'run' || G.state === 'paused')) LL.UI.cycleSpeed();
     if (I.consume('g') && (G.state === 'run' || G.state === 'paused' || G.state === 'draft')) LL.Drafts.toggleAuto(); // v1.2 universal auto-draft

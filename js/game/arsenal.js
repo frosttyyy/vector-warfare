@@ -34,8 +34,8 @@
   function landArty(m) {
     if (m.kind === 'bw') { // X-12 Blackwell: 220% blast, then singularity
       hurtIn(m.x, m.y, m.r, m.dmg, { kind: m.evo ? 'evo' : null, blast: true, status: ['grav', 2.5, 1] });
-      FX.explosion(m.x, m.y, m.r, '#d9a227', true); FX.ring(m.x, m.y, '#fff0c0', m.r * 0.2, m.r * 1.25, 0.4, 6);
-      G.vortex.push({ x: m.x, y: m.y, r: m.vR, t: 0, T: m.vT, tick: 0, dmg: m.tickDmg, evo: m.evo, acc: 0, atk: m.atk, col: m.evo ? '#ffb347' : '#d9a227', rot: Math.random() * TAU });
+      FX.explosion(m.x, m.y, m.r, '#4f93ea', true); FX.spark4(m.x, m.y, '#cfe4ff', m.r * 0.9); FX.ring(m.x, m.y, '#cfe4ff', m.r * 0.2, m.r * 1.25, 0.4, 6);
+      G.vortex.push({ x: m.x, y: m.y, r: m.vR, t: 0, T: m.vT, tick: 0, dmg: m.tickDmg, evo: m.evo, acc: 0, atk: m.atk, col: m.evo ? '#8cc0ff' : '#4f93ea', rot: Math.random() * TAU });
       heavyHit(m.evo ? 9 : 6, 0.03); play('blackwell');
     } else if (m.kind === 'hf' || m.kind === 'orb') { // G7 Hammerfall / Hellstorm orbital: 170px blast + scorch zone + crater
       G.blast(m.x, m.y, m.r, m.dmg, m.kind === 'orb' ? '#ff5a1f' : '#ff7a2a', true, ['scorch', 3, 1.2]);
@@ -65,7 +65,7 @@
       lob({ kind: 'bw', x, y, t: -i * 0.15, T: U.clamp(d / s.speed, 0.35, 0.8), r: 130 * big, dmg: 2.2 * A, atk: A, evo: w.evo,
         vR: (w.evo ? s.r : 165) * big, vT: (w.evo ? 3.4 : 2.8) * G.stats.dur, tickDmg: 0.35 * A, arc: 140 });
     }
-    FX.cone(P.x, P.y, ang, 0.5, '#d9a227', 8, 1.2); FX.smoke(P.x, P.y, 2, '#3a332c', 10); G.shake(3, ang + Math.PI); play('hammer');
+    FX.cone(P.x, P.y, ang, 0.5, '#4f93ea', 8, 1.2); FX.smoke(P.x, P.y, 2, '#3a332c', 10); G.shake(3, ang + Math.PI); play('hammer');
   };
   function updateVortex(dt) {
     const P = G.player; let inside = false;
@@ -96,7 +96,7 @@
         if (v.evo) { // Event Horizon collapse: 220% ATK + everything it banked (capped at 30× ATK)
           const dmg = 2.2 * v.atk + Math.min(v.acc, 30 * v.atk);
           hurtIn(v.x, v.y, v.r * 1.1, dmg, { kind: 'evo', blast: true, status: ['grav', 3, 2] });
-          FX.ring(v.x, v.y, '#fff0c0', v.r * 1.3, 6, 0.3, 8); FX.ring(v.x, v.y, '#ffb347', 10, v.r * 1.6, 0.7, 10); FX.explosion(v.x, v.y, v.r, '#ffb347', true);
+          FX.ring(v.x, v.y, '#fff0c0', v.r * 1.3, 6, 0.3, 8); FX.ring(v.x, v.y, '#8cc0ff', 10, v.r * 1.6, 0.7, 10); FX.explosion(v.x, v.y, v.r, '#8cc0ff', true); FX.spark4(v.x, v.y, '#ffffff', v.r * 1.5);
           heavyHit(16, 0.08); play('collapse');
         } else { hurtIn(v.x, v.y, v.r * 0.6, 0.6 * v.atk, { kind: null, blast: true }); FX.ring(v.x, v.y, v.col, v.r, 4, 0.25, 4); FX.burst(v.x, v.y, '#fff0c0', 14, 1.4, 0.35, 2); play('implode'); }
       }
@@ -369,7 +369,10 @@
       ctx.globalAlpha = 0.35 * k; ctx.strokeStyle = '#2a1c14'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.92, 0, TAU); ctx.stroke();
       ctx.strokeStyle = '#3a2416'; ctx.lineWidth = 2;
       for (let i = 0; i < 7; i++) { const a = c.seed + i * 0.9, r0 = c.r * 0.3, r1 = c.r * (0.85 + 0.25 * Math.sin(c.seed + i)); ctx.beginPath(); ctx.moveTo(c.x + Math.cos(a) * r0, c.y + Math.sin(a) * r0); ctx.lineTo(c.x + Math.cos(a + 0.12) * r1, c.y + Math.sin(a + 0.12) * r1); ctx.stroke(); }
-      if (k > 0.4) { lighter(ctx); ctx.globalAlpha = (k - 0.4) * 0.5; FX.drawGlow(ctx, '#ff7a2a', c.x, c.y, c.r * 0.7); normal(ctx); }
+      if (k > 0.4) { // still hot: glow, a ring and its ticks
+        const h = (k - 0.4) / 0.6; lighter(ctx); ctx.globalAlpha = h * 0.3; FX.drawGlow(ctx, '#ff7a2a', c.x, c.y, c.r * 0.7); ctx.globalAlpha = h * 0.8; ctx.strokeStyle = '#ff9a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.8, 0, TAU);
+        for (let i = 0; i < 10; i++) { const a = c.seed + i / 10 * TAU; ctx.moveTo(c.x + Math.cos(a) * c.r * 0.92, c.y + Math.sin(a) * c.r * 0.92); ctx.lineTo(c.x + Math.cos(a) * c.r * 1.14, c.y + Math.sin(a) * c.r * 1.14); } ctx.stroke(); normal(ctx);
+      }
     }
     ctx.globalAlpha = 1;
   };
@@ -378,9 +381,9 @@
       if (m.t < 0) continue;
       const k = Math.min(1, m.t / m.T);
       // impact telegraph (always full strength: it is the readable part)
-      ctx.strokeStyle = FX.rgba(m.kind === 'bw' ? '#d9a227' : '#ff7a2a', 0.35 + 0.5 * k); ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -G.time * 40;
+      ctx.strokeStyle = FX.rgba(m.kind === 'bw' ? '#4f93ea' : '#ff7a2a', 0.35 + 0.5 * k); ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -G.time * 40;
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r * (1.15 - 0.15 * k), 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = FX.rgba(m.kind === 'bw' ? '#d9a227' : '#ff4a2a', 0.06 + 0.12 * k); ctx.beginPath(); ctx.arc(m.x, m.y, m.r * k, 0, TAU); ctx.fill();
+      ctx.fillStyle = FX.rgba(m.kind === 'bw' ? '#4f93ea' : '#ff4a2a', 0.06 + 0.12 * k); ctx.beginPath(); ctx.arc(m.x, m.y, m.r * k, 0, TAU); ctx.fill();
       if (m.orbital) { // descending orbital lance
         lighter(ctx); ctx.globalAlpha = A * (0.3 + 0.7 * k);
         ctx.strokeStyle = FX.rgba('#ffcf6a', 0.4); ctx.lineWidth = 10 + 24 * k; ctx.beginPath(); ctx.moveTo(m.x, m.y - 900); ctx.lineTo(m.x, m.y); ctx.stroke();
@@ -391,10 +394,10 @@
       ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(U.lerp(m.sx, m.x, k), U.lerp(m.sy, m.y, k), 9, 5, 0, 0, TAU); ctx.fill();
       const a = Math.atan2(m.y - m.sy - Math.cos(k * Math.PI) * (m.arc || 160) * 2, m.x - m.sx);
       ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
-      if (m.kind === 'bw') { ctx.fillStyle = '#1a1610'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, TAU); ctx.fill(); ctx.strokeStyle = '#d9a227'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 9, G.time * 8, G.time * 8 + 4); ctx.stroke(); }
+      if (m.kind === 'bw') { ctx.fillStyle = '#1a1610'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, TAU); ctx.fill(); ctx.strokeStyle = '#8cc0ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 9, G.time * 8, G.time * 8 + 4); ctx.stroke(); }
       else { ctx.fillStyle = '#3a2c1a'; ctx.fillRect(-11, -5, 18, 10); ctx.fillStyle = '#ff7a2a'; ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(7, -5); ctx.lineTo(7, 5); ctx.fill(); ctx.fillStyle = '#2a2014'; ctx.fillRect(-13, -7, 4, 14); }
       ctx.restore();
-      lighter(ctx); ctx.globalAlpha = A; FX.drawGlow(ctx, m.kind === 'bw' ? '#d9a227' : '#ff7a2a', x, y, 26 * sc); ctx.globalAlpha = 1; normal(ctx);
+      lighter(ctx); ctx.globalAlpha = A; FX.drawGlow(ctx, m.kind === 'bw' ? '#4f93ea' : '#ff7a2a', x, y, 26 * sc); ctx.globalAlpha = 1; normal(ctx);
     }
   }
   function drawVortex(ctx, A) {
@@ -441,6 +444,7 @@
       const k = l.t / l.max; ctx.globalAlpha = A * k;
       ctx.strokeStyle = FX.rgba(l.col, 0.35); ctx.lineWidth = l.w * 2.2; ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, l.w * 0.3 * k); ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
+      if (l.w > 8) { const mx = (l.x1 + l.x2) / 2, my = (l.y1 + l.y2) / 2, r = l.w * (1 + 1.6 * (1 - k)); ctx.strokeStyle = FX.rgba(l.col, k); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx, my - r); ctx.lineTo(mx + r, my); ctx.lineTo(mx, my + r); ctx.lineTo(mx - r, my); ctx.closePath(); ctx.stroke(); }
     }
     ctx.globalAlpha = 1; normal(ctx);
   }
@@ -494,10 +498,15 @@
     ctx.globalCompositeOperation = 'lighter';
     for (const m of G.arty) {
       if (m.t < 0 || m.orbital) continue;
-      const col = m.kind === 'bw' ? '#d9a227' : '#ff7a2a';
+      const col = m.kind === 'bw' ? '#4f93ea' : '#ff7a2a';
       for (let j = 1; j <= 5; j++) {
         const k = (m.t - j * 0.035) / m.T; if (k <= 0) break;
         const [x, y] = shellPos(m, Math.min(1, k)); ctx.globalAlpha = A * (0.55 - j * 0.09); FX.drawGlow(ctx, col, x, y, 16 - j * 2);
+      }
+      if (m.kind === 'bw') { // corkscrew wake
+        ctx.globalAlpha = A * 0.8; ctx.strokeStyle = '#8cc0ff'; ctx.lineWidth = 2; ctx.beginPath();
+        for (let j = 0; j <= 14; j++) { const k = Math.max(0, (m.t - j * 0.018) / m.T), [x, y] = shellPos(m, Math.min(1, k)), w = Math.sin(j * 1.25 + G.time * 26) * (3 + j * 0.7); ctx[j ? 'lineTo' : 'moveTo'](x, y + w); }
+        ctx.stroke();
       }
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';

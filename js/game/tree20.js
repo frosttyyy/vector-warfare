@@ -24,22 +24,22 @@
   };
   function pc(v) { const x = Math.round(v * 1000) / 10; return x + '%'; }
   T.SECT = [
-    { k: 'gun', name: 'Gunnery', col: '#e8483a', small: ['dmg', 'crit', 'critMul', 'rate'],
+    { k: 'gun', name: 'Gunnery', col: '#dc4a52', small: ['dmg', 'crit', 'critMul', 'rate'],
       not: [['Deadeye Drill', { crit: 0.05, critMul: 0.2 }], ['Killing Zone', { far: 0.15, dmg: 0.03 }], ['Sustained Barrage', { rate: 0.08, dmg: 0.04 }], ['Armour-Piercing Rounds', { boss: 0.12, oc: 0.04 }]],
       key: ['Fire Superiority', 'Overcrit converts from crit chance 50% faster. +25% crit damage. −10% fire rate.', { critMul: 0.25, rate: -0.1 }, 'fireSup'] },
-    { k: 'ord', name: 'Ordnance', col: '#ff8a3d', small: ['blast', 'area', 'dmg'],
+    { k: 'ord', name: 'Ordnance', col: '#e07a3c', small: ['blast', 'area', 'dmg'],
       not: [['Shaped Charges', { blast: 0.2 }], ['Wide Dispersal', { area: 0.12 }], ['Shrapnel Packing', { blast: 0.05 }, 'Explosions Shred (+3% damage taken per stack, up to 10).', 'shrap'], ['Demolition Crews', { blast: 0.1, area: 0.06, dmg: 0.04 }]],
       key: ['Saturation Doctrine', 'Explosions deal +40% damage and cover +20% area. Other hits deal −10% damage.', { area: 0.2 }, 'satur'] },
-    { k: 'mob', name: 'Mobility', col: '#f2c14e', small: ['move', 'dash', 'dodge', 'dmg'],
+    { k: 'mob', name: 'Mobility', col: '#62b46c', small: ['move', 'dash', 'dodge', 'dmg'],
       not: [['Slipstream', { move: 0.08, dash: 0.1 }], ['Evasive Drill', { dodge: 0.05 }], ['Hit and Run', { move: 0.03 }, 'After you dash, hits deal +20% damage for 1.5s.', 'hitRun'], ['Runner\'s High', { pickup: 0.25, move: 0.04, dodge: 0.02 }]],
       key: ['Ghost Protocol', '+8% dodge chance. After you dash or dodge, hits deal +30% damage for 1.5s. −15% Max Hull.', { dodge: 0.08, hull: -0.15 }, 'ghost'] },
-    { k: 'arm', name: 'Armour', col: '#9aa39d', small: ['hull', 'dr', 'regen'],
+    { k: 'arm', name: 'Armour', col: '#8fb4e0', small: ['hull', 'dr', 'regen'],
       not: [['Reactive Plating', { dr: 0.04, hull: 0.05 }], ['Deep Reserves', { hull: 0.15 }], ['Counter-Fire', { dr: 0.02 }, 'After you take a hit, hits deal +25% damage for 2s.', 'counter'], ['Field Repairs', { regen: 0.004, hull: 0.04 }]],
       key: ['Bastion Hull', '+30% Max Hull, +8% damage reduction. A single hit takes at most 20% of your Max Hull. −8% move speed.', { hull: 0.3, dr: 0.08, move: -0.08 }, 'bastion'] },
-    { k: 'rea', name: 'Reactor', col: '#d9a227', small: ['burn', 'dur', 'cdr', 'stHit'],
+    { k: 'rea', name: 'Reactor', col: '#e0a53c', small: ['burn', 'dur', 'cdr', 'stHit'],
       not: [['Thermal Feed', { burn: 0.2, stHit: 0.05 }], ['Overclock', { cdr: 0.05, rate: 0.04 }], ['Cryogenic Lattice', { dur: 0.05 }, 'Hits on Chilled or Frozen targets deal +15% damage.', 'cryo'], ['Chain Reaction', { dur: 0.15, stHit: 0.08 }]],
       key: ['Cascade Reactor', 'Statuses you inflict last 50% longer. Targets take +5% damage per different status on them, up to +25%. −10% area.', { area: -0.1 }, 'cascade'] },
-    { k: 'log', name: 'Logistics', col: '#b8c2b0', small: ['xp', 'scrap', 'luck', 'pickup'],
+    { k: 'log', name: 'Logistics', col: '#a67ee0', small: ['xp', 'scrap', 'luck', 'pickup'],
       not: [['Requisitions', { scrap: 0.15 }], ['Field Promotions', { xp: 0.12 }], ['Supply Lines', { luck: 0.1, pickup: 0.2 }], ['Battlefield Salvage', { scrap: 0.08, xp: 0.06, luck: 0.05 }]],
       key: ['Quartermaster General', '+30% Scrap, +20% XP, +15% higher-rarity drop chance and 1 free reroll per run.', { scrap: 0.3, xp: 0.2, luck: 0.15 }, 'qm'] }
   ];
@@ -80,6 +80,7 @@
   T.d = () => { const d = S(); if (!d.atlas || typeof d.atlas !== 'object') d.atlas = { n: {} }; if (!d.atlas.n || typeof d.atlas.n !== 'object') d.atlas.n = {}; return d.atlas; };
   T.has = id => id === 'hub' || !!T.d().n[id];
   T.spent = () => Object.keys(T.d().n).reduce((a, id) => a + (T.NODES[id] ? T.NODES[id].cost : 0), 0);
+  T.inSect = k => Object.keys(T.d().n).filter(id => T.NODES[id] && T.NODES[id].sect === k).length;
   T.count = () => Object.keys(T.d().n).length;
   T.free = () => LL.Save.perkTotal() - LL.Save.perkSpent();
   T.reach = id => !T.has(id) && T.NODES[id].adj.some(T.has);
@@ -129,7 +130,7 @@
     c_regen: { name: 'Auto-Repair Loop', desc: 'Regenerate 0.2% Max Hull per second per rank', max: 5, cost: 1, row: 1, col: 1.25, req: 'c_hull', reqN: 3 },
     c_relic: { name: 'Relic Resonance', desc: '+10% Mythic drop weight and +0.1 stat-roll floor per rank', max: 5, cost: 1, row: 1, col: 1.75, req: 'c_salv', reqN: 2 },
     c_start: { name: 'Forward Deployment', desc: '+1 starting weapon level per rank. Rank 3: +1 free reroll per run', max: 3, cost: 1, row: 1, col: 2.25, req: 'c_salv', reqN: 2 },
-    c_k_over: { name: 'Overdrive Core', desc: '×1.2 damage. After you dash, hits deal +35% damage for 2s.', max: 1, cost: 4, row: 2, col: 0, key: true, excl: 'cap' },
+    c_k_over: { name: 'Surge Core', desc: '×1.2 damage. After you dash, hits deal +35% damage for 2s.', max: 1, cost: 4, row: 2, col: 0, key: true, excl: 'cap' },
     c_k_bast: { name: 'Bastion Core', desc: '+25% Max Hull and +6% damage reduction. Above 80% Hull, hits deal +20% damage.', max: 1, cost: 4, row: 2, col: 1, key: true, excl: 'cap' },
     c_k_harv: { name: 'Harvest Core', desc: '×1.1 damage, +25% Scrap, +20% XP and +20% higher-rarity drop chance.', max: 1, cost: 4, row: 2, col: 2, key: true, excl: 'cap' },
     c_mast: { name: 'Core Mastery', desc: '×1.03 damage and +3% Max Hull per rank', max: 20, cost: 2, row: 3, col: 1, req: 'cap' }

@@ -96,7 +96,7 @@
   };
   G.fireRateMul = () => Math.min(LL.RATE_CAP, (LL.Status.pHas('jammed') ? 0.65 : 1) * G.stats.rate / (1 - G.stats.cdr) * (G.mods.has('redline') && G.player.hp < G.player.maxHp * 0.35 ? 1.35 : 1) * (G.mods.has('overclock') && G.player.still > 0.25 ? 1.25 : 1));
   // per-weapon cooldown tick multiplier: capped so the effective interval never drops below LL.CD_FLOOR
-  G.cdTick = (w, cd) => Math.min(G.fireRateMul() * (w.rateMul || 1), LL.RATE_CAP, Math.max(1, cd / LL.CD_FLOOR));
+  G.cdTick = (w, cd) => Math.min(G.fireRateMul() * (w.rateMul || 1), LL.RATE_CAP * (G.odMul ? G.odMul() : 1), Math.max(1, cd / LL.CD_FLOOR));
   // ---------- targeting ----------
   G.findTarget = (x, y, range) => {
     const r2 = range * range;

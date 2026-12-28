@@ -45,7 +45,7 @@
     if (items.some(i => i.lk)) return { ok: false, why: 'Locked items never fuse' };
     if (items.some(i => LL.Grade.of(i))) return { ok: false, why: 'S / SS / SSS gear never fuses: salvage it for Cores' };
     const ults = items.filter(i => i.slot === 'ultimate').length, charms = items.filter(i => i.slot === 'charm').length;
-    if (ults && ults < 3) return { ok: false, why: 'Ultimate modules fuse only with other Ultimates' };
+    if (ults && ults < 3) return { ok: false, why: 'Siege Cores fuse only with other Siege Cores' };
     const lo = Math.min(...items.map(i => RI(i.rarity))), nextI = Math.min(4, lo + 1), reforge = lo >= 4;
     const kind = ults ? 'ult' : charms >= 2 ? 'charm' : 'gear';
     const wSel = items.filter(i => i.slot === 'weapon').length, wLeft = inv.filter(i => i.slot === 'weapon' && !ids.includes(i.id)).length;
@@ -247,7 +247,7 @@
   V.HEAT = { gain: 3.2, cool: 28, idle: 1.2, crit: 0.15, cdmg: 0.45, ocVent: 0.2 };
   V.sk = () => 0; // v1.9 Tier 3: build keys (Operator Specializations, artifact synergies), replaced by build19.js
   LL.OPERATORS.vulcan.desc = '+25% ATK, +20% Fire Rate, +8% Crit Rate, +35% Crit Damage, +1 projectile on every 4th volley. −10% Max Hull.';
-  LL.OPERATORS.vulcan.trait = 'Heat: every Primary volley heats the barrels (max 100): up to +15% crit chance and +45% crit damage. Every 15 kills triggers Overdrive Barrage (3.5s of +50% fire rate, 1.6× projectiles); at full Heat it vents: every hit crits and Overcrit chance +20%.';
+  LL.OPERATORS.vulcan.trait = 'Heat: every Primary volley heats the barrels (max 100): up to +15% crit chance and +45% crit damage. Every 15 kills triggers a Barrage (3.5s of +50% fire rate, 1.6× projectiles); at full Heat it vents: every hit crits and Overcrit chance +20%.';
   const baseBonus = M.bonus;
   M.bonus = () => { const b = baseBonus(); if (b.opId === 'vulcan') { b.crit += 0.08; b.critMul += 0.35; } return b; };
   V.heatK = () => (G.v19 && opId() === 'vulcan' ? G.v19.heat / 100 : 0);

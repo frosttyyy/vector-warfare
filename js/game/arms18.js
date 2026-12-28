@@ -311,7 +311,7 @@
   L.itemPerks = it => {
     const out = baseItemPerks(it);
     if (it && LL.Grade.isSS(it) && LL.SS_PERKS[it.slot]) out.push({ tier: 'Ascendant', name: LL.SS_PERKS[it.slot].name, desc: LL.SS_PERKS[it.slot].desc });
-    if (it && it.slot === 'ultimate' && LL.ULTIMATES[it.ult]) out.push({ tier: it.usss ? 'SSS Ultimate' : 'Ultimate', name: LL.ULTIMATES[it.ult].cls, desc: LL.ULTIMATES[it.ult].desc(A.ultMag(it)) });
+    if (it && it.slot === 'ultimate' && LL.ULTIMATES[it.ult]) out.push({ tier: it.usss ? 'SSS Siege Core' : 'Siege Core', name: LL.ULTIMATES[it.ult].cls, desc: LL.ULTIMATES[it.ult].desc(A.ultMag(it)) });
     return out;
   };
 
@@ -322,9 +322,9 @@
     if (Math.random() >= chance || !G.player) return null;
     const it = A.makeUlt(Math.random() < mythic ? 'mythic' : 'legendary');
     G.drops.push({ type: 'gear', x: G.player.x + U.rand(-40, 40), y: G.player.y + U.rand(-40, 40), item: it, mag: true });
-    LL.UI.toast('Ultimate Module: ' + it.name); play('perk'); return it;
+    LL.UI.toast('Siege Core: ' + it.name); play('perk'); return it;
   };
-  A.dropOd = chance => { if (Math.random() >= chance) return null; const g = A.odRoll(); LL.UI.toast('Overdrive design: ' + LL.OVERDRIVE[g.id].name + (g.dup ? ' (max rank, +5,000 Scrap)' : ' · Rank ' + g.rank)); (G.run.od = G.run.od || []).push(g.id); return g; };
+  A.dropOd = chance => { if (Math.random() >= chance) return null; const g = A.odRoll(); LL.UI.toast('Surge mod: ' + LL.OVERDRIVE[g.id].name + (g.dup ? ' (max rank, +5,000 Scrap)' : ' · Rank ' + g.rank)); (G.run.od = G.run.od || []).push(g.id); return g; };
   if (G.onRaidBossKilled) {
     const baseRK = G.onRaidBossKilled;
     G.onRaidBossKilled = e => { baseRK(e); const ti = (M.raidTier().id || 0); A.dropUlt(0.08 + 0.04 * ti, 0.25 + 0.05 * ti); A.dropOd(0.35 + 0.05 * ti); };

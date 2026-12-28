@@ -34,7 +34,7 @@
 .dep3 .dops{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .dep3 .dop{position:relative;padding:12px 10px;display:flex;flex-direction:column;gap:8px;transition:transform .15s}.dep3 .dop .doph{flex-direction:column;text-align:center;gap:6px}.dep3 .dop .oprof{grid-template-columns:1fr;display:grid;gap:5px;margin:0}.dep3 .dop .btn{margin-top:auto}
 .dep3 .dop .tbadge{position:absolute;right:8px;top:8px}.dep3 .dop.see{transform:translateY(-3px)}
-.opd253{grid-column:1/-1;border:14px solid transparent;border-image:var(--pan) 64 fill/14px stretch;padding:4px 8px;min-height:286px}
+.opd253{grid-column:1/-1;border:1px solid var(--ln);background:var(--fade,linear-gradient(#0000,#0000)),var(--slab);padding:4px 8px;min-height:286px}
 .ops253{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}.ops253 h3{grid-column:1/-1;font:800 26px/1 var(--disp);color:var(--amber2);margin:0}.ops253 .perk{margin:0}
 .wk24.big253{padding:26px}.wk24.big253 .wkh24 b{font:800 46px/1 var(--disp)}.wk24.big253 .wkm24{margin:26px 0;gap:14px}.wk24.big253 .wkm24 li{padding:18px;background:linear-gradient(180deg,#1b160d,#0f0d0a);border:1px solid #57431f}.wk24.big253 .wkm24 b{font-size:20px}
 
@@ -71,7 +71,7 @@
 /* Command Ranks */
 .skv-command .cmdr18{padding:22px 26px}.skv-command .cmdr18 h3{font:800 28px/1 var(--disp);color:var(--amber2)}.skv-command .cmdr18 .cmh{margin-bottom:22px}.skv-command .cmdr18 .cmx b{font-size:26px}
 .skv-command .cmgrid{grid-template-columns:repeat(3,1fr);gap:14px}
-.skv-command .cmd18{display:grid;grid-template-columns:74px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 16px;align-items:center;min-height:148px;padding:16px 22px;border:14px solid transparent;border-image:var(--pan) 64 fill/14px stretch;background:none}
+.skv-command .cmd18{display:grid;grid-template-columns:74px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 16px;align-items:center;min-height:148px;padding:16px 22px;border:1px solid var(--ln);background:var(--fade,linear-gradient(#0000,#0000)),var(--slab);background:none}
 .skv-command .cmd18 .ci253{grid-row:1/3;width:70px;height:70px;display:grid;place-items:center;color:var(--cc);background:radial-gradient(circle,color-mix(in srgb,var(--cc) 16%,transparent),transparent 70%)}.skv-command .cmd18 .ci253 .ic{width:46px;height:46px}
 .skv-command .cmd18 .ck{align-self:end;font:800 22px/1 var(--disp);letter-spacing:.04em;text-transform:none}.skv-command .cmd18 small{align-self:start;font-size:14px;grid-column:2}.skv-command .cmd18 b{grid-column:3;grid-row:1/3;font:800 46px/1 var(--disp);color:var(--text)}
 .skv-command .cmd18.can:hover{filter:brightness(1.18)}

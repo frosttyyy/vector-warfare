@@ -7,19 +7,17 @@
 
   // warning fill grows from the centre / emitter to the full shape as the telegraph matures; the outline is solid from frame 1
   function drawTele(c, t) {
-    const k = U.clamp(t.t / t.T, 0, 1), fire = t.fired, col = t.col, safe = t.safe;
+    const k = U.clamp(t.t / t.T, 0, 1), fire = t.fired, safe = t.safe, col = safe ? t.col : LL.D253.WARN, left = t.T - t.t;
     const fa = fire ? Math.max(0, 1 - (t.t - t.T) / t.dur) : 1;
     if (t.k === 'line') {
       const x2 = t.x + Math.cos(t.a) * t.len, y2 = t.y + Math.sin(t.a) * t.len, nx = -Math.sin(t.a) * t.w / 2, ny = Math.cos(t.a) * t.w / 2;
-      c.fillStyle = FX.rgba(col, fire ? 0.55 * fa : 0.08 + 0.06 * Math.sin(G.time * 16));
-      c.beginPath(); c.moveTo(t.x + nx, t.y + ny); c.lineTo(x2 + nx, y2 + ny); c.lineTo(x2 - nx, y2 - ny); c.lineTo(t.x - nx, t.y - ny); c.closePath(); c.fill();
       if (!fire) {
-        c.strokeStyle = FX.rgba(col, 0.7); c.lineWidth = 2; c.stroke();
-        if (t.w > 36) LL.D253.band(c, (g, o) => { const d = o || 0; g.beginPath(); g.moveTo(t.x + nx + d, t.y + ny); g.lineTo(x2 + nx + d, y2 + ny); g.lineTo(x2 - nx + d, y2 - ny); g.lineTo(t.x - nx + d, t.y - ny); g.closePath(); }, 7, 0.75); // hazard edge
-        const fx = t.x + Math.cos(t.a) * t.len * k, fy = t.y + Math.sin(t.a) * t.len * k;
-        c.fillStyle = FX.rgba(col, 0.28); c.beginPath(); c.moveTo(t.x + nx, t.y + ny); c.lineTo(fx + nx, fy + ny); c.lineTo(fx - nx, fy - ny); c.lineTo(t.x - nx, t.y - ny); c.closePath(); c.fill();
+        c.save(); c.translate(t.x, t.y); c.rotate(t.a); LL.D253.warnLane(c, t.len, t.w / 2, k, col); c.restore();
         if (t.lockT === undefined && t.owner && t.owner.lance === t && t.owner.lockT > 0.4) { c.setLineDash([10, 8]); c.strokeStyle = FX.rgba('#fff0c0', 0.5); c.beginPath(); c.moveTo(t.x, t.y); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
-      } else glow(c, col, t.x + Math.cos(t.a) * 40, t.y + Math.sin(t.a) * 40, 60 * fa);
+      } else {
+        c.fillStyle = FX.rgba(col, 0.55 * fa); c.beginPath(); c.moveTo(t.x + nx, t.y + ny); c.lineTo(x2 + nx, y2 + ny); c.lineTo(x2 - nx, y2 - ny); c.lineTo(t.x - nx, t.y - ny); c.closePath(); c.fill();
+        glow(c, col, t.x + Math.cos(t.a) * 40, t.y + Math.sin(t.a) * 40, 60 * fa);
+      }
       return;
     }
     if (t.k === 'circle') {
@@ -30,10 +28,11 @@
         c.strokeStyle = FX.rgba(col, 0.9); c.lineWidth = 4; c.beginPath(); c.moveTo(t.x - 14, t.y); c.lineTo(t.x - 3, t.y + 11); c.lineTo(t.x + 16, t.y - 12); c.stroke();
         return;
       }
-      if (!fire) { LL.D253.warnCircle(c, t.x, t.y, t.r, k, col); return; }
+      if (!fire) { LL.D253.warnCircle(c, t.x, t.y, t.r, k, col, left); return; }
       c.fillStyle = FX.rgba(col, 0.45 * fa); c.beginPath(); c.arc(t.x, t.y, t.r, 0, TAU); c.fill();
       return;
     }
+    if (t.k === 'cone' && !fire) { LL.D253.warnCone(c, t.x, t.y, t.len, t.a - t.arc / 2, t.a + t.arc / 2, k, col, left); return; }
     if (t.k === 'ring' || t.k === 'cone') {
       c.fillStyle = FX.rgba(col, fire ? 0.4 * fa : 0.1 + 0.15 * k); c.beginPath();
       if (t.k === 'ring') { c.arc(t.x, t.y, t.r1, 0, TAU); c.arc(t.x, t.y, t.r0, 0, TAU, true); }

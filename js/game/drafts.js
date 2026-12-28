@@ -40,7 +40,7 @@
       if (lv > 0) pool.push([{ kind: 'pup', id }, pairOwned ? 3.5 : 2.5]);
       else if (pCount < LL.MAX_PASSIVES) pool.push([{ kind: 'pnew', id }, pairOwned ? 3 : 2]);
     }
-    for (const id in LL.SYNERGIES) if (!G.syn.has(id)) pool.push([{ kind: 'syn', id }, 1.6]);
+    for (const id in LL.SYNERGIES) if (!G.syn.has(id) && (!LL.C26 || LL.C26.offer(id))) pool.push([{ kind: 'syn', id }, 1.6]);
     if (D.weight) for (const p of pool) p[1] = D.weight(p[0], p[1]); // v2.5.0 Draft Favor
     const out = [];
     if (G.locked && D.valid(G.locked)) out.push(Object.assign({ locked: true }, G.locked));
@@ -190,7 +190,7 @@
       const pd = LL.PASSIVES[o.id], lv = (G.passives[o.id] || 0) + 1;
       return { kind: 'Support Module · ' + pd.tag, name: pd.name, lv: o.kind === 'pnew' ? 'NEW · Lv.1' : 'Lv.' + (lv - 1) + ' → Lv.' + lv, desc: pd.desc, pair: LL.pairsOf(o.id).filter(id => !LL.WEAPONS[id].sgrade || (G.weapons && ownedW(id))).filter(id => !LL.WEAPONS[id].retired || (G.weapons && ownedW(id))).map(D.pairHTML).join('') || '<div class="recipe none">No evolution pairing: general support.</div>' };
     }
-    if (o.kind === 'syn') return { kind: 'Synergy · Mechanic', name: LL.SYNERGIES[o.id].name, lv: 'ONE-TIME', desc: LL.SYNERGIES[o.id].desc, pair: '' };
+    if (o.kind === 'syn') return { kind: LL.SYNERGIES[o.id].chain !== undefined ? 'Kill chain upgrade' : 'Synergy · Mechanic', name: LL.SYNERGIES[o.id].name, lv: 'ONE-TIME', desc: LL.SYNERGIES[o.id].desc, pair: '' };
     if (o.kind === 'heal') return { kind: 'Supply', name: 'Field Repair', lv: '', desc: 'Restore 40% max HP and clear all debuffs.', pair: '' };
     return { kind: 'Supply', name: 'Scrap Cache', lv: '', desc: '+' + D.scrapValue() + ' Scrap (≈' + D.scrapBanked() + ' once banked with difficulty and sector multipliers). Scales with wave and push depth.', pair: '' };
   };

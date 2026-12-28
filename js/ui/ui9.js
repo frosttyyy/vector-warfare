@@ -30,9 +30,9 @@
     if (G.state === 'menu' || !G.player || !G.stats) return;
     if (!built) build();
     const P = G.player;
-    put('hud-hpnum', fmt(Math.max(0, P.hp)) + ' / ' + fmt(P.maxHp) + (P.shield > 0.5 ? '  +' + fmt(P.shield) : ''));
+    if (!LL.C26) put('hud-hpnum', fmt(Math.max(0, P.hp)) + ' / ' + fmt(P.maxHp)); // v2.6.0: hud26.js writes it
     if (fr++ % 6) return;
-    put('hud-oplbl', (G.op ? G.op.name : '') + '  LV ' + P.lvl);
+    if (!LL.C26) put('hud-oplbl', (G.op ? G.op.name : '') + '  LV ' + P.lvl);
     // wave + cap
     const cap = V.cap(), endless = V.endless();
     put('hud-wcap', G.dg ? '' : G.mode === 'raid' ? 'CYCLE ' + ((G.v18 ? G.v18.cycle : 0) + 1) : cap ? (endless ? (G.wave > cap ? 'ENDLESS' : '/ ' + cap + ' ∞') : '/ ' + cap) : '');

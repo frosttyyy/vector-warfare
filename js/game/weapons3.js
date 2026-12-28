@@ -131,7 +131,7 @@
       if (w.proc > 0) { w.proc -= dt; if (w.proc <= 0) { w.proc = 0; w.evo = false; w.burstLeft = 0; } }
       else if (!w.evo) {
         w.procT -= dt;
-        if (w.procT <= 0) { w.procT = 9; w.proc = 2.5; w.evo = true; w.cd = 0; const P = G.player; FX.ring(P.x, P.y, LL.PAL.rarity.mythic, 10, 140, 0.4, 5); LL.UI.toast('MYTHIC OVERDRIVE'); play('perk'); }
+        if (w.procT <= 0) { w.procT = 9; w.proc = 2.5; w.evo = true; w.cd = 0; const P = G.player; FX.ring(P.x, P.y, LL.PAL.rarity.mythic, 10, 140, 0.4, 5); LL.UI.toast('Mythic surge'); play('perk'); }
       }
     }
   }

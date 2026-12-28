@@ -60,14 +60,14 @@
   }
   Wp.prism = (st, ang, range, mx, my) => {
     const dmg = st.dmg * G.stats.dmg, h = rayHit(mx, my, ang, range), x2 = mx + Math.cos(ang) * h.t, y2 = my + Math.sin(ang) * h.t;
-    G.lasers.push({ x1: mx, y1: my, x2, y2, t: 0.14, max: 0.14, w: 7, col: '#ffe9a8' });
+    G.lasers.push({ x1: mx, y1: my, x2, y2, t: 0.14, max: 0.14, w: 7, col: '#ff9ad6' });
     if (!h.e) return;
     laserHit(h.e, dmg, G.rollCrit());
     const skip = new Set([h.e]), R = st.refractR * G.stats.range;
     FX.add({ x: x2, y: y2, vx: 0, vy: 0, life: 0.18, max: 0.18, size: 34, color: '#fff6dc', drag: 0, kind: 'flash' });
     for (let i = 0; i < st.refract; i++) {
       const a = ang + (i - (st.refract - 1) / 2) * st.spread, r = rayHit(x2, y2, a, R, skip);
-      G.lasers.push({ x1: x2, y1: y2, x2: x2 + Math.cos(a) * r.t, y2: y2 + Math.sin(a) * r.t, t: 0.14, max: 0.14, w: 4, col: ['#ffb04a', '#ffe9a8', '#f2c14e'][i % 3] });
+      G.lasers.push({ x1: x2, y1: y2, x2: x2 + Math.cos(a) * r.t, y2: y2 + Math.sin(a) * r.t, t: 0.14, max: 0.14, w: 4, col: ['#ffd35a', '#8fd14f', '#5fa2f0'][i % 3] });
       if (r.e) { skip.add(r.e); laserHit(r.e, dmg * 0.7, G.rollCrit()); }
     }
   };

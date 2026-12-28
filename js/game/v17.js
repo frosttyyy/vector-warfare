@@ -12,7 +12,7 @@
   // Operators: BASELINE (placeholder, ±0% everything) and SAPPER +15% damage multiplier
   // =====================================================================================================
   const ops = {};
-  ops.baseline = { id: 'baseline', name: 'BASELINE', rig: 'Standard Issue', color: '#9aa0a6', unlockLv: 1, cost: 0, weapon: null, r: 14,
+  ops.baseline = { id: 'baseline', name: 'RIFLEMAN', rig: 'Standard Issue', color: '#9aa0a6', unlockLv: 1, cost: 0, weapon: null, r: 14,
     desc: 'Standard-issue rig. No bonuses and no trade-offs: ±0% to every stat.', trait: 'None. A clean reference loadout for testing gear and builds.' };
   for (const [k, o] of Object.entries(LL.OPERATORS)) ops[k] = o; // BASELINE first in menus, save ids unchanged
   LL.OPERATORS = ops;
@@ -86,7 +86,7 @@
     // VX-100 Terminus Array (SSS Ultimate) joins the Meridian Triad as its 4th piece.
     vxcmd: { name: 'VX Command Protocol', color: '#ff4d6d', icon: 'vxcmd', max: 6, tiers: [4, 6], src: 'SS-Grade equipment or Mythic Uniques (Core, Plating, Thruster, Gauntlets, Optics) and an SS-Grade Primary: VX-00 Sovereign or VX-09 Cataclysm.',
       b: { 4: '+12% damage, +10% Max Hull, +25% crit damage, +6% damage reduction. Every 10s Command Uplink: +30% fire rate for 3s.', 6: '+20% damage, +10% crit chance. Uplink every 7s for 4s at +45% fire rate, and your SS Primary fires an Uplink salvo of 6 seekers (40% ATK each) when it starts.' } },
-    triad: { name: 'Meridian Triad', color: '#e8183a', icon: 'triad', max: 4, tiers: [1, 2, 3, 4], src: 'VX-99 Null Meridian (weapon), VX-54 Breaker Fists (gauntlets), VX-65 Overwatch Array (optics), VX-100 Terminus Array (Ultimate).',
+    triad: { name: 'Meridian Triad', color: '#e8183a', icon: 'triad', max: 4, tiers: [1, 2, 3, 4], src: 'VX-99 Null Meridian (weapon), VX-54 Breaker Fists (gauntlets), VX-65 Overwatch Array (optics), VX-100 Terminus Array (Siege Core).',
       pieces: [['weapon', 'VX-99 Null Meridian'], ['gauntlets', 'VX-54 Breaker Fists'], ['optics', 'VX-65 Overwatch Array'], ['ultimate', 'VX-100 Terminus Array']],
       b: { 1: '+8% damage, +10% crit damage.', 2: 'Crits apply 1 Unmade stack. Unmade caps at 15 stacks (was 10).', 3: 'Eclipse Sentence cooldown −30%; Sentence blasts add 6 Fracture stacks. Ascendant caps at 20 stacks.', 4: 'Terminus lances apply 5 Unmade and Severed, Terminus cooldown −25%, +15% damage. Ascendant caps at 25 stacks.' } }
   };

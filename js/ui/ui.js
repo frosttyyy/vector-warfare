@@ -1,6 +1,7 @@
 // LAST LIGHT v0.3 — DOM UI: HUD, menu, Armory, Codex, Settings, draft/extract/results/pause
 (function (LL) {
   const U = LL.U, G = LL.G, esc = U.esc;
+  const shortName = n => { const s = n.replace(/^[A-Z]{1,3}-?\d+ /, ''); return s.length <= 12 ? s : s.split(/[ :]/)[0]; }; // HUD weapon tiles
   const UI = LL.UI = { armSel: null, armFilter: 'all', armMode: 'gear', fuseSel: [], codexTab: 'evo', back: 'menu', resetArm: false, cur: '' };
   const $ = id => document.getElementById(id);
   const root = () => $('screens');
@@ -44,7 +45,7 @@
       if (G.boss.raid && G.raid) {
         const t = Math.max(0, Math.ceil(G.raid.t)), mm = Math.floor(t / 60), ss = ('0' + t % 60).slice(-2);
         $('boss-phase').textContent = (G.raid.enraged ? 'ENRAGED' : 'ENRAGE ' + mm + ':' + ss) + (G.lts.length ? ' · LIEUTENANT ACTIVE — 75% DR' : '') + ' · ' + Math.ceil(G.boss.hp / G.boss.max * LL.RAID.segments) + '/' + LL.RAID.segments;
-      } else $('boss-phase').textContent = 'PHASE ' + (G.boss.phase === 2 ? 'II' : 'I');
+      } else $('boss-phase').textContent = 'Phase ' + (G.boss.phase === 2 ? 'II' : 'I');
     }
     else UI.bossBar(false);
     if (G.boss) UI.bossBar(true);
@@ -60,7 +61,7 @@
     if (frame++ % 6) return;
     $('hud-lvl').textContent = 'LV ' + P.lvl;
     $('hud-wave').textContent = G.wave;
-    if (G.dg) { $('hud-wave').textContent = 'D-' + LL.Dungeon.ROMAN[G.dg.depth]; $('hud-dg').innerHTML = '<span class="dgb">DUNGEON OVERDRIVE</span><small>+60% move · −50% dash cd</small>'; } else if ($('hud-dg').innerHTML) $('hud-dg').innerHTML = '';
+    if (G.dg) { $('hud-wave').textContent = 'D-' + LL.Dungeon.ROMAN[G.dg.depth]; $('hud-dg').innerHTML = '<span class="dgb">DUNGEON SURGE</span><small>+60% move · −50% dash cd</small>'; } else if ($('hud-dg').innerHTML) $('hud-dg').innerHTML = '';
     $('hud-timer').textContent = G.dg ? (G.dg.state === 'sealed' ? 'SEALED' : 'CLEAR') : G.mode === 'swarm' ? (G.sm.state === 'fight' ? G.sm.alive + ' left' : 'NEXT') : G.mode === 'raid' ? 'RAID' : G.wave % 5 === 0 ? (G.wave % LL.APEX.every === 0 ? 'APEX' : 'BOSS') : Math.max(0, Math.ceil(G.waveLen - G.waveT)) + 's';
     $('hud-speed').innerHTML = LL.Icons.svg('speed') + '<b>' + (S().settings.gameSpeed || 1) + '×</b>';
     $('hud-kills').textContent = U.fmt(G.kills);
@@ -75,7 +76,7 @@
       $('hud-weapons').innerHTML = G.weapons.map(w => {
         const d = G.weaponDef(w), ready = LL.Drafts.evoReady(w);
         const wd = LL.WEAPONS[w.id], gr = wd.sss ? 'sss' : wd.ss ? 'ss' : wd.sgrade ? 's' : ''; // v1.2: grade crest + primary marker + evolution state
-        return '<div class="hslot' + (w.evo ? ' evo' : '') + (ready ? ' ready' : '') + (gr ? ' g-' + gr : '') + (w === G.weapons[0] ? ' prim' : '') + '" title="' + esc(d.name) + (w.evo ? ' (evolved)' : '') + '" style="color:' + d.color + '">' + LL.Icons.weapon(w.id, w.evo) + '<em>' + (w.evo ? 'EVO' : ready ? 'READY' : 'Lv.' + w.lv) + '</em>' + (gr ? '<i class="hgr ' + gr + '">' + gr.toUpperCase() + '</i>' : '') + '<div class="pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (w.evo || i <= w.lv ? 'on' : '') + '"></i>').join('') + '</div></div>';
+        return '<div class="hslot' + (w.evo ? ' evo' : '') + (ready ? ' ready' : '') + (gr ? ' g-' + gr : '') + (w === G.weapons[0] ? ' prim' : '') + '" title="' + esc(d.name) + (w.evo ? ' (evolved)' : '') + '" style="color:' + d.color + '">' + LL.Icons.weapon(w.id, w.evo) + '<span class="hn26">' + esc(shortName(d.name)) + '</span><em>' + (w.evo ? 'EVO' : ready ? 'READY' : 'Lv.' + w.lv) + '</em>' + (gr ? '<i class="hgr ' + gr + '">' + gr.toUpperCase() + '</i>' : '') + '<div class="pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (w.evo || i <= w.lv ? 'on' : '') + '"></i>').join('') + '</div></div>';
       }).join('');
       $('hud-passives').innerHTML = Object.keys(G.passives).map(id => '<div class="hslot" title="' + esc(LL.PASSIVES[id].name) + '" style="color:#c8c6bc">' + LL.Icons.passive(id) + '<em>Lv.' + G.passives[id] + '</em><div class="pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= G.passives[id] ? 'on' : '') + '"></i>').join('') + '</div></div>').join('');
       $('hud-syn').innerHTML = [...G.syn].map(id => '<span>' + LL.SYNERGIES[id].name + '</span>').join('');
@@ -101,7 +102,7 @@
       '<div class="tb-item tb-solaris" title="Solaris Cores — dissolve SS-Grade gear in the Celestial Forge; spent on the SSS-Grade VX-99 Null Meridian"><label>Solaris</label><b>' + (a.solaris || 0) + '</b></div>' + // v1.7
       '<button class="tb-gear" data-act="settings" title="Settings">⚙</button>';
     const free = LL.Save.perkTotal() - LL.Save.perkSpent();
-    $('dock').innerHTML = [['deploy', 'Deploy'], ['armory', 'Armory'], ['crates', 'Crates'], ['skills', 'Skills' + (free ? ' ●' : '')], ['codex', 'Codex']]
+    $('dock').innerHTML = [['deploy', 'Deploy'], ['armory', 'Armory'], ['crates', 'Crates'], ['skills', 'Skills' + (free ? '<i class="nd26"></i>' : '')], ['codex', 'Codex']]
       .map(([k, n]) => '<button class="dk' + (UI.tab === k ? ' on' : '') + '" data-act="' + k + '">' + n + '</button>').join('');
   };
 
@@ -148,7 +149,7 @@
     if (curMode === 'dungeon') {
       const deps = [1, 2, 3, 4, 5].map(n => { const un = LL.Save.depthUnlocked(n), on = (sv.settings.depth || 1) === n, cl = sv.progress.dungeon.cleared[n];
         return '<button class="pill' + (on ? ' on' : '') + (un ? '' : ' locked') + '" data-act="setDepth" data-id="' + n + '"' + (un ? '' : ' disabled') + '><b>Depth ' + LL.Dungeon.ROMAN[n] + '</b><small>' + (un ? (cl ? '<span class="ok">CLEARED</span> · ' : '') + (7 + n) + '–' + Math.min(12, 8 + n) + ' rooms' : 'Clear Depth ' + LL.Dungeon.ROMAN[n - 1]) + '</small></button>'; }).join('');
-      extra = '<h3>' + LL.Icons.svg('dungeon', 'inl') + ' Dungeon Expedition</h3><p class="note">Branching floors of sealed rooms: blast doors lock until a room is cleared, then pickups magnet in and the mini-map reveals adjacent rooms. Armory Vaults, Trap Gauntlets, Shrines and a Boss Sanctum on every floor. <b>DUNGEON OVERDRIVE</b>: +60% move speed, −50% dash cooldown. Hostiles scale against your live Power (' + LL.Meta.difficulty().name + ': ×Power^' + LL.Dungeon.ADAPT[sv.settings.difficulty] + ') and rewards scale with them. Push Deeper after the boss descends a depth.</p><div class="pills">' + deps + '</div>' + (LL.UI.pactsHTML ? LL.UI.pactsHTML() : '');
+      extra = '<h3>' + LL.Icons.svg('dungeon', 'inl') + ' Dungeon Expedition</h3><p class="note">Branching floors of sealed rooms: blast doors lock until a room is cleared, then pickups magnet in and the mini-map reveals adjacent rooms. Armory Vaults, Trap Gauntlets, Shrines and a Boss Sanctum on every floor. <b>DUNGEON SURGE</b>: +60% move speed, −50% dash cooldown. Hostiles scale against your live Power (' + LL.Meta.difficulty().name + ': ×Power^' + LL.Dungeon.ADAPT[sv.settings.difficulty] + ') and rewards scale with them. Push Deeper after the boss descends a depth.</p><div class="pills">' + deps + '</div>' + (LL.UI.pactsHTML ? LL.UI.pactsHTML() : '');
     } else if (raid) {
       const tiers = LL.RAID_TIERS.map(t => {
         const un = LL.Save.raidUnlocked(t.id), on = sv.settings.raidTier === t.id, best = sv.progress.raid.best[t.id] || 0, rec = Math.round(t.rec * LL.Meta.difficulty().hp), pc = pw >= rec ? 'var(--green)' : pw >= rec * 0.6 ? 'var(--amber)' : 'var(--red)';
@@ -161,7 +162,7 @@
         return '<button class="pill' + (on ? ' on' : '') + (open ? '' : ' locked') + '" data-act="setPortal" data-id="' + w + '"' + (open ? '' : ' disabled') + '><b>' + (w === 1 ? 'Wave 1' : 'Wave ' + w) + '</b><small>' + (w === 1 ? 'Standard insertion' : open ? '+' + LL.Meta.portalLevels(w) + ' run levels' : 'Need Power ' + need) + '</small></button>';
       }).join('');
       extra = (curMode === 'swarm' ? '<h3>' + LL.Icons.svg('swarm', 'inl') + ' Swarm Mode</h3><p class="note">No trickle spawns: every wave lands at once as a full encirclement. Clear it to advance — pickups auto-magnet and you are paid Scrap (plus Weapon Designs every 3rd wave). Commanders still arrive every 5 waves. Best: wave <b>' + (sv.progress.swarmBest || 0) + '</b>.</p>' : '') +
-        '<h3>' + LL.Icons.svg('portal', 'inl') + ' Deployment Portal</h3><p class="note">Strong loadouts can drop straight into later waves. Unlocks at Power ≥ ' + Math.round(LL.PORTAL_GATE * 100) + '% of that wave\'s Threat; skipped waves are paid out as bonus level-ups at deploy.</p><div class="pills">' + pwOpen +
+        '<h3>' + LL.Icons.svg('portal', 'inl') + ' Insertion wave</h3><p class="note">Strong loadouts can drop straight into later waves. Unlocks at Power ≥ ' + Math.round(LL.PORTAL_GATE * 100) + '% of that wave\'s Threat; skipped waves are paid out as bonus level-ups at deploy.</p><div class="pills">' + pwOpen +
         '<button class="pill' + (sv.settings.autoDraftPortal ? ' on' : '') + '" data-act="toggleAutoDraft"><b>' + (sv.settings.autoDraftPortal ? '■' : '□') + ' Auto-Draft Starting Levels</b><small>Resolve portal levels instantly</small></button></div>';
     }
     show('<div class="frame wide"><h2>Deploy</h2><div class="modes">' + modes + '</div><div class="sectors">' + sectors + '</div>' +
@@ -347,7 +348,7 @@
       '<div class="opt">Damage numbers ' + [['on', 'On'], ['crits', 'Crits only'], ['off', 'Off']].map(([v, n]) => '<label style="margin-left:8px"><input type="radio" name="dmn" data-set="dmgnums" value="' + v + '"' + (st.dmgNums === v ? ' checked' : '') + '> ' + n + '</label>').join('') + '</div>' +
       '<label class="opt"><input type="checkbox" data-set="fps"' + (st.showFps ? ' checked' : '') + '> Live FPS counter</label>' +
       '<h3>Drafts</h3>' + (UI.autoDraftHTML ? UI.autoDraftHTML(st) : '') + '<label class="opt"><input type="checkbox" data-set="autopick"' + (st.autoPickMaxed ? ' checked' : '') + '> Auto-pick when build maxed</label><div class="note" style="margin:-4px 0 6px 24px">Once only Field Repair / Scrap Cache remain, one is taken at random with a toast instead of pausing.</div>' +
-      '<label class="opt"><input type="checkbox" data-set="autodraft"' + (st.autoDraftPortal ? ' checked' : '') + '> Auto-draft Deployment Portal starting levels</label>' +
+      '<label class="opt"><input type="checkbox" data-set="autodraft"' + (st.autoDraftPortal ? ' checked' : '') + '> Auto-draft insertion wave starting levels</label>' +
       '<h3>Feel</h3><div class="opt">Screen shake <input type="range" min="0" max="100" data-set="shake" value="' + Math.round(st.shake * 100) + '"></div>' +
       '<div class="opt">Projectile &amp; VFX intensity <input type="range" min="25" max="100" step="5" data-set="vfx" value="' + Math.round((st.vfx || 1) * 100) + '"> <b id="vfxv">' + Math.round((st.vfx || 1) * 100) + '%</b></div>' +
       '<div class="note" style="margin:-4px 0 8px">Dims your projectiles, glows and particles (hostile shots and telegraphs stay at full strength).</div>' +
@@ -424,7 +425,7 @@
       return '<button class="card' + (d.evo ? ' evo' : '') + (o.locked ? ' locked' : '') + '" data-act="pick" data-id="' + i + '">' + (lockable ? '<span class="lockbtn" data-act="lock" data-id="' + i + '" title="Lock: keep this card in the next draft">' + (o.locked ? '■ LOCKED' : '□ LOCK') + '</span>' : '') + '<div class="kind">' + (i + 1) + ' · ' + d.kind + '</div><div class="cardic">' + draftIcon(o) + '</div><div class="name">' + d.name + '</div><div class="lv">' + d.lv + '</div><div class="desc">' + d.desc + '</div>' + d.pair + '</button>';
     }).join('');
     const cost = LL.Drafts.rerollCost(), scrap = S().account.scrap;
-    show('<div class="frame wide"><div class="row spread"><h2>' + ({ briefing: 'Field Briefing', bonus: 'Commander Bonus Draft' }[LL.Drafts.reason] || 'Level ' + G.player.lvl) + '</h2><div class="acct">Run scrap <b>' + G.run.scrap + '</b> · Banked <b>' + scrap + '</b>' + (G.freeRerolls ? ' · Free rerolls <b style="color:var(--green)">' + G.freeRerolls + '</b>' : '') + '</div></div><div class="cards ' + (opts.length >= 6 ? 'six' : 'five') + '">' + cards + '</div>' +
+    show('<div class="frame wide"><div class="row spread"><h2>' + ({ briefing: 'Field Briefing', bonus: 'Commander Bonus Draft' }[LL.Drafts.reason] || 'Level ' + G.player.lvl) + '</h2><div class="acct">Run scrap <b>' + G.run.scrap + '</b> · Banked <b>' + U.fmt(scrap) + '</b>' + (G.freeRerolls ? ' · Free rerolls <b style="color:var(--green)">' + G.freeRerolls + '</b>' : '') + '</div></div><div class="cards ' + (opts.length >= 6 ? 'six' : 'five') + '">' + cards + '</div>' +
       '<div class="row spread" style="margin-top:14px"><span class="note"><span class="pickhint24" data-n="' + opts.length + '">' + UI.pickHint(opts.length) + '</span> · Lock a card to carry it into the next draft · Rerolls spend run scrap first.</span><button class="btn small' + (S().settings.autoDraft ? ' primary' : '') + '" data-act="autoDraftToggle" title="' + UI.keyName('draft') + '">Auto-Draft: ' + (S().settings.autoDraft ? 'ON' : 'OFF') + '</button><button class="btn small" data-act="reroll"' + (LL.Drafts.canReroll() ? '' : ' disabled') + '>' + (cost ? 'Reroll (' + cost + ' scrap)' : 'Reroll (free)') + '</button></div></div>', 'soft');
   };
   UI.closeDraft = () => UI.clear();

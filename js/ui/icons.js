@@ -105,7 +105,7 @@
   };
   // ---- v1.1 layered item plates: beveled octagon backing, rarity rim + pips, recessed well with panel detail,
   // glyph with a dilated dark contour and a top-half specular pass, set diamond and S / SS / MYTHIC corner crest ----
-  const RCOL = { common: '#8e96a0', rare: '#3b82f6', epic: '#a855f7', legendary: '#eab308', mythic: '#ef4444' };
+  const RCOL = { common: '#8e96a0', rare: '#4f8fe0', epic: '#9a66dc', legendary: '#dcb653', mythic: '#e2495c' };
   const OCT = 'M14 3H50L61 14V50L50 61H14L3 50V14Z', WELL = 'M17 9H47L55 17V47L47 55H17L9 47V17Z';
   let uid = 0;
   Icons.plate = (key, it) => {
@@ -141,7 +141,7 @@
     // set diamond (top-left)
     if (it.set && LL.SETS && LL.SETS[it.set]) o += '<path d="M9 2.5L14.5 8 9 13.5 3.5 8Z" fill="' + LL.SETS[it.set].color + '" stroke="#050606" stroke-width="1.2"/>';
     // grade / unique crest (top-right)
-    const cr = g === 'sss' ? ['SSS', 'url(#' + id + 's)', '#fff1f1'] : g === 'ss' ? ['SS', 'url(#' + id + 's)', '#120606'] : g === 's' ? ['S', '#d9a227', '#141006'] : it.unique ? ['M', '#ef4444', '#fff'] : null;
+    const cr = g === 'sss' ? ['SSS', 'url(#' + id + 's)', '#fff1f1'] : g === 'ss' ? ['SS', 'url(#' + id + 's)', '#120606'] : g === 's' ? ['S', '#d9a227', '#141006'] : it.unique ? ['M', '#e2495c', '#fff'] : null;
     if (cr) o += '<g class="icrest"><path d="M37 0.8H63.2V15L59 19.2H41L37 15Z" fill="#050606"/><path d="M38.6 2.2H61.8V14.2L58.4 17.6H41.8L38.6 14.4Z" fill="' + cr[1] + '"/>' +
       '<text x="50.2" y="14" text-anchor="middle" font-family="Bahnschrift,DIN Alternate,Segoe UI,sans-serif" font-weight="900" font-size="' + (cr[0].length > 2 ? 8.6 : cr[0].length > 1 ? 11 : 12.5) + '" fill="' + cr[2] + '">' + cr[0] + '</text></g>';
     return o + '</svg>';
