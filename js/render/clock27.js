@@ -20,12 +20,34 @@
     gear(c, c, 62, 20, 0.42); gear(c + 62, c + 70, 34, 12, 0.32); gear(c - 78, c + 34, 40, 14, 0.32); gear(c - 20, c - 92, 28, 10, 0.32);
   };
   D.dial = hex => FX.sprite('dial27', hex || GOLD, 512, 512, DIAL);
-  // a hand along +x, 256 long from the pivot at x = 40. Three different tools, not one hand in three sizes.
-  const hand = kind => FX.sprite('hand27' + kind, GOLD, 304, 80, g => {
-    g.translate(40, 40); const steel = (p, a, b) => { const k = g.createLinearGradient(0, -20, 0, 20); k.addColorStop(0, a); k.addColorStop(0.5, a); k.addColorStop(0.501, b); k.addColorStop(1, b); g.fillStyle = k; g.strokeStyle = '#1a1206'; g.lineWidth = 3; poly(g, p); g.stroke(); g.fill(); };
-    if (kind === 's') { steel([-34, -7, -12, -5, -8, -2.2, 236, -1.4, 256, 0, 236, 1.4, -8, 2.2, -12, 5, -34, 7], '#fffbe4', '#f0a83c'); g.fillStyle = '#e8404f'; g.fillRect(150, -1.6, 62, 3.2); }
-    else if (kind === 'm') { steel([-18, -5, 20, -4, 60, -9, 176, -13, 196, -22, 256, 0, 196, 22, 176, 13, 60, 9, 20, 4, -18, 5], '#fff0b8', '#c88a26'); g.fillStyle = '#2a1c08'; poly(g, [72, 0, 92, -4, 168, -6, 178, 0, 168, 6, 92, 4]); g.fill(); g.fillStyle = '#fff'; poly(g, [196, -22, 256, 0, 202, -6]); g.fill(); }
-    else { steel([-22, -10, 14, -8, 40, -15, 128, -16, 150, -34, 206, -30, 256, 0, 206, 30, 150, 34, 128, 16, 40, 15, 14, 8, -22, 10], '#ffe08a', '#a8661a'); g.fillStyle = '#241606'; poly(g, [150, 0, 176, -18, 204, 0, 176, 18]); g.fill(); g.fillStyle = '#fff6d0'; poly(g, [164, 0, 176, -8, 190, 0, 176, 8]); g.fill(); g.fillStyle = '#5a3a10'; for (const x of [44, 64, 84, 104]) g.fillRect(x, -10, 8, 20); }
+  // Hands as a clockmaker cuts them, along +x and 256 long from the pivot: a steel sweep hand with a ring counterweight and a lacquered
+  // tip, a gilt moon-tipped minute hand, and a pierced bronze spade for the hours. Each is bevelled along its spine. `side` says which
+  // bevel is in the light, 'x' is the bare silhouette (the shadow). Painted at 1.5x.
+  const HX = 72, HW = 336, HH = 112, METAL = { s: ['#ffffff', '#c9ccd2', '#7d8490', '#3d434e'], m: ['#fff6cf', '#e9bd57', '#a8701f', '#573509'], h: ['#ffe2a0', '#c98a35', '#80501a', '#3a2008'] };
+  const CUT = {
+    s: g => { g.moveTo(-64, 0); g.lineTo(-57, -4.5); g.arc(-44, 0, 12.5, Math.PI + 0.5, -0.32); g.lineTo(-10, -3.4); g.lineTo(60, -2.6); g.lineTo(256, -0.7); g.lineTo(256, 0.7); g.lineTo(60, 2.6); g.lineTo(-10, 3.4); g.arc(-44, 0, 12.5, 0.32, Math.PI - 0.5); g.closePath(); g.moveTo(-37, 0); g.arc(-44, 0, 7, 0, TAU, true); },
+    m: g => { g.moveTo(-34, -5); g.lineTo(-26, -7.5); g.lineTo(0, -5); g.lineTo(150, -6.5); g.lineTo(158, -10); g.lineTo(165, -6.2); g.arc(180, 0, 16.5, Math.PI + 0.4, -0.42); g.quadraticCurveTo(214, -4.6, 256, 0); g.quadraticCurveTo(214, 4.6, 195, 6.7); g.arc(180, 0, 16.5, 0.42, Math.PI - 0.4); g.lineTo(158, 10); g.lineTo(150, 6.5); g.lineTo(0, 5); g.lineTo(-26, 7.5); g.lineTo(-34, 5); g.closePath(); g.moveTo(194, 1.8); g.arc(183, 1.8, 10.5, 0, TAU, true); },
+    h: g => { for (const e of [-1, 1]) { const y = v => v * e; if (e < 0) { g.moveTo(-34, 0); g.lineTo(-34, y(7)); g.lineTo(-22, y(11)); g.lineTo(0, y(8)); g.lineTo(96, y(8.5)); g.lineTo(104, y(15)); g.lineTo(113, y(15)); g.lineTo(120, y(9)); g.bezierCurveTo(134, y(9), 131, y(28), 144, y(37)); g.bezierCurveTo(158, y(45), 178, y(38), 188, y(25)); g.bezierCurveTo(198, y(13), 226, y(9), 256, 0); } else { g.bezierCurveTo(226, 9, 198, 13, 188, 25); g.bezierCurveTo(178, 38, 158, 45, 144, 37); g.bezierCurveTo(131, 28, 134, 9, 120, 9); g.lineTo(113, 15); g.lineTo(104, 15); g.lineTo(96, 8.5); g.lineTo(0, 8); g.lineTo(-22, 11); g.lineTo(-34, 7); g.closePath(); } }
+      for (const e of [-1, 1]) { g.moveTo(143, 6 * e); g.bezierCurveTo(141, 18 * e, 147, 30 * e, 157, 30 * e); g.bezierCurveTo(170, 30 * e, 178, 20 * e, 180, 9 * e); g.quadraticCurveTo(160, 11 * e, 143, 6 * e); g.closePath(); } } // two pierced eyes, the spine runs between them
+  };
+  const hand = (kind, side) => FX.sprite('hand27' + kind + side, GOLD, HW * 1.5, HH * 1.5, g => {
+    g.scale(1.5, 1.5); g.translate(HX, HH / 2); const M = METAL[kind], cut = () => { g.beginPath(); CUT[kind](g); }, boss = { s: 8.5, m: 13, h: 18 }[kind];
+    if (side === 'x') { g.fillStyle = '#000'; cut(); g.fill('evenodd'); g.beginPath(); g.arc(0, 0, boss, 0, TAU); g.fill(); return; }
+    cut(); g.strokeStyle = '#120b03'; g.lineWidth = kind === 's' ? 2 : 3; g.lineJoin = 'miter'; g.stroke(); // the dark edge of the blank
+    g.save(); cut(); g.clip('evenodd');
+    const h = { s: 5, m: 17, h: 40 }[kind], bev = (y0, y1, lit) => { const k = g.createLinearGradient(0, y0, 0, y1); if (lit) { k.addColorStop(0, M[1]); k.addColorStop(0.55, M[0]); k.addColorStop(1, M[1]); } else { k.addColorStop(0, M[2]); k.addColorStop(1, M[3]); } g.fillStyle = k; g.fillRect(-HX, Math.min(y0, y1), HW, Math.abs(y1 - y0)); };
+    g.fillStyle = M[side === 0 ? 1 : 3]; g.fillRect(-HX, -HH / 2, HW, HH / 2); g.fillStyle = M[side === 1 ? 1 : 3]; g.fillRect(-HX, 0, HW, HH / 2);
+    bev(0, -h, side === 0); bev(0, h, side === 1);
+    g.globalCompositeOperation = 'overlay'; for (let i = 0; i < 90; i++) { const v = Math.sin(i * 78.233) * 43758.5453, r = v - Math.floor(v), x = -HX + ((i * 47.3) % HW); g.fillStyle = i % 2 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.2)'; g.fillRect(x, -h + r * h * 2, 26 + 40 * r, 0.6); } // brushed along its length
+    g.globalCompositeOperation = 'multiply'; const age = g.createLinearGradient(-HX, 0, 256, 0); age.addColorStop(0, '#b99a78'); age.addColorStop(0.3, '#ffffff'); age.addColorStop(0.62, '#e6d0ac'); age.addColorStop(0.8, '#ffffff'); g.fillStyle = age; g.fillRect(-HX, -h, HW, h * 2); g.globalCompositeOperation = 'source-over';
+    cut(); g.strokeStyle = rgba(M[0], 0.75); g.lineWidth = kind === 'h' ? 2.6 : 1.5; g.stroke(); // polished rim, inside the edge only
+    if (kind === 's') { g.fillStyle = side ? '#a3182a' : '#d8283c'; g.fillRect(196, -4, 60, 4); g.fillStyle = side ? '#d8283c' : '#8c1222'; g.fillRect(196, 0, 60, 4); }
+    g.restore();
+    g.strokeStyle = rgba(M[0], 0.85); g.lineWidth = 0.8; g.beginPath(); g.moveTo(boss, 0); g.lineTo(kind === 'm' ? 164 : kind === 'h' ? 250 : 190, 0); if (kind === 'm') { g.moveTo(197, 0); g.lineTo(252, 0); } g.stroke(); // the spine catches light
+    if (kind === 'h') { g.strokeStyle = rgba(M[3], 0.9); g.lineWidth = 1; g.beginPath(); for (const y of [-4.6, 4.6]) { g.moveTo(26, y); g.lineTo(90, y); } g.stroke(); } // engraved lines
+    // the boss: a turned collar held by a slotted screw
+    const disc = (r, a, b) => { const k = g.createLinearGradient(-r * 0.6, -r, r * 0.6, r); k.addColorStop(0, side ? b : a); k.addColorStop(1, side ? a : b); g.fillStyle = k; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); };
+    g.fillStyle = '#120b03'; g.beginPath(); g.arc(0, 0, boss + 1.4, 0, TAU); g.fill(); disc(boss, M[0], M[3]); disc(boss * 0.8, M[2], M[1]); disc(boss * 0.52, '#eef0f2', '#59606c'); g.save(); g.rotate(0.7); g.fillStyle = '#14100a'; g.fillRect(-boss * 0.46, -boss * 0.09, boss * 0.92, boss * 0.18); g.restore();
   });
   // the edge of a hand's swing: a hot front that cools behind it
   const swing = (c, x, y, R, a0, a1, w, A) => {
@@ -33,7 +55,12 @@
     for (let i = 0; i < n; i++) { const p = (i + 1) / n, ri = R * (0.42 - 0.12 * i / n), r0 = R * (0.42 - 0.12 * p), b0 = a0 + d * i / n, b1 = a0 + d * (i + 1) / n; c.fillStyle = rgba(p > 0.85 ? '#ffd84a' : p > 0.5 ? '#ffae2a' : '#d8701a', A * p * p * 0.6); c.beginPath(); c.arc(x, y, R, b0, b1, d < 0); c.lineTo(x + Math.cos(b1) * r0, y + Math.sin(b1) * r0); c.lineTo(x + Math.cos(b0) * ri, y + Math.sin(b0) * ri); c.closePath(); c.fill(); }
     c.strokeStyle = rgba('#fff2c0', A * 0.85); c.lineWidth = w; c.beginPath(); c.arc(x, y, R, a0 + d * 0.35, a1, d < 0); c.stroke();
   };
-  const put = (c, kind, x, y, a, L, sc) => { const im = hand(kind), k = L / 256; c.save(); c.translate(x, y); c.rotate(a); c.drawImage(im, -40 * k, -40 * (sc || 1), 304 * k, 80 * (sc || 1)); c.restore(); };
+  // The light stands still while the hand turns, so its two bevels trade places. fat widens the hand without making it longer.
+  const put = (c, kind, x, y, a, L, fat) => {
+    const k = L / 256, q = k * (fat || 1), al = c.globalAlpha, lit = U.clamp(0.5 + 0.6 * (0.85 * Math.cos(a) - 0.5 * Math.sin(a)), 0, 1);
+    c.save(); c.translate(x, y); c.rotate(a); if (lit < 0.99) c.drawImage(hand(kind, 1), -HX * k, -HH / 2 * q, HW * k, HH * q); if (lit > 0.01) { c.globalAlpha = al * lit; c.drawImage(hand(kind, 0), -HX * k, -HH / 2 * q, HW * k, HH * q); } c.restore();
+  };
+  const cast = (c, kind, x, y, a, L, al) => { const k = L / 256; c.save(); c.globalAlpha = al; c.translate(x, y); c.rotate(a); c.drawImage(hand(kind, 'x'), -HX * k, -HH / 2 * k, HW * k, HH * k); c.restore(); };
 
   // ---------------- on the ground ----------------
   const dialAt = (c, d, V) => {
@@ -42,17 +69,20 @@
     c.globalAlpha = 0.5 * wind; c.fillStyle = '#0c0803'; c.beginPath(); c.arc(d.x, d.y, r * 0.95, 0, TAU); c.fill();
     add(c); c.globalAlpha = a * (0.55 + 0.45 * V); c.drawImage(im, d.x - r * 1.05, d.y - r * 1.05, r * 2.1, r * 2.1);
     if (d.hot > 0) { c.globalAlpha = d.hot * V; FX.drawGlow(c, '#ffb02a', d.x, d.y, r * 1.1); c.drawImage(im, d.x - r * 1.05, d.y - r * 1.05, r * 2.1, r * 2.1); }
-    // the wedge of time already spent fills towards twelve
-    if (d.t > 0) { c.globalAlpha = 0.16 * V + 0.06; c.fillStyle = '#ffb83a'; c.beginPath(); c.moveTo(d.x, d.y); c.arc(d.x, d.y, r * 0.62, UP, UP + p * TAU); c.closePath(); c.fill(); }
-    src(c); c.globalAlpha = 1;
-    const spin = d.t < 0 ? wind * 5 : 0, tick = Math.floor(d.t * 4) + U.clamp((d.t * 4 % 1) * 4, 0, 1);
-    put(c, 'h', d.x, d.y, UP + (d.t < 0 ? -spin : p * TAU / 12 - TAU / 12), r * 0.44, 0.5); put(c, 'm', d.x, d.y, UP + (d.t < 0 ? spin * 2 : p * TAU), r * 0.66, 0.42); if (d.t > 0) put(c, 's', d.x, d.y, UP + tick * TAU / 24, r * 0.8, 0.4);
-    c.fillStyle = '#fff6d0'; c.fillRect(d.x - 3, d.y - 3, 6, 6);
+    // Time left: one hand jumps forward with every tick (d.at, set by the ticker in time27.js) and strikes twelve as the clock runs out.
+    // The bright band on the rim is what is left, the dark part of the face is spent.
+    const f = v => U.clamp((v || 0) / d.T, 0, 1), age = d.t < 0 ? 1 : (G.time - (d.beat || 0)) / 0.16, k = age >= 1 ? 1 : 1 + Math.sin(age * 9) * 0.45 * (1 - age) - (1 - age) ** 3, p1 = f(d.at), p0 = f(d.was), last = d.t > 0 && end < 1;
+    const ang = d.t < 0 ? UP - (1 - wind) * TAU : UP + (p0 + (p1 - p0) * k) * TAU, n = 60, gone = Math.round(p1 * n);
+    src(c); if (d.t > 0 && p1 > 0) { c.globalAlpha = 0.5; c.fillStyle = '#080502'; c.beginPath(); c.moveTo(d.x, d.y); c.arc(d.x, d.y, r * 0.98, UP, ang); c.closePath(); c.fill(); }
+    if (d.t > 0) { add(c); c.globalAlpha = (last ? 0.75 + 0.25 * Math.max(0, 1 - age) : 0.8) * (0.5 + 0.5 * V); c.strokeStyle = last ? '#fff2c0' : GOLD; c.lineWidth = r * 0.05; const seg = TAU * r * 1.03 / n; c.setLineDash([seg * 0.68, seg * 0.32]); c.beginPath(); c.arc(d.x, d.y, r * 1.03, UP + (gone + 0.16) / n * TAU, UP + TAU); c.stroke(); c.setLineDash([]); src(c); }
+    const L = r * 0.8; cast(c, 'm', d.x + 5, d.y + 8, ang, L, 0.5 * wind); c.globalAlpha = wind; put(c, 'm', d.x, d.y, ang, L, 1.15);
+    if (age < 1 && d.t > 0) { add(c); c.globalAlpha = (1 - age) * V; FX.drawGlow(c, GOLD, d.x + Math.cos(ang) * L, d.y + Math.sin(ang) * L, 40); src(c); }
+    c.globalAlpha = 1;
   };
   // where the hour hand came down: a trench in its outline, still hot along the middle
   const scar = (c, o, V) => {
     const k = 1 - o.t / o.T, N = i => { const v = Math.sin(i * 12.9898 + o.s) * 43758.5453; return v - Math.floor(v); }, n = 12; if (!o.p) { o.p = []; for (let i = 0; i <= n; i++) o.p.push(0.65 + 0.6 * N(i), 0.65 + 0.6 * N(i + 40)); }
-    const path = w => { c.beginPath(); for (const e of [0, 1]) for (let j = 0; j <= n; j++) { const i = e ? n - j : j, t = i / n, b = (t < 0.55 ? 0.35 + 0.2 * t : t < 0.7 ? 1 : (1 - t) / 0.3) * w * o.p[i * 2 + e]; c[!e && !j ? 'moveTo' : 'lineTo'](t * o.L * 0.98, (e ? 1 : -1) * b); } c.closePath(); };
+    const path = w => { c.beginPath(); for (const e of [0, 1]) for (let j = 0; j <= n; j++) { const i = e ? n - j : j, t = i / n, b = (t < 0.48 ? 0.3 : t < 0.76 ? 0.3 + 0.8 * Math.sin((t - 0.48) / 0.28 * 2.2) : 0.95 * (1 - t) / 0.24) * w * o.p[i * 2 + e]; c[!e && !j ? 'moveTo' : 'lineTo'](t * o.L * 0.98, (e ? 1 : -1) * b); } c.closePath(); };
     c.save(); c.translate(o.x, o.y); c.rotate(o.a); c.globalAlpha = 0.7 * Math.min(1, k * 2); c.fillStyle = '#2b1f10'; path(o.w * 0.72); c.fill(); c.fillStyle = '#080502'; path(o.w * 0.5); c.fill();
     const hot = Math.max(0, (k - 0.35) / 0.65); if (hot) { add(c); c.globalAlpha = hot * (0.4 + 0.6 * V); c.fillStyle = '#c8620f'; path(o.w * 0.26); c.fill(); c.fillStyle = '#ffd88a'; path(o.w * 0.1); c.fill(); src(c); }
     c.restore(); c.globalAlpha = 1;
@@ -83,24 +113,21 @@
     }
     src(c); c.globalAlpha = 1;
   }
-  // the pivot of a loose hand: a small gear that turns at the pace of its hand
-  const HUB = () => FX.sprite('hub27', GOLD, 64, 64, g => { g.translate(32, 32); const gear = (r, d, n) => { g.beginPath(); for (let i = 0; i < n * 4; i++) { const q = (i + 0.5) / (n * 4) * TAU, k = i % 4 < 2 ? r + d : r; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * k, Math.sin(q) * k); } g.closePath(); }; g.fillStyle = '#1a1206'; gear(23, 7, 10); g.fill(); const k = g.createLinearGradient(0, -26, 0, 26); k.addColorStop(0, '#ffe9a8'); k.addColorStop(1, '#94601a'); g.fillStyle = k; gear(20.5, 6.5, 10); g.fill(); g.fillStyle = '#1a1206'; for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; g.beginPath(); g.arc(Math.cos(q) * 12, Math.sin(q) * 12, 4.4, 0, TAU); g.fill(); } g.fillStyle = '#e8404f'; g.beginPath(); g.arc(0, 0, 5, 0, TAU); g.fill(); g.fillStyle = '#ffd0c8'; g.fillRect(-2, -3, 3, 2); });
-  const LOOK = { s: { w: 0.62, hub: 24, edge: 2, trail: 0.9, glow: 28, tip: GOLD }, m: { w: 0.68, hub: 34, edge: 5.5, trail: 1, glow: 44, tip: '#ffb83a' }, h: { w: 0.86, hub: 46, edge: 0, trail: 0, glow: 64, tip: '#ff9a2a' } };
+  const LOOK = { s: { fat: 1.25, edge: 2, trail: 0.9, glow: 24, tip: '#ff8a5a' }, m: { fat: 1.12, edge: 5.5, trail: 1, glow: 38, tip: '#ffb83a' }, h: { fat: 1, edge: 0, trail: 0, glow: 46, tip: '#ff9a2a' } };
   function handsAt(c, R, V) {
     const P = G.player, h = R.h, N = LL.T27.N, k = Math.min(1, R.sw * 3), L0 = h.units; if (!L0) return;
     if (h.full) { const t = 1 - (1 - Math.min(1, h.full.t / N.mid.T)) ** 2.6; add(c); swing(c, P.x, P.y, N.mid.R * G.stats.area, h.full.a + TAU * Math.max(0, t - 0.6), h.full.a + TAU * t, 9, V); src(c); }
     for (const kind of ['h', 'm', 's']) for (const u of L0) if (u.k === kind) { // the heavy hand lies lowest
       const o = LOOK[kind], pc = N.pace[kind], x = P.x + u.x, y = P.y + u.y, act = N.act * pc, live = u.st === 'act' && !h.full, up = u.lift, L = u.L * k * (1 + 0.16 * up), sp = Math.hypot(u.vx, u.vy);
-      if (sp > 160 && kind !== 'h') { add(c); for (let i = 1; i < 4; i++) { c.globalAlpha = V * 0.2 * (1 - i / 4) * Math.min(1, sp / 700); put(c, kind, x - u.vx * 0.016 * i, y - u.vy * 0.016 * i, u.a, L, o.w); } src(c); c.globalAlpha = 1; } // ghosts while it flies
+      if (sp > 160 && kind !== 'h') { add(c); for (let i = 1; i < 4; i++) { c.globalAlpha = V * 0.2 * (1 - i / 4) * Math.min(1, sp / 700); put(c, kind, x - u.vx * 0.016 * i, y - u.vy * 0.016 * i, u.a, L, o.fat); } src(c); c.globalAlpha = 1; } // ghosts while it flies
       if (kind === 'h' && u.st === 'wind') { // the strip it will hit, filling as the hand rises
         const W = N.hand.h.w * Math.sqrt(G.stats.area); c.save(); c.translate(x, y); c.rotate(u.a0); c.globalAlpha = 0.1 + 0.16 * up; c.fillStyle = GOLD; c.fillRect(0, -W, u.L * up, W * 2); c.globalAlpha = 0.35 + 0.5 * up; c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath(); for (const e of [-1, 1]) { c.moveTo(0, W * e); c.lineTo(u.L, W * e); c.moveTo(u.L - 16, W * e); c.lineTo(u.L, W * e); c.lineTo(u.L, W * e * 0.6); } c.stroke(); c.restore(); c.globalAlpha = 1;
       }
       if (live && kind !== 'h') { const t = 1 - (1 - Math.min(1, u.t / act)) ** 2.6; add(c); swing(c, x, y, L, u.a0 + u.da * Math.max(0, t - (kind === 's' ? 0.6 : 0.8)), u.a, o.edge, V * o.trail * (1 - 0.6 * u.t / act)); src(c); }
-      const sh = 7 + 46 * up; c.save(); c.globalAlpha = 0.42 - 0.2 * up; c.strokeStyle = '#000'; c.lineWidth = (kind === 's' ? 5 : kind === 'm' ? 11 : 24) * (1 + 0.5 * up); c.beginPath(); c.moveTo(x + 4, y + sh); c.lineTo(x + 4 + Math.cos(u.a) * L * 0.92, y + sh + Math.sin(u.a) * L * 0.92); c.stroke(); c.restore();
+      cast(c, kind, x + 4 + 10 * up, y + 7 + 46 * up, u.a, L, 0.46 - 0.2 * up);
       const yy = y - 30 * up;
       if (kind === 'h' && live && u.t >= act * 0.16) { const f = 1 - U.clamp((u.t - act * 0.16) / 0.32, 0, 1); if (f > 0) { add(c); c.globalAlpha = V * f; LL.S26.beam(c, x, y, x + Math.cos(u.a) * u.L, y + Math.sin(u.a) * u.L, 46 * f + 4, GOLD, f); src(c); c.globalAlpha = 1; } }
-      put(c, kind, x, yy, u.a, L, o.w * (1 + 0.3 * up));
-      const z = o.hub * k; c.save(); c.translate(x, yy); c.rotate(G.time * 3.2 / pc * (kind === 'm' ? -1 : 1)); c.drawImage(HUB(), -z / 2, -z / 2, z, z); c.restore();
+      put(c, kind, x, yy, u.a, L, o.fat * (1 + 0.12 * up));
       add(c); c.globalAlpha = V * (live ? 1 : 0.6); FX.drawGlow(c, o.tip, x + Math.cos(u.a) * L, yy + Math.sin(u.a) * L, o.glow * (1 + 0.5 * up)); src(c); c.globalAlpha = 1;
     }
   }

@@ -212,7 +212,7 @@
     for (let i = R.waves.length - 1; i >= 0; i--) if ((R.waves[i].t += dt) >= R.waves[i].T) R.waves.splice(i, 1);
     for (let i = R.scars.length - 1; i >= 0; i--) if ((R.scars[i].t += dt) >= R.scars[i].T) R.scars.splice(i, 1);
     // the clock is heard while it runs: tick, tock, twice a second, and twice as fast when a dial is about to strike
-    if (T.weapon() && (R.m === 1 || R.dials.length)) { if ((R.tk -= dt) <= 0) { R.tk = R.m === 0 && R.dials.some(d => d.t > 0 && d.T - d.t < 1) ? 0.25 : 0.5; R.tock = !R.tock; play(R.tock ? 'timetick' : 'timetock'); } }
+    if (T.weapon() && (R.m === 1 || R.dials.length)) { if ((R.tk -= dt) <= 0) { R.tk = R.m === 0 && R.dials.some(d => d.t > 0 && d.T - d.t < 1) ? 0.25 : 0.5; R.tock = !R.tock; for (const d of R.dials) if (d.t > 0) { d.was = d.at || 0; d.at = d.t; d.beat = G.time; } play(R.tock ? 'timetick' : 'timetock'); } }
     // hostile rounds: held by the release, slowed inside a dial and by the global slow
     if (R.slow || R.hold || R.dials.length) for (const b of G.eshots) {
       let k = R.hold > 0 ? 1 : R.slow; if (k < 0.6) for (const d of R.dials) if (d.t > 0 && U.dist2(b.x, b.y, d.x, d.y) < d.r * d.r) { k = 0.6; break; }

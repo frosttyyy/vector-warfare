@@ -173,11 +173,13 @@ A third SSS item, reworked older weapons, and new effects for every weapon. This
 **Borrowed Time (SSS weapon)**
 - **New weapon:** a time weapon, forged in the Celestial Forge for the same cost as the Null Meridian. It has its own Divine and Void ranks and three Overdrive designs.
 - **Stasis Field (support mode):** a blast of temporal energy hits for 500% ATK, freezes hostiles and leaves a glowing clock on the ground. Hostiles on the clock are slowed and take damage over time, you fire 15% faster on it, and it strikes twelve for 400% ATK when it runs out.
+- **Time left on a clock:** one hand on each clock zone jumps forward with every tick and reaches twelve as the clock runs out. The bright band on the rim is the time left, and the dark part of the face is spent. The band turns white in the last second.
 - **Lost in Time:** hostiles caught by the clock move at 40% speed and take 20% more damage. Commanders keep 80% of their speed. A small watch marks them.
 - **Clock Hands (damage mode):** three separate hands circle you, fly out and hunt on their own. Each picks its own targets, keeps its own distance and goes around walls.
 - **Second hand:** the fastest. It swings at the nearest hostile every 0.5 seconds for 130% ATK plus 0.3% of the target's Max Hull, and causes Rupture.
 - **Minute hand:** two times slower. It sweeps a wide arc through the densest crowd every second for 400% ATK plus 0.6% Max Hull, and applies Lost in Time.
 - **Hour hand:** five times slower. It rises over the toughest hostile, marks the strip it will hit, and slams into the ground every 2.5 seconds for 1,300% ATK plus 1.5% Max Hull. The tip deals another 500% ATK in an area and stuns for 0.9 seconds. It leaves a glowing trench.
+- **Hand design:** the hands look like real clock hands. The second hand is steel with a ring counterweight and a red tip, the minute hand is gilt with a moon-shaped eye, and the hour hand is a pierced bronze spade. The light stays in place as they turn, and each casts its own shadow.
 - **Max Hull damage:** commanders take one sixth of the Max Hull part. Fire rate speeds up all three hands and keeps their 1, 2 and 5 rhythm.
 - **Ticking:** the clock ticks and tocks twice a second while the hands or a clock on the ground are active. Each hand has its own swing, wind-up and impact sound.
 - **Dead Hour:** the evolution adds stronger clocks and a full strike of all three hands every 12 seconds.
@@ -234,7 +236,7 @@ A third SSS item, reworked older weapons, and new effects for every weapon. This
 - **Dash:** a dash is always at least 1.5 times as fast as running, so a very fast build never slows down by dashing.
 
 **Version numbers and ranks**
-- **Version format:** versions now read main, large change, small change and build, such as 2.6.2.43. The full number stands under the title in every menu.
+- **Version format:** versions now read main, large change, small change and build, such as 2.6.2.44. The full number stands under the title in every menu.
 - **Ranks:** Divine and Void ranks are written in Roman numerals, such as Divine III, in place of E3 and V3.
 
 **Names**
