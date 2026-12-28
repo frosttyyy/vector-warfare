@@ -198,16 +198,19 @@ A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live p
 - **Buying:** a second button buys up to the next milestone. Each track shows its total bonus and what comes next.
 
 **Music and sound**
-- **Four soundtracks:** Iron March (steady and restrained), Night Shift (driving synths), Siege Engine (war drums and brass) and Last Rites (choir, bells and kettledrums). Each one has layers that enter as the fight gets harder. The menus have their own music.
-- **Choosing music:** Settings, Audio has a Soundtrack list. Auto plays Iron March in Sector Ops, Night Shift in Swarm Mode and the Dungeon, Siege Engine for commanders and Last Rites for raids. A chosen track plays in every fight.
-- **Commanders and raids:** the music grows as the commander's Hull falls.
+- **Menu music:** a slower, calmer version of Iron March over a soft heartbeat, with bells from the older menu music.
+- **Night Shift (regular waves):** darker and slower, with lower synths and without the bright chords. It alternates between a full drive, a stripped stretch and a dark turn.
+- **Siege Engine (commanders):** 88 seconds instead of 32. The slow opening plays once and never returns. After it come full weight, a hollow half-speed stretch, a climb, a second peak with its own tune and a way down that lands on the first peak.
+- **Last Rites (raids):** two minutes instead of 44 seconds. A hymn, a long climb, a beat of silence, then a half-speed drop with a falling sub-bass. A choir break and a shorter climb lead to a second, wider drop.
+- **Choosing music:** Settings, Audio has a Soundtrack list. Auto plays Night Shift for waves, Siege Engine for commanders and Last Rites for raids. A chosen track plays in every fight. The faster Iron March can still be chosen.
+- **Layers:** each track adds instruments as the fight gets harder, and the commander and raid music grows as the commander's Hull falls.
 - **No cymbals:** the cymbals and bright hi-hats are gone, and the snare is darker.
 - **Sound effects (rebuilt):** 243 effects with 624 takes replace the shared sounds. Weapons, evolutions, skills, Siege Cores, hostiles, commander attacks, hazards, objectives and menu actions have their own sounds, with 2 to 6 takes each.
 - **Detail by importance:** a button is one short tick and an early weapon has one or two parts. SS and SSS weapons, commander attacks and big blasts are built from many layers.
 - **Ambience:** each sector has its own background sound with distant events.
 - **Volume:** Settings has Master, Sound effects, Music, UI and Ambience, each with a live level meter.
 - **Fallback:** if a recording cannot be loaded, the game plays the old live sound instead.
-- **Size:** the sound adds about 16 MB to the game folder.
+- **Size:** the sound adds about 26 MB to the game folder.
 
 **Early game and routes**
 - **Hostile Hull:** in Sector Ops and Swarm Mode, Hull now also grows by 22% per wave up to wave 12, 12% up to wave 30 and 5% after that. Before, hostiles fell on contact from about wave 8, even on a new save.
@@ -237,6 +240,9 @@ A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live p
 **Performance**
 - **GPU effects:** sparks, flames, smoke and pickups are drawn in batches on the graphics card. It can be turned off in Settings.
 - **Automatic sharpness:** when frames run late, the picture gets less sharp for a while and recovers when there is room. It can be turned off in Settings.
+- **Target search:** shots without a target looked for one in every step instead of a few times per second. This and a faster search table cut the calculation of a maxed fight by about 30%.
+- **Labels and Hull panel:** countdown labels are drawn once and reused, and the Hull panel no longer makes the browser lay out the page on every frame.
+- **FPS line:** it now shows how many milliseconds the fight and the drawing take per frame, and sits under the weapon slots.
 - **Fast-forward:** 5x speed at 60 FPS now calculates the fight 3 times per frame instead of 5.
 
 **Test mode**

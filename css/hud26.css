@@ -150,3 +150,6 @@ body:not(.nomotion) #tm27.ready{animation:tm27 1.6s ease-in-out infinite}@keyfra
 #hud:not(.hidden)~#toast{bottom:158px}
 /* skill names need up to three lines, so the key hint makes room for them */
 #hud.b26:has(#skillbar .sk) #hud-hint{display:none}
+/* the FPS line sits under the weapon slots, in the place of the key hint */
+#fps{left:12px;bottom:1px;padding:0 4px;border:0;background:none;font-size:10.5px;line-height:13px;white-space:nowrap}
+#hud.b26:has(~#fps:not(.hidden)) #hud-hint,#fps:not(.hidden)~#hud #hud-hint{display:none}

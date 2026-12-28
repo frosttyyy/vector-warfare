@@ -135,7 +135,8 @@
 
   V.panel = dt => {
     const el = $('vit26'), P = G.player; if (!el || !el.getContext || !P) return; const c = el.getContext('2d'); if (!c) return;
-    const z = (el.getBoundingClientRect().width || W) / W * (window.devicePixelRatio || 1), s = clamp(Math.round(z * 4) / 4, 1, 3); if (s !== S) { S = s; el.width = W * s; el.height = H * s; plate = buildPlate(s); }
+    if (!(M.look > 0) || M.vw !== innerWidth) { M.look = 20; M.vw = innerWidth; M.z = (el.getBoundingClientRect().width || W) / W; } M.look--; // reading a size makes the browser lay the page out again, so not on every frame
+    const z = M.z * (window.devicePixelRatio || 1), s = clamp(Math.round(z * 4) / 4, 1, 3); if (s !== S) { S = s; el.width = W * s; el.height = H * s; plate = buildPlate(s); }
     const op = G.op || LL.OPERATORS.deadeye, k = clamp(P.hp / Math.max(1, P.maxHp), 0, 1), quiet = still(); dt = Math.min(dt, 0.1); const idle = G.state !== 'run'; M.t += dt; const t = quiet ? 0 : M.t;
     // state: a hit holds the damage trail for a moment, then it drains
     if (M.last === null || op.id !== opId) { M.last = k; M.ghost = k; opId = op.id; }
@@ -187,8 +188,9 @@
   const B = { g: 1, hold: 0, b: null, last: 1 };
   V.boss = dt => {
     if (V.bossFace) V.bossFace(dt); // pic28.js
-    const el = $('bosstank'), b = G.boss; if (!el || !el.getContext || !b || !el.clientWidth) return; const c = el.getContext('2d'); if (!c) return;
-    const w = el.clientWidth, h = el.clientHeight, s = clamp(Math.round(el.getBoundingClientRect().width / w * (window.devicePixelRatio || 1) * 4) / 4, 1, 3), cw = Math.round(w * s), ch = Math.round(h * s); if (el.width !== cw || el.height !== ch) { el.width = cw; el.height = ch; }
+    const el = $('bosstank'), b = G.boss; if (!el || !el.getContext || !b) return; const c = el.getContext('2d'); if (!c) return;
+    if (!(B.look > 0) || B.vw !== innerWidth || B.b !== b) { B.look = 20; B.vw = innerWidth; B.w = el.clientWidth; B.h = el.clientHeight; B.z = B.w ? el.getBoundingClientRect().width / B.w : 1; } B.look--; if (!B.w) { B.look = 0; return; }
+    const w = B.w, h = B.h, s = clamp(Math.round(B.z * (window.devicePixelRatio || 1) * 4) / 4, 1, 3), cw = Math.round(w * s), ch = Math.round(h * s); if (el.width !== cw || el.height !== ch) { el.width = cw; el.height = ch; }
     const k = clamp(b.hp / Math.max(1, b.max), 0, 1); if (B.b !== b) { B.b = b; B.g = B.last = k; } if (k < B.last - 0.002) B.hold = 0.3; B.last = k; if ((B.hold -= dt) <= 0) B.g = Math.max(k, B.g - dt * 0.4); if (B.g < k) B.g = k;
     c.setTransform(s, 0, 0, s, 0, 0); metal(c, 0, 0, w, h); c.fillStyle = '#040305'; c.fillRect(4, 4, w - 8, h - 8);
     V.tank(c, { x: 5, y: 5, w: w - 10, h: h - 10, k, ghost: B.g, t: still() ? 0 : M.t, n: 4, gap: 5, kind: 'hull', s });

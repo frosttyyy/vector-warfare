@@ -43,12 +43,12 @@
     if (I.consume('f') && (G.state === 'run' || G.state === 'paused')) LL.UI.cycleSpeed();
     if (I.consume('g') && (G.state === 'run' || G.state === 'paused' || G.state === 'draft')) LL.Drafts.toggleAuto(); // v1.2 universal auto-draft
     // fast-forward: the time of this frame times the speed, in as few steps as the longest allowed step (one 30 FPS frame) permits
-    if (G.state === 'run') { const all = dt * (LL.Save.data.settings.gameSpeed || 1), n = Math.max(1, Math.ceil(all / 0.0334)); for (let i = 0; i < n && G.state === 'run'; i++) G.update(all / n); }
+    if (G.state === 'run') { const all = dt * (LL.Save.data.settings.gameSpeed || 1), n = Math.max(1, Math.ceil(all / 0.0334)), t0 = performance.now(); for (let i = 0; i < n && G.state === 'run'; i++) G.update(all / n); LL.Perf.sim = (LL.Perf.sim || 0) * 0.95 + (performance.now() - t0) * 0.05; }
     else if (G.state !== 'menu') LL.FX.update(dt * 0.2);
-    LL.Render.draw();
+    const t1 = performance.now(); LL.Render.draw(); LL.Perf.draw = (LL.Perf.draw || 0) * 0.95 + (performance.now() - t1) * 0.05;
     LL.UI.updateHUD();
     if (LL.Music) LL.Music.tick(); // v2.2.0 score: schedules a quarter second ahead
-    if (LL.Save.data.settings.showFps && (LL.Perf.n = (LL.Perf.n || 0) + 1) % 15 === 0) document.getElementById('fps').textContent = Math.round(LL.Perf.fps) + ' FPS · ' + LL.Render.internal + (LL.FX.q < 1 ? ' · effects ' + Math.round(LL.FX.q * 100) + '%' : '') + (LL.Render.dyn < 1 ? ' · sharpness ' + Math.round(LL.Render.dyn * 100) + '%' : '') + (LL.GL && LL.GL.on ? ' · GPU effects' : '');
+    if (LL.Save.data.settings.showFps && (LL.Perf.n = (LL.Perf.n || 0) + 1) % 15 === 0) document.getElementById('fps').textContent = Math.round(LL.Perf.fps) + ' FPS · fight ' + (LL.Perf.sim || 0).toFixed(1) + ' ms · drawing ' + (LL.Perf.draw || 0).toFixed(1) + ' ms · ' + LL.Render.internal + (LL.FX.q < 1 ? ' · effects ' + Math.round(LL.FX.q * 100) + '%' : '') + (LL.Render.dyn < 1 ? ' · sharpness ' + Math.round(LL.Render.dyn * 100) + '%' : '') + (LL.GL && LL.GL.on ? ' · GPU effects' : '');
     I.endFrame();
     requestAnimationFrame(loop);
   }

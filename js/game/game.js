@@ -120,22 +120,24 @@
   };
 
   // ---------- spatial grid ----------
-  const CELL = 80; let grid = new Map();
-  const pool = []; let gFrame = 0;
+  // A flat table of 256 x 256 cells around the origin (wider than any arena), one array per cell. Hundreds of shots ask it every step.
+  const CELL = 80, W = 256, H = W / 2, grid = new Array(W * W).fill(null), used = [];
+  const at = v => { const c = Math.floor(v / CELL) + H; return c < 0 ? 0 : c >= W ? W - 1 : c; };
+  let gx0 = 0, gx1 = -1, gy0 = 0, gy1 = -1; // the part of the table that holds hostiles
   G.buildGrid = () => {
-    for (const c of grid.values()) { c.length = 0; pool.push(c); } grid.clear(); gFrame++;
+    for (const c of used) c.length = 0; used.length = 0; gx0 = gy0 = W; gx1 = gy1 = -1;
     for (const e of G.enemies) {
       if (e.dead) continue;
-      const k = Math.floor(e.x / CELL) * 4096 + Math.floor(e.y / CELL);
-      let c = grid.get(k); if (!c) grid.set(k, c = pool.pop() || []); c.push(e);
+      const cx = at(e.x), cy = at(e.y), k = cx * W + cy, c = grid[k] || (grid[k] = []); if (!c.length) used.push(c); c.push(e);
+      if (cx < gx0) gx0 = cx; if (cx > gx1) gx1 = cx; if (cy < gy0) gy0 = cy; if (cy > gy1) gy1 = cy;
     }
   };
   // view culling helper for the renderer
   G.vis = (x, y, p) => Math.abs(x - G.cam.x) < G.viewW / 2 + (p || 60) && Math.abs(y - G.cam.y) < G.viewH / 2 + (p || 60);
   G.query = (x, y, r, out) => {
-    out = out || []; out.length = 0;
-    const x0 = Math.floor((x - r - 50) / CELL), x1 = Math.floor((x + r + 50) / CELL), y0 = Math.floor((y - r - 50) / CELL), y1 = Math.floor((y + r + 50) / CELL);
-    for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) { const c = grid.get(cx * 4096 + cy); if (c) for (const e of c) out.push(e); }
+    out = out || []; out.length = 0; const R = r + 50;
+    const x0 = Math.max(gx0, at(x - R)), x1 = Math.min(gx1, at(x + R)), y0 = Math.max(gy0, at(y - R)), y1 = Math.min(gy1, at(y + R));
+    for (let cx = x0; cx <= x1; cx++) for (let k = cx * W + y0, end = cx * W + y1; k <= end; k++) { const c = grid[k]; if (c) for (let i = 0; i < c.length; i++) out.push(c[i]); }
     return out;
   };
 

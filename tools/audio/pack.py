@@ -1,8 +1,8 @@
 """Encodes the WAV files to Opus and writes them as scripts, because a page opened from disk cannot fetch files.
-python pack.py <stems dir> <sfx dir> <amb dir>"""
+python pack.py <stems dir> [<sfx dir> <amb dir>]"""
 import sys, glob, os, subprocess, base64, json
 from concurrent.futures import ThreadPoolExecutor
-stems, sfx, amb = sys.argv[1:4]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../js/audio/data'); os.makedirs(out, exist_ok=True)
+stems, sfx, amb = (sys.argv[1:4] + ['', ''])[:3]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../js/audio/data'); os.makedirs(out, exist_ok=True)
 def opus(f, rate): return base64.b64encode(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-c:a', 'libopus', '-b:a', rate, '-bitexact', '-f', 'ogg', '-'], capture_output=True, check=True).stdout).decode()
 def write(group, files, rate):
     files = sorted(files); packed = list(ThreadPoolExecutor(4).map(lambda f: opus(f, rate(f)), files))
@@ -10,6 +10,7 @@ def write(group, files, rate):
     open(f'{out}/{group}.js', 'w').write(text); print(group, len(files), 'files', len(text) // 1024, 'KB')
 stems2 = sorted(set(os.path.basename(f).split('_')[0] for f in glob.glob(f'{stems}/*.wav')))
 for g in stems2: write(g, glob.glob(f'{stems}/{g}_*.wav'), lambda f: '56k' if f.endswith('_bass.wav') else '80k')
+if not sfx: sys.exit()  # music only
 write('amb', glob.glob(f'{amb}/*.wav'), lambda f: '56k')
 write('sfx', glob.glob(f'{sfx}/*.wav'), lambda f: '48k')
 meta = {}

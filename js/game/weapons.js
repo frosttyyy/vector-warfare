@@ -135,12 +135,12 @@
       const s = S[i]; G.tpCtx = s.tp || null;
       s.px = s.x; s.py = s.y;
       if (s.trk) { // light tracking (Tri-Burst)
-        if (!s.tgt || s.tgt.dead || (s.rt = (s.rt || 0) - dt) <= 0) { s.rt = 0.15; s.tgt = Wp.nearest(s.x, s.y, 300); }
+        if ((s.rt = (s.rt || 0) - dt) <= 0 || (s.tgt && s.tgt.dead)) { s.rt = 0.15; s.tgt = Wp.nearest(s.x, s.y, 300); }
         if (s.tgt) { const sp = Math.hypot(s.vx, s.vy); let a = Math.atan2(s.vy, s.vx); a += U.clamp(U.angDiff(a, Math.atan2(s.tgt.y - s.y, s.tgt.x - s.x)), -3.5 * dt, 3.5 * dt); s.vx = Math.cos(a) * sp; s.vy = Math.sin(a) * sp; }
       }
       if (s.kind === 'missile' || s.kind === 'mini' || s.kind === 'needle') {
         // retarget through the spatial grid at most every 0.12s (was a full enemy scan per shot per frame)
-        if (!s.tgt || s.tgt.dead || (s.rt = (s.rt || 0) - dt) <= 0) { s.rt = 0.12; s.tgt = Wp.nearest(s.x, s.y, 520); }
+        if ((s.rt = (s.rt || 0) - dt) <= 0 || (s.tgt && s.tgt.dead)) { s.rt = 0.12; s.tgt = Wp.nearest(s.x, s.y, 520); }
         const t = s.tgt;
         const sp = Math.hypot(s.vx, s.vy) + dt * 500;
         let a = Math.atan2(s.vy, s.vx);

@@ -15,7 +15,8 @@
   const decode = text => new Promise((ok, no) => { if (!dec) { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; dec = O ? new O(1, 1, 32000) : A.ctx; } const p = dec.decodeAudioData(bytes(text), ok, no); if (p && p.catch) p.catch(no); });
   const fail = g => err => { state[g] = 'fail'; delete buf[g]; console.warn('sound group ' + g + ' not available, using the synth', err || ''); };
   const LAZY = { sfx: true, amb: true }; // hundreds of clips: decoded one by one, the first time each is needed
-  const unpack = g => { const all = raw[g] || {}, names = Object.keys(all); if (!names.length) return fail(g)('empty'); if (LAZY[g]) { buf[g] = {}; state[g] = 'ready'; return; } return Promise.all(names.map(k => decode(all[k]).then(b => [k, b]))).then(l => { buf[g] = Object.fromEntries(l); state[g] = 'ready'; }).catch(fail(g)); };
+  // layers of a track are unpacked one after the other, so a long track does not hold up a frame
+  const unpack = g => { const all = raw[g] || {}, names = Object.keys(all); if (!names.length) return fail(g)('empty'); if (LAZY[g]) { buf[g] = {}; state[g] = 'ready'; return; } const got = {}; return names.reduce((p, k) => p.then(() => decode(all[k])).then(b => { got[k] = b; }), Promise.resolve()).then(() => { buf[g] = got; state[g] = 'ready'; }).catch(fail(g)); };
   Snd.need = g => {
     if (state[g] || !A.ctx) return;
     if (typeof document === 'undefined' || !document.head) { state[g] = 'fail'; return; }
@@ -102,35 +103,35 @@
   };
 
   // ---------------- soundtracks ----------------
-  const PAD = 0.1, TRACK = Snd.TRACK = { // len: loop in seconds, bars in the loop
-    menu: { len: 80 / 3, bars: 8 },
-    march: { name: 'Iron March', len: 38.4, bars: 16, note: 'Steady and restrained. Sector Ops.' },
-    pulse: { name: 'Night Shift', len: 64 * 60 / 116, bars: 16, note: 'Driving synths. Swarm and Dungeon.' },
-    siege: { name: 'Siege Engine', len: 32, bars: 16, note: 'War drums and brass. Commanders.' },
-    choir: { name: 'Last Rites', len: 64 * 60 / 88, bars: 16, note: 'Choir, bells and kettledrums. Raids.' }
+  const PAD = 0.1, TRACK = Snd.TRACK = { // len: loop in seconds; bars in the loop; intro: seconds in front of the loop that play once
+    menu: { len: 48, bars: 16 },
+    march: { name: 'Iron March', len: 38.4, bars: 16, note: 'Steady and restrained. A calm version plays in the menus.' },
+    pulse: { name: 'Night Shift', len: 128 * 60 / 106, bars: 32, note: 'Dark, driving synths. Regular waves.' },
+    siege: { name: 'Siege Engine', len: 80, bars: 40, intro: 8, note: 'War drums and brass. Commanders.' },
+    choir: { name: 'Last Rites', len: 160 * 60 / 88, bars: 40, intro: 16 * 60 / 88, note: 'Choir and kettledrums, with two drops. Raids.' }
   };
   const up = (x, a, b) => { const t = U.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   Snd.LAYER = { // volume of each layer for a fight intensity of 0 to 1 (M.read)
-    menu: { pad: () => 1, keys: () => 0.9 },
+    menu: { pad: () => 1, keys: () => 0.9, drums: () => 0.9 },
     field: { pad: i => 1 - 0.3 * i, bass: i => 0.95 * up(i, 0.15, 0.3), drums: i => 0.9 * up(i, 0.26, 0.5), lead: i => 0.85 * up(i, 0.5, 0.72) },
     boss: { pad: () => 0.95, bass: () => 0.95, drums: () => 1, lead: i => 0.95 * up(i, 0.74, 0.88) } // the melody arrives when a commander is hurt
   };
   // Auto: a track for each kind of fight. A chosen soundtrack plays in every fight and still builds with it.
-  Snd.pick = mode => { if (mode === 'menu') return 'menu'; const s = st().score; if (TRACK[s] && s !== 'menu') return s; const raid = G.mode === 'raid' || G.boss && G.boss.raid; return mode === 'boss' ? raid ? 'choir' : 'siege' : raid ? 'choir' : G.mode === 'swarm' || G.mode === 'dungeon' ? 'pulse' : 'march'; };
+  Snd.pick = mode => { if (mode === 'menu') return 'menu'; const s = st().score; if (TRACK[s] && s !== 'menu') return s; const raid = G.mode === 'raid' || G.boss && G.boss.raid; return mode === 'boss' ? raid ? 'choir' : 'siege' : raid ? 'choir' : 'pulse'; };
   let cur = null;
   const stop = (p, time) => { const t = now(); p.out.gain.cancelScheduledValues(t); p.out.gain.setTargetAtTime(0, t, time / 4); for (const k in p.src) p.src[k].stop(t + time); setTimeout(() => p.out.disconnect(), time * 1000 + 200); };
   const start = (track, mode) => {
     const c = A.ctx, t = c.currentTime + 0.03, p = { track, src: {}, gain: {}, out: c.createGain() }, T = TRACK[track], id = G.sector ? G.sector.id : LL.Save.data.progress.sector;
-    const rate = track === 'march' ? Math.pow(2, U.clamp(((M.KEY[id] || [38])[0] - 38), -3, 3) / 12) : 1, from = PAD + (mode === 'boss' ? 0 : T.len / T.bars * 4 * Math.floor(Math.random() * T.bars / 4)); // sectors keep their own key on the march; a commander always opens on the first bar
+    const rate = track === 'march' || track === 'pulse' ? Math.pow(2, U.clamp(((M.KEY[id] || [38])[0] - 38), -3, 3) / 12) : 1, from = PAD + (mode === 'boss' || T.intro ? 0 : T.len / T.bars * 4 * Math.floor(Math.random() * T.bars / 4)); // sectors keep their own key in the wave music; a commander always opens on the first bar
     p.sector = id; p.out.gain.value = 0; p.out.gain.setTargetAtTime(0.55, t, mode === 'boss' ? 0.08 : 0.6); p.out.connect(A.bus.music);
     for (const k in Snd.LAYER[mode]) {
-      const s = p.src[k] = c.createBufferSource(), g = p.gain[k] = c.createGain(); s.buffer = buf[track][track + '_' + k]; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + T.len; s.playbackRate.value = rate;
+      const s = p.src[k] = c.createBufferSource(), g = p.gain[k] = c.createGain(); s.buffer = buf[track][track + '_' + k]; s.loop = true; s.loopStart = PAD + (T.intro || 0); s.loopEnd = s.loopStart + T.len; s.playbackRate.value = rate;
       g.gain.value = Snd.LAYER[mode][k](M.i); s.connect(g); g.connect(p.out); s.start(t, from);
     }
     return p;
   };
   Snd.now = () => cur;
-  const baseTick = M.tick; let sec = 0;
+  const baseTick = M.tick; let sec = 0, tidy = 0;
   M.tick = () => {
     if (!A.ctx || A.ctx.state !== 'running' || !A.bus || !LL.Save.data) return;
     G = LL.G;     Snd.need('sfx'); Snd.need('amb'); const t = now(); if (t > sec) { sec = t + 0.5; Snd.prepare(); if (state.amb === 'ready') Snd.ambience(); }
@@ -144,8 +145,8 @@
     const sector = G.sector ? G.sector.id : LL.Save.data.progress.sector;
     if (!cur || cur.track !== track || (mode !== 'menu' && cur.sector !== sector)) {
       if (cur) stop(cur, mode === 'boss' ? 0.7 : 2.4); if (mode === 'boss') M.i = Math.max(M.i, 0.6); cur = start(track, mode);
-      for (const k in TRACK) if (k !== track && k !== next && k !== Snd.pick('field') || k === 'menu' && track !== 'menu') Snd.free(k);
     }
+    if (t > tidy) { tidy = t + 1; for (const k in TRACK) if (k !== track && k !== next && (k !== Snd.pick('field') || mode === 'menu')) Snd.free(k); } // also catches a track that finished loading after it was no longer needed
     const held = G.state !== 'run' && mode !== 'menu', low = !held && G.player && mode !== 'menu' && G.player.hp < G.player.maxHp * 0.3, lp = held ? 620 : low ? 1100 : 16000;
     if (lp !== M.lp) { M.lp = lp; A.musicLp.frequency.setTargetAtTime(lp, t, 0.25); }
     if (!(cur.at > t - 0.1)) { cur.at = t; for (const k in cur.gain) cur.gain[k].gain.setTargetAtTime(Snd.LAYER[mode][k](M.i), t, 0.35); }

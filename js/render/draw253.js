@@ -84,7 +84,16 @@
     const n = Math.max(10, Math.round(r * TAU / 26)), d = r * TAU / n; c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = 'rgba(6,4,6,0.75)'; c.lineWidth = 6; c.stroke(); c.setLineDash([d * 0.62, d * 0.38]); c.strokeStyle = col; c.lineWidth = 3; c.stroke(); c.setLineDash([]);
     if (left > 0.05 && r > 52) D.tell(c, left.toFixed(1) + 's', x, y, Math.min(30, 14 + r * 0.12));
   };
-  D.tell = (c, t, x, y, size) => { c.font = '600 ' + Math.round(size) + 'px ' + R.F_NUM; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = 'rgba(8,3,6,0.9)'; c.strokeText(t, x, y); c.fillStyle = '#fff'; c.fillText(t, x, y); c.textBaseline = 'alphabetic'; };
+  // Countdown labels are the same few dozen strings all the time, so each one is outlined once and then copied.
+  const tags = new Map();
+  D.tell = (c, t, x, y, size) => {
+    const z = Math.round(size / 2) * 2, key = z + t; let m = tags.get(key);
+    if (!m) {
+      if (tags.size > 260) tags.clear(); m = document.createElement('canvas'); const g = m.getContext('2d'), font = '600 ' + z * 2 + 'px ' + R.F_NUM; if (!g) return; g.font = font; m.width = Math.ceil(g.measureText(t).width) + 24; m.height = Math.ceil(z * 2.7) + 12;
+      g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = 'rgba(8,3,6,0.9)'; g.strokeText(t, m.width / 2, m.height / 2); g.fillStyle = '#fff'; g.fillText(t, m.width / 2, m.height / 2); if (!document.fonts || document.fonts.status === 'loaded') tags.set(key, m);
+    }
+    c.drawImage(m, x - m.width / 4, y - m.height / 4, m.width / 2, m.height / 2);
+  };
   // A lane from an attacker, drawn along +x: outline, a fill that runs out from the attacker, chevrons that point the way it goes
   D.warnLane = (c, len, half, k, col) => {
     c.fillStyle = FX.rgba(col, 0.13); c.fillRect(0, -half, len, half * 2); c.fillStyle = FX.rgba(col, 0.2 + 0.24 * k); c.fillRect(0, -half, len * k, half * 2);
