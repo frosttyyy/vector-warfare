@@ -41,9 +41,9 @@
     const r = baseArm(...a);
     if ((UI.armTab || 'gear') !== 'gear') return r;
     const doll = $q('#screens .a3-l .paperdoll');
-    if (doll && doll.insertAdjacentHTML) doll.insertAdjacentHTML('afterend', '<div class="x18row">' + extraSlot('sec', A.secItem(), 'SECONDARY') + extraSlot('ult', A.ultItem(), 'ULTIMATE') + '</div>');
+    if (doll && doll.insertAdjacentHTML) doll.insertAdjacentHTML('afterend', '<div class="x18row">' + extraSlot('sec', A.secItem(), 'SECONDARY') + extraSlot('ult', A.ultItem(), 'SIEGE CORE') + '</div>');
     const filt = $q('#screens .a3-r .filt');
-    if (filt && filt.insertAdjacentHTML) { filt.insertAdjacentHTML('beforeend', '<button class="chipb' + (UI.armFilter === 'ultimate' ? ' on' : '') + '" data-act="armFilter" data-id="ultimate" title="Ultimate modules">' + I.svg('slot_ultimate') + '</button>'); filt.insertAdjacentHTML('afterend', autoStrip()); }
+    if (filt && filt.insertAdjacentHTML) { filt.insertAdjacentHTML('beforeend', '<button class="chipb' + (UI.armFilter === 'ultimate' ? ' on' : '') + '" data-act="armFilter" data-id="ultimate" title="Siege Cores">' + I.svg('slot_ultimate') + '</button>'); filt.insertAdjacentHTML('afterend', autoStrip()); }
     return r;
   };
   const baseExtra = UI.h.extraInspector;
@@ -109,8 +109,8 @@
         '<div class="odr">' + [1, 2, 3].map(k => '<i class="' + (k <= rk ? 'on' : '') + '"></i>').join('') + '<small>' + (rk ? 'Rank ' + ['', 'I', 'II', 'III'][rk] + ' · +' + 25 * (rk - 1) + '% effect' : 'Not found yet') + '</small></div>' +
         (rk ? '<button class="btn small' + (on ? '' : ' primary') + '" data-act="odSet" data-w="' + wid + '" data-id="' + (on ? '' : id) + '">' + (on ? 'Remove' : 'Install') + '</button>' : '') + '</div>';
     }).join('');
-    const sec = '<div class="odsec"><div class="row spread"><label class="cap">Overdrive socket · ' + esc(LL.WEAPONS[wid].name) + '</label><small class="note">' + list.length + ' design' + (list.length === 1 ? '' : 's') + ' for this weapon · drops from raid bosses, Sector 07–09 commanders and deep Sanctums</small></div>' +
-      (list.length ? '<div class="odgrid">' + cards + '</div>' : '<p class="note">No Overdrive designs exist for this weapon.</p>') + '</div>';
+    const sec = '<div class="odsec"><div class="row spread"><label class="cap">Surge mod socket · ' + esc(LL.WEAPONS[wid].name) + '</label><small class="note">' + list.length + ' design' + (list.length === 1 ? '' : 's') + ' for this weapon · drops from raid bosses, Sector 07–09 commanders and deep Sanctums</small></div>' +
+      (list.length ? '<div class="odgrid">' + cards + '</div>' : '<p class="note">No Surge mods exist for this weapon.</p>') + '</div>';
     return h.replace('<div class="tpsocks">', sec + '<div class="tpsocks">');
   };
   UI.A.odSet = el => { if (A.odSet(el.dataset.w, el.dataset.id || null)) play('socket'); else play('deny'); UI.showArmory(); };
@@ -119,8 +119,8 @@
   const baseForge = UI.forgeTabHTML;
   if (baseForge) UI.forgeTabHTML = () => {
     const h = baseForge(), c = A.SSS_ULT_COST, a = S().account, f = A.sssUltFodder(), ok = A.canForgeUlt(), has = S().inventory.some(i => i.usss);
-    const card = '<div class="ult18' + (ok ? ' ready' : '') + '"><span class="g">' + I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }) + '</span><div><b>VX-100 Terminus Array</b><small class="sssk">SSS ULTIMATE</small><p>' + esc(LL.ULTIMATES.vx100.desc(2.2)) + '</p>' +
-      '<div class="ucost"><span class="' + ((a.solaris || 0) >= c.solaris ? 'ok' : 'no') + '">' + (a.solaris || 0) + ' / ' + c.solaris + ' Solaris</span><span class="' + (a.scrap >= c.scrap ? 'ok' : 'no') + '">' + fmt(a.scrap) + ' / ' + fmt(c.scrap) + ' Scrap</span><span class="' + (f ? 'ok' : 'no') + '">' + (f ? 'Sacrifice: ' + esc(f.name) + ' +' + f.lvl : 'Needs an unequipped Mythic Ultimate') + '</span></div>' +
+    const card = '<div class="ult18' + (ok ? ' ready' : '') + '"><span class="g">' + I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }) + '</span><div><b>VX-100 Terminus Array</b><small class="sssk">SSS SIEGE CORE</small><p>' + esc(LL.ULTIMATES.vx100.desc(2.2)) + '</p>' +
+      '<div class="ucost"><span class="' + ((a.solaris || 0) >= c.solaris ? 'ok' : 'no') + '">' + (a.solaris || 0) + ' / ' + c.solaris + ' Solaris</span><span class="' + (a.scrap >= c.scrap ? 'ok' : 'no') + '">' + fmt(a.scrap) + ' / ' + fmt(c.scrap) + ' Scrap</span><span class="' + (f ? 'ok' : 'no') + '">' + (f ? 'Sacrifice: ' + esc(f.name) + ' +' + f.lvl : 'Needs an unequipped Mythic Siege Core') + '</span></div>' +
       '<button class="btn primary" data-act="forgeUlt"' + (ok ? '' : ' disabled') + '>' + (has ? 'Forge another' : 'Forge VX-100') + '</button></div></div>';
     return h + card;
   };
@@ -179,12 +179,12 @@
     if (CP.gear) { const base = CP.gear; CP.gear = () => base() +
       cx.sec('Secondary weapon', 'Equip any standard or S-Grade blueprint beside the Primary. SS / SSS weapons stay Primary-only.') + '<div class="cgrid sm">' +
       card('var(--amber)', I.svg('slot_secondary'), 'Secondary slot', 'Armory · Loadout', 'Fires alongside the Primary from wave 1 and adds 40% of its blueprint stats. Hostile density +30% while equipped.', [['Damage', 'Common 55% → Mythic 90%'], ['S-Grade', '+15%'], ['Per level', '+0.2%']]) + '</div>' +
-      cx.sec('Ultimate modules', 'One Ultimate slot. Damage is measured in seconds of your live DPS, so it keeps pace with your build.') + '<div class="cgrid sm">' +
+      cx.sec('Siege Cores', 'One Siege Core slot. Damage is measured in seconds of your live DPS, so it keeps pace with your build.') + '<div class="cgrid sm">' +
       Object.entries(LL.ULTIMATES).map(([k, d]) => card(d.col, I.svg('ult_' + k), d.name, d.cls + (k === 'vx100' ? ' · SSS' : '') + ' · ' + d.cd + 's', d.desc(k === 'vx100' ? 2.2 : 1))).join('') + '</div>' +
       cx.sec('Ascendant perks', 'A fifth perk tier on SS and SSS weapons and equipment.') + '<div class="cgrid sm">' +
       Object.entries(LL.SS_PERKS).map(([sl, d]) => card('var(--ss1)', I.slot(sl), d.name, (LL.SLOT_NAME[sl] || sl) + ' · Ascendant', d.desc)).join('') + '</div>'; }
     if (CP.tech) { const base = CP.tech; CP.tech = () => base() +
-      cx.sec('Overdrive socket', 'A fourth socket per weapon. Each design is made for one weapon (standard 1, S / SS 2, SSS 3). Duplicates rank it to III (+25% effect each).') + '<div class="cgrid sm">' +
+      cx.sec('Surge mod socket', 'A fourth socket per weapon. Each design is made for one weapon (standard 1, S / SS 2, SSS 3). Duplicates rank it to III (+25% effect each).') + '<div class="cgrid sm">' +
       Object.values(LL.OVERDRIVE).map(o => card(o.major ? 'var(--hazard)' : 'var(--line2)', I.weapon ? I.weapon(o.w) : '', o.name, ((LL.WEAPONS[o.w] || {}).name || o.w) + ' · ' + (o.major ? 'Major' : 'Minor'), o.desc)).join('') + '</div>'; }
     if (CP.mech) { const base = CP.mech; CP.mech = () => {
       const V = LL.V18, ex = LL.DIFFICULTIES.extinction;

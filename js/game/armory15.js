@@ -82,7 +82,7 @@
   // E track (Divine): +6% to every base stat per rank. V track (Void): +15% to the piece's SS power per rank.
   LL.SS_GEAR = {
     vx21: { slot: 'core', name: 'VX-21 Furnace Heart', cls: 'Fusion Reactor Core', kit: ['overclock', 'overcharge', 'static'],
-      desc: a => 'Every 14s the reactor vents: 4s of Furnace Overdrive (+' + Math.round(35 * a) + '% damage, +25% fire rate) opened by a 260px thermal shock for ' + Math.round(140 * a) + '% ATK that Scorches.' },
+      desc: a => 'Every 14s the reactor vents: 4s of Furnace Surge (+' + Math.round(35 * a) + '% damage, +25% fire rate) opened by a 260px thermal shock for ' + Math.round(140 * a) + '% ATK that Scorches.' },
     vx32: { slot: 'plating', name: 'VX-32 Bulkhead Monolith', cls: 'Reactive Monoplate', kit: ['spall', 'era', 'phoenix'],
       desc: a => '+12% damage reduction. A hit that removes more than 6% Max Hull refunds ' + Math.round(40 * a) + '% of it as shield and triggers a 300px retaliation ring for ' + Math.round(150 * a) + '% ATK (3s cooldown).' },
     vx43: { slot: 'thruster', name: 'VX-43 Slipstream Drive', cls: 'Plasma Vector Drive', kit: ['afterburner', 'breach', 'voidtread'],

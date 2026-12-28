@@ -30,7 +30,8 @@
     let lo = 14, hi = hr.width - 14;
     if (tl && tl.bottom > tr.bottom + 4) lo = Math.max(lo, tl.right - hr.left + 14);
     if (G.dg && G.mode === 'dungeon' && Rr && Rr.w) hi = Math.min(hi, (G.viewW - 266) * Rr.w / G.viewW + Rr.x - hr.left - 12);
-    const cx = hr.width / 2, half = Math.min(440, cx - lo, hi - cx);
+    const ob = rectOf($('ob26')); if (ob && ob.height > 4) hi = Math.min(hi, ob.left - hr.left - 14); // v2.6.0: objective rows under the run numbers
+    const cx = hr.width / 2, half = Math.min(400, cx - lo, hi - cx);
     let left, w;
     if (half * 2 >= 420) { left = cx; w = half * 2; } else { w = Math.min(880, hi - lo); left = lo + w / 2; }
     const T = Math.round(top / z), Lf = Math.round(left / z), W = Math.round(w / z);
@@ -107,7 +108,7 @@
     const meter = (lbl, v, need, cls) => '<div class="ingr' + (cls ? ' ' + cls : '') + '"><span class="ingr-ic"></span><div><label>' + lbl + '</label><b class="' + (v >= need ? 'okc' : 'noc') + '">' + fmt(v) + '<small> / ' + fmt(need) + '</small></b><div class="mtr sx"><i style="width:' + Math.min(100, v / need * 100) + '%"></i></div></div></div>';
     const body = '<div class="sssgrid">' +
       card('nm', I.item({ slot: 'weapon', weapon: 'nullmeridian', rarity: 'mythic', grade: 'sss' }), wd.name, 'SSS Primary weapon · ' + (wd.cls || ''), 'Twin void lances, Void Wells and Eclipse Sentence. Divine / Void tracks. Meridian Triad weapon piece.', NM, nOwn, 'weapon') +
-      card('ta', I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }), ud.name, 'SSS Ultimate module · ' + ud.cls, ud.desc(2.2), TA, tOwn, 'ultimate') + '</div>' +
+      card('ta', I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }), ud.name, 'SSS Siege Core · ' + ud.cls, ud.desc(2.2), TA, tOwn, 'ultimate') + '</div>' +
       '<div class="fmatrix">' + meter('Solaris Cores', a.solaris || 0, C.solaris, 'solx') + '<span class="fop">+</span>' + meter('Scrap', a.scrap, C.scrap) + '<span class="fop">=</span>' +
       '<div class="ingr out' + (ok ? ' ready' : '') + '"><span class="gtag sss">SSS-GRADE</span><b>' + (pick === 'ta' ? 'Terminus Array' : 'Null Meridian') + '</b><small class="note">Lv.100 · Divine E1–E5 / Void V1–V5</small></div></div>' +
       '<button class="btn primary celgo" data-act="sssForge"' + (ok ? '' : ' disabled') + '>Forge ' + (pick === 'ta' ? 'VX-100 Terminus Array' : 'VX-99 Null Meridian') + '</button>';

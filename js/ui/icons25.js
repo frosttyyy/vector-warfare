@@ -111,23 +111,19 @@
   const baseGlyph = UI.glyph; UI.glyph = n => GL[n] ? wrap(GL[n]) : baseGlyph(n);
 
   // =====================================================================================================
-  // Item plate: a stepped, double-railed tile in the rarity colour. Rarity marks sit on the lower rail, the Grade on a tab at the top.
+  // Item plate (v2.6.0): the glyph in its rarity colour over a soft glow. Rarity marks sit under it, the Grade stands in the corner.
   // =====================================================================================================
-  const RCOL = { common: '#8e96a0', rare: '#3b82f6', epic: '#a855f7', legendary: '#eab308', mythic: '#ef4444' }; let uid = 0;
-  const OUT = 'M10 2H54V6H58V10H62V54H58V58H54V62H10V58H6V54H2V10H6V6H10Z', IN = 'M12 8H52L56 12V52L52 56H12L8 52V12Z';
+  const RCOL = { common: '#8e96a0', rare: '#4f8fe0', epic: '#9a66dc', legendary: '#dcb653', mythic: '#e2495c' }; let uid = 0;
   I.plate = (key, it) => {
     it = it || {}; const g0 = I.has(key) ? key : 'slot_core', raw = I.raw(g0), vb = (I.VB[g0] || '0 0 24 24').split(' ').map(Number), ri = Math.max(0, (LL.RARITIES || []).indexOf(it.rarity)), g = LL.Grade ? LL.Grade.of(it) : null, ss = g === 'ss' || g === 'sss';
     const rim = g === 'sss' ? '#e8183a' : g === 'ss' ? '#fff1b8' : RCOL[it.rarity] || RCOL.common, glyph = ri === 0 && !g ? '#cfc9bc' : rim, id = 'pl' + (++uid);
-    const sc = 37 / Math.max(vb[2], vb[3]), tf = 'translate(' + (32 - (vb[0] + vb[2] / 2) * sc).toFixed(2) + ' ' + (32 - (vb[1] + vb[3] / 2) * sc).toFixed(2) + ') scale(' + sc.toFixed(3) + ')', edge = ss ? 'url(#' + id + 's)' : rim;
-    const grad = g === 'sss' ? ['#ff3355', '#b0123a', '#8a1c2e'] : ['#fff1b8', '#ffb3a0', '#ff4d6d'];
-    let o = '<svg class="ic plated" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="' + id + 'g" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="' + rim + '" stop-opacity="' + (0.14 + ri * 0.05 + (g ? 0.08 : 0)).toFixed(2) + '"/><stop offset="1" stop-color="' + rim + '" stop-opacity="0"/></radialGradient>' +
-      (ss ? '<linearGradient id="' + id + 's" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + grad[0] + '"/><stop offset=".5" stop-color="' + grad[1] + '"/><stop offset="1" stop-color="' + grad[2] + '"/></linearGradient>' : '') + '</defs>' +
-      '<path d="' + OUT + '" fill="#0c0b0a" stroke="' + edge + '" stroke-width="' + (ri >= 3 || g ? 2.4 : 1.8) + '" stroke-opacity="' + (ri === 0 && !g ? 0.7 : 1) + '"/><path d="' + IN + '" fill="url(#' + id + 'g)" stroke="' + rim + '" stroke-opacity=".38" stroke-width="1"/>' +
+    const sc = 44 / Math.max(vb[2], vb[3]), tf = 'translate(' + (32 - (vb[0] + vb[2] / 2) * sc).toFixed(2) + ' ' + (29 - (vb[1] + vb[3] / 2) * sc).toFixed(2) + ') scale(' + sc.toFixed(3) + ')';
+    let o = '<svg class="ic plated" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="' + id + 'g" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="' + rim + '" stop-opacity="' + (0.14 + ri * 0.05 + (g ? 0.08 : 0)).toFixed(2) + '"/><stop offset="1" stop-color="' + rim + '" stop-opacity="0"/></radialGradient>' + '</defs><circle cx="32" cy="30" r="27" fill="url(#' + id + 'g)"/>' +
       '<g transform="' + tf + '" style="color:' + glyph + '">' + raw + '</g>';
-    const n = ri + 1, x0 = 32 - (n - 1) * 3.6; for (let i = 0; i < n; i++) o += '<path d="M' + (x0 + i * 7.2).toFixed(1) + ' 54.6l3 3-3 3-3-3z" fill="' + rim + '" stroke="#0c0b0a" stroke-width="1.2"/>'; // rarity marks, 1 to 5
-    if (it.set && LL.SETS && LL.SETS[it.set]) o += '<path d="M9 3L15 9 9 15 3 9Z" fill="' + LL.SETS[it.set].color + '" stroke="#0c0b0a" stroke-width="1.6"/>';
-    const cr = g === 'sss' ? ['SSS', edge, '#fff1f1'] : g === 'ss' ? ['SS', edge, '#120606'] : g === 's' ? ['S', '#d9a227', '#141006'] : it.unique ? ['M', '#ef4444', '#fff'] : null;
-    if (cr) o += '<g class="icrest"><path d="M37 0H64V16L60 19H41L37 16Z" fill="#0c0b0a"/><path d="M39 1.800H62.200V15L59.300 17.300H41.900L39 15Z" fill="' + cr[1] + '"/><text x="50.600" y="14.600" text-anchor="middle" font-family="Big Shoulders,Bahnschrift,sans-serif" font-weight="800" font-size="' + (cr[0].length > 2 ? 12.5 : 14.5) + '" fill="' + cr[2] + '">' + cr[0] + '</text></g>';
+    const n = ri + 1, x0 = 32 - (n - 1) * 3.6; for (let i = 0; i < n; i++) o += '<path d="M' + (x0 + i * 7.2).toFixed(1) + ' 54.6l3 3-3 3-3-3z" fill="' + rim + '"/>'; // rarity marks, 1 to 5
+    if (it.set && LL.SETS && LL.SETS[it.set]) o += '<path d="M56 3L62 9 56 15 50 9Z" fill="' + LL.SETS[it.set].color + '" stroke="#0c0b0a" stroke-width="1.6"/>';
+    const cr = g === 'sss' ? ['SSS'] : g === 'ss' ? ['SS'] : g === 's' ? ['S'] : it.unique ? ['M'] : null;
+    if (cr) o += '<g class="icrest"><text x="1" y="13" font-family="Saira,Bahnschrift,sans-serif" font-weight="700" font-size="15" fill="' + (g === 'sss' ? '#ff5a6e' : g === 'ss' ? '#fff1b8' : g === 's' ? '#e6c25a' : '#ff8a8a') + '" stroke="#0b0a0e" stroke-width="3" paint-order="stroke">' + cr[0] + '</text></g>';
     return o + '</svg>';
   };
 

@@ -54,12 +54,12 @@
   const favChip = (id, v) => '<span class="tc25 f' + (v < 0 ? 'x' : v) + '" title="' + esc(FL[v]) + '">' + (LL.WEAPONS[id] ? I.weapon(id) : I.passive(id)) + esc(favName(id)) + '</span>';
   UI.termsBar = () => {
     const d = C.d(), f = Object.entries(d.fav), left = C.FAV.points - C.favSpent();
-    return '<section class="terms25"><button class="tb25" data-act="terms25"><span class="tbt25"><b>Deployment Terms</b><small>' + (d.terms.length ? C.balance(d.terms) + ' points left' : 'Take drawbacks to pay for boons') + '</small></span><span class="tbl25">' + (d.terms.map(chip).join('') || '<em>None set</em>') + '</span></button>' +
-      '<button class="tb25" data-act="favor25"><span class="tbt25"><b>Draft Favor</b><small>' + (left ? left + ' of ' + C.FAV.points + ' points free' : 'All points placed') + '</small></span><span class="tbl25">' + (f.map(([k, v]) => favChip(k, v)).join('') || '<em>Even odds</em>') + '</span></button></section>';
+    return '<section class="terms25"><button class="tb25" data-act="terms25"><span class="tbt25"><b>Deployment terms</b><small>' + (d.terms.length ? C.balance(d.terms) + ' points left' : 'Take drawbacks to pay for boons') + '</small></span><span class="tbl25">' + (d.terms.map(chip).join('') || '<em>None set</em>') + '</span></button>' +
+      '<button class="tb25" data-act="favor25"><span class="tbt25"><b>Supply priority</b><small>' + (left ? left + ' of ' + C.FAV.points + ' points free' : 'All points placed') + '</small></span><span class="tbl25">' + (f.map(([k, v]) => favChip(k, v)).join('') || '<em>Even odds</em>') + '</span></button></section>';
   };
   const baseMenu = UI.showMenu;
   UI.showMenu = UI.showPrep = (...a) => { const r = baseMenu(...a), main = q('.dep3 .dmain'), caps = main ? qa(':scope > .dpanel, :scope > .ddiffs', main) : [], at = caps[caps.length - 1]; if (at) put(at, 'afterend', UI.termsBar()); return r; };
-  const head = (t, on) => '<div class="atabs"><h2>' + t + '</h2>' + [['terms25', 'Deployment Terms'], ['favor25', 'Draft Favor']].map(([k, n]) => '<button class="atab' + (on === k ? ' on' : '') + '" data-act="' + k + '">' + n + '</button>').join('') + '</div>';
+  const head = (t, on) => '<div class="atabs"><h2>' + t + '</h2>' + [['terms25', 'Deployment terms'], ['favor25', 'Supply priority']].map(([k, n]) => '<button class="atab' + (on === k ? ' on' : '') + '" data-act="' + k + '">' + n + '</button>').join('') + '</div>';
   const foot = (clear, off) => '<div class="row tf25"><button class="btn primary" data-act="sheetBack">Back to Deploy</button><button class="btn" data-act="' + clear + '"' + (off ? ' disabled' : '') + '>Clear all</button></div>';
   UI.showTerms = () => {
     const l = C.d().terms, bal = C.balance(l);
@@ -132,6 +132,6 @@
     '<div class="cgrid sm4">' + Object.keys(C.SIGN).map(k => cell(UI.opIcon(k), LL.OPERATORS[k].name + ': ' + C.SIGN[k][0], C.SIGN[k][1])).join('') + '</div>' +
     cx.sec('Routes', 'After a commander falls in Sector Ops or Swarm Mode you choose the road to the next one. Main Road is always open; two others are drawn.') + '<div class="cgrid sm4">' + Object.keys(C.ROUTES).map(k => cell(rg(k), C.ROUTES[k].n, C.ROUTES[k].txt + ' Loot ×' + C.ROUTES[k].loot + '.')).join('') + '</div>' +
     cx.sec('Deployment Terms', 'Set on Deploy. Drawbacks earn the points that boons cost.') + '<div class="cgrid sm4">' + Object.keys(C.TERMS).map(k => { const x = C.TERMS[k]; return cell(tg(x.ic), x.n + (x.p ? ' (' + (x.t === 'draw' ? '+' : '−') + x.p + ')' : ''), x.txt, x.t); }).join('') + '</div>' +
-    cx.sec('Draft Favor', 'Six points on Deploy tilt what drafts offer. Favored entries appear twice as often for one point, strongly favored 3.5 times as often for two, avoided ones a quarter as often for one. Weapon locks, Evolutions and Synergies are unaffected.');
+    cx.sec('Supply priority', 'Six points on Deploy tilt what drafts offer. Favored entries appear twice as often for one point, strongly favored 3.5 times as often for two, avoided ones a quarter as often for one. Weapon locks, Evolutions and Synergies are unaffected.');
   UI.codexTabs.splice(Math.max(1, UI.codexTabs.findIndex(t => t[0] === 'field22')), 0, ['orders25', 'Orders']);
 })(window.LL);

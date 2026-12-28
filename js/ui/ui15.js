@@ -35,7 +35,8 @@
     for (const [a, b] of T.EDGES) {
       const p = T.NODES[a], o = T.NODES[b], ta = T.has(a), tb = T.has(b);
       const cls = ta && tb ? 'lit' : (plan.has(a) || ta) && (plan.has(b) || tb) && (plan.has(a) || plan.has(b)) ? 'plan' : ta || tb ? 'open' : '';
-      e += '<line class="' + cls + '" x1="' + p.x.toFixed(1) + '" y1="' + p.y.toFixed(1) + '" x2="' + o.x.toFixed(1) + '" y2="' + o.y.toFixed(1) + '"/>';
+      const es = p.sect && p.sect === o.sect ? p : p.sect && !o.sect ? p : o.sect && !p.sect ? o : null;
+      e += '<line class="' + cls + '"' + (es ? ' style="--sc:' + sectCol(es) + '"' : '') + ' x1="' + p.x.toFixed(1) + '" y1="' + p.y.toFixed(1) + '" x2="' + o.x.toFixed(1) + '" y2="' + o.y.toFixed(1) + '"/>';
     }
     for (const x of Object.values(T.NODES)) {
       const r = R_OF[x.kind], on = T.has(x.id), can = !on && T.canTake(x.id), reach = !on && T.reach(x.id), pl = plan.has(x.id);
@@ -44,7 +45,9 @@
         : '<circle cx="' + x.x.toFixed(1) + '" cy="' + x.y.toFixed(1) + '" r="' + r + '"/>';
       n += '<g class="' + cls + '" style="--sc:' + sectCol(x) + '" data-act="atlNode" data-id="' + x.id + '" data-atl="' + x.id + '" tabindex="' + (x.id === focusId() ? 0 : -1) + '" role="button" aria-pressed="' + (on || x.kind === 'hub') + '" aria-label="' + esc(nodeLabel(x, on)) + '">' + shape + (x.kind === 'small' ? '' : svgGlyph(glyphFor(x), x.x, x.y, x.kind === 'notable' ? 28 : 38)) + '</g>';
     }
-    for (const s of T.SECT) { const k = Object.values(T.NODES).find(x => x.kind === 'key' && x.sect === s.k); if (k) lab += '<text class="as20" x="' + k.x.toFixed(1) + '" y="' + (k.y + (k.y < 0 ? -54 : 78)).toFixed(1) + '" style="--sc:' + s.col + '">' + esc(s.name.toUpperCase()) + '</text>'; }
+    for (const s of T.SECT) { const k = Object.values(T.NODES).find(x => x.kind === 'key' && x.sect === s.k); if (k) lab += '<text class="as20" x="' + k.x.toFixed(1) + '" y="' + (k.y + (k.y < 0 ? -54 : 78)).toFixed(1) + '" style="--sc:' + s.col + '">' + esc(s.name) + '</text>'; }
+    // v2.6.0: one faint wedge per branch, brighter once it holds nodes
+    let wed = ''; for (const s of T.SECT) { const k = Object.values(T.NODES).find(x => x.kind === 'key' && x.sect === s.k); if (!k) continue; const a = Math.atan2(k.y, k.x), R = 372, h = Math.PI / 6 - 0.025, p = d => (Math.cos(a + d) * R).toFixed(1) + ' ' + (Math.sin(a + d) * R).toFixed(1); wed += '<path class="wed26' + (T.inSect(s.k) ? ' has' : '') + '" style="--sc:' + s.col + '" d="M0 0L' + p(-h) + 'A' + R + ' ' + R + ' 0 0 1 ' + p(h) + 'Z"/>'; }
     const v = UI.atlV;
     return '<svg class="atl20svg" viewBox="-500 -400 1000 800" overflow="visible" preserveAspectRatio="xMidYMid meet"><g class="atlcam" transform="translate(' + v.x.toFixed(1) + ' ' + v.y.toFixed(1) + ') scale(' + v.k.toFixed(3) + ')"><g class="ae20">' + e + '</g>' + lab + n + '</g></svg>';
   }
@@ -68,7 +71,10 @@
     const flags = Object.keys(T.d().n).map(id => T.NODES[id]).filter(n => n && (n.kind === 'key' || n.flag)).map(n => '<span class="at20 key">' + esc(n.name) + '</span>');
     return keys.length || flags.length ? flags.join('') + keys.map(k => '<span class="at20">' + esc(T.fxText({ [k]: o[k] })) + '</span>').join('') : '<span class="at20 off">Nothing taken yet</span>';
   }
-  UI.atlasHTML = () => '<div class="atlw20"><div class="atlmap20" id="atlmap"><div class="atlbar20"><button class="btn small" data-act="atlZoom" data-id="1.25" aria-label="Zoom in">+</button><button class="btn small" data-act="atlZoom" data-id="0.8" aria-label="Zoom out">−</button><button class="btn small" data-act="atlCenter">Center</button></div>' + atlasSVG() + '</div>' +
+  // v2.6.0: the six branches with their keystone and the nodes held; a click selects the keystone
+  const branches = () => '<div class="abh26"><label class="cap">Foundry Atlas</label><b class="num">' + T.spent() + ' spent, ' + T.free() + ' free</b></div>' + T.SECT.map(s => { const k = Object.values(T.NODES).find(x => x.kind === 'key' && x.sect === s.k); return '<button class="ab26" style="--sc:' + s.col + '" data-act="atlSee" data-id="' + k.id + '">' + UI.glyph(glyphFor(k)) + '<span><b>' + esc(s.name) + '</b><small title="Keystone">' + esc(k.name) + '</small></span><em class="num">' + T.inSect(s.k) + '</em></button>'; }).join('');
+  UI.A.atlSee = el => { UI.atlSel = el.dataset.id; LL.Audio.play('ui'); UI.showSkills ? UI.showSkills() : UI.A.skills(); };
+  UI.atlasHTML = () =>  '<div class="atlw20"><div class="atbr26">' + branches() + '</div><div class="atlmap20" id="atlmap"><div class="atlbar20"><button class="btn small" data-act="atlZoom" data-id="1.25" aria-label="Zoom in">+</button><button class="btn small" data-act="atlZoom" data-id="0.8" aria-label="Zoom out">−</button><button class="btn small" data-act="atlCenter">Center</button></div>' + atlasSVG() + '</div>' +
     '<aside class="sk7side atlside20"><div class="row spread"><label class="cap">Foundry Atlas</label><small class="num note">' + T.count() + ' / ' + (Object.keys(T.NODES).length - 1) + ' nodes</small></div><div id="atinsp">' + atlInsp(UI.atlSel || UI.atlHov) + '</div>' +
     '<label class="cap" style="margin-top:12px">Atlas totals</label><div class="att20">' + atlTotals() + '</div>' +
     '<button class="btn small danger" data-act="atlRespec"' + (T.count() ? '' : ' disabled') + ' style="margin-top:12px">' + (UI.atlArm ? 'Confirm: refund ' + T.spent() + ' points' : 'Reset Atlas') + '</button></aside></div>';

@@ -6,7 +6,7 @@
   const D = LL.D22 = {}, R = LL.Render, G = LL.G, U = LL.U, FX = LL.FX, F = LL.F22, PAL = LL.PAL, TAU = U.TAU;
   const S = () => LL.Save.data.settings, play = (n, a) => LL.Audio.play(n, a), hex6 = c => c && c[0] === '#' && c.length === 7 ? c : '#d9a227';
   const add = c => { c.globalCompositeOperation = 'lighter'; }, src = c => { c.globalCompositeOperation = 'source-over'; };
-  const FONT = "'Big Shoulders','Bahnschrift','Arial Narrow',sans-serif";
+  const FONT = "'Oswald','Bahnschrift','Arial Narrow',sans-serif";
 
   // =====================================================================================================
   // A. Battlefield wear
@@ -148,7 +148,7 @@
     if (o && o.e && !o.e.dead) { const e = o.e; c.strokeStyle = FX.rgba('#ffcf6a', 0.6 + 0.3 * Math.sin(G.time * 8)); c.lineWidth = 2.5; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; c.beginPath(); c.arc(e.x, e.y, e.r + 14, a - 0.35, a + 0.35); c.stroke(); } const k = Math.max(0, e.hp / e.max); c.fillStyle = 'rgba(8,8,8,0.85)'; c.fillRect(e.x - 32, e.y - e.r - 24, 64, 8); c.fillStyle = '#ffcf6a'; c.fillRect(e.x - 30, e.y - e.r - 22, 60 * k, 4); }
     airborne(c);
   };
-  R.extraPointers = arrow => { const f = G.f22; if (!f) return; if (f.obj) arrow(f.obj.x, f.obj.y, '#ffcf6a', 16); for (const k of f.cans) arrow(k.x, k.y, F.REWARDS[k.k].col, 12); };
+  // objective markers (numbers, arrows, light, edge plates) are drawn by draw26.js
   // the courier: a lean runner with a signal pack
   D.kinds = { courier: (c, e, col, dk, core) => {
     c.rotate(e.ang); const leg = Math.sin(G.time * 26) * 7; c.strokeStyle = '#1c1814'; c.lineWidth = 4; c.beginPath(); for (const s of [-1, 1]) { c.moveTo(-2, s * 6); c.lineTo(6 + leg * s, s * 14); c.lineTo(14 + leg * s, s * 12); } c.stroke();

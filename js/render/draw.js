@@ -321,12 +321,7 @@
   }
   function poly2(x, y, n, r, rot) { ctx.beginPath(); for (let i = 0; i < n; i++) { const a = rot + i / n * U.TAU; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); }
 
-  // v0.4 telegraph kit: radial detonation fill, progress sweep ring, dashed perimeter chevrons, dark/bright contrast edge
-  function telegraphCircle(x, y, r, k) {
-    LL.D253.warnCircle(ctx, x, y, r, k, PAL.telegraph);
-    ctx.fillStyle = FX.rgba(PAL.telegraph, 0.9);
-    for (let i = 0; i < 4; i++) { const a = i / 4 * U.TAU + G.time * 0.8, cx = x + Math.cos(a) * (r + 14), cy = y + Math.sin(a) * (r + 14); ctx.save(); ctx.translate(cx, cy); ctx.rotate(a + Math.PI); ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-3, -5); ctx.lineTo(-1, 0); ctx.lineTo(-3, 5); ctx.closePath(); ctx.fill(); ctx.restore(); } // inward chevrons
-  }
+  const telegraphCircle = (x, y, r, k, left) => LL.D253.warnCircle(ctx, x, y, r, k, LL.D253.WARN, left);
   function drawTelegraphs() {
     for (const e of G.enemies) {
       if (e.dead) continue;
@@ -342,17 +337,13 @@
       }
       const len = e.boss ? 760 : 460, k = e.boss ? 1 : U.clamp(1 - e.t / 0.8, 0, 1);
       ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = FX.rgba(PAL.telegraph, 0.08 + 0.12 * k); ctx.fillRect(0, -e.r, len, e.r * 2);
-      ctx.strokeStyle = FX.rgba(PAL.telegraph, 0.5 + 0.5 * k); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, -e.r); ctx.lineTo(len, -e.r); ctx.moveTo(0, e.r); ctx.lineTo(len, e.r); ctx.stroke();
-      ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * (0.3 + 0.7 * k), 0); ctx.stroke();
+      LL.D253.warnLane(ctx, len, e.r, k, LL.D253.WARN);
       ctx.restore();
     }
     for (const s of G.shells) {
       const k = s.t / s.T;
       ctx.globalCompositeOperation = 'source-over';
-      telegraphCircle(s.tx, s.ty, s.r, k);
+      telegraphCircle(s.tx, s.ty, s.r, k, s.T - s.t);
       // shell in flight (arc)
       if (s.ground) continue; // ground blasts have no shell in flight
       const x = U.lerp(s.sx, s.tx, k), y = U.lerp(s.sy, s.ty, k) - Math.sin(k * Math.PI) * 160;
@@ -719,17 +710,19 @@
     }
     for (const b of G.ions || []) {
       if (b.kind === 'conv' || b.kind === 'sol2') {
-        const pts = LL.Weapons.ionPts(b), sol = b.kind === 'sol2', k = sol ? Math.min(1, b.t / b.conv) : Math.min(1, b.t / b.life), col = sol ? '#ffe08a' : '#ffcf6a';
-        if (sol && b.t >= b.conv) { const kk = 1 - (b.t - b.conv) / b.strikeT; ctx.strokeStyle = FX.rgba('#ffe08a', 0.4 * kk); ctx.lineWidth = b.r * 1.8; ctx.beginPath(); ctx.moveTo(b.x, b.y - 1200); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.strokeStyle = FX.rgba('#fffbe8', 0.9 * kk); ctx.lineWidth = 18 * kk; ctx.stroke(); FX.drawGlow(ctx, '#ffe08a', b.x, b.y, b.r * 2.6 * kk); continue; }
-        ctx.strokeStyle = FX.rgba(PAL.telegraph, 0.35 + 0.3 * k); ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(b.x, b.y, 18 + 10 * k, 0, U.TAU); ctx.stroke(); ctx.setLineDash([]);
-        for (const [x, y] of pts) {
-          const w = (sol ? 30 : 18) * (1 + k);
-          ctx.strokeStyle = FX.rgba(col, 0.3); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y - 900); ctx.lineTo(x, y); ctx.stroke();
-          ctx.strokeStyle = FX.rgba('#fff6dc', 0.85); ctx.lineWidth = 3 + 3 * k; ctx.stroke();
-          FX.drawGlow(ctx, col, x, y, 26 + 30 * k);
-          ctx.strokeStyle = FX.rgba(col, 0.4 * k); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(b.x, b.y); ctx.stroke(); // convergence lines
-        }
-        FX.drawGlow(ctx, '#fff0c0', b.x, b.y, 10 + 40 * k * k);
+        const pts = LL.Weapons.ionPts(b), sol = b.kind === 'sol2', k = sol ? Math.min(1, b.t / b.conv) : Math.min(1, b.t / b.life), col = sol ? '#c4f07a' : '#8fd14f';
+        if (sol && b.t >= b.conv) { const kk = 1 - (b.t - b.conv) / b.strikeT; ctx.strokeStyle = FX.rgba('#c4f07a', 0.4 * kk); ctx.lineWidth = b.r * 1.8; ctx.beginPath(); ctx.moveTo(b.x, b.y - 1200); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.strokeStyle = FX.rgba('#fffbe8', 0.9 * kk); ctx.lineWidth = 18 * kk; ctx.stroke(); FX.drawGlow(ctx, '#c4f07a', b.x, b.y, b.r * 2.6 * kk); continue; }
+        // v2.6.0: a planted emitter, pulse rings and one forked arc to every node
+        const R0 = Math.max(70, Math.hypot(pts[0][0] - b.x, pts[0][1] - b.y)); ctx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) { const f = (G.time * 0.9 + i / 3) % 1; ctx.strokeStyle = FX.rgba(col, 0.5 * (1 - f)); ctx.beginPath(); ctx.arc(b.x, b.y, 16 + f * R0 * 1.25, 0, U.TAU); ctx.stroke(); }
+        const flick = Math.floor(G.time * 14); pts.forEach(([x, y], i) => {
+          const dx = x - b.x, dy = y - b.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, j = q => (Math.abs(Math.sin((flick + i * 7.3) * 12.9898 + q * 78.233) * 43758.5453) % 1 - 0.5) * Math.min(34, l * 0.3);
+          ctx.beginPath(); ctx.moveTo(b.x, b.y); let fx = 0, fy = 0; for (let q = 1; q < 5; q++) { const t = q / 5, o = j(q), px = b.x + dx * t + nx * o, py = b.y + dy * t + ny * o; ctx.lineTo(px, py); if (q === 3) { fx = px; fy = py; } } ctx.lineTo(x, y);
+          ctx.moveTo(fx, fy); ctx.lineTo(fx + dx / l * 22 + nx * j(9) * 1.6, fy + dy / l * 22 + ny * j(9) * 1.6);
+          ctx.strokeStyle = FX.rgba(col, 0.4); ctx.lineWidth = 6 + 4 * k; ctx.stroke(); ctx.strokeStyle = '#f0ffe0'; ctx.lineWidth = 1.6; ctx.stroke(); FX.drawGlow(ctx, col, x, y, (sol ? 34 : 24) + 26 * k);
+        });
+        ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#0d1409'; ctx.strokeStyle = col; ctx.lineWidth = 3; poly2(b.x, b.y, 6, 14, Math.PI / 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#f0ffe0'; poly2(b.x, b.y, 6, 5, Math.PI / 6); ctx.fill(); ctx.globalCompositeOperation = 'lighter';
+        FX.drawGlow(ctx, col, b.x, b.y, 14 + 40 * k * k);
         continue;
       }
       if (b.kind === 'beam') {

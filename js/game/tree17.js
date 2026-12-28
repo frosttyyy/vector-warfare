@@ -7,7 +7,7 @@
   const r = id => LL.Save.rank(id);
   const byId = {}; for (const n of LL.SKILLS) byId[n.id] = n;
   const TIER_COST = { common: 1, rare: 2, legendary: 3, mythic: 6 };
-  LL.TREE_TIERS = { core: { name: 'Core', col: '#f2b33d' }, common: { name: 'Common', col: '#8e96a0' }, rare: { name: 'Rare', col: '#3b82f6' }, legendary: { name: 'Legendary', col: '#eab308' }, mythic: { name: 'Mythic', col: '#ef4444' } };
+  LL.TREE_TIERS = { core: { name: 'Core', col: '#f2b33d' }, common: { name: 'Common', col: '#8e96a0' }, rare: { name: 'Rare', col: '#4f8fe0' }, legendary: { name: 'Legendary', col: '#dcb653' }, mythic: { name: 'Mythic', col: '#e2495c' } };
 
   // [id, tier, branch, col, row, req, reqAll, name?, desc?] — desc is per rank for multi-rank nodes
   const ADD = {

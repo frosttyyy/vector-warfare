@@ -143,7 +143,7 @@
       const open = M.portalOpen(w, pw), on = M.portalWave(pw) === w, need = Math.ceil(LL.PORTAL_GATE * M.threat(w));
       return { lit: open, html: '<button class="nnode' + (on ? ' on' : '') + (open ? '' : ' locked') + '" data-act="setPortal" data-id="' + w + '"' + (open ? '' : ' disabled') + '><b class="num">W' + w + '</b><small>' + (w === 1 ? 'STANDARD' : open ? '+' + M.portalLevels(w) + ' LV' : fmt(need) + ' PWR') + '</small></button>' };
     });
-    return '<div class="dpanel"><div class="dph">' + I.svg('portal') + '<div><b>Deployment Portal</b><small>' + (m === 'swarm' ? 'Swarm best: wave ' + (sv.progress.swarmBest || 0) + '. ' : '') + 'Drop into later waves at Power ≥ ' + pct(LL.PORTAL_GATE) + ' of that wave\'s Threat; skipped waves pay out as level-ups.</small></div></div>' + nodeTrack(nodes) +
+    return '<div class="dpanel"><div class="dph">' + I.svg('portal') + '<div><b>Insertion wave</b><small>' + (m === 'swarm' ? 'Swarm best: wave ' + (sv.progress.swarmBest || 0) + '. ' : '') + 'Drop into later waves at Power ≥ ' + pct(LL.PORTAL_GATE) + ' of that wave\'s Threat; skipped waves pay out as level-ups.</small></div></div>' + nodeTrack(nodes) +
       '<button class="tgl btnlike' + (sv.settings.autoDraftPortal ? ' on' : '') + '" data-act="toggleAutoDraft"><span class="sw"></span><span class="tl"><b>Auto-Draft Starting Levels</b><small>Resolve portal levels instantly</small></span></button></div>';
   }
   function opCard(o, sv) {
@@ -309,7 +309,7 @@
       slider('Interface', 'volui', 0, 100, 1, Math.round(st.volUi * 100), null, '%', 'Menus, drafts, crates and the Forge.') +
       slider('Music', 'volmusic', 0, 100, 1, Math.round(st.volMusic * 100), null, '%', 'A score that builds with the fight and shifts for commanders. 0 turns it off.') + tgl('mute', st.muted, 'Mute all', 'Silences every cue without losing the volume level')),
     drafts: st => panel('Auto-Draft', (UI.autoDraftHTML ? UI.autoDraftHTML(st) : '')) +
-      panel('Automation', tgl('autopick', st.autoPickMaxed, 'Auto-pick when build is maxed', 'Once only Field Repair / Scrap Cache remain, one is taken with a toast instead of pausing.') + tgl('autodraft', st.autoDraftPortal, 'Auto-draft Deployment Portal levels', 'Resolve portal starting levels instantly at deploy.')),
+      panel('Automation', tgl('autopick', st.autoPickMaxed, 'Auto-pick when build is maxed', 'Once only Field Repair / Scrap Cache remain, one is taken with a toast instead of pausing.') + tgl('autodraft', st.autoDraftPortal, 'Auto-draft Insertion wave levels', 'Resolve portal starting levels instantly at deploy.')),
     salvage: st => {
       const as = st.autoSalvage, sv = S();
       const wouldGo = sv.inventory.filter(i => !LL.Gear.isEquipped(sv, i.id) && LL.Gear.shouldAutoSalvage(i, st)).length;

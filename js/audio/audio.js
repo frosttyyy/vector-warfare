@@ -205,6 +205,11 @@
     route25: () => gate('route25', .3) && (noise({ f: 420, f2: 120, t: .16, v: .16 }), [147, 220, 294].forEach((f, i) => tone({ type: 'triangle', f, t: .22, v: .1, lp: 1400, delay: i * .07 }))),
     stamp25: () => gate('stamp25', .06) && (noise({ f: 900, f2: 180, t: .07, v: .2 }), tone({ type: 'triangle', f: 210, f2: 120, t: .09, v: .14, lp: 1200 })),
     weekly24: () => gate('weekly24', .5) && (noise({ f: 160, f2: 60, t: .3, v: .2 }), [196, 294, 392].forEach((f, i) => tone({ type: 'sawtooth', f, t: .34, v: .05, lp: 1500, delay: i * .11 }))),
+    // v2.6.0: kill chain stages (arg 1 to 4) and Overdrive
+    chain26: s => gate('chain26', .25) && (tone({ type: 'triangle', f: [0, 392, 494, 587, 784][s] || 392, t: .16, v: .07 }), tone({ type: 'triangle', f: ([0, 392, 494, 587, 784][s] || 392) * 1.5, t: .2, v: .05, delay: .06 }), s > 2 && noise({ f: 700, f2: 160, t: .16, v: .12 })),
+    odready26: () => gate('odready26', .5) && (tone({ type: 'sawtooth', f: 147, f2: 294, t: .22, v: .06, lp: 1400 }), tone({ type: 'triangle', f: 587, t: .18, v: .07, delay: .16 }), tone({ type: 'triangle', f: 880, t: .22, v: .06, delay: .24 })),
+    od26: () => gate('od26', .5) && (noise({ ft: 'bandpass', f: 400, f2: 3200, t: .9, v: .16, q: .9 }), tone({ type: 'sawtooth', f: 70, f2: 260, t: 1.1, v: .1, lp: 1100 }), tone({ type: 'sine', f: 110, f2: 46, t: .35, v: .3 })),
+    odend26: () => gate('odend26', .5) && (noise({ ft: 'bandpass', f: 2200, f2: 300, t: .5, v: .1, q: .9 }), tone({ type: 'sawtooth', f: 240, f2: 70, t: .5, v: .05, lp: 900 })),
     // v2.3.0: class abilities, Marked Commanders, Hull plates
     ready23: () => gate('ready23', .3) && (tone({ type: 'triangle', f: 660, t: .07, v: .05 }), tone({ type: 'triangle', f: 990, t: .1, v: .05, delay: .07 })),
     post23: () => gate('post23', .2) && (noise({ f: 900, f2: 120, t: .16, v: .24 }), tone({ type: 'square', f: 220, f2: 110, t: .1, v: .06, lp: 900 }), tone({ type: 'triangle', f: 523, t: .16, v: .06, delay: .12 }), tone({ type: 'triangle', f: 784, t: .22, v: .06, delay: .22 })),

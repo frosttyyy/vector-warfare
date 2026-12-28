@@ -113,13 +113,13 @@
     deadeye: { name: 'Precision Marksman', nodes: [
       N('d1', 1, 'Steady Hands', { crit: 0.015 }, '+1.5% crit chance'), N('d2', 1, 'Hollow Tips', { cdmg: 0.06 }, '+6% crit damage'), N('d3', 1, 'Spotter Feed', { elite: 0.05 }, '+5% damage to elites and commanders'),
       N('d4', 2, 'Overpressure', { oc: 0.04 }, '+4% Overcrit chance'), N('d5', 2, 'Tungsten Core', { ocd: 0.12 }, '+12% Overcrit damage'), N('d6', 2, 'Long Glass', { far: 0.06 }, '+6% damage beyond 380px'),
-      N('d7', 3, 'Kill Chain', { crit: 0.05, cdmg: 0.2 }, '+5% crit chance, +20% crit damage'), N('d8', 3, 'Breach Reader', { boss: 0.15 }, '+15% damage to commanders'),
+      N('d7', 3, 'Relay Shot', { crit: 0.05, cdmg: 0.2 }, '+5% crit chance, +20% crit damage'), N('d8', 3, 'Fault Finder', { boss: 0.15 }, '+15% damage to commanders'),
       N('d_kill', 4, 'Killshot Protocol', { killshot: 1 }, 'Overcrits hit commanders +12% harder per tier. X3+ Overcrits execute other hostiles under 30% Hull'),
       N('d_rico', 4, 'Ricochet Doctrine', { rico: 0.35 }, 'Crits ricochet to the nearest other hostile for 35% of the hit') ] },
     vulcan: { name: 'Heavy Gunner', nodes: [
       N('v1', 1, 'Barrel Cycling', { rate: 0.025 }, '+2.5% fire rate'), N('v2', 1, 'Hot Rounds', { dmg: 0.03 }, '+3% damage'), N('v3', 1, 'Heat Sink', { heatGain: 0.08 }, 'Heat builds 8% faster'),
       N('v4', 2, 'Redline Optics', { heat: 0.12 }, 'Heat bonuses +12%'), N('v5', 2, 'Burst Discipline', { crit: 0.02, cdmg: 0.05 }, '+2% crit chance, +5% crit damage'), N('v6', 2, 'Heat Retention', { heatHold: 0.4 }, 'Heat waits 0.4s longer before cooling'),
-      N('v7', 3, 'Overdrive Feed', { rate: 0.08, oc: 0.05 }, '+8% fire rate, +5% Overcrit chance'), N('v8', 3, 'Thermal Bloom', { area: 0.12, blast: 0.15 }, '+12% area, +15% explosion damage'),
+      N('v7', 3, 'Fast Feed', { rate: 0.08, oc: 0.05 }, '+8% fire rate, +5% Overcrit chance'), N('v8', 3, 'Thermal Bloom', { area: 0.12, blast: 0.15 }, '+12% area, +15% explosion damage'),
       N('v_sus', 4, 'Sustained Burn', { heatFloor: 60, heat: 0.4 }, 'Once Heat hits 100 it never cools below 60. Heat bonuses +40%'),
       N('v_slag', 4, 'Slag Vent', { slag: 1 }, 'Venting releases a 280px slag blast (25 Primary hits) that Ruptures 5. Vent Overcrit +15%') ] },
     bulwark: { name: 'Siege Wall', nodes: [

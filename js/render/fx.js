@@ -52,6 +52,8 @@
     }
   };
   FX.ring = (x, y, color, r0, r1, life = 0.35, w = 3) => FX.rings.push({ x, y, color, r0, r1, life, max: life, w });
+  // four-point spark: two crossed streaks that shoot out and die
+  FX.spark4 = (x, y, color, r) => { for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; FX.add({ x, y, vx: Math.cos(a) * r * 9, vy: Math.sin(a) * r * 9, life: 0.22, max: 0.22, size: 4, color, drag: 6, kind: 'streak' }); } };
   FX.explosion = (x, y, r, color = '#ff8a3d', big = false) => {
     FX.ring(x, y, color, r * 0.2, r * 1.1, big ? 0.5 : 0.32, big ? 6 : 3);
     FX.add({ x, y, vx: 0, vy: 0, life: 0.22, max: 0.22, size: r * 1.6, color: '#fff0c0', drag: 0, kind: 'flash' });

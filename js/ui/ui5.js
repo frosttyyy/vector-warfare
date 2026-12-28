@@ -53,7 +53,7 @@
   };
   for (const k in GLY) I.add(k, GLY[k], '0 0 24 24');
 
-  const RCOL = { rare: '#3b82f6', epic: '#a855f7', legendary: '#eab308', mythic: '#ef4444' };
+  const RCOL = { rare: '#4f8fe0', epic: '#9a66dc', legendary: '#dcb653', mythic: '#e2495c' };
   const fmtN = n => U.fmt(Math.round(n));
   const owned = () => { const sv = S(), ids = new Set(sv.inventory.filter(i => i.slot === 'weapon').map(i => i.weapon)); return ids; };
   const primary = () => (LL.Meta.weaponItem() || { weapon: 'pulse' }).weapon;

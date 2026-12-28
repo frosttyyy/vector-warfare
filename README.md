@@ -40,7 +40,7 @@ Vector Warfare is a survivor-style shooter with a grounded, military-industrial 
 - **Gear:** a Primary weapon, a Secondary weapon, five equipment slots (Core, Plating, Thruster, Gauntlets, Optics), an Ultimate module, a Talisman rack and an Artifact.
 - **Rarity and Grade:** rarity runs Common, Rare, Epic, Legendary and Mythic. Equipment Grade (S, SS and SSS) is a separate classification on top of rarity.
 - **Sets and Uniques:** seven equipment sets, two command sets and nine Mythic Uniques.
-- **Crafting:** Supply Crates with pity, 3-to-1 Fusion, Twin Fusion, the Forge and Celestial Forge, Tech-Parts, Overdrive Tech-Mods and Field Calibrations.
+- **Crafting:** Supply Crates with pity, 3-to-1 Fusion, Twin Fusion, the Forge and Celestial Forge, Tech-Parts, Surge mods and Field Calibrations.
 - **Orders:** Deployment Terms and Draft Favor set the shape of a run before it starts.
 - **Progression:** Class Mastery with talents, the Foundry Skill Tree, Core Ascension, Command Ranks, Operator Specializations, Slot Mastery and build presets.
 - **Build lab and goals:** a Proving Ground that measures real DPS, contracts, milestones, run history and a Power breakdown.
@@ -93,12 +93,14 @@ If it runs slowly, close other tabs, turn on hardware acceleration, and lower **
 | Fullscreen (Windows app) | F11 | |
 | Open the Codex in a run | Tab | Back |
 | Class ability | Q | X or LB |
+| Overdrive | E | B or LT |
+| Reroll a draft | R | D-pad to choose, A to pick |
 | Toggle Auto-Draft | G | R3 |
 | Cycle game speed (1x to 5x) | F | L3 |
 | Tactical map (Dungeon Expedition) | M | Y |
 | Foundry Atlas map | Tab to focus, arrow keys to move, Enter or Space to take a node | D-pad to move, A to take a node |
 
-Every key in the table except the arrow keys, Esc, F11 and the draft digits can be changed in **Settings**, **Controls**. In menus, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls. Page Up, Page Down and the mouse wheel turn the pages of a long list.
+Every key in the table except the arrow keys, Esc, F11, R and the draft digits can be changed in **Settings**, **Controls**. In menus, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls. Page Up, Page Down and the mouse wheel turn the pages of a long list.
 
 Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and draft rules are all in **Settings**.
 
@@ -108,7 +110,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.5.4 (newest) | `v2.5.4-frame-polish` | [vector-warfare-v2.5.4-frame-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.4-frame-polish.zip) |
+| v2.6.0 (newest) | `v2.6.0-blackout` | [vector-warfare-v2.6.0-blackout.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.0-blackout.zip) |
+| v2.5.4 | `v2.5.4-frame-polish` | [vector-warfare-v2.5.4-frame-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.4-frame-polish.zip) |
 | v2.5.3 | `v2.5.3-match-visuals` | [vector-warfare-v2.5.3-match-visuals.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.3-match-visuals.zip) |
 | v2.5.2 | `v2.5.2-icons` | [vector-warfare-v2.5.2-icons.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.2-icons.zip) |
 | v2.5.1 | `v2.5.1-bugfix` | [vector-warfare-v2.5.1-bugfix.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.1-bugfix.zip) |
@@ -144,6 +147,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.6.0](#v260-update)
 - [v2.5.4](#v254-update) · [v2.5.3](#v253-update) · [v2.5.2](#v252-update) · [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
 - [v2.4.0](#v240-update)
 - [v2.3.0](#v230-update)
@@ -157,6 +161,55 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.6.0 Update
+
+The Blackout redesign: a black field where light and colour mark what matters, new layouts for every screen, plus the kill chain and Overdrive.
+
+**Kill chain**
+- **Counter:** every kill within 2 seconds of the last one adds to the chain. It has its own readout in the bottom right corner, with a timer bar and four stages at ×10, ×25, ×50 and ×100. The count alone gives nothing.
+- **Upgrades:** four new one-time draft cards turn the stages into buffs. They are offered in order, and each works only while the chain is at its stage or higher.
+- **Chain Magnet (×10):** +10% pickup radius.
+- **Chain Optics (×25):** +8% crit damage.
+- **Chain Servos (×50):** +8% move speed.
+- **Chain Payload (×100):** +10% damage.
+
+**Overdrive**
+- **Charge:** kills made on a chain fill the bar at the bottom of the screen, and elites fill it faster. Hull taken from a commander fills it too, so it also works in raids. A full charge takes at least 22 seconds.
+- **Burst:** press E, or B or LT on a controller. Attack speed climbs to +60%, then eases back over 6 seconds. It counts on top of the fire rate limit.
+- **Controls:** the key can be changed in Settings.
+- **Suspended runs:** the chain record, the charge and the damage per wave are kept when you suspend a run.
+
+**Match**
+- **HUD:** Hull is in the top left in crimson, run numbers are in the top right, weapons are in the bottom left with their names, and the ability and Overdrive are in the bottom middle. Nothing overlaps.
+- **Objectives:** each objective has a number that is the same in the HUD and on the field. A large numbered arrow beside your Operator shows the direction and distance, a column of light and a label mark the place, and a plate at the edge of the screen points to it when it is out of view. The markers pulse in real time, so they stay readable at 5× speed.
+- **Attack warnings:** every warning is red. The outline shows where the attack lands, the fill shows when, and circles count down the seconds.
+- **Hostiles:** dark hulls with a bright outline and a soft glow. Each type has its own colour.
+- **Operator:** a blue and white light, so you find yourself in a crowd.
+- **Threat:** the arena changes with the difficulty. Medium is calm, Hard has amber strips, Extreme has embers, Cataclysmic has a cracked deck with a red edge, and Extinction has ash and a hazard frame. Raids have a gold arena.
+- **Weapon effects:** X-12 Blackwell is blue with a corkscrew trail and a four-point spark where it lands. Ion Beacon is a green planted emitter with pulse rings and forked arcs. Prism Lance splits a pink beam into gold, green and blue. VX-00 Sovereign flashes a gold diamond. G7 Hammerfall leaves a glowing scorch ring. Damage and behavior are unchanged.
+
+**Level up, Pause and extraction**
+- **Level up:** each card is coloured by its weapon or module, with its key number at the foot. R rerolls.
+- **Pause:** the damage of every weapon with exact numbers and shares, a recap (kills, biggest hit, damage taken, Hull repaired, best wave, highest kill chain, upgrades, commanders), your loadout stats, and a line graph of damage by wave with one line for the total and one for each weapon.
+- **Extraction:** the main numbers, banked gear and the damage report are on one screen, above a graph of damage by wave with the boss waves marked. Boss Raids show DPS over time instead.
+
+**Menus**
+- **Layouts:** Deploy, Armory, Crates, Skills, Codex, Record, Settings and Orders are rebuilt on black with gold outlines. Navigation is in the top bar.
+- **Tabs:** at most three on every screen. Armory keeps six, because each one is its own workshop. Skills, Codex, Record and Settings have a second row for related pages.
+- **Weekly Operation:** the briefing and its launch button are on Deploy.
+- **Rarity:** rarity colours fade into items instead of framing them.
+- **Type:** new typefaces for titles, menus and the match. All of them are bundled with the game.
+- **Motion:** embers drift only behind Deploy and a successful extraction, and only the main button glows. Both stop when animations are turned off.
+- **Codex:** new entries for the kill chain and Overdrive on the Battlefield page.
+
+**Names**
+- **Class:** Baseline is now Rifleman.
+- **Older "Overdrive" names:** these changed so that Overdrive means one thing. The Tech-Part designs are Surge mods, the Dungeon bonus is Dungeon surge, the Mythic bonus is Mythic surge, and the Double-Fire and Barrage effects lost the word.
+- **Ultimate modules:** now Siege Cores.
+- **Talents and skills:** the two older "Kill Chain" entries are now Relay Shot and Relay Fire, Breach Reader is Fault Finder, and Quick Scope is Snap Sight.
+- **Deployment terms:** Reinforced Command is now Iron Officers, Full Deployment is Packed Front, and Rapid Systems is Hot Bus.
+- **Deploy:** Deployment Portal is now Insertion wave, and Draft Favor is Supply priority.
 
 ### v2.5.4 Update
 
@@ -1393,7 +1446,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.5.4. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.6.0. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1402,4 +1455,4 @@ Open minor and medium issues in v2.5.4. Critical and major bugs are fixed as the
 | Windows app | Updates are installed by running the new installer. | The app updates itself. |
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
-| Balance | v2.0 to v2.5 numbers (Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |
+| Balance | v2.0 to v2.6 numbers (kill chain upgrades, Overdrive, Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

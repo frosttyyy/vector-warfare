@@ -186,8 +186,8 @@
   // =====================================================================================================
   A.MAG = 2; A.SUPPORT = 0.7;
   A.LINKS = {
-    'crit+critdmg': { name: 'Kill Chain', txt: '+8% Overcrit chance, +20% Overcrit damage.' },
-    'atk+rate': { name: 'Cyclic Overdrive', txt: 'Kills grant +12% damage for 2s.' },
+    'crit+critdmg': { name: 'Relay Fire', txt: '+8% Overcrit chance, +20% Overcrit damage.' },
+    'atk+rate': { name: 'Cyclic Surge', txt: 'Kills grant +12% damage for 2s.' },
     'atk+dr': { name: 'Iron Juggernaut', txt: 'Gain damage equal to 40% of your damage reduction.' },
     'crit+rate': { name: 'Suppression Net', txt: 'Crits Concuss non-commanders for 2s.' },
     'critdmg+dr': { name: 'Counter-Battery', txt: 'After you take a hit, crits deal +40% damage for 2s.' },

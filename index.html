@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vector Warfare v2.5</title>
+<title>Vector Warfare v2.6</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/plates.css">
 <link rel="stylesheet" href="css/match.css">
 <link rel="stylesheet" href="css/fit.css">
+<link rel="stylesheet" href="css/blackout.css">
+<link rel="stylesheet" href="css/hud26.css">
+<link rel="stylesheet" href="css/match26.css">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -27,7 +30,7 @@
     <div class="stat"><label>Kills</label><b id="hud-kills">0</b></div>
     <div class="stat"><label>Scrap</label><b id="hud-scrap">0</b></div>
     <div class="stat"><label>Gear</label><b id="hud-gear">0</b></div>
-    <div class="stat"><label>Power · Threat</label><b id="hud-power">0</b><small id="hud-threat"></small></div>
+    <div class="stat"><label>Power</label><b id="hud-power">0</b><small id="hud-threat"></small></div>
     <div class="stat" id="hud-mult-wrap"><label>Loot ×</label><b id="hud-mult">1.00</b></div>
     <button class="stat" id="hud-speed" data-act="speed" title="Game speed (F)"></button>
     <button class="stat" id="hud-auto" data-act="autoDraftToggle" title="Auto-Draft (G)"></button>
@@ -36,7 +39,7 @@
   <div id="banner"></div>
   <div id="debedge"></div>
   <div id="skillbar"></div>
-  <div id="hud-hint">WASD move · Space dash · Q ability · F speed · G auto-draft · P pause · Tab codex · 1–6 draft · 1–4 skills (Dungeon, Sectors 04–06)</div>
+  <div id="hud-hint">WASD move · Space dash · Q ability · E Overdrive · F speed · G auto-draft · P pause · Tab codex · 1–6 draft · 1–4 skills (Dungeon, Sectors 04–06)</div>
 </div>
 
 <div id="topbar" class="hidden"></div>
@@ -97,6 +100,7 @@
 <script src="js/game/kit24.js"></script>
 <script src="js/game/drafts.js"></script>
 <script src="js/game/class25.js"></script>
+<script src="js/game/chain26.js"></script>
 <script src="js/render/draw.js"></script>
 <script src="js/render/draw18.js"></script>
 <script src="js/render/draw19.js"></script>
@@ -104,6 +108,7 @@
 <script src="js/render/draw22.js"></script>
 <script src="js/render/draw23.js"></script>
 <script src="js/render/draw253.js"></script>
+<script src="js/render/draw26.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/ui.js"></script>
 <script src="js/ui/ui2.js"></script>
@@ -130,6 +135,9 @@
 <script src="js/ui/ui23.js"></script>
 <script src="js/ui/icons25.js"></script>
 <script src="js/ui/icons251.js"></script>
+<script src="js/ui/ui26.js"></script>
+<script src="js/ui/hud26.js"></script>
+<script src="js/ui/match26.js"></script>
 <script src="js/ui/ui253.js"></script>
 <script src="js/main.js"></script>
 </body>

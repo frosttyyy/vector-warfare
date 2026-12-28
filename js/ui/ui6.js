@@ -231,7 +231,7 @@
   function buffs() {
     const ld = G.ld, P = G.player, op = G.op; if (!ld || !op) return '';
     const oc = op.color, oi = UI.opIcon(op.id), out = [];
-    if (op.id === 'vulcan') out.push(ld.od > 0 ? chip(oc, oi, 'OVERDRIVE', ld.od.toFixed(1) + 's', ld.od / 3.5, true) : chip(oc, oi, 'VULCAN', (15 - ld.kills % 15) + ' kills', (ld.kills % 15) / 15));
+    if (op.id === 'vulcan') out.push(ld.od > 0 ? chip(oc, oi, 'BARRAGE', ld.od.toFixed(1) + 's', ld.od / 3.5, true) : chip(oc, oi, 'VULCAN', (15 - ld.kills % 15) + ' kills', (ld.kills % 15) / 15));
     else if (op.id === 'bulwark') out.push(chip(oc, oi, 'VENGEANCE', '+' + (12 * (ld.kv || 0)) + '% ATK', (ld.kv || 0) / 5, ld.kv >= 5));
     else if (op.id === 'deadeye') out.push(chip(oc, oi, 'DEADEYE', Math.round(G.stats.crit * 100) + '% crit', Math.min(1, G.stats.crit)));
     else if (op.id === 'spectre') { const sh = P.maxHp * 0.25; out.push(P.hp < P.maxHp - 0.5 ? chip(oc, oi, 'REGEN', '3.5%/s', P.hp / P.maxHp) : chip(oc, oi, 'SHIELD', Math.round((P.shield || 0) / sh * 100) + '%', (P.shield || 0) / sh, (P.shield || 0) >= sh - 0.5)); }

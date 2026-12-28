@@ -250,7 +250,7 @@
   const withSave = (mut, fn) => { const keep = LL.Save.data; LL.Save.data = JSON.parse(JSON.stringify(keep)); try { mut(LL.Save.data); return fn(); } finally { LL.Save.data = keep; } };
   L.SOURCES = [
     ['weapon', 'Primary weapon', 'Rarity, Grade, level and tracks of the blueprint', d => { const w = d.inventory.find(i => i.id === d.armory.equipped.weapon); if (w) { w.rarity = 'common'; w.lvl = 0; w.stats = []; w.mods = []; delete w.ev; delete w.grade; delete w.fz; delete w.fzx; if (LL.WEAPONS[w.weapon].sgrade || LL.WEAPONS[w.weapon].ss || LL.WEAPONS[w.weapon].sss) w.weapon = 'pulse'; } }],
-    ['side', 'Secondary and Ultimate', 'Second blueprint and Ultimate module', d => { d.armory.equipped.secondary = null; d.armory.equipped.ultimate = null; }],
+    ['side', 'Secondary and Siege Core', 'Second blueprint and Siege Core module', d => { d.armory.equipped.secondary = null; d.armory.equipped.ultimate = null; }],
     ['gear', 'Equipment', 'Core, Plating, Thruster, Gauntlets, Optics, sets and slot perks', d => { for (const s of ['core', 'plating', 'thruster', 'gauntlets', 'optics']) d.armory.equipped[s] = null; }],
     ['charms', 'Talismans', 'The Talisman rack', d => { d.armory.charms = []; }],
     ['arts', 'Artifacts', 'Primary, supports and their Links', d => { if (d.arts) { d.arts.eq = null; d.arts.eq2 = [null, null]; } }],

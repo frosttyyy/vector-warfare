@@ -12,7 +12,7 @@
     { id: 'shred', name: 'Armor Shred', desc: '+5% damage to Commanders, Lieutenants and Elites', per: true, max: 4, cost: 1, b: 0, c: 1, row: 1, req: ['ignite'] },
     { id: 'lethal', name: 'Crit Lethality', desc: '+2% crit chance, +10% crit damage', per: true, max: 4, cost: 2, b: 0, c: 0, row: 2, req: ['velo', 'shred'] },
     { id: 'multi', name: 'Multishot Feed', desc: '+5% fire rate', per: true, max: 4, cost: 2, b: 0, c: 1, row: 2, req: ['velo', 'shred'] },
-    { id: 'apex', name: 'Apex Fire-Control', desc: 'Every 10th Primary volley triggers an overdrive salvo: every gun fires at once and hits deal +40% damage for 0.3 s.', max: 1, cost: 4, b: 0, c: 0.5, row: 3, req: ['lethal', 'multi'], reqAll: true, reqN: 2, key: true },
+    { id: 'apex', name: 'Apex Fire-Control', desc: 'Every 10th Primary volley triggers a full salvo: every gun fires at once and hits deal +40% damage for 0.3 s.', max: 1, cost: 4, b: 0, c: 0.5, row: 3, req: ['lethal', 'multi'], reqAll: true, reqN: 2, key: true },
     // ---- II · Reactor
     { id: 'cool', name: 'Cooldown Discipline', desc: '+4% weapon cooldown recovery', per: true, max: 4, cost: 1, b: 1, c: 0, row: 1, req: ['ignite'] },
     { id: 'radius', name: 'Field Radius', desc: '+6% area and +4% effect duration', per: true, max: 4, cost: 1, b: 1, c: 1, row: 1, req: ['ignite'] },

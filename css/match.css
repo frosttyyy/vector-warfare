@@ -42,7 +42,7 @@ body:not(.nomotion) #hud.v18 .hpwrap.low{animation:tape253 1.1s linear infinite}
 #hud .hslot em{font:700 12px/1 var(--disp);letter-spacing:.02em}
 
 /* ---------- Stat plate: one plate, ruled cells ---------- */
-#hud.v18 #hud-tr{gap:0;top:18px;border:10px solid transparent;border-image:url(img/panel-gold.svg) 64 fill/16px stretch}
+#hud.v18 #hud-tr{gap:0;top:18px;border:1px solid var(--ln);background:var(--slab)}
 #hud.v18 #hud-tr .stat{background:none;box-shadow:none;border:0;border-left:1px solid #57431f;padding:4px 12px 5px 10px}
 #hud.v18 #hud-tr .stat:nth-child(5n+1){border-left:0}
 #hud #hud-tr .stat label{font:500 13px/1.1 var(--font);color:var(--dim)}
@@ -75,8 +75,8 @@ body:not(.nomotion) #banner.show::before{animation:tape253 .9s linear infinite}b
 #hud:has(#plate22.show) #banner{opacity:0}
 #plate22{bottom:auto;top:27%;padding:0 34px 4px;z-index:2}
 #hud #plate22 small{color:var(--hazard)}#hud #plate22 b{font:800 46px/1.05 var(--head)}
-#obj22{top:44px;padding:4px 14px 8px;border:10px solid transparent;border-image:url(img/panel-hazard.svg) 64 fill/14px stretch;background:none}
-#obj22.hurt{border-image-source:url(img/panel-red.svg)}
+#obj22{top:44px;padding:4px 14px 8px;border:1px solid #9a6a2c;background:var(--slab);background:none}
+#obj22.hurt{border-color:#d23a50}
 #obj22 b{font:700 20px/1 var(--disp);letter-spacing:.03em}#obj22 span{font-size:15px}#obj22 em{font:700 20px/1 var(--disp)}
 #obj22 i{background:linear-gradient(90deg,#b98a35,var(--hazard))}
 

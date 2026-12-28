@@ -9,7 +9,7 @@
     player: '#f2c14e', playerCore: '#fff4d6', dash: '#ffd88a',
     xp: '#9fe06b', scrap: '#c9b48a', heal: '#e8603e',
     skitterer: '#e07a3f', rammer: '#d94b3b', hulk: '#c08a2e', aegis: '#8d9a96', shield: '#f1e7c2',
-    eshot: '#ff6a3d', shell: '#ff8a3d', telegraph: '#ff4a2a', boss: '#e8483a', burn: '#ff7a2a',
+    eshot: '#ff6a3d', shell: '#ff8a3d', telegraph: '#ff4654', boss: '#e8483a', burn: '#ff7a2a',
     rarity: { common: '#a8aca6', rare: '#6b9bd1', epic: '#e0883a', legendary: '#f0c84a', mythic: '#ff4f3a' }
   };
 
@@ -253,7 +253,7 @@
       lvText: ['', '2 flechettes.', '+Damage, faster.', '3 flechettes.', '4 flechettes.', '5 flechettes, faster.']
     },
     ionbeacon: {
-      id: 'ionbeacon', name: 'Ion Beacon', short: 'ION', pair: 'capacitor', evo: 'solstice', color: '#ffcf6a', unlock: 1,
+      id: 'ionbeacon', name: 'Ion Beacon', short: 'ION', pair: 'capacitor', evo: 'solstice', color: '#8fd14f', unlock: 1,
       desc: 'Calls down roaming vertical ion beams that scorch the ground.', range: 520, beamR: 34, life: 3,
       lv: [null, { dmg: 16, cd: 2.6, n: 1 }, { dmg: 19, cd: 2.4, n: 1 }, { dmg: 22, cd: 2.3, n: 2 }, { dmg: 26, cd: 2.1, n: 2 }, { dmg: 30, cd: 1.9, n: 3 }],
       lvText: ['', '1 roaming beam.', '+Damage, faster.', '2 beams.', '+Damage, faster.', '3 beams.']
@@ -273,7 +273,7 @@
   });
   Object.assign(LL.EVOLVED, {
     needle: { id: 'needle', name: 'Swarm-Needle Array', short: 'SNA', base: 'magspike', color: '#fff0b0', desc: 'Continuous stream of piercing homing needles that split on kill.', dmg: 14, cd: .07, n: 1, speed: 900, range: 640, pierce: 2 },
-    solstice: { id: 'solstice', name: 'Solstice Orbital Strike', short: 'SOS', base: 'ionbeacon', color: '#ffe08a', desc: 'Four energy pillars converge into a massive strike column with lingering plasma burn.', dmg: 90, cd: 2.4, n: 4, range: 560, conv: 1.3, strikeR: 120, strikeT: 1.1 },
+    solstice: { id: 'solstice', name: 'Solstice Orbital Strike', short: 'SOS', base: 'ionbeacon', color: '#c4f07a', desc: 'Four energy pillars converge into a massive strike column with lingering plasma burn.', dmg: 90, cd: 2.4, n: 4, range: 560, conv: 1.3, strikeR: 120, strikeT: 1.1 },
     hellstorm: { id: 'hellstorm', name: 'Hellstorm Cluster Barrage', short: 'HCB', base: 'seeker', color: '#ff6a2a', desc: '6-missile salvos that burst into secondary cluster bomblets.', dmg: 40, cd: 1.4, n: 6, speed: 520, range: 680, bomblets: 4 },
     nova: { id: 'nova', name: 'Aegis Nova Field', short: 'ANF', base: 'repulsor', color: '#ffd36b', desc: 'Permanent high-frequency plasma aura: slows, shocks, melts close threats, deletes bullets.', dmg: 22, auraR: 170, tick: .2 }
   });
@@ -401,8 +401,8 @@
   Object.assign(W.scatter, { color: '#ff8a3d', desc: 'Short-range serrated pellet cone. Pellets cause Bleeding (stacks, damage over time).' });
   Object.assign(E.hellfire, { name: 'Hellfire Airburst Cannon', color: '#ff5a1f', cd: .85, n: 2, speed: 760, frags: 14, fragDmg: 16,
     desc: 'Flak shells airburst at range into a 360° ring of incendiary shrapnel that Scorches and leaves burning pools.' });
-  Object.assign(W.tri, { color: '#f2c14e', desc: '3-round piercing bursts that leave targets Shocked (+12% damage taken).' });
-  Object.assign(E.raillance, { name: 'Prism Lance Array', color: '#ffe9a8', dmg: 46, cd: .5, n: 3, range: 900, refract: 3, refractR: 320, spread: 0.5,
+  Object.assign(W.tri, { color: '#f08ac8', desc: '3-round piercing bursts that leave targets Shocked (+12% damage taken).' });
+  Object.assign(E.raillance, { name: 'Prism Lance Array', color: '#ff9ad6', dmg: 46, cd: .5, n: 3, range: 900, refract: 3, refractR: 320, spread: 0.5,
     desc: 'Hitscan laser that refracts through its first target into a 3-way prism fan. Shocks everything it touches; crits chain lightning.' });
   Object.assign(W.orbit, { color: '#b9e86a', desc: 'Corrosive-lime drones circle you, grinding and Shocking anything they touch.' });
   Object.assign(E.tesla, { name: 'Tesla Pylon Grid', color: '#8fd6d8', dmg: 22, n: 4, arcCd: 1.1, life: 8, tetherW: 14, tick: .25, zapR: 70, arcDmg: 26, arcR: 210, orbitR: 100,
@@ -501,7 +501,7 @@
   Object.assign(LL.OPERATORS.outrider, { trait: 'High-velocity recon sniper. +50% crit damage; crits on targets beyond 380px deal +25%; +1 free reroll.' });
   // ---- S-Grade weapons (equip-only primaries; never offered in drafts) ----
   Object.assign(LL.WEAPONS, {
-    voidcore: { id: 'voidcore', name: 'Void-Core Singularity Launcher', short: 'VCS', sgrade: true, pair: 'containment', evo: 'abyssal', color: '#e0a04a', speed: 460, range: 520,
+    voidcore: { id: 'voidcore', name: 'Void-Core Singularity Launcher', short: 'VCS', sgrade: true, pair: 'containment', evo: 'abyssal', color: '#4f93ea', speed: 460, range: 520,
       desc: 'Fires implosion spheres that drag and crush; standing inside a horizon generates a shield bubble.',
       lv: [null, { dmg: 34, cd: 1.5, n: 1, r: 120 }, { dmg: 40, cd: 1.4, n: 1, r: 130 }, { dmg: 46, cd: 1.3, n: 2, r: 135 }, { dmg: 54, cd: 1.2, n: 2, r: 145 }, { dmg: 64, cd: 1.1, n: 3, r: 155 }],
       lvText: ['', '1 sphere.', '+Damage, faster.', '2 spheres.', '+Damage, faster.', '3 spheres.'] },
@@ -519,7 +519,7 @@
       lvText: ['', '3-shell carpet.', '+Damage, faster.', '4 shells.', '+Damage, faster.', '5 shells.'] }
   });
   Object.assign(LL.EVOLVED, {
-    abyssal: { id: 'abyssal', name: 'Abyssal Event Horizon', short: 'AEH', base: 'voidcore', color: '#ffb347', desc: 'Two crushing horizons that chain-collapse into each other; shield bubble doubled.', dmg: 90, cd: 1.6, n: 2, r: 210, speed: 460, range: 600 },
+    abyssal: { id: 'abyssal', name: 'Abyssal Event Horizon', short: 'AEH', base: 'voidcore', color: '#8cc0ff', desc: 'Two crushing horizons that chain-collapse into each other; shield bubble doubled.', dmg: 90, cd: 1.6, n: 2, r: 210, speed: 460, range: 600 },
     valkyrie: { id: 'valkyrie', name: 'Valkyrie Saw-Array', short: 'VSA', base: 'glaive', color: '#d8f4f6', desc: 'Fans of crescent saws that fly out and boomerang back through the horde.', dmg: 52, cd: .55, n: 3, speed: 640, range: 560 },
     omega: { id: 'omega', name: 'Omega Bifurcation Beam', short: 'OBB', base: 'chrono', color: '#c8d6ff', desc: 'Hitscan rift beam that bifurcates through its first target; every 3rd shot leaves a void shatter.', dmg: 70, cd: .42, n: 1, range: 900, refract: 2, refractR: 420, spread: 0.35 },
     orbital: { id: 'orbital', name: 'Cataclysm Orbital Battery', short: 'COB', base: 'mortar', color: '#ff5a1f', desc: 'Walking orbital barrage: 8 strikes march across the enemy line, each leaving a napalm field.', dmg: 110, cd: 1.6, n: 8, range: 820 }
@@ -558,7 +558,7 @@
 (function (LL) {
   LL.VERSION = '1.1';
   // ---- Rarity (colour + stat multiplier + level cap). Grade (S / SS) is a separate classification layered on top. ----
-  LL.PAL.rarity = { common: '#8e96a0', rare: '#3b82f6', epic: '#a855f7', legendary: '#eab308', mythic: '#ef4444' };
+  LL.PAL.rarity = { common: '#8e96a0', rare: '#4f8fe0', epic: '#9a66dc', legendary: '#dcb653', mythic: '#e2495c' };
   LL.RARITY_MUL = { common: 1, rare: 1.65, epic: 2.75, legendary: 4.6, mythic: 7.8 };
   LL.RARITY_MAXLVL = { common: 10, rare: 20, epic: 35, legendary: 50, mythic: 70 };
   LL.RARITY_PERKS = { common: 'No perks.', rare: '1 minor stat roll.', epic: 'Slot-specific Signature Perk.', legendary: 'Signature Perk + 2nd Tactical Perk.', mythic: 'Signature + Tactical + Awakened Perk (Mythic Uniques carry a named unique power).' };
@@ -605,11 +605,11 @@
   Object.assign(E.ripper, { sawR: 28, r1: 360 });
 
   // ---- S-Grade primaries (equip-only; enter the in-run draft pool only as your equipped Primary). dmg = weapon ATK. ----
-  Object.assign(W.voidcore, { name: 'X-12 Blackwell', cls: 'Gravity Mortar', color: '#d9a227', speed: 520, range: 560,
+  Object.assign(W.voidcore, { name: 'X-12 Blackwell', cls: 'Gravity Mortar', color: '#4f93ea', speed: 520, range: 560,
     desc: 'Lobs a gravity shell every 3.2s: 220% ATK in a 130px blast, then a 165px singularity for 2.8s that drags hostiles and ticks 35% ATK every 0.4s. Standing inside makes you immune to hostile projectiles.',
     lv: [null, { dmg: 40, cd: 3.2, n: 1 }, { dmg: 46, cd: 3.0, n: 1 }, { dmg: 52, cd: 2.9, n: 2 }, { dmg: 60, cd: 2.7, n: 2 }, { dmg: 70, cd: 2.5, n: 2, big: 1.2 }],
     lvText: ['', '1 gravity shell.', '+ATK, faster.', '2 shells.', '+ATK, faster.', '+20% blast and vortex radius.'] });
-  Object.assign(E.abyssal, { name: 'Event Horizon', color: '#ffb347', dmg: 84, cd: 3.0, n: 1, r: 260, speed: 520, range: 620,
+  Object.assign(E.abyssal, { name: 'Event Horizon', color: '#8cc0ff', dmg: 84, cd: 3.0, n: 1, r: 260, speed: 520, range: 620,
     desc: 'A 260px vortex that swallows hostile bullets, banks every point of damage it deals, then collapses into a massive implosion paying the bank back out.' });
   Object.assign(W.glaive, { name: 'K-9 Maelstrom', cls: 'Arc-Glaive', color: '#8fd6d8', range: 330,
     desc: 'Sweeps a 330px crescent plasma wave every 1.25s for 220% ATK, alternating with reverse-direction backslashes. Shocks on hit.',
@@ -661,7 +661,7 @@
     deadeye: { id: 'deadeye', name: 'DEADEYE', rig: 'Crit Specialist', color: '#e8d9a8', unlockLv: 1, cost: 0, weapon: null, r: 13,
       desc: '+15% Crit Rate, 2.25× Crit Damage.', trait: 'Crits fire 2 ricocheting tungsten splinters at nearby targets and refund 0.12s of every weapon cooldown.' },
     vulcan: { id: 'vulcan', name: 'VULCAN', rig: 'Pure DPS Specialist', color: '#f2a33a', unlockLv: 1, cost: 0, weapon: null, r: 15,
-      desc: '+25% ATK, +20% Fire Rate, +1 projectile on every 4th volley.', trait: 'Every 15 kills triggers Overdrive Barrage: 3.5s of +50% fire rate and 1.6× projectile size.' },
+      desc: '+25% ATK, +20% Fire Rate, +1 projectile on every 4th volley.', trait: 'Every 15 kills triggers a Barrage: 3.5s of +50% fire rate and 1.6× projectile size.' },
     bulwark: { id: 'bulwark', name: 'BULWARK', rig: 'Juggernaut Tank', color: '#c9a24a', unlockLv: 3, cost: 350, weapon: null, r: 18,
       desc: '+55% Max Hull, +25% damage reduction, anchored (immune to slows, ice drift and recoil).', trait: 'Hits taken stack Kinetic Vengeance (+8% ATK each, up to +40%). Dashing emits a 160px shockwave that shreds 30% enemy armor.' },
     spectre: { id: 'spectre', name: 'SPECTRE', rig: 'Glass-Cannon All-Rounder', color: '#b8c4c8', unlockLv: 5, cost: 600, weapon: null, r: 12, xpGain: 0.15,
@@ -672,7 +672,7 @@
   // ---- Slot perks: Epic = Signature, Legendary = + Tactical, Mythic = Awakened (Signature ×1.5) or a named Mythic Unique ----
   LL.SLOT_PERKS = {
     core: { sig: { name: 'Shard Accelerant', desc: a => 'XP shards stack +' + (4 * a) + '% fire rate (max +' + (40 * a) + '%); stacks bleed off after 3s without a pickup.' },
-      tac: { name: 'Double-Fire Overdrive', desc: () => 'Every 12s, all weapons cycle twice as fast for 3s.' } },
+      tac: { name: 'Double-Fire', desc: () => 'Every 12s, all weapons cycle twice as fast for 3s.' } },
     plating: { sig: { name: 'Ablative Overflow', desc: a => Math.round(25 * a) + '% of overhealing converts into an ablative shield (up to 30% Max Hull).' },
       tac: { name: 'Emergency Defibrillator', desc: () => 'Once per run, a lethal hit restores 40% Hull with 1.5s of invulnerability.' } },
     thruster: { sig: { name: 'Kill-Streak Drive', desc: a => 'Kills within 2s chain a streak: +' + (2 * a) + '% move speed and fire rate per stack (max 15).' },
