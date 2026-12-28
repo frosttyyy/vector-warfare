@@ -58,7 +58,7 @@
   function fire(w, st, ang, range) {
     const P = G.player, key = Wp.key(w), mx = P.x + Math.cos(ang) * 18, my = P.y + Math.sin(ang) * 18;
     // muzzle flash + ejected casing
-    FX.add({ x: mx, y: my, vx: 0, vy: 0, life: 0.06, max: 0.06, size: key === 'hellfire' || key === 'scatter' ? 34 : 18, color: '#ffe2a0', drag: 0, kind: 'flash' });
+    FX.muzzle(mx, my, ang, key === 'pulse' || key === 'helios' ? '#8fb4ff' : key === 'tri' ? '#e08acb' : '#ffb45a', key === 'hellfire' || key === 'scatter' ? 74 : 44);
     if (key !== 'helios' || Math.random() < 0.25) FX.casing(P.x, P.y, ang);
     const col = (w.evo ? LL.EVOLVED[key] : LL.WEAPONS[w.id]).color;
     P.recoil = Math.min(1, (P.recoil || 0) + (key === 'hellfire' || key === 'scatter' || key === 'helios' ? 0.9 : 0.5));
@@ -76,13 +76,13 @@
     } else if (key === 'hellfire') { // Hellfire Airburst Cannon: shells airburst at range into a ring of incendiary shrapnel
       for (let i = 0; i < st.n; i++) { const a = ang + (i - (st.n - 1) / 2) * 0.22, sh = mkShot(mx, my, a, st.speed * G.stats.projSpd, st.dmg * 2 * G.stats.dmg, range * 0.8 / (st.speed * G.stats.projSpd), 6, 0, col, 'flakshell', G.rollCrit()); sh.evo = true; sh.src = key; sh.onEnd = Wp.airburst; G.shots.push(sh); }
       FX.cone(mx, my, ang, 0.6, col, 12, 1.4); FX.smoke(mx, my, 3, '#3a332c', 10); G.shake(3.5, ang + Math.PI); play('hellfire');
-      FX.add({ x: mx, y: my, vx: 0, vy: 0, life: 0.12, max: 0.12, size: 60, color: '#ffb04a', drag: 0, kind: 'flash' });
+      FX.muzzle(mx, my, ang, '#ff9a3a', 112);
     } else if (key === 'scatter') {
       const core = Math.ceil(st.n * 0.4); // v1.1 choke pattern: tight high-velocity core + wide serrated spread
       for (let i = 0; i < st.n; i++) spawnShot(w, st, ang + (i < core ? U.rand(-0.08, 0.08) : U.rand(-st.spread / 2, st.spread / 2)), range * (i < core ? 1.15 : 1), i < core ? U.rand(1.1, 1.25) : U.rand(0.8, 1.05));
       FX.cone(mx, my, ang, 0.9, col, key === 'hellfire' ? 16 : 9, 1.2); FX.smoke(mx, my, 2, '#3a332c', 8);
       G.shake(key === 'hellfire' ? 4 : 2.5, ang + Math.PI); play(key);
-      if (key === 'hellfire') { FX.ring(mx, my, '#ff6a2a', 8, 70, 0.25, 5); FX.add({ x: mx, y: my, vx: 0, vy: 0, life: 0.12, max: 0.12, size: 60, color: '#ffb04a', drag: 0, kind: 'flash' }); }
+      if (key === 'hellfire') { FX.ring(mx, my, '#ff6a2a', 8, 70, 0.25, 5); FX.muzzle(mx, my, ang, '#ff9a3a', 112); }
       if (!LL.Loadout.anchored()) { P.x -= Math.cos(ang) * 3; P.y -= Math.sin(ang) * 3; }
     } else if (key === 'tri') {
       w.burstLeft = st.n - 1; w.burstT = 0.065; w.burstAng = ang;

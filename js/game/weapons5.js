@@ -112,7 +112,7 @@
       if (m.t < 0) continue;
       const k = m.t / m.T, x = U.lerp(m.sx, m.x, k), y = U.lerp(m.sy, m.y, k) - Math.sin(k * Math.PI) * (m.orbital ? 0 : 160);
       ctx.strokeStyle = FX.rgba('#ff7a2a', 0.5); ctx.lineWidth = 1.5; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(m.x, m.y, m.r * (1 - k * 0.3), 0, U.TAU); ctx.stroke(); ctx.setLineDash([]);
-      if (m.orbital) { ctx.strokeStyle = FX.rgba('#ffcf6a', 0.25 + 0.6 * k); ctx.lineWidth = 6 + 14 * k; ctx.beginPath(); ctx.moveTo(m.x, m.y - 900); ctx.lineTo(m.x, m.y); ctx.stroke(); }
+      if (m.orbital) { ctx.globalCompositeOperation = 'lighter'; LL.S26.beam(ctx, m.x, m.y - 900, m.x, m.y, 4 + 8 * k, '#ff8a3a', 0.35 + 0.65 * k); ctx.globalCompositeOperation = 'source-over'; }
       else { ctx.fillStyle = '#2a1a12'; ctx.beginPath(); ctx.arc(x, y, 6, 0, U.TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#ff7a2a', x, y, 16); ctx.globalCompositeOperation = 'source-over'; }
     }
   };

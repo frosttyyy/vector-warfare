@@ -5,22 +5,20 @@
 //   skills and Overdrive · bottom right kill chain
 (function (LL) {
   const UI = LL.UI, G = LL.G, U = LL.U, C = LL.C26, esc = U.esc, fmt = U.fmt, $ = id => document.getElementById(id);
-  const CRACK = ['M292 0l-9 12 8 7-10 13', 'M262 32l5-13-9-8 6-11', 'M232 0l7 11-10 6 5 15', 'M196 32l-6-12 9-7-3-13', 'M158 0l6 10-9 8 8 14', 'M118 32l7-14-10-6 5-12', 'M78 0l-7 12 11 6-6 14', 'M40 32l4-11-9-9 7-12'];
   const last = {};
   const txt = (id, v) => { if (last[id] === v) return; const el = $(id); if (!el) return; last[id] = v; el.textContent = v; };
   const cls = (el, k, on) => { const key = (el && el.id) + '.' + k; if (!el || !el.classList || last[key] === on) return; last[key] = on; el.classList.toggle(k, on); };
-  let built = false;
+  let built = false, vf = 0, vt = 0;
 
   function build() {
     const hud = $('hud'), tl = $('hud-tl'), tr = $('hud-tr'), hp = tl && tl.querySelector && tl.querySelector('.hpwrap');
     if (!hud || !hud.insertAdjacentHTML || !hp || !hp.insertAdjacentHTML || !$('hp-sub') || !$('hud-buffs') || !$('q23')) return;
     built = true; hud.classList.add('b26');
     // ---- top left
-    const head = $('hud-hphead'); head.insertAdjacentHTML('beforeend', '<span id="hud-lv26"></span><span id="hud-sh26"></span>');
-    hp.insertAdjacentHTML('beforeend', '<svg class="hpcr" viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true">' + CRACK.map(d => '<path d="' + d + '"/>').join('') + '</svg>');
-    hp.appendChild($('hud-hpnum'));
-    hp.insertAdjacentHTML('afterend', '<div class="shw26"></div>'); tl.querySelector('.shw26').appendChild($('sh-fill'));
-    const box = document.createElement('div'); box.id = 'hp26'; tl.insertBefore(box, tl.firstChild); for (const e of [head, hp, tl.querySelector('.shw26'), $('hp-sub')]) box.appendChild(e);
+    const head = $('hud-hphead'), box = document.createElement('div'); head.insertAdjacentHTML('beforeend', '<span id="hud-lv26"></span><span id="hud-sh26"></span>');
+    box.id = 'hp26'; box.innerHTML = '<canvas id="vit26" aria-hidden="true"></canvas>'; tl.insertBefore(box, tl.firstChild); hp.appendChild($('hud-hpnum')); // the fills keep their writers; vitals26.js paints them
+    for (const e of [head, hp, $('hp-sub')]) box.appendChild(e);
+    const tk = document.querySelector('#bossbar .track'); if (tk && tk.insertAdjacentHTML) tk.insertAdjacentHTML('afterbegin', '<canvas id="bosstank" aria-hidden="true"></canvas>');
     for (const id of ['hud-dg', 'hud-deb']) $('hud-buffs').insertAdjacentElement('afterend', $(id));
     // ---- top right: run numbers on one line, everything you can press or that rarely changes on the second
     tr.insertAdjacentHTML('beforeend', '<div class="tr26a"></div><div class="tr26b"></div>');
@@ -61,11 +59,8 @@
   UI.updateHUD = () => {
     base(); if (G.state === 'menu' || !G.player || !G.stats) return; if (!built) { build(); if (!built) return; }
     const P = G.player, R = G.c26; if (!R) return;
-    // Hull: cracks spread from the empty end; a crimson flash when you lose Hull
-    const k = U.clamp(P.hp / Math.max(1, P.maxHp), 0, 1), cr = Math.min(8, Math.floor((1 - k) * 9)), box = $('hp26');
-    if (last.cr !== cr) { last.cr = cr; box.querySelectorAll('.hpcr path').forEach((p, i) => p.classList.toggle('on', i < cr)); }
-    if (last.hull !== undefined && P.hp < last.hull - P.maxHp * 0.004 && box.animate) { if (!last.fl || performance.now() - last.fl > 160) { last.fl = performance.now(); box.animate([{ backgroundColor: '#e8404f88' }, { backgroundColor: '#e8404f00' }], 120); } }
-    last.hull = P.hp;
+    // Hull, shield, operator and commander bars: painted every other frame
+    if ((vf ^= 1)) { const now = performance.now(), dt = Math.min(0.1, (now - vt) / 1000); vt = now; LL.Vit.panel(dt); LL.Vit.boss(dt); }
     // kill chain
     const kc = $('kc26'); cls(kc, 'none', R.n < 2); txt('kc-n', '×' + (R.n < 1e4 ? R.n : fmt(R.n)));
     if (last.stage !== R.stage) { last.stage = R.stage; kc.dataset.s = R.stage; }
@@ -82,6 +77,6 @@
     const nw = G.weapons.length; if (last.nw !== nw) { last.nw = nw; $('hud-weapons').dataset.n = nw > 3 ? 'many' : 'few'; }
     objectives();
   };
-  UI.hud26reset = () => { for (const k in last) if (k !== 'nw') delete last[k]; obSig = ''; };
+  UI.hud26reset = () => { for (const k in last) if (k !== 'nw') delete last[k]; obSig = ''; LL.Vit.reset(); };
   const baseNew = G.newRun; G.newRun = (...a) => { UI.hud26reset(); return baseNew(...a); };
 })(window.LL);

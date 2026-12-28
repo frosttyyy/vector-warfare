@@ -503,7 +503,7 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Checks:** harness t1 to t9, `look.js`, `menus.js` at three sizes, all Deploy modes, the weekly start and a suspended run.
 
 ## 32. v2.6.0 changes — Blackout, kill chain, Overdrive (branch `v2.6.0-blackout`, base `v2.5.4-frame-polish`)
-- **Art direction (Frost, 2026-12-28), replaces the frame and gold rules of §27, §30 and §31:** black is the ground, gold outlines what can be used, colour marks events. Text beats effects. Menus are quiet, matches are louder. Straight edges, never slanted; only the main action, the Hull bar, the ability button and skill nodes are round. No chips, cracks or glow on ordinary buttons. Never remove a feature for looks unless Frost says so.
+- **Art direction (Frost, 2026-12-28), replaces the frame and gold rules of §27, §30 and §31:** black is the ground, gold outlines what can be used, colour marks events. Text beats effects. Menus are quiet, matches are louder. Straight edges, never slanted; nothing is rounded since v2.6.1 (§33). No chips, cracks or glow on ordinary buttons. Never remove a feature for looks unless Frost says so.
 - **Tabs:** three at most, Armory six. Related tabs share one through `group()` in ui26.js, which adds a second row.
 - **Type:** Teko for titles and big numbers, Big Shoulders and Barlow for Pause and Level up, Oswald and IBM Plex Sans for the match and extraction, Rajdhani and Saira for menus. Never Oxanium. 11px minimum. All fonts are bundled and OFL.
 - **Files:** `js/game/chain26.js` (`LL.C26`, after class25.js), `js/render/draw26.js` (`LL.D26`, after draw253.js), `js/ui/ui26.js` (menus), `js/ui/hud26.js` (HUD), `js/ui/match26.js` (Level up, Pause, extraction), and `css/blackout.css`, `css/hud26.css`, `css/match26.css` after fit.css in that order.
@@ -516,5 +516,17 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Warnings:** `D.warnCircle`, `D.warnLane`, `D.warnCone`, always `D.WARN` red. Outline is where, fill is when. Gold on the field means objective.
 - **Threat livery:** `D.livery()` returns calm, hard, extreme, cata, ext or raid. The floor is cached, so draw26.js drops it on `G.newRun` when the livery changes.
 - **Hostiles:** `LL.D22.kinds` are redrawn in draw26.js. A new type needs a colour there and must keep its state cues.
-- **Not used any more:** `css/img/*.svg`, `scripts/plates.mjs` and `big-shoulders-inline.woff2` are left from the v2.5 frames.
+- **Removed in v2.6.1:** the v2.5 frame art (`css/img/*.svg`, `scripts/plates.mjs`, `big-shoulders-inline.woff2`). §27 and §31 describe it for history only.
 - **Checks:** harness t1 to t10, `look.js` (58 states) and `menus.js` at three sizes. The t4 `crawler win` failure was the test letting hostiles destroy the crawler; the test is fixed, the game was right. Not checked: a real controller, frame rate on a real GPU, balance by play.
+
+## 33. v2.6.1 changes — one square style, vital signs panel, weapon effects (branch `v2.6.1-polish`, base `v2.6.0-blackout`)
+- **Not released (Frost, 2026-12-28):** `package.json` stays at 2.6.0 until Frost says to release. The release job is skipped while the version's tag exists.
+- **Design rule (Frost, 2026-12-28):** no rounded edges and one consistent style. Do not add `border-radius`; markers are squares, diamonds, hexes or corner brackets. Outlines use `--ln0`. Circles remain only where they show a real area (warnings, blast radius, pickup range, wells).
+- **Type:** every run screen (`.full26`) uses Oswald and IBM Plex Sans, with Teko for the title and the main action.
+- **`js/ui/vitals26.js` (`LL.Vit`, before hud26.js):** `panel(dt)` paints the whole top-left block on `#vit26` (operator portrait per class, Hull tank, shield, heartbeat trace); hud26.js places the DOM text over it. `tank()` is the Hull tank, `boss(dt)` paints `#bosstank`, `field()` draws the bars above hostiles. The HUD panels repaint every other frame. `reset()` runs with `hud26reset`. All motion honours the interface animation setting.
+- **`js/render/fx.js` sprites:** `FX.sprite(kind, colour, w, h, paint)` caches a painted canvas per kind and colour. `FX.wave`, `flare`, `puff`, `blast`, `muzzle` and `explosion` build on it. Fire is painted, not added, so blasts keep their colour when several overlap. Soft smoke is limited to 90 sprites a frame.
+- **`js/render/shots26.js` (`LL.S26`, after draw26.js):** `shots` (your rounds, by kind), `hostile` (red rounds, drawn last so your own effects never cover them; the dark rim matches the hit area), `beam`, `sweep`, `swirl`, `saw`. A new weapon kind needs a body there. Beams from the sky, lasers and commander beams all go through `beam`.
+- **Weapon logic, damage and hit areas are unchanged.** weapons.js only swaps muzzle flashes.
+- **Save schema:** stays 20, no new fields.
+- **Cost:** a crowded wave takes about 25% longer to draw than v2.6.0 in software rendering (wells and sweeps are most of it). Measure with a real GPU before adding more layers.
+- **Checks:** harness t1 to t10, `look.js` (58 states) and `menus.js` at three sizes, plus `gal.js` and `gg.sh` (a contact sheet of every weapon, base and evolved). Not checked: a real controller, frame rate on a real GPU.

@@ -110,7 +110,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.6.0 (newest) | `v2.6.0-blackout` | [vector-warfare-v2.6.0-blackout.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.0-blackout.zip) |
+| v2.6.1 (in progress, not released) | `v2.6.1-polish` | [vector-warfare-v2.6.1-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.1-polish.zip) |
+| v2.6.0 (newest release) | `v2.6.0-blackout` | [vector-warfare-v2.6.0-blackout.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.0-blackout.zip) |
 | v2.5.4 | `v2.5.4-frame-polish` | [vector-warfare-v2.5.4-frame-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.4-frame-polish.zip) |
 | v2.5.3 | `v2.5.3-match-visuals` | [vector-warfare-v2.5.3-match-visuals.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.3-match-visuals.zip) |
 | v2.5.2 | `v2.5.2-icons` | [vector-warfare-v2.5.2-icons.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.2-icons.zip) |
@@ -147,6 +148,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.6.1](#v261-update)
 - [v2.6.0](#v260-update)
 - [v2.5.4](#v254-update) · [v2.5.3](#v253-update) · [v2.5.2](#v252-update) · [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
 - [v2.4.0](#v240-update)
@@ -161,6 +163,43 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.6.1 Update
+
+One consistent square style, a rebuilt top-left block and new weapon effects. This version is not released yet.
+
+**Top-left block**
+- **Vital signs panel:** the whole top-left sector is new. An operator portrait, drawn for each class, sits beside the Hull and shield inside a metal frame.
+- **Portrait reactions:** the visor flickers when you are hit and cracks as Hull drops.
+- **Hull tank:** Hull is a ten-cell tank of moving fluid. Lost Hull glows before it drains, and the glass cracks at low Hull.
+- **Shield bar:** the shield is a hex mesh with its own bar and value.
+- **Heartbeat trace:** the trace speeds up and turns red as Hull drops.
+- **Buff chips:** chips are a tidy two-column grid with an icon, a name, a value and a timer bar.
+
+**Health bars**
+- **Commander bar:** commanders use the same tank style, with phase marks and cracks as they weaken.
+- **Hostile bars:** bars above hostiles are small segmented tanks that match the HUD.
+- **Armory Hull bar:** the bar uses the same cells, and its percentage is readable.
+
+**Weapon effects**
+- **Projectiles:** each kind of round has its own body and tracer: darts, slugs, sabots, shells, scrap, missiles, canisters, saws, ice shards and crescents.
+- **Muzzle flashes:** flashes are shaped and coloured for each weapon.
+- **Explosions:** blasts have a flash, a pressure wave, fire that turns to smoke, tapered sparks and metal scrap. Overlapping blasts keep their colour instead of turning white.
+- **Beams:** lasers, orbital strikes and commander beams have a bright core and a rough, tapered edge.
+- **Wells and sweeps:** gravity wells are layered swirls, and blade sweeps are solid arcs with a hot leading edge.
+- **Lightning:** arcs fork and taper.
+- **Hostile rounds:** enemy rounds are red with a dark rim that matches their hit area, and they are always drawn on top of your own effects.
+- **Commander beams:** the warning lane and the beam now share the same red.
+
+**Consistency**
+- **Square edges:** rounded corners are gone from every menu, button, bar and marker. Skill nodes are diamonds and hexes, and graph points are squares.
+- **Outlines:** panels share one outline colour.
+- **Run screens:** Level up, Pause, extraction and results share the same fonts, headings and main button.
+
+**Fixes**
+- **Long banners:** a long evolution banner no longer covers the buff chips.
+- **Loadout tiles:** the Secondary and Siege core tiles in the Armory no longer spill out of their frames.
+- **Unused art:** the old v2.5 frame art, its generator script and one unused font are removed from the project.
 
 ### v2.6.0 Update
 
@@ -1446,7 +1485,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.6.0. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.6.1. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1455,4 +1494,5 @@ Open minor and medium issues in v2.6.0. Critical and major bugs are fixed as the
 | Windows app | Updates are installed by running the new installer. | The app updates itself. |
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
+| Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
 | Balance | v2.0 to v2.6 numbers (kill chain upgrades, Overdrive, Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

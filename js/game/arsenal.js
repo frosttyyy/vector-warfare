@@ -386,8 +386,7 @@
       ctx.fillStyle = FX.rgba(m.kind === 'bw' ? '#4f93ea' : '#ff4a2a', 0.06 + 0.12 * k); ctx.beginPath(); ctx.arc(m.x, m.y, m.r * k, 0, TAU); ctx.fill();
       if (m.orbital) { // descending orbital lance
         lighter(ctx); ctx.globalAlpha = A * (0.3 + 0.7 * k);
-        ctx.strokeStyle = FX.rgba('#ffcf6a', 0.4); ctx.lineWidth = 10 + 24 * k; ctx.beginPath(); ctx.moveTo(m.x, m.y - 900); ctx.lineTo(m.x, m.y); ctx.stroke();
-        ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 2 + 4 * k; ctx.beginPath(); ctx.moveTo(m.x, m.y - 900); ctx.lineTo(m.x, m.y); ctx.stroke();
+        LL.S26.beam(ctx, m.x, m.y - 900, m.x, m.y, 5 + 11 * k, '#ff8a3a', 0.35 + 0.65 * k);
         FX.drawGlow(ctx, '#ff5a1f', m.x, m.y, 40 + 60 * k); ctx.globalAlpha = 1; normal(ctx); continue;
       }
       const x = U.lerp(m.sx, m.x, k), y = U.lerp(m.sy, m.y, k) - Math.sin(k * Math.PI) * (m.arc || 160), sc = 1 + Math.sin(k * Math.PI) * 0.6;
@@ -409,15 +408,7 @@
       g.addColorStop(0, 'rgba(4,4,6,0.92)'); g.addColorStop(0.28, 'rgba(8,8,10,0.75)'); g.addColorStop(0.7, 'rgba(12,10,8,0.28)'); g.addColorStop(1, 'rgba(12,10,8,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(v.x, v.y, R, 0, TAU); ctx.fill();
       lighter(ctx); ctx.globalAlpha = A;
-      for (let i = 0; i < 3; i++) { // inward-travelling distortion rings
-        const p = ((G.time * 0.9 + i / 3) % 1), rr = R * (1 - p);
-        ctx.strokeStyle = FX.rgba(v.col, 0.35 * p); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(v.x, v.y, rr, 0, TAU); ctx.stroke();
-      }
-      ctx.save(); ctx.translate(v.x, v.y); ctx.scale(1, 0.42); ctx.rotate(v.rot); // tilted accretion ring
-      ctx.strokeStyle = FX.rgba(v.col, 0.55); ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, R * 0.42, 0, TAU * 0.7); ctx.stroke();
-      ctx.strokeStyle = FX.rgba('#fff0c0', 0.8); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R * 0.42, 0.4, TAU * 0.45); ctx.stroke();
-      ctx.restore();
-      for (let i = 0; i < 4; i++) { const a = -v.rot * 1.4 + i / 4 * TAU; ctx.strokeStyle = FX.rgba(v.col, 0.35); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(v.x, v.y, R * 0.72, a, a + 0.7); ctx.stroke(); }
+      LL.S26.swirl(ctx, v.x, v.y, R, -v.rot * 0.8, v.col, A, v.evo);
       FX.drawGlow(ctx, v.col, v.x, v.y, R * 0.55); FX.drawGlow(ctx, '#fff0c0', v.x, v.y, 10 + 6 * Math.sin(G.time * 14));
       ctx.strokeStyle = FX.rgba(v.col, 0.25 + 0.5 * (1 - life)); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(v.x, v.y, R, -Math.PI / 2, -Math.PI / 2 + TAU * life); ctx.stroke();
       ctx.globalAlpha = 1; normal(ctx);
@@ -431,13 +422,7 @@
       if (s.delay > 0) continue;
       const span = s.a1 - s.a0, dir = Math.sign(span) || 1, fade = s.t > s.T ? 1 - (s.t - s.T) / 0.18 : 1, trail = Math.min(Math.abs(s.cur - s.a0), 1.6);
       const from = s.cur - dir * trail, a0 = Math.min(from, s.cur), a1 = Math.max(from, s.cur);
-      ctx.globalAlpha = A * fade;
-      // smeared wedge (motion smear) + crescent band at the rim + bright leading edge
-      ctx.fillStyle = FX.rgba(s.col, 0.12); ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.arc(s.x, s.y, s.R, a0, a1); ctx.closePath(); ctx.fill();
-      for (const [rr, w, al] of [[1, s.width || 30, 0.28], [0.86, (s.width || 30) * 0.45, 0.4], [0.97, 4, 0.95]]) { ctx.strokeStyle = FX.rgba(al > 0.9 ? '#ffffff' : s.col, al); ctx.lineWidth = w; ctx.beginPath(); ctx.arc(s.x, s.y, s.R * rr - (s.width || 30) * 0.3, a0, a1); ctx.stroke(); }
-      const bx = s.x + Math.cos(s.cur) * s.R * 0.85, by = s.y + Math.sin(s.cur) * s.R * 0.85;
-      ctx.strokeStyle = FX.rgba(s.col, 0.8); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(s.x + Math.cos(s.cur) * s.R * 0.3, s.y + Math.sin(s.cur) * s.R * 0.3); ctx.lineTo(s.x + Math.cos(s.cur) * s.R, s.y + Math.sin(s.cur) * s.R); ctx.stroke();
-      FX.drawGlow(ctx, s.col, bx, by, 44);
+      ctx.globalAlpha = A * fade; LL.S26.sweep(ctx, s, a0, a1, dir);
     }
     for (const q of G.m84q) if (q.blast) { const k = q.t / q.T; ctx.globalAlpha = 1; ctx.strokeStyle = FX.rgba('#e8e4d8', 0.5 + 0.4 * k); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (1.2 - 0.2 * k), 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(q.x - 14, q.y); ctx.lineTo(q.x + 14, q.y); ctx.moveTo(q.x, q.y - 14); ctx.lineTo(q.x, q.y + 14); ctx.stroke(); }
     for (const l of G.slashes) {
