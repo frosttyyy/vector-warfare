@@ -94,7 +94,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.5.1 (newest) | `v2.5.1-bugfix` | [vector-warfare-v2.5.1-bugfix.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.1-bugfix.zip) |
+| v2.5.2 (newest) | `v2.5.2-icons` | [vector-warfare-v2.5.2-icons.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.2-icons.zip) |
+| v2.5.1 | `v2.5.1-bugfix` | [vector-warfare-v2.5.1-bugfix.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.1-bugfix.zip) |
 | v2.5.0 | `v2.5-command-doctrine` | [vector-warfare-v2.5-command-doctrine.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5-command-doctrine.zip) |
 | v2.4.0 | `v2.4-field-kit` | [vector-warfare-v2.4-field-kit.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.4-field-kit.zip) |
 | v2.3.0 | `v2.3-class-identity` | [vector-warfare-v2.3-class-identity.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.3-class-identity.zip) |
@@ -127,7 +128,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
+- [v2.5.2](#v252-update) · [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
 - [v2.4.0](#v240-update)
 - [v2.3.0](#v230-update)
 - [v2.2.0](#v220-update)
@@ -140,6 +141,15 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.5.2 Update
+
+The remaining older icons are redrawn to match the v2.5 set.
+
+- **Equipment:** set pieces, SS equipment and Ultimates have new symbols. Each set is now the slot symbol with its set emblem.
+- **Gear systems:** Tech-Parts, sockets, artifacts and Field Calibrations are redrawn.
+- **Trees:** Foundry and Atlas symbols are redrawn.
+- **Combat and menus:** class abilities, Deployment Terms, Routes, the HUD strip and the hostiles in the Codex are redrawn.
 
 ### v2.5.1 Update
 
@@ -1316,12 +1326,11 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.5.1. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.5.2. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
 | Results | The death recap estimates what the last hit needed from that hit alone. Dodge, revives and healing are not part of the estimate. | An estimate that covers the whole defence. |
-| Icons | Set pieces, artifacts, Tech-Parts and tree symbols still use the older line style inside the new plates. | One style for every symbol. |
 | Windows app | Windows SmartScreen warns when you run the installer, because it is not code signed. | No warning. |
 | Windows app | Updates are installed by running the new installer. | The app updates itself. |
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
