@@ -69,7 +69,7 @@
     sapper: '<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="1.8"/>',
     microdrone: '<path d="M12 6l5 6-5 6-5-6z" fill="currentColor"/>'
   };
-  const enemyIcon = id => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (EG[id] || GL.hostile) + '</svg>';
+  const enemyIcon = id => (UI.enemyGlyph && UI.enemyGlyph(id)) || '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (EG[id] || GL.hostile) + '</svg>';
 
   // evaluate a readout as if a different sector were selected (synchronous swap, restored immediately)
   const withSector = (id, fn) => { const pr = S().progress, keep = pr.sector; pr.sector = id; try { return fn(); } finally { pr.sector = keep; } };

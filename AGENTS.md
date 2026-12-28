@@ -478,3 +478,8 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Controller text entry:** `UI.pad.type(input)` (ui22.js) opens `#kbd24`; the field is written once, on Done. `UI.pad.closeKeys()` closes it (Start, Y, or switching to mouse and keyboard).
 - **Checks:** harness `t8.js`. Not checked in a browser or with a real controller: the key overlay layout, plate flash and shading.
 - **Still open:** older line-style icons (set pieces, artifacts, Tech-Parts, tree), the death recap estimate covering the last hit only, SmartScreen (needs a code signing certificate), in-app updates (deferred by Frost), browser audio before a first key press on a controller, unplayed balance numbers.
+
+## 29. v2.5.2 changes — remaining icons (branch `v2.5.2-icons`, base `v2.5.1-bugfix`)
+- **`js/ui/icons251.js`** (after icons25.js) re-registers every glyph icons25 did not cover: set pieces (slot symbol plus one emblem per set), SS equipment, Ultimates, Tech-Parts, sockets, artifacts, Calibrations, HUD strip, tree and Atlas (`UI.glyph`), class abilities (`UI.abilIcon`), terms and routes (`UI.smallGlyph`, read by ui23.js) and Codex hostiles (`UI.enemyGlyph`, read by ui4.js). The v2.5.1 "older line-style icons" issue is closed.
+- **New glyphs** use the 48-unit construction of §27 and belong in icons251.js or later.
+- **Checks:** harness `t9.js`; icons previewed as a rendered SVG contact sheet, not inside the game.

@@ -14,10 +14,10 @@
     reroll: 'M19 8A8 8 0 0 0 5 9M5 4v5h5M5 16a8 8 0 0 0 14-1M19 20v-5h-5', boss: 'M4 9l4 3 4-7 4 7 4-3-2 10H6z', heal: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5zM4 20L20 4', crack: 'M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM13 5l-3 6 4 2-3 6', fast: 'M4 6l6 6-6 6M12 6l6 6-6 6',
     crowd: 'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20v-3a4 4 0 0 1 4-4h2a4 4 0 0 1 3 1.400 4 4 0 0 1 3-1.400h2a4 4 0 0 1 4 4v3', elite: 'M12 3l2.700 5.700 6.300.900-4.500 4.400 1 6.200L12 17.200 6.500 20.200l1-6.200L3 9.600l6.300-.900z', dash: 'M3 8h9M3 12h6M3 16h9M14 6l6 6-6 6', seal: 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5zM12 14v3', off: 'M12 3v8M6.500 6.500a8 8 0 1 0 11 0'
   };
-  const tg = k => '<svg class="ic tg25" viewBox="0 0 24 24" aria-hidden="true"><path d="' + TG[k] + '" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>';
+  const tg = k => (UI.smallGlyph && UI.smallGlyph('t_' + k)) || '<svg class="ic tg25" viewBox="0 0 24 24" aria-hidden="true"><path d="' + TG[k] + '" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>';
   UI.termIcon = tg;
   const RG = { main: 'M7 21L10 3M17 21L14 3M12 6v3M12 12v3M12 18v3', salvage: TG.scrap, officers: TG.elite, depot: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z', flank: 'M4 20c0-9 4-12 14-12M13 3l6 5-6 5', column: 'M3 16h18v3H3zM5 16v-5h9v5M14 12h7M7 11V8h5v3', vault: 'M4 4h16v16H4zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 4v4M12 16v4M4 12h4M16 12h4' };
-  const rg = k => '<svg class="ic tg25" viewBox="0 0 24 24" aria-hidden="true"><path d="' + RG[k] + '" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>';
+  const rg = k => (UI.smallGlyph && UI.smallGlyph('r_' + k)) || '<svg class="ic tg25" viewBox="0 0 24 24" aria-hidden="true"><path d="' + RG[k] + '" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>';
 
   // =====================================================================================================
   // A. Class Mastery on Armory → Build
