@@ -24,6 +24,7 @@
     if (I.consume('p') || I.consume('escape')) { if (G.state === 'shrine') LL.Dungeon.shrineLeave(); else if (G.state === 'run' || G.state === 'paused') LL.UI.togglePause(); }
     if (I.consume('tab') && G.state === 'run') { G.state = 'paused'; LL.UI.showCodex('pause'); }
     if (G.state === 'run' && I.consume('e')) LL.C26.use(); // v2.6.0 Overdrive
+    if (I.consume('mode27') && G.state === 'run') LL.T27.use(); // v2.6.1 Borrowed Time mode
     if (G.state === 'run' && I.consume('q')) LL.Q23.use(); // v2.3.0 class ability
     if (G.state === 'run' && LL.Skills.active()) { for (let k = 1; k <= 4; k++) if (I.consume('sk' + k)) LL.Skills.use(k - 1); }
     if (G.state === 'shrine') { for (const k of ['1', '2', '3']) if (I.consume(k)) LL.Dungeon.shrinePick(+k - 1); }

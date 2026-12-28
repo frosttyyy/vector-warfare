@@ -15,8 +15,8 @@
       apex: { name: 'Cascade Reactor', desc: () => '+8% fire rate. Hits on hostiles above 80% Hull deal +20% damage.' } },
     plating: { minor: { name: 'Laminate Layer', desc: s => '+' + r1(1.5 * s) + '% damage reduction.' },
       apex: { name: 'Reactive Lattice', desc: () => 'Taking a hit hardens the plate: −20% damage taken for 2s (6s cooldown).' } },
-    thruster: { minor: { name: 'Vector Trim', desc: s => '+' + r1(3 * s) + '% move speed.' },
-      apex: { name: 'Afterburn Wake', desc: () => '+8% move speed and −15% dash cooldown. Dashing grants +25% damage for 2s.' } },
+    thruster: { minor: { name: 'Vector Trim', desc: s => '+' + r1(4.5 * s) + '% move speed.' },
+      apex: { name: 'Afterburn Wake', desc: () => '+12% move speed and −15% dash cooldown. Dashing grants +25% damage for 2s.' } },
     gauntlets: { minor: { name: 'Heavy Rounds', desc: s => '+' + r1(3 * s) + '% damage.' },
       apex: { name: 'Breaker Overcrit', desc: () => '+15% Overcrit chance and +30% Overcrit damage.' } },
     optics: { minor: { name: 'Ranging Lens', desc: s => '+' + r1(2 * s) + '% crit chance.' },
@@ -52,7 +52,7 @@
     const mi = k => (pm[k] && pm[k].minor) || 0, ap = k => !!(pm[k] && pm[k].apex);
     st.rate += 0.03 * mi('core') + (ap('core') ? 0.08 : 0);
     st.armor = Math.min(0.75, st.armor + 0.015 * mi('plating'));
-    if (st.move !== undefined) st.move *= 1 + 0.03 * mi('thruster') + (ap('thruster') ? 0.08 : 0);
+    if (st.move !== undefined) st.move *= 1 + 0.045 * mi('thruster') + (ap('thruster') ? 0.12 : 0);
     if (st.dashCd !== undefined && ap('thruster')) st.dashCd *= 0.85;
     st.dmg *= 1 + 0.03 * mi('gauntlets');
     st.crit += 0.02 * mi('optics') + (ap('optics') ? 0.08 : 0);

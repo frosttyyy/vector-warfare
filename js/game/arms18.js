@@ -53,17 +53,17 @@
   LL.GEAR_STATS.ultimate = [['dmg', 'Damage', 0.05, '%'], ['hp', 'Max HP', 12, ''], ['crit', 'Crit Chance', 0.025, '%'], ['armor', 'Damage Reduction', 0.02, '%']];
   if (LL.SLOT_NOUN) LL.SLOT_NOUN.ultimate = ['Ultimate Module'];
   LL.ULTIMATES = {
-    arc7: { name: 'ARC-7 Overload Battery', cls: 'Discharge Module', cd: 14, col: '#8fd6d8',
+    arc7: { name: 'Dead Short', cls: 'Discharge Module', cd: 14, col: '#8fd6d8',
       desc: m => 'Every 14s, discharges into the 8 nearest hostiles within 650px: ' + (1.2 * m).toFixed(1) + 's of your DPS each, plus Shock.' },
-    hx3: { name: 'HX-3 Hardline Frame', cls: 'Survival Module', cd: 40, col: '#f2c14e',
+    hx3: { name: 'Iron Lung', cls: 'Survival Module', cd: 40, col: '#f2c14e',
       desc: m => 'When a hit leaves you under 40% Hull: ' + Math.round(Math.min(70, 45 * m)) + '% less damage taken for 5s and a shield worth ' + Math.round(30 * m) + '% Max Hull. 40s cooldown.' },
-    tk5: { name: 'TK-5 Killbox Beacon', cls: 'Designator Module', cd: 15, col: '#ff6a3d',
+    tk5: { name: 'Killbox', cls: 'Designator Module', cd: 15, col: '#ff6a3d',
       desc: m => 'Every 15s, marks a 320px killbox on the densest group or the commander for 6s: hostiles inside take +' + Math.round(35 * m) + '% damage.' },
-    mr9: { name: 'MR-9 Barrage Uplink', cls: 'Artillery Module', cd: 18, col: '#ffb04a',
+    mr9: { name: 'Rolling Thunder', cls: 'Artillery Module', cd: 18, col: '#ffb04a',
       desc: m => 'Every 18s, calls 10 telegraphed shells (150px) onto the toughest hostiles: ' + (0.6 * m).toFixed(1) + 's of your DPS each.' },
-    ov2: { name: 'OV-2 Surge Governor', cls: 'Overclock Module', cd: 24, col: '#e0a030',
-      desc: m => 'Every 24s, 6s of overclock: +' + Math.round(40 * m) + '% fire rate, +' + Math.round(20 * m) + '% move speed, +' + Math.round(12 * m) + '% crit chance.' },
-    vx100: { name: 'VX-100 Terminus Array', cls: 'Orbital Command Module', cd: 10, col: '#e8183a', sss: true,
+    ov2: { name: 'Full Throttle', cls: 'Overclock Module', cd: 24, col: '#e0a030',
+      desc: m => 'Every 24s, 6s of overclock: +' + Math.round(40 * m) + '% fire rate, +' + Math.round(30 * m) + '% move speed, +' + Math.round(12 * m) + '% crit chance.' },
+    vx100: { name: 'Terminus', cls: 'Orbital Command Module', cd: 10, col: '#e8183a', sss: true,
       desc: m => 'SSS. +12% damage, +8% damage reduction. Every 10s an orbital lance strikes the toughest hostile in 900px: ' + (3 * m).toFixed(1) + 's of your DPS plus 4% Max Hull (commanders 1.5%), then a 4s killbox (+40% damage taken) on the impact.' }
   };
   A.ULT_MUL = { legendary: 1, mythic: 1.35 };
@@ -277,7 +277,7 @@
   A.applyStats = (st, sv, live) => {
     const u = A.ultItem(sv);
     if (u && u.ult === 'vx100') { st.dmg *= 1.12; st.armor = Math.min(0.8, st.armor + 0.08); }
-    if (live && G.ult && G.ult.ovT > 0) { const m = G.ult.ovM || 1; st.rate *= 1 + 0.4 * m; if (st.move !== undefined) st.move *= 1 + 0.2 * m; st.crit += 0.12 * m; }
+    if (live && G.ult && G.ult.ovT > 0) { const m = G.ult.ovM || 1; st.rate *= 1 + 0.4 * m; if (st.move !== undefined) st.move *= 1 + 0.3 * m; st.crit += 0.12 * m; }
     A.ssApply(st, sv);
     return st;
   };
@@ -301,7 +301,7 @@
     weapon: { name: 'Null Dominion', desc: '+15% damage, +10% fire rate.', st: s => { s.dmg *= 1.15; s.rate *= 1.1; } },
     core: { name: 'Singular Reactor', desc: '+12% damage, +8% fire rate.', st: s => { s.dmg *= 1.12; s.rate *= 1.08; } },
     plating: { name: 'Last Bulkhead', desc: '+15% Max Hull, +5% damage reduction.', st: s => { s.maxHp *= 1.15; s.armor = Math.min(0.8, s.armor + 0.05); } },
-    thruster: { name: 'Vector Override', desc: '−20% dash cooldown, +10% move speed, +8% damage.', st: s => { if (s.dashCd !== undefined) s.dashCd *= 0.8; if (s.move !== undefined) s.move *= 1.1; s.dmg *= 1.08; } },
+    thruster: { name: 'Vector Override', desc: '−20% dash cooldown, +15% move speed, +8% damage.', st: s => { if (s.dashCd !== undefined) s.dashCd *= 0.8; if (s.move !== undefined) s.move *= 1.15; s.dmg *= 1.08; } },
     gauntlets: { name: 'Breaker Protocol', desc: '+30% crit damage, +6% crit chance.', st: s => { s.critMul += 0.3; s.crit += 0.06; } },
     optics: { name: 'Hunter Lattice', desc: '+15% range, +10% crit chance.', st: s => { if (s.range !== undefined) s.range *= 1.15; s.crit += 0.1; } }
   };

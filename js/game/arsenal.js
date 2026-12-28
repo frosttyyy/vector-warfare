@@ -1,6 +1,6 @@
 // VECTOR WARFARE v1.1 — S-Grade / SS-Grade arsenal (replaces the v1.0 S-Grade handlers from weapons5.js; ids kept for saves).
-// X-12 Blackwell (voidcore) / Event Horizon · K-9 Maelstrom (glaive) / Tempest Saw-Array · M84 Ballista (chrono) / Bifurcation Rail-Cannon
-// G7 Hammerfall (mortar) / Hellstorm Orbital Array · VX-00 Sovereign / Zero-Meridian Cross-Cut · VX-09 Cataclysm / Zero-Hour Payload.
+// Blackwell (voidcore) / Event Horizon · Maelstrom (glaive) / Ninth Wave · Ballista (chrono) / Split Decision
+// Hammerfall (mortar) / Falling Sky · Sovereign / Two Crowns · Captive Star / Last Daylight.
 // Weapon level tables store ATK in `dmg`; every effect below is a % of that ATK (× run damage), matching the design sheet.
 (function (LL) {
   const U = LL.U, FX = LL.FX, G = LL.G, Wp = LL.Weapons, St = LL.Status;
@@ -32,12 +32,12 @@
   // ---------- shared: lobbed artillery (Blackwell gravity shells, Hammerfall rounds, orbital strikes) ----------
   function lob(o) { G.arty.push(Object.assign({ t: 0, sx: G.player.x, sy: G.player.y }, o)); }
   function landArty(m) {
-    if (m.kind === 'bw') { // X-12 Blackwell: 220% blast, then singularity
+    if (m.kind === 'bw') { // Blackwell: 220% blast, then singularity
       hurtIn(m.x, m.y, m.r, m.dmg, { kind: m.evo ? 'evo' : null, blast: true, status: ['grav', 2.5, 1] });
       FX.explosion(m.x, m.y, m.r, '#4f93ea', true); FX.spark4(m.x, m.y, '#cfe4ff', m.r * 0.9); FX.ring(m.x, m.y, '#cfe4ff', m.r * 0.2, m.r * 1.25, 0.4, 6);
       G.vortex.push({ x: m.x, y: m.y, r: m.vR, t: 0, T: m.vT, tick: 0, dmg: m.tickDmg, evo: m.evo, acc: 0, atk: m.atk, col: m.evo ? '#8cc0ff' : '#4f93ea', rot: Math.random() * TAU });
       heavyHit(m.evo ? 9 : 6, 0.03); play('blackwell');
-    } else if (m.kind === 'hf' || m.kind === 'orb') { // G7 Hammerfall / Hellstorm orbital: 170px blast + scorch zone + crater
+    } else if (m.kind === 'hf' || m.kind === 'orb') { // Hammerfall / Hellstorm orbital: 170px blast + scorch zone + crater
       G.blast(m.x, m.y, m.r, m.dmg, m.kind === 'orb' ? '#ff5a1f' : '#ff7a2a', true, ['scorch', 3, 1.2]);
       FX.ring(m.x, m.y, '#fff0c0', 10, m.r * 1.35, 0.45, 7); FX.smoke(m.x, m.y, 6, '#2a2420', m.r * 0.35);
       scorch(m.x, m.y, m.r * 0.72, m.burn, 4 * G.stats.dur, 'scorch');
@@ -52,7 +52,7 @@
     }
   }
 
-  // ---------- X-12 Blackwell / Event Horizon ----------
+  // ---------- Blackwell / Event Horizon ----------
   Wp.custom.voidcore = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player;
     const ang = Wp.ready(w, dt, s.cd, range); if (ang === null) return;
@@ -104,7 +104,7 @@
     G.pImmune = inside ? 0.15 : Math.max(0, G.pImmune - dt);
   }
 
-  // ---------- sweeps (K-9 Maelstrom crescents, VX-00 Divine blade) ----------
+  // ---------- sweeps (Maelstrom crescents, VX-00 Divine blade) ----------
   // a sweep is a rotating plasma blade: it travels a0 -> a1 (radians, either direction) over T and hits each enemy once.
   function sweep(o) { G.sweeps.push(Object.assign({ t: 0, hit: new Set(), cur: o.a0, follow: true }, o)); }
   const ease = k => 1 - Math.pow(1 - k, 2.2);
@@ -137,7 +137,7 @@
     }
   }
 
-  // ---------- K-9 Maelstrom / Tempest Saw-Array ----------
+  // ---------- Maelstrom / Ninth Wave ----------
   Wp.custom.glaive = (w, dt) => {
     const s = Wp.stats(w), P = G.player, R = s.range * G.stats.area, A = atk(s);
     if (w.evo) tempestSaws(w, s, dt, A);
@@ -167,7 +167,7 @@
     if (Math.random() < dt) w.hits.forEach((_, e) => { if (e.dead) w.hits.delete(e); });
   }
 
-  // ---------- M84 Ballista / Bifurcation Rail-Cannon ----------
+  // ---------- Ballista / Split Decision ----------
   const M84_WIN = 1.6;
   function m84Check(e, A, chain) {
     if (e.dead || !e.m84r || !e.m84b || G.time - e.m84r > M84_WIN || G.time - e.m84b > M84_WIN) return;
@@ -227,7 +227,7 @@
     }
   }
 
-  // ---------- G7 Hammerfall / Hellstorm Orbital Array ----------
+  // ---------- Hammerfall / Falling Sky ----------
   Wp.custom.mortar = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player, A = atk(s);
     const ang = Wp.ready(w, dt, s.cd, range); if (ang === null) return;
@@ -250,7 +250,7 @@
     }
   };
 
-  // ---------- VX-00 Sovereign / Zero-Meridian Cross-Cut ----------
+  // ---------- Sovereign / Two Crowns ----------
   function svMark(e, k, A) {
     e[k] = G.time;
     if (e.svS && e.svV && Math.abs(e.svS - e.svV) < 1 && G.time - Math.min(e.svS, e.svV) < 1.2 && G.sovEvo) {
@@ -302,7 +302,7 @@
     }
   };
 
-  // ---------- VX-09 Cataclysm / Zero-Hour Payload ----------
+  // ---------- Captive Star / Last Daylight ----------
   Wp.custom.cataclysm = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player, A = atk(s), E = ssE(), V = ssV();
     const ang = Wp.ready(w, dt, s.cd, range); if (ang === null) return;
@@ -333,14 +333,14 @@
         if (impact) { sp.state = 'collapse'; sp.ct = 0; play('implode'); FX.ring(sp.x, sp.y, '#ff4d6d', sp.implR, 10, 0.55, 5); }
       } else {
         sp.ct += dt;
-        // v1.2: thermobaric charge-up only (no gravity pull; X-12 Blackwell is the sole singularity source)
+        // v1.2: thermobaric charge-up only (no gravity pull; Blackwell is the sole singularity source)
         if (sp.ct >= 0.55) {
           G.spheres.splice(i, 1);
           G.blast(sp.x, sp.y, sp.implR, sp.blast, '#ff4d6d', true, ['scorch', 3, 1.5]);
           FX.ring(sp.x, sp.y, '#fff1b8', 10, sp.implR * 1.45, 0.6, 10); FX.ring(sp.x, sp.y, '#ff4d6d', 20, sp.implR * 1.9, 0.9, 5);
           for (let k = 0; k < 6; k++) { const a = Math.random() * TAU; FX.arc(sp.x, sp.y, sp.x + Math.cos(a) * sp.implR, sp.y + Math.sin(a) * sp.implR, '#fff1b8', 0.2, 8); }
           if (sp.evo) scorch(sp.x, sp.y, sp.implR * 0.6, 0.6 * sp.A, 3.2 * G.stats.dur, 'thermo', '#ff4d6d');
-          G.craters.push({ x: sp.x, y: sp.y, r: sp.implR * 0.55, t: 9, max: 9, seed: Math.random() * 99 }); cap('craters', 40);
+          G.craters.push({ x: sp.x, y: sp.y, r: sp.implR * 0.55, t: 9, max: 9, seed: Math.random() * 99, hex: '#ff4d6d' }); cap('craters', 40);
           heavyHit(14, 0.07); play('collapse');
         }
       }
@@ -362,18 +362,7 @@
   // ---------- rendering ----------
   // under-layer (called from draw.js after pools): scorch craters
   Wp.drawUnder = ctx => {
-    for (const c of G.craters || []) {
-      if (!G.vis(c.x, c.y, c.r + 20)) continue;
-      const k = Math.min(1, c.t / c.max * 1.6);
-      ctx.globalAlpha = 0.55 * k; ctx.fillStyle = '#0c0a09'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 0.35 * k; ctx.strokeStyle = '#2a1c14'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.92, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = '#3a2416'; ctx.lineWidth = 2;
-      for (let i = 0; i < 7; i++) { const a = c.seed + i * 0.9, r0 = c.r * 0.3, r1 = c.r * (0.85 + 0.25 * Math.sin(c.seed + i)); ctx.beginPath(); ctx.moveTo(c.x + Math.cos(a) * r0, c.y + Math.sin(a) * r0); ctx.lineTo(c.x + Math.cos(a + 0.12) * r1, c.y + Math.sin(a + 0.12) * r1); ctx.stroke(); }
-      if (k > 0.4) { // still hot: glow, a ring and its ticks
-        const h = (k - 0.4) / 0.6; lighter(ctx); ctx.globalAlpha = h * 0.3; FX.drawGlow(ctx, '#ff7a2a', c.x, c.y, c.r * 0.7); ctx.globalAlpha = h * 0.8; ctx.strokeStyle = '#ff9a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.8, 0, TAU);
-        for (let i = 0; i < 10; i++) { const a = c.seed + i / 10 * TAU; ctx.moveTo(c.x + Math.cos(a) * c.r * 0.92, c.y + Math.sin(a) * c.r * 0.92); ctx.lineTo(c.x + Math.cos(a) * c.r * 1.14, c.y + Math.sin(a) * c.r * 1.14); } ctx.stroke(); normal(ctx);
-      }
-    }
+    for (const c of G.craters || []) if (G.vis(c.x, c.y, c.r + 20)) LL.K27.crater(ctx, c);
     ctx.globalAlpha = 1;
   };
   function drawArty(ctx, A) {
@@ -381,9 +370,7 @@
       if (m.t < 0) continue;
       const k = Math.min(1, m.t / m.T);
       // impact telegraph (always full strength: it is the readable part)
-      ctx.strokeStyle = FX.rgba(m.kind === 'bw' ? '#4f93ea' : '#ff7a2a', 0.35 + 0.5 * k); ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -G.time * 40;
-      ctx.beginPath(); ctx.arc(m.x, m.y, m.r * (1.15 - 0.15 * k), 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = FX.rgba(m.kind === 'bw' ? '#4f93ea' : '#ff4a2a', 0.06 + 0.12 * k); ctx.beginPath(); ctx.arc(m.x, m.y, m.r * k, 0, TAU); ctx.fill();
+      if (m.kind === 'bw') LL.K27.mark(ctx, m.x, m.y, m.r, k, '#4f93ea', { tilt: Math.PI / 4, heads: 1 }); else LL.K27.mark(ctx, m.x, m.y, m.r, k, '#ff7a2a', { heads: m.orbital ? 2 : 3, w: 3 });
       if (m.orbital) { // descending orbital lance
         lighter(ctx); ctx.globalAlpha = A * (0.3 + 0.7 * k);
         LL.S26.beam(ctx, m.x, m.y - 900, m.x, m.y, 5 + 11 * k, '#ff8a3a', 0.35 + 0.65 * k);
@@ -402,7 +389,7 @@
   function drawVortex(ctx, A) {
     for (const v of G.vortex) {
       if (!G.vis(v.x, v.y, v.r + 40)) continue;
-      const grow = Math.min(1, v.t / 0.25), R = v.r * grow, life = 1 - v.t / v.T;
+      const grow = Math.min(1, v.t / 0.25), R = v.r * grow;
       // lensing disc: dark core with a soft edge (gravity distortion read)
       const g = ctx.createRadialGradient(v.x, v.y, 0, v.x, v.y, R);
       g.addColorStop(0, 'rgba(4,4,6,0.92)'); g.addColorStop(0.28, 'rgba(8,8,10,0.75)'); g.addColorStop(0.7, 'rgba(12,10,8,0.28)'); g.addColorStop(1, 'rgba(12,10,8,0)');
@@ -410,11 +397,10 @@
       lighter(ctx); ctx.globalAlpha = A;
       LL.S26.swirl(ctx, v.x, v.y, R, -v.rot * 0.8, v.col, A, v.evo);
       FX.drawGlow(ctx, v.col, v.x, v.y, R * 0.55); FX.drawGlow(ctx, '#fff0c0', v.x, v.y, 10 + 6 * Math.sin(G.time * 14));
-      ctx.strokeStyle = FX.rgba(v.col, 0.25 + 0.5 * (1 - life)); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(v.x, v.y, R, -Math.PI / 2, -Math.PI / 2 + TAU * life); ctx.stroke();
-      ctx.globalAlpha = 1; normal(ctx);
+      ctx.globalAlpha = 1; normal(ctx); if (v.nm) LL.K27.nullWell(ctx, v, R, A); else LL.K27.debris(ctx, v.x, v.y, R, v.rot, v.evo ? 8 : 5, v.col, A);
       if (v.evo && v.acc > 0) { ctx.fillStyle = '#fff0c0'; ctx.font = 'bold 12px Bahnschrift, Arial Narrow, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('BANK ' + U.fmt(Math.round(v.acc)), v.x, v.y - R - 8); }
     }
-    if (G.pImmune > 0) { const P = G.player; lighter(ctx); ctx.strokeStyle = FX.rgba('#d9a227', 0.6); ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.lineDashOffset = G.time * 30; ctx.beginPath(); ctx.arc(P.x, P.y, P.r + 14, 0, TAU); ctx.stroke(); ctx.setLineDash([]); normal(ctx); }
+    if (G.pImmune > 0) { const P = G.player; ctx.strokeStyle = FX.rgba('#8cc0ff', 0.75); ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, b = a + 0.62, r = P.r + 29; ctx.moveTo(P.x + Math.cos(a) * r, P.y + Math.sin(a) * r); ctx.lineTo(P.x + Math.cos(b) * r, P.y + Math.sin(b) * r); } ctx.stroke(); }
   }
   function drawSweeps(ctx, A) {
     lighter(ctx); ctx.lineCap = 'round';
@@ -424,7 +410,7 @@
       const from = s.cur - dir * trail, a0 = Math.min(from, s.cur), a1 = Math.max(from, s.cur);
       ctx.globalAlpha = A * fade; LL.S26.sweep(ctx, s, a0, a1, dir);
     }
-    for (const q of G.m84q) if (q.blast) { const k = q.t / q.T; ctx.globalAlpha = 1; ctx.strokeStyle = FX.rgba('#e8e4d8', 0.5 + 0.4 * k); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (1.2 - 0.2 * k), 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(q.x - 14, q.y); ctx.lineTo(q.x + 14, q.y); ctx.moveTo(q.x, q.y - 14); ctx.lineTo(q.x, q.y + 14); ctx.stroke(); }
+    for (const q of G.m84q) if (q.blast) { ctx.globalAlpha = 1; LL.K27.mark(ctx, q.x, q.y, q.r, q.t / q.T, '#e8e4d8', { tilt: Math.PI / 4, heads: 2 }); }
     for (const l of G.slashes) {
       const k = l.t / l.max; ctx.globalAlpha = A * k;
       ctx.strokeStyle = FX.rgba(l.col, 0.35); ctx.lineWidth = l.w * 2.2; ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
@@ -436,15 +422,7 @@
   function drawSpheres(ctx, A) {
     for (const sp of G.spheres) {
       if (!G.vis(sp.x, sp.y, sp.implR)) continue;
-      const col = '#ff4d6d', k = sp.state === 'collapse' ? sp.ct / 0.55 : 0, r = sp.r * (1 - 0.6 * k);
-      if (sp.state === 'collapse') { ctx.strokeStyle = FX.rgba(col, 0.5 + 0.4 * k); ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.lineDashOffset = G.time * 60; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.implR * (1 - 0.85 * k), 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-      lighter(ctx); ctx.globalAlpha = A;
-      FX.drawGlow(ctx, col, sp.x, sp.y, r * 2.4); FX.drawGlow(ctx, '#fff1b8', sp.x, sp.y, r * 0.9);
-      ctx.strokeStyle = FX.rgba('#fff1b8', 0.7); ctx.lineWidth = 2;
-      for (let i = 0; i < 3; i++) { const a = G.time * (5 + i) + i * 2; ctx.beginPath(); ctx.arc(sp.x, sp.y, r * (0.75 + 0.1 * i), a, a + 1.2); ctx.stroke(); }
-      if (sp.state === 'fly') { ctx.strokeStyle = FX.rgba(col, 0.3); ctx.lineWidth = r * 0.9; ctx.beginPath(); ctx.moveTo(sp.x - sp.vx * 0.12, sp.y - sp.vy * 0.12); ctx.lineTo(sp.x, sp.y); ctx.stroke(); }
-      ctx.globalAlpha = 1; normal(ctx);
-      ctx.fillStyle = '#fff6f0'; ctx.beginPath(); ctx.arc(sp.x, sp.y, r * 0.3, 0, TAU); ctx.fill();
+      const k = sp.state === 'collapse' ? sp.ct / 0.55 : 0; LL.K27.sphere(ctx, sp, sp.r * (1 - 0.6 * k), k, A);
     }
   }
   function drawBlades(ctx, A) {
@@ -455,12 +433,8 @@
         ctx.restore(); lighter(ctx); ctx.globalAlpha = A; FX.drawGlow(ctx, '#8fd6d8', s.x, s.y, s.r * 1.6); ctx.globalAlpha = 1; normal(ctx);
       }
       if (w.id !== 'sovereign' || !w.solar) continue;
-      for (const [b, col, rot] of [[w.solar, '#fff1b8', 0], [w.voidb, '#ff4d6d', Math.PI]]) {
-        const P = G.player, a = Math.atan2(b.y - P.y, b.x - P.x) + rot * 0;
-        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(a + G.time * (rot ? -2 : 2) * 0.3);
-        ctx.fillStyle = '#16130c'; ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(0, -6); ctx.lineTo(-11, 0); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(0, -3.5); ctx.lineTo(-8, 0); ctx.lineTo(0, 3.5); ctx.closePath(); ctx.fill();
-        ctx.restore(); lighter(ctx); ctx.globalAlpha = A; FX.drawGlow(ctx, col, b.x, b.y, 22); ctx.globalAlpha = 1; normal(ctx);
+      for (const [b, rot] of [[w.solar, 0], [w.voidb, Math.PI]]) {
+        LL.L27.blade(ctx, b, G.player.face + (rot ? -0.12 : 0.12) + Math.sin(G.time * 2.4 + rot) * 0.07, !rot, A);
       }
     }
   }
@@ -496,15 +470,9 @@
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
-  function drawGradeAura(ctx, A) { // thin rotating crest ring under the operator while an S / SS Primary is equipped
+  function drawGradeAura(ctx, A) { // crest under the operator while an S, SS or SSS Primary is equipped
     const w = G.weapons && G.weapons[0], P = G.player; if (!w || !P) return;
-    const wd = LL.WEAPONS[w.id], g = wd.ss ? 'ss' : wd.sgrade ? 's' : null; if (!g) return;
-    const R = P.r + 18, t = G.time;
-    ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
-    ctx.strokeStyle = FX.rgba(GRADE_COL[g], 0.45 * A); ctx.lineDashOffset = -t * 30; ctx.beginPath(); ctx.arc(P.x, P.y, R, 0, TAU); ctx.stroke();
-    if (g === 'ss') { ctx.strokeStyle = FX.rgba('#fff1b8', 0.4 * A); ctx.lineDashOffset = t * 30; ctx.beginPath(); ctx.arc(P.x, P.y, R + 5, 0, TAU); ctx.stroke(); }
-    ctx.setLineDash([]);
-    if (w.evo) { ctx.strokeStyle = FX.rgba(GRADE_COL[g], 0.7 * A); ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { const a = t * 2.4 + i * TAU / 3; ctx.beginPath(); ctx.arc(P.x, P.y, R + 10, a, a + 0.35); ctx.stroke(); } }
+    const wd = LL.WEAPONS[w.id], g = wd.sss ? 'sss' : wd.ss ? 'ss' : wd.sgrade ? 's' : null; if (g) LL.K27.crest(ctx, P, g, g === 'sss' ? wd.color : GRADE_COL[g], w.evo, A);
   }
   const prevDraw = Wp.drawSGrade;
   Wp.drawSGrade = ctx => { if (G.player && G.weapons) { const A = FX.vfx(); drawGradeAura(ctx, A); drawTrails(ctx, A); } prevDraw(ctx); };

@@ -55,7 +55,6 @@
       const isSec = sv.armory.equipped.secondary === it.id && A.secItem();
       if (isSec) h += '<div class="x18box"><b>Secondary weapon</b><p class="note">Fires alongside your Primary at ' + Math.round(A.secMul(it) * 100) + '% damage and adds 40% of its stats. Hostile density +30% while equipped.</p><button class="btn small" data-act="secClear">Remove Secondary</button></div>';
       else if (A.secOk(it, sv)) h += '<div class="x18box"><b>Secondary weapon</b><p class="note">Run this blueprint beside your Primary at ' + Math.round(A.secMul(it) * 100) + '% damage (+40% of its stats). Hostiles come 30% denser to compensate.</p><button class="btn small primary" data-act="secSet" data-id="' + it.id + '">Equip as Secondary</button></div>';
-      else if (LL.Grade.isSS(it)) h += '<p class="note x18n">SS / SSS weapons are Primary-only.</p>';
     }
     if (it.slot === 'ultimate') {
       const def = LL.ULTIMATES[it.ult];
@@ -119,9 +118,9 @@
   const baseForge = UI.forgeTabHTML;
   if (baseForge) UI.forgeTabHTML = () => {
     const h = baseForge(), c = A.SSS_ULT_COST, a = S().account, f = A.sssUltFodder(), ok = A.canForgeUlt(), has = S().inventory.some(i => i.usss);
-    const card = '<div class="ult18' + (ok ? ' ready' : '') + '"><span class="g">' + I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }) + '</span><div><b>VX-100 Terminus Array</b><small class="sssk">SSS SIEGE CORE</small><p>' + esc(LL.ULTIMATES.vx100.desc(2.2)) + '</p>' +
+    const card = '<div class="ult18' + (ok ? ' ready' : '') + '"><span class="g">' + I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }) + '</span><div><b>Terminus</b><small class="sssk">SSS SIEGE CORE</small><p>' + esc(LL.ULTIMATES.vx100.desc(2.2)) + '</p>' +
       '<div class="ucost"><span class="' + ((a.solaris || 0) >= c.solaris ? 'ok' : 'no') + '">' + (a.solaris || 0) + ' / ' + c.solaris + ' Solaris</span><span class="' + (a.scrap >= c.scrap ? 'ok' : 'no') + '">' + fmt(a.scrap) + ' / ' + fmt(c.scrap) + ' Scrap</span><span class="' + (f ? 'ok' : 'no') + '">' + (f ? 'Sacrifice: ' + esc(f.name) + ' +' + f.lvl : 'Needs an unequipped Mythic Siege Core') + '</span></div>' +
-      '<button class="btn primary" data-act="forgeUlt"' + (ok ? '' : ' disabled') + '>' + (has ? 'Forge another' : 'Forge VX-100') + '</button></div></div>';
+      '<button class="btn primary" data-act="forgeUlt"' + (ok ? '' : ' disabled') + '>' + (has ? 'Forge another' : 'Forge Terminus') + '</button></div></div>';
     return h + card;
   };
   UI.A.forgeUlt = () => { const it = A.forgeUlt(); if (it) { play('forge'); UI.toast('Forged: ' + it.name); UI.armSel = it.id; UI.armTab = 'gear'; } else play('deny'); UI.showArmory(); };
@@ -177,7 +176,7 @@
       [['Line / lane', 'A painted strip. Step sideways out of it.'], ['Circle / safe cell', 'Red circles hit inside. Mortar carpets mark the safe cells instead: stand in one.'], ['Ring / wave', 'Expanding rings hit at their edge. Marked gaps let you pass through.'], ['Sweep beam', 'The wedge shows the whole arc it will sweep; chevrons show the direction.'], ['Seeker missile', 'Slow turning: outrun it, break line, or dash through.']]
         .map(([n, t]) => card('#ff5a3a', UI.glyph('boss'), n, 'Telegraph', t)).join('') + '</div>'; }
     if (CP.gear) { const base = CP.gear; CP.gear = () => base() +
-      cx.sec('Secondary weapon', 'Equip any standard or S-Grade blueprint beside the Primary. SS / SSS weapons stay Primary-only.') + '<div class="cgrid sm">' +
+      cx.sec('Secondary weapon', 'Equip any other weapon blueprint beside the Primary, SS and SSS included.') + '<div class="cgrid sm">' +
       card('var(--amber)', I.svg('slot_secondary'), 'Secondary slot', 'Armory · Loadout', 'Fires alongside the Primary from wave 1 and adds 40% of its blueprint stats. Hostile density +30% while equipped.', [['Damage', 'Common 55% → Mythic 90%'], ['S-Grade', '+15%'], ['Per level', '+0.2%']]) + '</div>' +
       cx.sec('Siege Cores', 'One Siege Core slot. Damage is measured in seconds of your live DPS, so it keeps pace with your build.') + '<div class="cgrid sm">' +
       Object.entries(LL.ULTIMATES).map(([k, d]) => card(d.col, I.svg('ult_' + k), d.name, d.cls + (k === 'vx100' ? ' · SSS' : '') + ' · ' + d.cd + 's', d.desc(k === 'vx100' ? 2.2 : 1))).join('') + '</div>' +

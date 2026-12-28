@@ -77,7 +77,7 @@
       maxHp: Math.round((LL.BASE_HULL + g.hp + 15 * L('mesh') + m.hp) * m.hpMul), // v1.9: base Hull 150 (LL.BASE_HULL)
       armor: Math.min(0.75, g.armor + 0.02 * L('mesh') + m.armor),
       regen: g.regen,
-      move: 240 * (1 + g.move + 0.06 * L('servo') + m.move),
+      move: LL.MOVE * (1 + g.move + 0.09 * L('servo') + m.move),
       dashCd: 1.5 * (1 - Math.min(0.6, g.dashcd + 0.06 * L('servo') + m.dashcd)),
       ignite: 0.08 * L('thermite'),
       area: 1 + 0.1 * L('containment'), dur: 1 + 0.08 * L('containment'),
@@ -294,8 +294,8 @@
       if (G.mods.has('voidtread')) { const R = 130 * S.area; G.blast(P.x, P.y, R, 22 * S.dmg + G.wave * 2, '#c9a24a', false, ['rupture', 4, 2]); FX.ring(P.x, P.y, '#c9a24a', P.r, R, 0.3, 4); } // v1.2 Seismic Anchor Tread (no gravity well)
     }
     if (P.dashT > 0) {
-      P.dashT -= dt;
-      P.x += P.dashDX * 1050 * dt; P.y += P.dashDY * 1050 * dt;
+      P.dashT -= dt; const ds = Math.max(1050, S.move * 1.5); // a dash is always faster than running
+      P.x += P.dashDX * ds * dt; P.y += P.dashDY * ds * dt;
       FX.add({ x: P.x, y: P.y, vx: 0, vy: 0, life: 0.18, max: 0.18, size: 26, color: LL.PAL.dash, drag: 0, kind: 'flash' });
       if (G.syn.has('discharge')) P.charge += dt * 4;
       if (G.mods.has('smelter') || G.mods.has('afterburner')) { P.trailT -= dt; if (P.trailT <= 0 && G.pools.filter(q => q.src === 'trail').length < 40) { P.trailT = 0.035; G.pools.push({ src: 'trail', x: P.x, y: P.y, r: 30, t: 2.2, max: 2.2, dps: 18 * S.dmg + G.wave * 2, tick: 0, color: LL.PAL.burn }); } }

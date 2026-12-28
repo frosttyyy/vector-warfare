@@ -1,6 +1,6 @@
 // LAST LIGHT v0.3.4 — weapon & evolution overhaul: status-on-hit, Ragnarok detonations, Hellfire airburst, Prism Lance refraction,
-// Tesla Pylon Grid, Absolute-Zero shatter waves, Event Horizon (single dominant well), Mag-Spike warheads / Hydra Ordnance Array,
-// converging Ion Beacon / Solstice supernova, Repulsor A/B rhythm / Aegis Bastion Field. Registers over Weapons.custom.
+// Live Fence, Absolute-Zero shatter waves, Event Horizon (single dominant well), Mag-Spike warheads / Pallbearer,
+// converging Lightning Rod / Solstice supernova, Repulsor A/B rhythm / Aegis Bastion Field. Registers over Weapons.custom.
 (function (LL) {
   const U = LL.U, FX = LL.FX, G = LL.G, Wp = LL.Weapons, St = LL.Status;
   const play = n => LL.Audio.play(n);
@@ -40,7 +40,7 @@
     FX.explosion(s.x, s.y, 70, '#ff5a1f'); FX.ring(s.x, s.y, '#ffb04a', 10, 120, 0.3, 4); play('flakburst');
   };
 
-  // ---------------- Prism Lance Array (hitscan refraction) ----------------
+  // ---------------- Full Spectrum (hitscan refraction) ----------------
   function rayHit(x, y, ang, len, skip) {
     const dx = Math.cos(ang), dy = Math.sin(ang); let best = null, bt = len;
     for (let t = 0; t < len; t += 80) {
@@ -72,7 +72,7 @@
     }
   };
 
-  // ---------------- Tesla Pylon Grid (Orbit Drone evolution) ----------------
+  // ---------------- Live Fence (Orbit Drone evolution) ----------------
   function segD2(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1, t = U.clamp(((px - x1) * dx + (py - y1) * dy) / l2, 0, 1); return U.dist2(px, py, x1 + dx * t, y1 + dy * t); }
   function pylonGrid(w, dt) {
     const s = Wp.stats(w), P = G.player; w.orbs = [];
@@ -123,7 +123,7 @@
     }
   };
 
-  // ---------------- Event Horizon Launcher: one dominant well ----------------
+  // ---------------- No Return: one dominant well ----------------
   const baseSing = Wp.custom.singularity;
   Wp.custom.singularity = (w, dt) => {
     if (!w.evo) return baseSing(w, dt);
@@ -166,7 +166,7 @@
     }
   }
 
-  // ---------------- Mag-Spike warheads / Hydra Ordnance Array ----------------
+  // ---------------- Mag-Spike warheads / Pallbearer ----------------
   const WH = {
     corrosive: { col: '#b9e86a', mul: 0.9, hit: (s, e) => St.apply(e, 'corrode', 4) },
     frag: { col: '#ff8a3d', mul: 0.8, hit: (s, e) => { G.blast(s.x, s.y, 55 * G.stats.area, s.dmg * 0.6, '#ff8a3d'); } },
@@ -202,7 +202,7 @@
     FX.cone(P.x, P.y, ang + Math.PI, 0.9, '#5a4a3a', 8, 0.7); FX.smoke(P.x, P.y, 3, '#3a332c', 10); G.shake(3, ang + Math.PI); play('hydra');
   };
 
-  // ---------------- Ion Beacon (converging beams) / Solstice (tracking supernova) ----------------
+  // ---------------- Lightning Rod (converging beams) / Solstice (tracking supernova) ----------------
   Wp.custom.ionbeacon = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player;
     const ang = Wp.ready(w, dt, s.cd, range); if (ang === null) return;
@@ -254,6 +254,7 @@
     if (kind === 'A') { // kinetic burst + knockback
       FX.ring(P.x, P.y, col, P.r, R, 0.35, 6); FX.ring(P.x, P.y, '#fff0c0', P.r, R * 0.8, 0.25, 2);
       for (const e of G.query(P.x, P.y, R)) { if (e.dead || U.dist2(P.x, P.y, e.x, e.y) > (R + e.r) ** 2) continue; const a = Math.atan2(e.y - P.y, e.x - P.x); G.hurtEnemy(e, dmg, { silent: true, kx: Math.cos(a) * 460, ky: Math.sin(a) * 460 }); }
+      if (LL.A27) LL.A27.slam(P, R, dmg); // v2.6.2
       play('bastionA');
     } else if (kind === 'B') { // cryo-static: heavy chill, strips weak rounds
       FX.ring(P.x, P.y, '#c9ddd2', P.r, R * 1.1, 0.45, 5); FX.ring(P.x, P.y, '#8fd6d8', P.r, R * 0.7, 0.3, 2);

@@ -129,10 +129,10 @@
       const ev = sel.ev || { e: 0, v: 0 };
       const row = (k, nm, cls, desc) => {
         const cost = LL.Forge.trackCost(sel, k), can = LL.Forge.canTrack(sel, k), r = ev[k] | 0;
-        return '<div class="trk ' + cls + '"><div class="trk-h"><b>' + nm + ' ' + (k === 'e' ? 'E' : 'V') + r + '</b>' + pips(r) + '</div><small>' + desc + '</small>' +
+        return '<div class="trk ' + cls + '"><div class="trk-h"><b>' + nm + ' ' + LL.rank(r) + '</b>' + pips(r) + '</div><small>' + desc + '</small>' +
           '<button class="btn small" data-act="ssTrack" data-id="' + sel.id + ':' + k + '"' + (can ? '' : ' disabled') + '>' + (cost ? 'Advance · ' + (cost.solar || cost.voidc) + (k === 'e' ? ' Divine' : ' Void') : 'Track complete') + '</button></div>';
       };
-      tracks = '<div class="tracks">' + row('e', 'Divine', 'sol', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.SSS_TXT : LL.SS_TRACK_TXT).e) + row('v', 'Void', 'vd', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.SSS_TXT : LL.SS_TRACK_TXT).v) + '</div>';
+      tracks = '<div class="tracks">' + row('e', 'Divine', 'sol', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.sssTxt(sel) : LL.SS_TRACK_TXT).e) + row('v', 'Void', 'vd', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.sssTxt(sel) : LL.SS_TRACK_TXT).v) + '</div>';
     }
     const opts = LL.SS_WEAPONS.map(id => { const wd = LL.WEAPONS[id]; return '<button class="fopt" data-act="ssForge" data-id="' + id + '"' + (ok ? '' : ' disabled') + ' style="--bc:' + wd.color + '"><span class="g">' + I.weapon(id) + '</span><span class="gcrest ss">SS</span><b>' + esc(wd.name) + '</b><small>' + esc(wd.cls || '') + '</small></button>'; }).join('');
     const have = (v, need) => '<b class="' + (v >= need ? 'okc' : 'noc') + '">' + U.fmt(v) + '</b>/' + U.fmt(need);
@@ -142,7 +142,7 @@
   UI.showArmory = () => {
     G.state = 'menu'; UI.showHUD(false); UI.tab = 'armory';
     const sv = S(), g = LL.Gear.aggregate(sv), st = LL.Meta.preRunStats(), b = LL.Meta.bonus(), op = LL.Meta.operator();
-    const atk = Math.round(100 * st.dmg * st.rate / (1 - st.cdr)), spd = Math.round(240 * (1 + g.move + b.move));
+    const atk = Math.round(100 * st.dmg * st.rate / (1 - st.cdr)), spd = Math.round(LL.MOVE * (1 + g.move + b.move));
     const f = UI.armFilter;
     const inv = LL.A18 ? LL.A18.sortInv(sv.inventory.slice(), sv.settings.invSort, score) : sv.inventory.slice().sort((x, y) => (score(y) - score(x)) || (y.lvl - x.lvl) || y.roll - x.roll); // v1.8: sort modes
     const list = inv.filter(i => f === 'all' || (f === 'grade' ? !!gradeOf(i) : f === 'set' ? !!(i.set || i.unique) : i.slot === f));
@@ -153,7 +153,7 @@
     const doll = '<svg viewBox="-60 -70 120 140" class="dollsvg"><ellipse cx="4" cy="58" rx="40" ry="9" fill="#0008"/><polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="#16130c"/><polygon points="0,-40 34,-20 34,20 0,40 -34,20 -34,-20" fill="' + op.color + '"/><polygon points="0,-24 21,-12 21,12 0,24 -21,12 -21,-12" fill="#0004"/><rect x="10" y="-6" width="44" height="12" fill="#2a2414"/><circle r="7" fill="#fff4d6"/></svg>';
     const colL = '<div class="a3 a3-l"><label class="cap">Loadout</label><div class="paperdoll"><div class="col">' + ['weapon', 'core', 'plating'].map(slotHTML).join('') + '</div><div class="doll">' + doll + '<div class="opname">' + op.name + '<small>' + op.rig + '</small></div></div><div class="col">' + ['thruster', 'gauntlets', 'optics'].map(slotHTML).join('') + '</div></div>' +
       '<div class="ldock">' + rackHTML(true) + '<div class="totals ldt"><div><label>ATK</label><b>' + atk + '</b></div><div><label>HP</label><b>' + st.maxHp + '</b></div><div><label>SPD</label><b>' + spd + '</b></div><div><label>CRIT</label><b>' + Math.round(st.crit * 100) + '%</b></div><div><label>DR</label><b>' + Math.round(st.armor * 100) + '%</b></div><div class="pw"><label>POWER</label><b>' + LL.Meta.power(st) + '</b></div></div></div>' + // v1.6: stats beside the Talisman rack (v1.4 plate reverted)
-      (UI.cmdTrackerHTML ? UI.cmdTrackerHTML() : '') + setTrackerHTML() + '</div>'; // v1.7: command sets (VX Command Protocol, Meridian Triad)
+      (UI.cmdTrackerHTML ? UI.cmdTrackerHTML() : '') + setTrackerHTML() + '</div>'; // v1.7: command sets (Crown Guard, Meridian Triad)
     const colM = '<div class="a3 a3-m"><label class="cap">Inspector</label>' + (UI.armMode === 'fuse' ? fusionHTML() : detailHTML(sel) + perksHTML(sel) + (UI.h.extraInspector ? UI.h.extraInspector(sel) : '')) + (sel && gradeOf(sel) === 'ss' ? '<button class="btn small" data-act="armTab" data-id="forge">Open Forge: Divine / Void tracks</button>' : '') + (UI.loadoutSheet ? UI.loadoutSheet(st, g, b) : '') + '</div>'; // v1.6: Loadout sheet fills the Inspector's open space
     const colR = '<div class="a3 a3-r"><div class="row spread"><label class="cap">Inventory</label><div class="row" style="gap:6px"><button class="btn small' + (UI.armMode === 'fuse' ? ' primary' : '') + '" data-act="armMode" data-id="' + (UI.armMode === 'fuse' ? 'gear' : 'fuse') + '">Fusion</button><button class="btn small" data-act="fuseAll"' + (fusable >= 3 ? '' : ' disabled') + ' title="Fuses everything it can: gear triples of any rarity, matching Talismans, Tech-Parts and Twin pairs. Equipped, locked and S / SS / SSS gear is never used.">Fuse All</button></div></div>' +
       '<div class="row filt">' + filt + '</div><div class="note" style="margin:6px 0">' + sv.inventory.length + ' items · Designs ' + sv.account.designs + '</div>' +
@@ -185,7 +185,7 @@
       LL.RARITIES.map(r => crow('<span class="rsw" style="background:var(--' + r + ')"></span><b class="' + rc(r) + '">' + LL.RARITY_NAME[r] + '</b>', '<span class="kv"><i>Stats</i>×' + LL.RARITY_MUL[r].toFixed(2) + '</span><span class="kv"><i>Max Lv</i>' + LL.RARITY_MAXLVL[r] + '</span><span class="kv w"><i>Perks</i>' + esc(LL.RARITY_PERKS[r]) + '</span>', 'var(--' + r + ')')).join('') +
       '<h3>Equipment Grade</h3>' +
       crow(UI.gradeCrest({ grade: 's' }) + '<b>S-Grade</b>', '<span class="kv"><i>Stats</i>×' + LL.GRADES.s.mulBonus + ' on top of rarity</span><span class="kv"><i>Max Lv</i>+' + LL.GRADES.s.lvlBonus + '</span><span class="kv w"><i>Source</i>S-Grade and Apex Vault crates at any rarity, 50-pull guarantee, wishlist.</span>', LL.GRADES.s.color) +
-      crow(UI.gradeCrest({ grade: 'ss' }) + '<b>SS-Grade</b>', '<span class="kv"><i>Stats</i>×' + LL.GRADES.ss.mul + '</span><span class="kv"><i>Max Lv</i>' + LL.GRADES.ss.maxLvl + '</span><span class="kv w"><i>Source</i>Forge only (' + LL.SS_FORGE.solar + ' Divine, ' + LL.SS_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_FORGE.scrap) + ' Scrap). Always Mythic rarity. Divine E1–E5 and Void V1–V5 tracks.</span>', LL.GRADES.ss.color),
+      crow(UI.gradeCrest({ grade: 'ss' }) + '<b>SS-Grade</b>', '<span class="kv"><i>Stats</i>×' + LL.GRADES.ss.mul + '</span><span class="kv"><i>Max Lv</i>' + LL.GRADES.ss.maxLvl + '</span><span class="kv w"><i>Source</i>Forge only (' + LL.SS_FORGE.solar + ' Divine, ' + LL.SS_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_FORGE.scrap) + ' Scrap). Always Mythic rarity. Divine and Void ranks I–V.</span>', LL.GRADES.ss.color),
     sets: () => '<p class="note">Sets roll on Epic+ gear. Bonuses count equipped pieces across Core, Plating, Thruster, Gauntlets and Optics.</p>' +
       Object.values(LL.SETS).map(d => crow('<span class="stic" style="color:' + d.color + '">' + I.svg('set_' + d.icon + '_core') + '</span><b style="color:' + d.color + '">' + esc(d.name) + '</b>',
         '<div class="cx-pieces">' + Object.entries(d.pieces).map(([sl, n]) => '<span class="piece">' + I.slot(sl) + esc(n) + '</span>').join('') + '</div><div class="stb on"><span class="pc">2-PC</span>' + esc(d.b2) + '</div><div class="stb on"><span class="pc">4-PC</span>' + esc(d.b4) + '</div>', d.color)).join(''),

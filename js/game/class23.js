@@ -14,10 +14,10 @@
     deadeye: { name: 'Kill Lane', cd: 18, dur: 6, txt: 'Marks a lane in your aim direction for 6 seconds. Every hostile in it takes an opening critical shot worth 10 Primary hits, then 35% more damage while it stays inside.' },
     vulcan: { name: 'Barrage Vent', cd: 16, dur: 3, txt: 'Empties your Heat into 3 seconds of extra fire: 60 rounds at half a Primary hit each, up to double at full Heat.' },
     bulwark: { name: 'Field Barrier', cd: 18, dur: 8, txt: 'Plants a barrier in front of you for 8 seconds. It stops up to 60 hostile rounds and holds ground units back, then bursts for 8 Primary hits. Commanders push through it.' },
-    spectre: { name: 'Blackout', cd: 18, dur: 2.5, txt: 'For 2.5 seconds nothing can hit you and you move 40% faster. When it ends you land 8 strikes on hostiles nearby for 10 Primary hits each, at most 4 on one target.' },
+    spectre: { name: 'Blackout', cd: 18, dur: 2.5, txt: 'For 2.5 seconds nothing can hit you and you move 60% faster. When it ends you land 8 strikes on hostiles nearby for 10 Primary hits each, at most 4 on one target.' },
     sapper: { name: 'Charge Line', cd: 14, dur: 1.4, txt: 'Lays six shaped charges in your aim direction. They go off in sequence for 7 Primary hits each and Rupture what they hit.' }
   };
-  Q.N = { post: { r: 185, dmg: 0.2, heal: 0.025 }, lane: { len: 900, w: 150, dmg: 0.35, hits: 10 }, vent: { n: 60, hit: 0.5, arc: 0.32 }, bar: { len: 210, off: 74, hp: 60, r: 210, hits: 8 }, black: { move: 0.4, r: 430, n: 8, max: 4, hits: 10 }, line: { n: 6, gap: 95, r: 110, hits: 7, fuse: 0.4, step: 0.13 } };
+  Q.N = { post: { r: 185, dmg: 0.2, heal: 0.025 }, lane: { len: 900, w: 150, dmg: 0.35, hits: 10 }, vent: { n: 60, hit: 0.5, arc: 0.32 }, bar: { len: 210, off: 74, hp: 60, r: 210, hits: 8 }, black: { move: 0.6, r: 430, n: 8, max: 4, hits: 10 }, line: { n: 6, gap: 95, r: 110, hits: 7, fuse: 0.4, step: 0.13 } };
   Q.key = () => (G.op && Q.ABIL[G.op.id] ? G.op.id : null);
   const hit = n => V.hitRef() * n, inLane = (L, e) => { const dx = e.x - L.x, dy = e.y - L.y, c = Math.cos(L.a), s = Math.sin(L.a), f = dx * c + dy * s; return f > -e.r && f < Q.N.lane.len + e.r && Math.abs(dy * c - dx * s) < Q.N.lane.w / 2 + e.r; };
   const fresh = () => ({ cd: 0, on: 0, rdy: false, post: null, lane: null, vent: null, bar: null, black: 0, line: [], used: 0, mark: null, mCd: 0, stage: 0 });

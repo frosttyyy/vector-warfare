@@ -1,5 +1,5 @@
 // VECTOR WARFARE v1.6 — game systems: Operator rebalance, SS / E-V buffs, base-weapon Signatures, five new Mythic Uniques,
-// Tech-Mod Crate, Divine (ex-Solar) + Solaris Cores, Celestial Forge and the SSS-Grade Mythic Unique "VX-99 Null Meridian".
+// Tech-Mod Crate, Divine (ex-Solar) + Solaris Cores, Celestial Forge and the SSS-Grade Mythic Unique "Null Meridian".
 (function (LL) {
   const G = LL.G, U = LL.U, FX = LL.FX, Wp = LL.Weapons, St = LL.Status, TP = LL.TechParts;
   const S = () => LL.Save.data, TAU = Math.PI * 2;
@@ -15,7 +15,7 @@
   // =====================================================================================================
   Object.assign(LL.OPERATORS.bulwark, { desc: '+55% Max Hull, +25% damage reduction, +12% ATK, anchored (immune to slows, ice drift and recoil). −5% Move Speed.',
     trait: 'Hits taken stack Kinetic Vengeance (+12% ATK each, up to +60%). Dashing emits a 160px shockwave that shreds 30% enemy armor. At 5 stacks your hits also stagger non-boss hostiles.' });
-  Object.assign(LL.OPERATORS.spectre, { desc: 'No bonus Hull. +22% Move Speed, −20% Dash cooldown, +30% damage, +15% XP and Scrap. Dash phase lasts 0.6s.',
+  Object.assign(LL.OPERATORS.spectre, { desc: 'No bonus Hull. +33% Move Speed, −20% Dash cooldown, +30% damage, +15% XP and Scrap. Dash phase lasts 0.6s.',
     trait: 'Continuous Hull regeneration at 3.5% per second; at full Hull it charges a shield up to 25% Max Hull. Phase Strike: for 2s after a dash, hits deal +35% damage and crits refund 0.1s of every cooldown.' });
   if (LL.OP_PROFILE) { LL.OP_PROFILE.bulwark = [3, 5, 1, 3]; LL.OP_PROFILE.spectre = [4, 2, 5, 3]; }
   const baseBonus = LL.Meta.bonus;
@@ -51,11 +51,11 @@
   // Mythic Uniques: one more per slot (thruster gets its first). Drops pick randomly among the slot's Uniques.
   // =====================================================================================================
   Object.assign(LL.UNIQUES, {
-    afterimage: { slot: 'thruster', name: 'KS-9 Afterimage Drive', kit: ['afterburner', 'breach', 'voidtread'], desc: 'Dashing resets your Primary cooldown; that next volley deals +80% damage.' },
-    heliostat: { slot: 'core', name: 'HX-3 Heliostat Reactor', kit: ['overcharge', 'redline', 'static'], desc: 'Every 20 kills vents for 3s: +40% fire rate and +20% damage.' },
-    lattice: { slot: 'plating', name: 'BW-11 Bastion Lattice', kit: ['spall', 'scavenger', 'phoenix'], desc: 'Above 70% Hull, damage taken −30%. Falling below 40% Hull grants a 50% Max Hull shield (30s cooldown).' },
-    headsman: { slot: 'gauntlets', name: 'EX-2 Headsman Rig', kit: ['executioner', 'hollowpoint', 'swarm'], desc: 'Hits on hostiles below 25% Hull deal +60% damage. Elite kills restore 3% Hull.' },
-    oracle: { slot: 'optics', name: 'OR-5 Oracle Array', kit: ['rangelaser', 'triangulate', 'ballistic'], desc: '+25% range. Every 6s marks the toughest hostile in range: it takes +35% damage for 4s.' }
+    afterimage: { slot: 'thruster', name: 'Afterimage', kit: ['afterburner', 'breach', 'voidtread'], desc: 'Dashing resets your Primary cooldown; that next volley deals +80% damage.' },
+    heliostat: { slot: 'core', name: 'Sunhouse', kit: ['overcharge', 'redline', 'static'], desc: 'Every 20 kills vents for 3s: +40% fire rate and +20% damage.' },
+    lattice: { slot: 'plating', name: 'Stone Wall', kit: ['spall', 'scavenger', 'phoenix'], desc: 'Above 70% Hull, damage taken −30%. Falling below 40% Hull grants a 50% Max Hull shield (30s cooldown).' },
+    headsman: { slot: 'gauntlets', name: 'Headsman', kit: ['executioner', 'hollowpoint', 'swarm'], desc: 'Hits on hostiles below 25% Hull deal +60% damage. Elite kills restore 3% Hull.' },
+    oracle: { slot: 'optics', name: 'Oracle', kit: ['rangelaser', 'triangulate', 'ballistic'], desc: '+25% range. Every 6s marks the toughest hostile in range: it takes +35% damage for 4s.' }
   });
   // weighted pick among a slot's Uniques (v1.5 always took the first one)
   V.pickUnique = slot => { const ks = Object.keys(LL.UNIQUES).filter(k => LL.UNIQUES[k].slot === slot); return ks.length ? U.pick(ks) : null; };
@@ -76,7 +76,7 @@
   };
 
   // =====================================================================================================
-  // SS buffs: VX-09 Cataclysm faster and harder-hitting; E/V tracks scale +20% per rank (was +12%) — see arsenal.js
+  // SS buffs: Captive Star faster and harder-hitting; E/V tracks scale +20% per rank (was +12%) — see arsenal.js
   // =====================================================================================================
   const cat = LL.WEAPONS.cataclysm;
   cat.lv = [null, { dmg: 56, cd: 2.8, n: 1, chain: 6 }, { dmg: 64, cd: 2.6, n: 1, chain: 6 }, { dmg: 72, cd: 2.4, n: 2, chain: 7 }, { dmg: 82, cd: 2.2, n: 2, chain: 7 }, { dmg: 96, cd: 2.0, n: 3, chain: 8 }];
@@ -84,8 +84,8 @@
   cat.desc = 'Launches a 100px plasma sphere every 2.8s (280% ATK on impact) that chains 110% ATK lightning across 6 enemies every 0.3s in flight, then collapses into a 210px implosion and a 400% ATK blast.';
   Object.assign(LL.EVOLVED.zerohour, { dmg: 110, cd: 1.9, n: 3, chain: 9, desc: 'Three plasma spheres chain lightning across 9 targets, collapse into 280px implosions and leave a thermobaric fire field.' });
   LL.SS_TRACK_TXT = {
-    e: 'Per rank: +20% Divine damage, +5% area. E3: Divine hits apply 2 Rupture stacks. E5 adds a reverse follow-up strike.',
-    v: 'Per rank: +20% Void damage, +chain reach. V3: Void hits Shock for 3s. V5 adds one extra Void projectile.'
+    e: 'Per rank: +20% Divine damage, +5% area. Rank III: Divine hits apply 2 Rupture stacks. Rank V adds a reverse follow-up strike.',
+    v: 'Per rank: +20% Void damage, +chain reach. Rank III: Void hits Shock for 3s. Rank V adds one extra Void projectile.'
   };
 
   // =====================================================================================================
@@ -221,7 +221,7 @@
   };
 
   // =====================================================================================================
-  // Divine (ex-Solar) + Solaris Cores, Celestial Forge, SSS-Grade Mythic Unique "VX-99 Null Meridian"
+  // Divine (ex-Solar) + Solaris Cores, Celestial Forge, SSS-Grade Mythic Unique "Null Meridian"
   // =====================================================================================================
   V.SSS_COST = { solaris: 24, scrap: 250000 }; // v1.7: 20,000 → 250,000 Scrap (Frost)
   V.isSSS = it => LL.Grade.of(it) === 'sss'; // v1.7: real grade tier
@@ -244,16 +244,16 @@
   };
   // grade plumbing (v1.7): SSS is its own grade in LL.GRADES / LL.Grade (×1.35 on the SS curve lives there now)
 
-  LL.WEAPONS.nullmeridian = { id: 'nullmeridian', name: 'VX-99 Null Meridian', cls: 'Twin Lance / Void Well', short: 'V99', sgrade: true, ss: true, sss: true, grade: 'sss', pair: 'sensor', evo: 'nullcrown',
+  LL.WEAPONS.nullmeridian = { id: 'nullmeridian', name: 'Null Meridian', cls: 'Twin Void Lances', short: 'V99', sgrade: true, ss: true, sss: true, grade: 'sss', pair: 'sensor', evo: 'nullcrown',
     color: '#b0123a', color2: '#7a1f5c', speed: 2000, range: 720,
     desc: 'Twin void lances fire alternately (220% ATK, pierce everything, Unmade +1). Every 3.8s a Void Well collapses on the densest target (90% ATK per 0.4s, pulls hostiles). Every 10s Eclipse Sentence marks the toughest hostile: after 0.8s it takes 15% of its Max Hull (Commanders 6%) plus 600% ATK in 240px and everything hit is Severed.',
     lv: [null, { dmg: 60, cd: 0.6, n: 2 }, { dmg: 68, cd: 0.56, n: 2 }, { dmg: 78, cd: 0.52, n: 2 }, { dmg: 90, cd: 0.48, n: 2 }, { dmg: 104, cd: 0.44, n: 2 }],
     lvText: ['', 'Twin lances, Void Well, Eclipse Sentence.', '+ATK, faster.', '+ATK, faster.', '+ATK, faster.', '+ATK, faster.'] };
-  LL.EVOLVED.nullcrown = { id: 'nullcrown', name: 'Null Meridian: Absolute', short: 'NMA', base: 'nullmeridian', color: '#e8183a', color2: '#7a1f5c', dmg: 120, cd: 0.4, n: 3, speed: 2200, range: 780,
+  LL.EVOLVED.nullcrown = { id: 'nullcrown', name: 'Longest Night', short: 'NMA', base: 'nullmeridian', color: '#e8183a', color2: '#7a1f5c', dmg: 120, cd: 0.4, n: 3, speed: 2200, range: 780,
     desc: 'Three lances per volley, Void Wells every 3s and Eclipse Sentence every 8s.' };
   LL.SSS_TXT = {
-    e: 'Per rank: +20% lance damage. E5 adds a third lance.',
-    v: 'Per rank: +20% Void Well and Eclipse Sentence damage. V5 cuts the Sentence cooldown to 7s.'
+    e: 'Per rank: +20% lance damage. Rank V adds a third lance.',
+    v: 'Per rank: +20% Void Well and Eclipse Sentence damage. Rank V cuts the Sentence cooldown to 7s.'
   };
   const ssE = () => (G.ss && G.ss.e) || 0, ssV = () => (G.ss && G.ss.v) || 0;
   const strike = (e, dmg, o) => { const c = G.rollCrit(); return G.hurtEnemy(e, dmg * (c ? G.stats.critMul : 1), Object.assign({ crit: c, silent: !c }, o)); };
@@ -268,6 +268,7 @@
         const sh = Wp.mkShot(P.x + nx * off, P.y + ny * off, face + nm.side * 0.02, sp, 2.2 * A * (1 + 0.2 * E), range * 1.2 / sp, 7, 99, i % 2 ? '#7a1f5c' : '#e8183a', 'lance', G.rollCrit());
         sh.evo = true; sh.src = 'nullmeridian'; sh.onHit = (q, e) => St.apply(e, 'unmade', 4, 1); G.shots.push(sh);
       }
+      if (LL.A27 && (nm.vol = (nm.vol || 0) + 1) % LL.A27.N.tear.every === 0) LL.A27.tear(w, P.x + Math.cos(face) * 30, P.y + Math.sin(face) * 30, face, range, A * (1 + 0.2 * E)); // v2.6.2
       FX.ring(P.x + Math.cos(face) * 20, P.y + Math.sin(face) * 20, '#e8183a', 3, 34, 0.18, 3); play('voidlance');
     }
     // Void Well on the densest cluster in range
@@ -292,7 +293,8 @@
       const R = 240 * G.stats.area;
       if (m.e && !m.e.dead) { G.sentHit = true; try { G.hurtEnemy(m.e, m.e.max * (G.mode === 'dungeon' ? (m.e.boss ? 0.21 : 0.4) : (m.e.boss ? 0.06 : 0.15)), { kind: 'evo', crit: false, sentence: true }); } finally { G.sentHit = false; } } // v1.8: Dungeon +25 / +15 points (40% / 21%), and the Sentence ignores the 5% commander hit cap (gates still apply)
       for (const e of G.query(m.x, m.y, R)) if (!e.dead && U.dist2(m.x, m.y, e.x, e.y) < (R + e.r) ** 2) { strike(e, 6 * m.A, { kind: 'evo', blast: true, nmSent: true }); St.apply(e, 'severed', 5); }
-      FX.ring(m.x, m.y, '#e8183a', 10, R * 1.3, 0.5, 9); FX.ring(m.x, m.y, '#7a1f5c', R * 1.6, 12, 0.45, 6); FX.explosion(m.x, m.y, R * 0.8, '#b0123a', true);
+      FX.hint = 'rift'; FX.ring(m.x, m.y, '#e8183a', 10, R * 1.3, 0.55, 9); FX.ring(m.x, m.y, '#c02a8a', R * 1.3, 12, 0.45, 7); FX.hint = null; FX.explosion(m.x, m.y, R * 0.8, '#b0123a', true); // v2.6.2: the ground tears
+      G.craters.push({ x: m.x, y: m.y, r: R * 0.45, t: 7, max: 7, seed: Math.random() * 99, hex: '#e8183a' }); if (G.craters.length > 40) G.craters.shift();
       G.shake(10); G.hitstop = Math.max(G.hitstop || 0, 0.05); play('collapse');
     }
   };

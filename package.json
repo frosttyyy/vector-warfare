@@ -5,6 +5,7 @@
   "description": "Desktop packaging for Vector Warfare. The game itself has no build step and no npm dependencies.",
   "scripts": {
     "stage": "node scripts/stage.mjs",
+    "build-number": "node scripts/build-number.mjs",
     "app:dev": "tauri dev",
     "app:build": "tauri build"
   },

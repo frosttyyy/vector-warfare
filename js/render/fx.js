@@ -76,7 +76,7 @@
       FX.add({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6 + Math.random() * 0.6, max: 1.2, size: size * (0.6 + Math.random() * 0.6), color, drag: 2, kind: 'smoke', grow: 18 });
     }
   };
-  FX.ring = (x, y, color, r0, r1, life = 0.35, w = 3) => FX.rings.push({ x, y, color, r0, r1, life, max: life, w });
+  FX.ring = (x, y, color, r0, r1, life = 0.35, w = 3) => FX.rings.push({ x, y, color, r0, r1, life, max: life, w, k: FX.shapeOf ? FX.shapeOf() : null, s: Math.random() * 6 }); // k: shock shape (shock27.js), null = plain wave
   FX.muzzle = (x, y, ang, color, size) => FX.add({ x, y, vx: 0, vy: 0, life: 0.075, max: 0.075, size, color, drag: 0, kind: 'muzzle', a: ang, f: Math.random() < 0.5 ? 1 : -1 });
   // four-point spark: two crossed streaks that shoot out and die
   FX.spark4 = (x, y, color, r) => { for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; FX.add({ x, y, vx: Math.cos(a) * r * 9, vy: Math.sin(a) * r * 9, life: 0.22, max: 0.22, size: 4, color, drag: 6, kind: 'streak' }); } };
@@ -151,6 +151,7 @@
     }
     for (const r of FX.rings) {
       const t = 1 - r.life / r.max, q = U.lerp(r.r0, r.r1, 1 - Math.pow(1 - t, 3));
+      if (r.k) { ctx.globalAlpha = (1 - t) * Math.min(1, 0.5 + r.w * 0.09) * Math.min(1, 0.5 + 70 / Math.max(1, q)) * V; if (LL.K27.shock(ctx, r, q, t)) continue; }
       if (q > 330 || q < 22 || r.color.length !== 7) { ctx.globalAlpha = (1 - t) * 0.9 * V; ctx.strokeStyle = r.color; ctx.lineWidth = r.w * (1 - t) + 0.5; ctx.beginPath(); ctx.arc(r.x, r.y, q, 0, U.TAU); ctx.stroke(); continue; }
       const z = q / 0.968; ctx.globalAlpha = (1 - t) * Math.min(1, 0.5 + r.w * 0.09) * Math.min(1, 0.45 + 60 / q) * V; ctx.drawImage(FX.wave(r.color), r.x - z, r.y - z, z * 2, z * 2);
     }

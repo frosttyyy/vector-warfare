@@ -1,5 +1,5 @@
-// LAST LIGHT v0.3.1 — expansion arsenal: Singularity Projector, Arc-Welder Coil, Razor-Disc Launcher, Cryo-Chem Sprayer
-// (+ evolutions Event Horizon Launcher, Storm-Grid Pylon, Ripper Saw-Storm, Absolute-Zero Torrent). Registers into Weapons.custom.
+// LAST LIGHT v0.3.1 — expansion arsenal: Sinkhole, Stray Current, Loose Teeth, Cold Snap
+// (+ evolutions No Return, Grid Failure, Sawmill, Dead Winter). Registers into Weapons.custom.
 (function (LL) {
   const U = LL.U, FX = LL.FX, G = LL.G, Wp = LL.Weapons;
   const play = n => LL.Audio.play(n);
@@ -24,7 +24,7 @@
     return best;
   }
 
-  // ---------------- Singularity Projector / Event Horizon Launcher ----------------
+  // ---------------- Sinkhole / No Return ----------------
   Wp.custom.singularity = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player;
     const ang = ready(w, dt, s.cd, range); if (ang === null) return;
@@ -65,6 +65,7 @@
         // distortion shockwaves + dense spark spray
         for (const [r1, life, w, c] of [[wl.pullR * 1.6, 0.45, 6, wl.color], [wl.pullR * 2.3, 0.7, 3, '#ffd07a'], [wl.pullR * (wl.evo ? 3.2 : 2.6), 0.95, 2, '#fff0c0']]) FX.ring(wl.x, wl.y, c, 6, r1, life, w);
         FX.burst(wl.x, wl.y, '#fff0c0', wl.evo ? 34 : 18, wl.evo ? 2.4 : 1.6, 0.55, 2); FX.burst(wl.x, wl.y, wl.color, wl.evo ? 26 : 12, 1.3, 0.7, 2.6);
+        if (!wl.evo && LL.A27) LL.A27.shards(wl); // v2.6.2
         if (wl.evo) {
           const hit = new Set();
           for (let k = 0; k < wl.arcs; k++) {
@@ -79,7 +80,7 @@
     }
   }
 
-  // ---------------- Arc-Welder Coil / Storm-Grid Pylon ----------------
+  // ---------------- Stray Current / Grid Failure ----------------
   Wp.custom.arcwelder = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.range, P = G.player, dmg = s.dmg * G.stats.dmg * G.stats.zap;
     if (w.evo) {
@@ -104,6 +105,7 @@
     const hit = new Set(); let cur = { x: P.x, y: P.y }, e = first;
     for (let k = 0; k < s.n && e; k++) {
       FX.arc(cur.x, cur.y, e.x, e.y, s.color, w.evo ? 0.16 : 0.12, w.evo ? 9 : 7);
+      if (LL.A27) LL.A27.link(w, k ? cur : P, e, dmg); // v2.6.2: the arc stays lit
       hit.add(e); const crit = G.rollCrit();
       G.hurtEnemy(e, dmg * (crit ? G.stats.critMul : 1), { crit, silent: !crit, kind: w.evo ? 'evo' : null, status: ['shock', 2] });
       if (w.evo) e.stunT = Math.max(e.stunT || 0, 0.15);
@@ -113,8 +115,9 @@
     play(w.evo ? 'storm' : 'arcweld');
   };
 
-  // ---------------- Razor-Disc Launcher / Ripper Saw-Storm ----------------
+  // ---------------- Loose Teeth / Sawmill ----------------
   function discBounce(s, e) {
+    if (LL.A27 && LL.A27.grind(s, e)) return; // v2.6.2: digs into elites and commanders
     s.hits.add(e);
     if (s.pierce <= 0) { // v1.1: final bounce shatters the disc into 3 seeking carbide fragments
       for (let i = 0; i < 3; i++) { const f = Wp.mkShot(e.x, e.y, Math.random() * U.TAU, 460, s.dmg * 0.45, 0.8, 3, 0, '#cfd6dc', 'mini', false); G.shots.push(f); }
@@ -160,7 +163,7 @@
     if (Math.random() < dt) w.hits.forEach((_, e) => { if (e.dead) w.hits.delete(e); });
   };
 
-  // ---------------- Cryo-Chem Sprayer / Absolute-Zero Torrent ----------------
+  // ---------------- Cold Snap / Dead Winter ----------------
   Wp.custom.cryo = (w, dt) => {
     const s = Wp.stats(w), range = s.range * G.stats.spray, P = G.player;
     const ang = ready(w, dt, s.cd, range); if (ang === null) return;
@@ -183,7 +186,7 @@
     play('cryo');
   };
 
-  // Frozen enemies shatter into piercing ice shrapnel when Absolute-Zero Torrent is equipped
+  // Frozen enemies shatter into piercing ice shrapnel when Dead Winter is equipped
   Wp.onKill = e => {
     if (!(e.frozenT > 0)) return;
     const w = G.weapons.find(x => x.id === 'cryo' && x.evo); if (!w) return;

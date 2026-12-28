@@ -11,10 +11,7 @@
       if (!G.vis(o.x, o.y, o.r + 40)) continue;
       const k = U.clamp(o.t / o.fall, 0, 1);
       if (o.t < 0) continue;
-      c.strokeStyle = FX.rgba(o.lance ? '#ffe08a' : '#ffcf6a', 0.35 + 0.5 * k); c.lineWidth = o.lance ? 3 : 2;
-      c.beginPath(); c.arc(o.x, o.y, o.r * (1.6 - 0.6 * k), 0, U.TAU); c.stroke();
-      c.setLineDash([6, 6]); c.lineDashOffset = -G.time * 40; c.beginPath(); c.arc(o.x, o.y, o.r * A.ROD.shock * (1.15 - 0.15 * k), 0, U.TAU); c.stroke(); c.setLineDash([]);
-      const s = o.r * 0.5; c.beginPath(); c.moveTo(o.x - s, o.y); c.lineTo(o.x + s, o.y); c.moveTo(o.x, o.y - s); c.lineTo(o.x, o.y + s); c.stroke();
+      LL.K27.mark(c, o.x, o.y, o.r, k, o.lance ? '#ffe08a' : '#ffcf6a', { tilt: Math.PI / 4, heads: o.lance ? 2 : 1, w: o.lance ? 3 : 2 });
       if (k > 0.45) { // the rod itself: a hot streak falling at a slight angle
         const f = (k - 0.45) / 0.55, h = 900 * (1 - f), x0 = o.x + h * 0.18, y0 = o.y - h;
         c.strokeStyle = 'rgba(255,240,200,0.95)'; c.lineWidth = o.lance ? 5 : 3; c.beginPath(); c.moveTo(x0 + 0.18 * 120, y0 - 120); c.lineTo(x0, y0); c.stroke();

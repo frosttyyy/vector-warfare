@@ -422,21 +422,21 @@
   function drawPlayer() {
     const P = G.player, op = G.op || LL.OPERATORS.deadeye, mv = LL.Input.move();
     const mvx = mv.x, mvy = mv.y;
-    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(P.x + 3, P.y + 5, P.r * 1.1, P.r * 0.85, 0, 0, U.TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(P.x + 5, P.y + 8, P.r * 1.8, P.r * 1.5, 0, 0, U.TAU); ctx.fill();
     // thruster wash opposite to movement
     if (mvx || mvy || P.dashT > 0) {
       const a = P.dashT > 0 ? Math.atan2(-P.dashDY, -P.dashDX) : Math.atan2(-mvy, -mvx), L = P.dashT > 0 ? 46 : 18 + Math.sin(G.time * 40) * 4;
-      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-      for (const s of [-0.5, 0.5]) {
-        const bx = P.x + Math.cos(a + s) * (P.r + 1), by = P.y + Math.sin(a + s) * (P.r + 1), fl = 0.75 + Math.random() * 0.35;
-        for (const [w, c, al, lk] of [[9, '#ff7a2a', 0.35, 1], [5, '#ffb04a', 0.6, 0.75], [2, '#fff0c0', 0.9, 0.45]]) { ctx.strokeStyle = FX.rgba(c, al); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a) * L * lk * fl, by + Math.sin(a) * L * lk * fl); ctx.stroke(); }
+      ctx.globalCompositeOperation = 'lighter';
+      for (const s of [-0.5, 0.5]) { // pointed flame tongues from the pack
+        const bx = P.x + Math.cos(a + s) * (P.r + 7), by = P.y + Math.sin(a + s) * (P.r + 7), fl = 0.75 + Math.random() * 0.35, nx = -Math.sin(a), ny = Math.cos(a);
+        for (const [w, c, al, lk] of [[6, '#ff7a2a', 0.4, 1.2], [3.6, '#ffb04a', 0.65, 0.85], [1.6, '#fff0c0', 0.95, 0.5]]) { ctx.fillStyle = FX.rgba(c, al); ctx.beginPath(); ctx.moveTo(bx + nx * w * 0.6, by + ny * w * 0.6); ctx.lineTo(bx + Math.cos(a) * L * 0.25 + nx * w, by + Math.sin(a) * L * 0.25 + ny * w); ctx.lineTo(bx + Math.cos(a) * L * lk * fl, by + Math.sin(a) * L * lk * fl); ctx.lineTo(bx + Math.cos(a) * L * 0.25 - nx * w, by + Math.sin(a) * L * 0.25 - ny * w); ctx.lineTo(bx - nx * w * 0.6, by - ny * w * 0.6); ctx.fill(); }
         FX.drawGlow(ctx, '#ffb04a', bx, by, P.dashT > 0 ? 22 : 10 + Math.random() * 4);
       }
       ctx.globalCompositeOperation = 'source-over';
     }
     ctx.save(); ctx.translate(P.x, P.y);
     // diegetic feet gauges: dash (left), primary weapon cycle (right; hidden for cycle-less weapons)
-    const dashK = 1 - U.clamp(P.dashCd / G.stats.dashCd, 0, 1), wK = LL.Weapons.primaryRatio(), gr = P.r + 12, B = Math.PI / 2;
+    const dashK = 1 - U.clamp(P.dashCd / G.stats.dashCd, 0, 1), wK = LL.Weapons.primaryRatio(), gr = P.r + 23, B = Math.PI / 2;
     ctx.lineCap = 'butt'; ctx.lineWidth = 3.5;
     ctx.strokeStyle = 'rgba(0,0,0,0.55)';
     ctx.beginPath(); ctx.arc(0, 0, gr, B + 0.18, B + 1.35); ctx.stroke();
@@ -452,17 +452,10 @@
     // chassis
     ctx.rotate(P.face);
     const dark = G.q23 && G.q23.black > 0, blink = !dark && P.inv > 0 && Math.floor(G.time * 20) % 2, body = dark ? '#3c4446' : blink ? '#fff' : P.hurtFlash > 0 ? '#ff9a7a' : op.color;
-    // v1.1 Operator silhouettes: DEADEYE long-rifle kite, VULCAN twin rotary pods, BULWARK octagon + front plate, SPECTRE slim delta
-    const sides = op.id === 'bulwark' ? 8 : op.id === 'spectre' ? 3 : op.id === 'deadeye' ? 5 : 6, rot0 = op.id === 'spectre' ? 0 : Math.PI / sides;
-    ctx.fillStyle = '#16130c'; poly(sides, P.r + 4, rot0); ctx.fill();
-    if (op.id === 'deadeye') { ctx.fillStyle = '#2a2414'; ctx.fillRect(P.r - 2, -2.5, P.r + 22, 5); ctx.fillStyle = '#e8d9a8'; ctx.fillRect(P.r * 0.2, -6.5, 10, 3); ctx.fillStyle = '#7d9bd6'; ctx.fillRect(P.r * 0.2 + 7, -6.5, 3, 3); ctx.fillStyle = '#3a3020'; ctx.beginPath(); ctx.moveTo(-P.r - 6, -P.r * 0.7); ctx.lineTo(-P.r * 0.3, 0); ctx.lineTo(-P.r - 6, P.r * 0.7); ctx.closePath(); ctx.fill(); }
-    else if (op.id === 'vulcan') { ctx.fillStyle = '#3a3020'; for (const sd of [-1, 1]) { ctx.fillRect(-2, sd * (P.r + 1) - 4, P.r + 10, 8); ctx.fillStyle = '#5a4a2a'; for (let i = 0; i < 2; i++) ctx.fillRect(P.r + 2, sd * (P.r + 1) - 3 + i * 4 + Math.sin(G.time * 30 + i) * 0.8, 10, 1.6); ctx.fillStyle = '#3a3020'; }
-      if (G.ld && G.ld.od > 0) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#f2a33a', 0, 0, P.r * 2.4); ctx.globalCompositeOperation = 'source-over'; } }
-    else if (op.id === 'bulwark') { ctx.fillStyle = '#4a3c22'; ctx.fillRect(-P.r * 0.7, -P.r - 6, P.r * 1.3, 8); ctx.fillRect(-P.r * 0.7, P.r - 2, P.r * 1.3, 8); ctx.fillStyle = '#5a4a2a'; ctx.beginPath(); ctx.arc(P.r * 0.4, 0, P.r * 1.05, -0.95, 0.95); ctx.lineTo(P.r * 0.2, 0); ctx.closePath(); ctx.fill();
-      if (G.ld && G.ld.kv) { ctx.strokeStyle = FX.rgba('#e8483a', 0.3 + 0.12 * G.ld.kv); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, P.r + 8, -0.9, 0.9); ctx.stroke(); } }
-    else if (op.id === 'spectre') { ctx.fillStyle = '#2a2e30'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-P.r * 0.4, sd * P.r * 0.5); ctx.lineTo(-P.r - 8, sd * (P.r + 6)); ctx.lineTo(-P.r * 0.9, sd * P.r * 0.2); ctx.closePath(); ctx.fill(); } }
-    ctx.fillStyle = body; poly(sides, P.r, rot0); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; poly(sides, P.r * 0.62, rot0); ctx.fill();
+    ctx.scale(1.62, 1.62); // drawn larger than the hit area, which stays P.r
+    R.drawOp(ctx, P, op, body, mv); // js/render/op27.js
+    if (op.id === 'vulcan' && G.ld && G.ld.od > 0) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#f2a33a', 0, 0, P.r * 2.4); ctx.globalCompositeOperation = 'source-over'; }
+    if (op.id === 'bulwark' && G.ld && G.ld.kv) { ctx.strokeStyle = FX.rgba('#e8483a', 0.3 + 0.12 * G.ld.kv); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.r * 0.7, -P.r * 1.5); ctx.lineTo(P.r * 1.6, -P.r * 0.5); ctx.lineTo(P.r * 1.6, P.r * 0.5); ctx.lineTo(P.r * 0.7, P.r * 1.5); ctx.stroke(); }
     if (R.drawRig) R.drawRig(ctx, P, op); // v2.3.0: plating, set stripe, Hull damage
     // rotating multi-barrel
     const spin = G.time * 18, kick = -(P.recoil || 0) * 5; // barrel recoil kickback
@@ -470,13 +463,12 @@
       ctx.fillStyle = '#2a2414'; ctx.fillRect(2 + kick * 0.5, -5, P.r + 12, 10);
       ctx.fillStyle = '#4a3c22'; for (let i = 0; i < 3; i++) { const o = Math.sin(spin + i * 2.1) * 3; ctx.fillRect(P.r - 2 + kick, o - 1, 14, 2); }
     }
-    if (P.recoil > 0.3) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, (G.weapons[0] && G.weaponDef(G.weapons[0]).color) || '#ffe2a0', P.r + 14 + kick, 0, 10 * P.recoil); ctx.globalCompositeOperation = 'source-over'; }
-    ctx.fillStyle = '#5a4a2a'; ctx.fillRect(-P.r + 3, -P.r * 0.55, 5, P.r * 1.1);
+    if (P.recoil > 0.3) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, (G.weapons[0] && G.weaponDef(G.weapons[0]).color) || '#ffe2a0', P.r + 14 + kick, 0, 8 * P.recoil); ctx.globalCompositeOperation = 'source-over'; }
+    R.drawHead(ctx, P, op, body, dark);
     ctx.restore();
     ctx.globalCompositeOperation = 'lighter';
-    FX.drawGlow(ctx, op.color, P.x, P.y, 48);
-    FX.drawGlow(ctx, PAL.playerCore, P.x, P.y, 12);
-    if (P.shield > 0) { ctx.strokeStyle = FX.rgba(PAL.dash, 0.5 + 0.3 * Math.sin(G.time * 6)); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(P.x, P.y, P.r + 7, 0, U.TAU); ctx.stroke(); }
+    ctx.globalAlpha = 0.35; FX.drawGlow(ctx, op.color, P.x, P.y, 52); ctx.globalAlpha = 1;
+    if (P.shield > 0) { ctx.strokeStyle = FX.rgba(PAL.dash, 0.5 + 0.3 * Math.sin(G.time * 6)); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(P.x, P.y, P.r + 18, 0, U.TAU); ctx.stroke(); }
     ctx.globalCompositeOperation = 'source-over';
   }
 
@@ -549,7 +541,7 @@
         ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
       }
       for (const o of w.orbs) {
-        if (!w.evo) { ctx.fillStyle = '#20241a'; ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a * 3); ctx.fillRect(-6, -6, 12, 12); ctx.restore(); }
+        if (!w.evo) { LL.L27.drone(ctx, o, col); continue; }
         ctx.globalCompositeOperation = 'lighter';
         FX.drawGlow(ctx, col, o.x, o.y, w.evo ? 42 : 24); FX.drawGlow(ctx, '#fffbe0', o.x, o.y, w.evo ? 12 : 7);
         if (w.evo && Math.random() < 0.15) { const a = Math.random() * U.TAU; FX.arc(o.x, o.y, o.x + Math.cos(a) * 26, o.y + Math.sin(a) * 26, col, 0.06, 3); }

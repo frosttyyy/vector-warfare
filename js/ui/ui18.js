@@ -23,8 +23,7 @@
     if (desktop && tab === 'data') {
       const note = host.querySelector('.note');
       if (note) note.textContent = 'Saves automatically on this PC, separately from any browser version. To bring a save over, choose Export JSON in the browser version, then Import JSON here.';
-      host.insertAdjacentHTML('beforeend', '<section class="spanel"><div class="sph"><b>App</b><small id="appver"></small></div><div class="row"><button class="btn small" data-act="quitApp">Quit game</button></div></section>');
-      P.version().then(v => { const el = q('#appver'); if (el) el.textContent = 'Version ' + v; }, () => {});
+      host.insertAdjacentHTML('beforeend', '<section class="spanel"><div class="sph"><b>App</b><small>Version ' + LL.FULL_VERSION + '</small></div><div class="row"><button class="btn small" data-act="quitApp">Quit game</button></div></section>');
     }
     return r;
   };

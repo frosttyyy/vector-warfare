@@ -1,7 +1,7 @@
 // VECTOR WARFARE v1.9 — Tier 1 / Tier 2 systems (LL.V19). Loads after tree18.js, before drafts.js.
 // Tier 1: locked gear, rules-free Fusion + Fuse All, boss damage tracking, Elite Den cap, Command XP on Results, HUD lanes.
-// Tier 2: SSS forge choice (Null Meridian | Terminus Array) with new costs, Terminus Array buffs + Divine / Void tracks,
-// Uplink salvo (VX Command Protocol 6-pc), VULCAN Heat (crit identity), SAPPER rework (Breach Engineer).
+// Tier 2: SSS forge choice (Null Meridian | Terminus) with new costs, Terminus buffs + Divine / Void tracks,
+// Uplink salvo (Crown Guard 6-pc), VULCAN Heat (crit identity), SAPPER rework (Breach Engineer).
 (function (LL) {
   const V = LL.V19 = {}, G = LL.G, U = LL.U, M = LL.Meta, Gear = LL.Gear, L = LL.Loadout, FX = LL.FX, A = LL.A18, E = LL.Enemies;
   const S = () => LL.Save.data, RI = r => LL.RARITIES.indexOf(r), play = (n, a) => LL.Audio.play(n, a);
@@ -156,9 +156,9 @@
   }
 
   // =====================================================================================================
-  // E. SSS forge (Frost): one choice between VX-99 Null Meridian and VX-100 Terminus Array in the Celestial Forge.
-  // Null Meridian 50 Solaris + 1M Scrap (was 80 + 1.5M). Terminus Array 40 Solaris + 750k Scrap, no Mythic Ultimate
-  // sacrifice (was 120 + 2.5M + a Mythic Ultimate). Terminus Array gets Divine / Void tracks like an SS / SSS weapon.
+  // E. SSS forge (Frost): one choice between Null Meridian and Terminus in the Celestial Forge.
+  // Null Meridian 50 Solaris + 1M Scrap (was 80 + 1.5M). Terminus 40 Solaris + 750k Scrap, no Mythic Ultimate
+  // sacrifice (was 120 + 2.5M + a Mythic Ultimate). Terminus gets Divine / Void tracks like an SS / SSS weapon.
   // =====================================================================================================
   if (LL.V16 && LL.V16.SSS_COST) Object.assign(LL.V16.SSS_COST, { solaris: 50, scrap: 1000000 });
   if (A) {
@@ -179,7 +179,7 @@
     Object.assign(LL.ULTIMATES.vx100, { cd: T.cd,
       desc: m => 'SSS. +20% damage, +10% damage reduction, +20% crit damage. Every ' + T.cd + 's an orbital lance strikes the toughest hostile in 1,000px: ' + (T.dps * m).toFixed(1) + 's of your DPS plus ' + Math.round(T.hull * 100) + '% Max Hull (commanders ' + Math.round(T.hullBoss * 100) + '%), then a 4s killbox (+' + Math.round(T.amp * 100) + '% damage taken) on the impact.' });
   }
-  LL.TA_TXT = { e: 'Per rank: +20% lance damage, +3% damage, +6% module stats. E5: the lance splits into 3 strikes.', v: 'Per rank: −0.6s cooldown, +10% killbox amplification. V5: every lance also drops an Eclipse mark (Severed + 5 Unmade).' };
+  LL.TA_TXT = { e: 'Per rank: +20% lance damage, +3% damage, +6% module stats. Rank V: the lance splits into 3 strikes.', v: 'Per rank: −0.6s cooldown, +10% killbox amplification. Rank V: every lance also drops an Eclipse mark (Severed + 5 Unmade).' };
   if (A) {
     const baseMag = A.ultMag;
     A.ultMag = it => baseMag(it) * (it && it.ult === 'vx100' ? 1 + V.TA.dpsE * (V.taEV(it).e | 0) : 1);
@@ -188,7 +188,7 @@
     A.applyStats = (st, sv, live) => {
       const u = A.ultItem(sv);
       if (u && u.ult === 'vx100') { st.dmg *= 1.2 + 0.03 * (V.taEV(u).e | 0); st.armor = Math.min(0.8, st.armor + 0.1); st.critMul += 0.2; }
-      if (live && G.ult && G.ult.ovT > 0) { const m = G.ult.ovM || 1; st.rate *= 1 + 0.4 * m; if (st.move !== undefined) st.move *= 1 + 0.2 * m; st.crit += 0.12 * m; }
+      if (live && G.ult && G.ult.ovT > 0) { const m = G.ult.ovM || 1; st.rate *= 1 + 0.4 * m; if (st.move !== undefined) st.move *= 1 + 0.3 * m; st.crit += 0.12 * m; }
       A.ssApply(st, sv);
       return st;
     };
@@ -218,8 +218,8 @@
         U2.shells.splice(i, 1);
         if (s.lance) {
           const e = s.tgt && !s.tgt.dead ? s.tgt : null, x = e ? e.x : s.x, y = e ? e.y : s.y;
-          FX.explosion(x, y, s.r, '#e8183a', true); G.shake(6);
-          FX.ring(x, y, '#ffd8e0', 10, s.r * 1.5, 0.45, 6); FX.ring(x, y, '#7a1f5c', s.r * 0.4, s.r * 2.2, 0.7, 3);
+          (U2.hits || (U2.hits = [])).push({ x, y, t: 0.5, max: 0.5, k: s.k || 1 }); FX.explosion(x, y, s.r, '#e8183a', true); G.shake(6);
+          G.craters.push({ x, y, r: s.r * 0.62, t: 7, max: 7, seed: Math.random() * 99, hex: '#e8183a' }); if (G.craters.length > 40) G.craters.shift();
           const hf = s.ta ? T.hull * (s.k || 1) : 0.04, hb = s.ta ? T.hullBoss * (s.k || 1) : 0.015;
           if (e) { G.hurtEnemy(e, s.dmg + e.max * (e.boss ? hb : hf), { kind: 'ult' }); if (s.mark && !e.dead && LL.Status) { LL.Status.apply(e, 'unmade', 4, 5); LL.Status.apply(e, 'severed', 4, 1); } }
           G.blast(x, y, s.r, s.dmg * 0.3, '#e8183a', true);
@@ -232,7 +232,7 @@
       U2.cdMax = cd;
     };
   }
-  // VX Command Protocol 6-pc: Uplink salvo of 6 seekers from the SS Primary
+  // Crown Guard 6-pc: Uplink salvo of 6 seekers from the SS Primary
   V.uplinkSalvo = () => {
     const P = G.player; if (!P || !LL.Weapons.mkShot) return;
     for (let i = 0; i < 6; i++) { const a = (P.face || 0) + (i - 2.5) * 0.4 + Math.PI, s = LL.Weapons.mkShot(P.x, P.y, a, 420, 0.4 * (G.v18 && G.v18.dps ? Math.max(40 * G.stats.dmg, G.v18.dps * 0.15) : 40 * G.stats.dmg), 2.2, 3.2, 0, '#ff4d6d', 'missile', G.rollCrit()); s.blastR = 70 * (G.stats.area || 1); s.boomCol = '#ff4d6d'; G.shots.push(s); }

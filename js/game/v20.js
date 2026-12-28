@@ -123,12 +123,12 @@
   V.cmdMul = k => { const T = LL.T18; if (!T || !LL.Save.data) return 1; const r = T.ranks()[k] | 0; return Math.pow(1 + V.CMD_MUL, Math.floor(r / V.CMD_STEP)); };
   V.cmdApply = st => {
     st.dmg *= V.cmdMul('fire'); st.rate *= V.cmdMul('cadence'); st.critMul *= V.cmdMul('lethal');
-    st.maxHp = Math.round(st.maxHp * V.cmdMul('bulwark')); if (st.move !== undefined) st.move *= V.cmdMul('mobility');
+    st.maxHp = Math.round(st.maxHp * V.cmdMul('bulwark')); if (st.move !== undefined) st.move *= 1 + 1.5 * (V.cmdMul('mobility') - 1);
     return st;
   };
   if (LL.T18 && LL.T18.TRACKS) {
     const lbl = { fire: 'damage', cadence: 'fire rate', lethal: 'crit damage', bulwark: 'Max Hull', mobility: 'move speed', fortune: 'Scrap' };
-    for (const k in LL.T18.TRACKS) LL.T18.TRACKS[k].mulTxt = '×1.03 ' + lbl[k] + ' every 10 ranks';
+    for (const k in LL.T18.TRACKS) LL.T18.TRACKS[k].mulTxt = (k === 'mobility' ? '+4.5% ' : '×1.03 ') + lbl[k] + ' every 10 ranks';
   }
 
   // =====================================================================================================
@@ -159,7 +159,7 @@
     const st = G.stats; if (!st || !G.passives) return;
     const f = V.modFactor, prevMax = G.player ? G.player.maxHp : st.maxHp;
     st.dmg *= f('thermite'); st.rate *= f('coil'); st.crit *= f('optics'); st.critMul *= f('sensor');
-    st.maxHp = Math.round(st.maxHp * f('mesh')); st.move *= f('servo'); st.dashCd /= f('servo');
+    st.maxHp = Math.round(st.maxHp * f('mesh')); st.move *= 1 + 1.5 * (f('servo') - 1); st.dashCd /= f('servo');
     st.area *= f('containment'); st.zap *= f('capacitor'); st.projSpd *= f('gyro'); st.spray *= f('tank'); st.chill *= f('tank'); st.xpMul *= f('magnet');
     if (V.mastered('containment')) { st.dur *= 1.4; st.area *= 1.15; }
     if (V.mastered('gyro')) st.bonusPierce = (st.bonusPierce || 0) + 2;
@@ -167,7 +167,7 @@
     if (G.player) { if (!initial && st.maxHp > prevMax) G.player.hp += st.maxHp - prevMax; G.player.maxHp = st.maxHp; G.player.hp = Math.min(G.player.hp, st.maxHp); }
   };
   if (LL.PASSIVES) {
-    const D = { thermite: '+8% damage and 8% ignite chance per level, then ×(1 + 5% per level, growing with run level).', coil: '+7% fire rate per level, then ×(1 + 3.5% per level, growing with run level).', optics: '+5% crit chance and +8% range per level; crit chance ×(1 + 2% per level, growing).', sensor: '+4% crit chance and +10% crit damage per level; crit damage ×(1 + 5% per level, growing).', mesh: '+15 Max Hull and +2% damage reduction per level; Max Hull ×(1 + 5% per level, growing).', servo: '+6% move speed and −6% dash cooldown per level; both ×(1 + 2.5% per level, growing).', containment: '+10% area and +8% effect duration per level; area ×(1 + 3% per level, growing).', capacitor: '+12% lightning damage and +5% fire rate per level; lightning ×(1 + 6% per level, growing).', gyro: '+10% projectile speed, +1 pierce every 2 levels; speed ×(1 + 3% per level, growing).', tank: '+10% spray range and chill per level; both ×(1 + 4% per level, growing).', magnet: '+30% pickup radius and +4% XP per level; XP ×(1 + 3% per level, growing).' };
+    const D = { thermite: '+8% damage and 8% ignite chance per level, then ×(1 + 5% per level, growing with run level).', coil: '+7% fire rate per level, then ×(1 + 3.5% per level, growing with run level).', optics: '+5% crit chance and +8% range per level; crit chance ×(1 + 2% per level, growing).', sensor: '+4% crit chance and +10% crit damage per level; crit damage ×(1 + 5% per level, growing).', mesh: '+15 Max Hull and +2% damage reduction per level; Max Hull ×(1 + 5% per level, growing).', servo: '+9% move speed and −6% dash cooldown per level; then move ×(1 + 3.8% per level, growing), cooldown ÷(1 + 2.5% per level, growing).', containment: '+10% area and +8% effect duration per level; area ×(1 + 3% per level, growing).', capacitor: '+12% lightning damage and +5% fire rate per level; lightning ×(1 + 6% per level, growing).', gyro: '+10% projectile speed, +1 pierce every 2 levels; speed ×(1 + 3% per level, growing).', tank: '+10% spray range and chill per level; both ×(1 + 4% per level, growing).', magnet: '+30% pickup radius and +4% XP per level; XP ×(1 + 3% per level, growing).' };
     for (const k in D) if (LL.PASSIVES[k]) { LL.PASSIVES[k].desc = D[k]; LL.PASSIVES[k].mastery = V.MASTERY[k]; }
   }
 
@@ -176,16 +176,16 @@
   // 12% dodge, 30% while moving at speed; a dodge grants Momentum (+5% damage per stack, max 6, 4s) and 0.25s i-frames.
   // Dashing through hostile rounds deletes them. Trade-off: −10% Max Hull.
   // =====================================================================================================
-  V.BASE = { move: 0.15, dash: 0.2, hull: 0.1, dodge: 0.12, dodgeMove: 0.3, mom: 0.05, momMax: 6, momT: 4, charges: 2 };
+  V.BASE = { move: 0.225, dash: 0.2, hull: 0.1, dodge: 0.12, dodgeMove: 0.3, mom: 0.05, momMax: 6, momT: 4, charges: 2 };
   if (LL.OPERATORS.baseline) Object.assign(LL.OPERATORS.baseline, { rig: 'Pathfinder Rig',
-    desc: '+15% move speed, −20% dash cooldown, 2 dash charges. −10% Max Hull.',
+    desc: '+22.5% move speed, −20% dash cooldown, 2 dash charges. −10% Max Hull.',
     trait: 'Evasion: 12% chance to dodge a hit, 30% while moving at full speed. Each dodge builds Momentum (+5% damage per stack, up to 6, 4s). Dashing through hostile rounds deletes them.' });
   const baseBonus = M.bonus;
   M.bonus = () => { const b = baseBonus(); if (b.opId === 'baseline') { b.move = (b.move || 0) + V.BASE.move; b.dashcd = (b.dashcd || 0) + V.BASE.dash; b.hpMul = (b.hpMul || 1) * (1 - V.BASE.hull); } return b; };
   V.isBase = () => G.op && G.op.id === 'baseline';
   V.dodgeChance = () => {
     let c = 0; const P = G.player, R = G.v20; if (!P || !R) return 0;
-    if (V.isBase()) { const sp = Math.hypot(P.vx || 0, P.vy || 0), full = G.stats ? G.stats.move * 0.8 : 200; c += sp >= full ? V.BASE.dodgeMove : V.BASE.dodge; }
+    if (V.isBase()) { const sp = Math.hypot(P.vx || 0, P.vy || 0), full = G.stats ? G.stats.move * 0.8 : 240; c += sp >= full ? V.BASE.dodgeMove : V.BASE.dodge; }
     if (R.servoT > G.time) c += 0.2;
     if (G.b20 && G.b20.dodge) c += G.b20.dodge;
     return Math.min(0.75, c);
@@ -268,7 +268,7 @@
     if (G.mode === 'dungeon' && G.dg && G.dg.depth >= 5) return V.SS_RATE.deep;
     return V.SS_RATE.other;
   };
-  V.SS_CHARM = 'VX-88';
+  V.SS_CHARM = 'Crowned';
   V.makeSS = it => {
     if (!it || it.slot === 'ultimate') return null;
     if (it.slot === 'weapon') { const w = Gear.makeWeapon('mythic', U.pick(LL.SS_WEAPONS)); w.grade = 'ss'; w.ev = w.ev || { e: 0, v: 0 }; return w; }
@@ -326,7 +326,7 @@
       const cur = eq.secondary, curIt = cur && inv.find(i => i.id === cur);
       if (!(curIt && curIt.lk)) {
         // Secondary weapons fire at a fraction of their rating: rank blueprints by rarity, grade and level
-        const sc = it => RI(it.rarity) * 100 + (it.lvl || 0) + (it.fz || 0) * 30;
+        const sc = it => ({ s: 40, ss: 1000, sss: 2000 }[LL.Grade.of(it)] || 0) + RI(it.rarity) * 100 + (it.lvl || 0) + (it.fz || 0) * 30;
         const pool = inv.filter(i => LL.A18.secOk(i, sv)).sort((a, b) => sc(b) - sc(a));
         if (pool[0] && (!curIt || sc(pool[0]) > sc(curIt))) { eq.secondary = pool[0].id; ch.push('secondary'); }
       }

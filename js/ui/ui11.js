@@ -76,8 +76,8 @@
     },
     sssPick: el => { UI.sssPick = el.dataset.id; play('ui'); UI.showArmory(); },
     sssForge: () => {
-      if (UI.sssPick === 'ta') { const it = A18.forgeUlt(); if (it) { play('keystone'); UI.toast('VX-100 Terminus Array forged'); UI.armSel = it.id; UI.armTab = 'gear'; } else play('deny'); }
-      else { const it = LL.V16.forgeSSS(); if (it) { play('keystone'); UI.toast('VX-99 Null Meridian forged'); UI.armSel = it.id; } else play('deny'); }
+      if (UI.sssPick === 'ta') { const it = A18.forgeUlt(); if (it) { play('keystone'); UI.toast('Terminus forged'); UI.armSel = it.id; UI.armTab = 'gear'; } else play('deny'); }
+      else { const id = UI.sssPick === 'es' ? 'escapement' : 'nullmeridian', it = LL.V16.forgeSSS(id); if (it) { play('keystone'); UI.toast(LL.WEAPONS[id].name + ' forged'); UI.armSel = it.id; } else play('deny'); }
       UI.showArmory();
     }
   });
@@ -87,31 +87,32 @@
     let h = baseExtra ? baseExtra(it) : '';
     if (it && it.usss) {
       const ev = it.ev || { e: 0, v: 0 };
-      const row = (k, nm, cls) => { const cost = LL.Forge.trackCost(it, k), can = LL.Forge.canTrack(it, k), r = ev[k] | 0; return '<div class="trk ' + cls + '"><div class="trk-h"><b>' + nm + ' ' + (k === 'e' ? 'E' : 'V') + r + '</b>' + pips(r) + '</div><small>' + esc(LL.TA_TXT[k]) + '</small><button class="btn small" data-act="ssTrack" data-id="' + it.id + ':' + k + '"' + (can ? '' : ' disabled') + '>' + (cost ? 'Advance · ' + (cost.solar || cost.voidc) + (k === 'e' ? ' Divine' : ' Void') : 'Track complete') + '</button></div>'; };
+      const row = (k, nm, cls) => { const cost = LL.Forge.trackCost(it, k), can = LL.Forge.canTrack(it, k), r = ev[k] | 0; return '<div class="trk ' + cls + '"><div class="trk-h"><b>' + nm + ' ' + LL.rank(r) + '</b>' + pips(r) + '</div><small>' + esc(LL.TA_TXT[k]) + '</small><button class="btn small" data-act="ssTrack" data-id="' + it.id + ':' + k + '"' + (can ? '' : ' disabled') + '>' + (cost ? 'Advance · ' + (cost.solar || cost.voidc) + (k === 'e' ? ' Divine' : ' Void') : 'Track complete') + '</button></div>'; };
       h += '<div class="x18box ta19"><b>Terminus Tracks</b><small class="note">Lance every ' + V.taCd(it).toFixed(1) + 's · ' + (V.TA.dps * A18.ultMag(it)).toFixed(1) + 's of DPS per strike</small><div class="tracks">' + row('e', 'Divine', 'sol') + row('v', 'Void', 'vd') + '</div></div>';
     }
     return h;
   };
 
-  // ---------------- Forge: SSS choice (Null Meridian | Terminus Array); the bottom "Forge VX-100" card is gone ----------------
+  // ---------------- Forge: SSS choice (Null Meridian | Terminus); the bottom "Forge VX-100" card is gone ----------------
   const baseForge = UI.forgeTabHTML;
   if (baseForge) UI.forgeTabHTML = () => {
     let h = baseForge().replace(/<div class="ult18[\s\S]*$/, '');
     if (UI.forgeView !== 'celestial') return h;
     const head = (h.match(/<div class="fview">[\s\S]*?<\/div>/) || [''])[0], side = (h.match(/<div class="fcol side">[\s\S]*$/) || ['</div>'])[0];
-    const a = S().account, pick = UI.sssPick === 'ta' ? 'ta' : 'nm';
+    const a = S().account, pick = ['ta', 'es'].includes(UI.sssPick) ? UI.sssPick : 'nm', PICK = { nm: ['Null Meridian', 'Null Meridian'], es: ['Borrowed Time', 'Borrowed Time'], ta: ['Terminus', 'Terminus'] }[pick];
     const NM = LL.V16.SSS_COST, TA = A18.SSS_ULT_COST, wd = LL.WEAPONS.nullmeridian, ud = LL.ULTIMATES.vx100;
     const card = (id, plate, name, cls, desc, c, owned, slot) => '<button class="ssspick' + (pick === id ? ' on' : '') + '" data-act="sssPick" data-id="' + id + '"><span class="g">' + plate + '</span><span class="sp-b"><span class="badges">' + UI.gradePlate({ slot: slot, weapon: 'nullmeridian', usss: id === 'ta', ult: 'vx100', rarity: 'mythic', grade: 'sss' }) + '</span><b>' + esc(name) + '</b><small class="cls">' + esc(cls) + '</small><p>' + esc(desc) + '</p>' +
       '<span class="sp-cost"><i>' + c.solaris + ' Solaris</i><i>' + fmt(c.scrap) + ' Scrap</i>' + (owned ? '<i class="own">OWNED ×' + owned + '</i>' : '') + '</span></span><span class="sp-sel">' + (pick === id ? 'SELECTED' : 'SELECT') + '</span></button>';
-    const inv = S().inventory, nOwn = inv.filter(i => i.slot === 'weapon' && i.weapon === 'nullmeridian').length, tOwn = inv.filter(i => i.usss).length;
+    const inv = S().inventory, nOwn = inv.filter(i => i.slot === 'weapon' && i.weapon === 'nullmeridian').length, eOwn = inv.filter(i => i.slot === 'weapon' && i.weapon === 'escapement').length, tOwn = inv.filter(i => i.usss).length, ed = LL.WEAPONS.escapement;
     const C = pick === 'ta' ? TA : NM, ok = pick === 'ta' ? A18.canForgeUlt() : LL.V16.canForgeSSS();
     const meter = (lbl, v, need, cls) => '<div class="ingr' + (cls ? ' ' + cls : '') + '"><span class="ingr-ic"></span><div><label>' + lbl + '</label><b class="' + (v >= need ? 'okc' : 'noc') + '">' + fmt(v) + '<small> / ' + fmt(need) + '</small></b><div class="mtr sx"><i style="width:' + Math.min(100, v / need * 100) + '%"></i></div></div></div>';
     const body = '<div class="sssgrid">' +
-      card('nm', I.item({ slot: 'weapon', weapon: 'nullmeridian', rarity: 'mythic', grade: 'sss' }), wd.name, 'SSS Primary weapon · ' + (wd.cls || ''), 'Twin void lances, Void Wells and Eclipse Sentence. Divine / Void tracks. Meridian Triad weapon piece.', NM, nOwn, 'weapon') +
+      card('nm', I.item({ slot: 'weapon', weapon: 'nullmeridian', rarity: 'mythic', grade: 'sss' }), wd.name, 'SSS weapon · ' + (wd.cls || ''), 'Twin void lances, Void Wells and Eclipse Sentence. Fits either weapon slot. Meridian Triad weapon piece.', NM, nOwn, 'weapon') +
+      card('es', I.item({ slot: 'weapon', weapon: 'escapement', rarity: 'mythic', grade: 'sss' }), ed.name, 'SSS weapon · ' + ed.cls, 'Two modes: clock dials that freeze and slow, or three swinging clock hands. Fits either weapon slot. Meridian Triad weapon piece.', NM, eOwn, 'weapon') +
       card('ta', I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }), ud.name, 'SSS Siege Core · ' + ud.cls, ud.desc(2.2), TA, tOwn, 'ultimate') + '</div>' +
       '<div class="fmatrix">' + meter('Solaris Cores', a.solaris || 0, C.solaris, 'solx') + '<span class="fop">+</span>' + meter('Scrap', a.scrap, C.scrap) + '<span class="fop">=</span>' +
-      '<div class="ingr out' + (ok ? ' ready' : '') + '"><span class="gtag sss">SSS-GRADE</span><b>' + (pick === 'ta' ? 'Terminus Array' : 'Null Meridian') + '</b><small class="note">Lv.100 · Divine E1–E5 / Void V1–V5</small></div></div>' +
-      '<button class="btn primary celgo" data-act="sssForge"' + (ok ? '' : ' disabled') + '>Forge ' + (pick === 'ta' ? 'VX-100 Terminus Array' : 'VX-99 Null Meridian') + '</button>';
+      '<div class="ingr out' + (ok ? ' ready' : '') + '"><span class="gtag sss">SSS-GRADE</span><b>' + PICK[1] + '</b><small class="note">Lv.100 · Divine and Void ranks I–V</small></div></div>' +
+      '<button class="btn primary celgo" data-act="sssForge"' + (ok ? '' : ' disabled') + '>Forge ' + PICK[0] + '</button>';
     return '<div class="ftab cel"><div class="fcol">' + head + '<label class="cap">Choose an SSS forge</label>' + body + '</div>' + side;
   };
 

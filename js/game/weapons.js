@@ -62,7 +62,7 @@
     if (key !== 'helios' || Math.random() < 0.25) FX.casing(P.x, P.y, ang);
     const col = (w.evo ? LL.EVOLVED[key] : LL.WEAPONS[w.id]).color;
     P.recoil = Math.min(1, (P.recoil || 0) + (key === 'hellfire' || key === 'scatter' || key === 'helios' ? 0.9 : 0.5));
-    if (key === 'pulse') { // Viper Gauss-Carbine: magnetic flechettes (Ruptured)
+    if (key === 'pulse') { // Needlework: magnetic flechettes (Ruptured)
       for (let i = 0; i < st.n; i++) spawnShot(w, st, ang + (i - (st.n - 1) / 2) * 0.07, range);
       FX.cone(mx, my, ang, 0.35, col, 3, 0.8); FX.ring(mx, my, col, 2, 14, 0.1, 2); play('gauss');
       if ((w.vol = (w.vol || 0) + 1) % 4 === 0) { // v1.1: every 4th volley a piercing gauss spike (240%)
@@ -73,7 +73,7 @@
       const nx = -Math.sin(ang), ny = Math.cos(ang);
       for (let i = 0; i < st.n; i++) { const o = (i - (st.n - 1) / 2) * 12; spawnShot(w, st, ang, range, 1, nx * o, ny * o); }
       FX.cone(mx, my, ang, 0.2, col, 8, 1.8); FX.ring(mx, my, '#e8483a', 4, 30, 0.16, 3); G.shake(2.5, ang + Math.PI); play('railstorm');
-    } else if (key === 'hellfire') { // Hellfire Airburst Cannon: shells airburst at range into a ring of incendiary shrapnel
+    } else if (key === 'hellfire') { // House Fire: shells airburst at range into a ring of incendiary shrapnel
       for (let i = 0; i < st.n; i++) { const a = ang + (i - (st.n - 1) / 2) * 0.22, sh = mkShot(mx, my, a, st.speed * G.stats.projSpd, st.dmg * 2 * G.stats.dmg, range * 0.8 / (st.speed * G.stats.projSpd), 6, 0, col, 'flakshell', G.rollCrit()); sh.evo = true; sh.src = key; sh.onEnd = Wp.airburst; G.shots.push(sh); }
       FX.cone(mx, my, ang, 0.6, col, 12, 1.4); FX.smoke(mx, my, 3, '#3a332c', 10); G.shake(3.5, ang + Math.PI); play('hellfire');
       FX.muzzle(mx, my, ang, '#ff9a3a', 112);
@@ -87,7 +87,7 @@
     } else if (key === 'tri') {
       w.burstLeft = st.n - 1; w.burstT = 0.065; w.burstAng = ang;
       spawnShot(w, st, ang, range); play('tri');
-    } else if (key === 'raillance') { // Prism Lance Array: hitscan laser refracting through its first target
+    } else if (key === 'raillance') { // Full Spectrum: hitscan laser refracting through its first target
       Wp.prism(st, ang, range, mx, my);
       FX.cone(mx, my, ang, 0.25, col, 8, 1.6); G.shake(2.5, ang + Math.PI); play('prism');
       FX.ring(mx, my, col, 6, 50, 0.2, 3);

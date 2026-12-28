@@ -25,19 +25,19 @@
       lvText: ['', 'Single bolt.', '+Damage, faster cycle.', 'Fires 2 bolts.', '+Damage, faster cycle.', 'Fires 3 bolts.']
     },
     scatter: {
-      id: 'scatter', name: 'Scattergun', short: 'SCT', pair: 'thermite', evo: 'hellfire', color: '#ff9a4a', unlock: 2,
+      id: 'scatter', name: 'Doorkicker', short: 'SCT', pair: 'thermite', evo: 'hellfire', color: '#ff9a4a', unlock: 2,
       desc: 'Short-range pellet cone with heavy knockback.', speed: 900, range: 360, spread: 0.55, pierce: 0,
       lv: [null, { dmg: 12, cd: .8, n: 7 }, { dmg: 13, cd: .74, n: 8 }, { dmg: 15, cd: .68, n: 9 }, { dmg: 17, cd: .62, n: 10 }, { dmg: 19, cd: .56, n: 12 }],
       lvText: ['', '6 pellets.', '+1 pellet, +damage.', '+1 pellet, faster.', '+1 pellet, +damage.', '+2 pellets, faster.']
     },
     tri: {
-      id: 'tri', name: 'Tri-Burst Carbine', short: 'TRI', pair: 'optics', evo: 'raillance', color: '#efe8c8', unlock: 3,
+      id: 'tri', name: 'Three Count', short: 'TRI', pair: 'optics', evo: 'raillance', color: '#efe8c8', unlock: 3,
       desc: '3-round piercing bursts.', speed: 1350, range: 740, spread: 0.03, pierce: 1,
       lv: [null, { dmg: 17, cd: .75, n: 3 }, { dmg: 20, cd: .7, n: 3 }, { dmg: 22, cd: .65, n: 4 }, { dmg: 25, cd: .6, n: 4 }, { dmg: 29, cd: .54, n: 5 }],
       lvText: ['', '3-round burst, pierces 1.', '+Damage, faster.', '4-round burst.', '+Damage, faster.', '5-round burst.']
     },
     orbit: {
-      id: 'orbit', name: 'Orbit Drone', short: 'ORB', pair: 'magnet', evo: 'tesla', color: '#b9e86a', unlock: 4,
+      id: 'orbit', name: 'Watchdogs', short: 'ORB', pair: 'magnet', evo: 'tesla', color: '#b9e86a', unlock: 4,
       desc: 'Drones circle you and grind anything they touch.', orbitR: 74, spin: 2.8,
       lv: [null, { dmg: 15, n: 2 }, { dmg: 18, n: 2 }, { dmg: 21, n: 3 }, { dmg: 24, n: 3 }, { dmg: 28, n: 4 }],
       lvText: ['', '2 drones.', '+Damage.', '3 drones, +damage.', '+Damage.', '4 drones, +damage.']
@@ -59,7 +59,7 @@
     optics: { id: 'optics', name: 'Targeting Optics', short: 'OPT', tag: 'Crit/Range', pairOf: 'tri', desc: '+5% crit chance, +8% range per level.' },
     magnet: { id: 'magnet', name: 'Magnet Core', short: 'MAG', tag: 'Pickup Radius', pairOf: 'arcwelder', desc: '+30% pickup radius, +4% XP per level.' },
     mesh: { id: 'mesh', name: 'Ablative Mesh', short: 'ABL', tag: 'Durability', pairOf: null, desc: '+15 max HP, +2% damage reduction per level.' },
-    servo: { id: 'servo', name: 'Servo Actuators', short: 'SRV', tag: 'Mobility', pairOf: null, desc: '+6% move speed, -6% dash cooldown per level.' }
+    servo: { id: 'servo', name: 'Servo Actuators', short: 'SRV', tag: 'Mobility', pairOf: null, desc: '+9% move speed, -6% dash cooldown per level.' }
   };
   LL.MAX_WEAPONS = 5;
   LL.MAX_PASSIVES = 6;
@@ -88,7 +88,7 @@
   LL.GEAR_STATS = {
     core: [['dmg', 'Damage', 0.06, '%'], ['rate', 'Fire Rate', 0.05, '%'], ['crit', 'Crit Chance', 0.03, '%']],
     plating: [['hp', 'Max HP', 14, ''], ['armor', 'Damage Reduction', 0.03, '%'], ['regen', 'HP Regen /s', 0.4, '']],
-    thruster: [['move', 'Move Speed', 0.05, '%'], ['dashcd', 'Dash Cooldown', 0.06, '%-'], ['pickup', 'Pickup Radius', 0.12, '%']]
+    thruster: [['move', 'Move Speed', 0.075, '%'], ['dashcd', 'Dash Cooldown', 0.06, '%-'], ['pickup', 'Pickup Radius', 0.12, '%']]
   };
   LL.RARITY_MUL = { common: 1, rare: 1.45, epic: 1.9, legendary: 2.4, mythic: 3.0 };
   LL.RARITY_STATS = { common: 1, rare: 2, epic: 2, legendary: 3, mythic: 3 };
@@ -110,35 +110,35 @@
   // ================= v0.3.1 expansion =================
   Object.assign(LL.WEAPONS, {
     singularity: {
-      id: 'singularity', name: 'Singularity Projector', short: 'SNG', pair: 'containment', evo: 'horizon', color: '#f0a848', unlock: 6,
+      id: 'singularity', name: 'Sinkhole', short: 'SNG', pair: 'containment', evo: 'horizon', color: '#f0a848', unlock: 6,
       desc: 'Lobs a gravity charge that drags enemies inward, then implodes.', speed: 430, range: 440, pullR: 110, pullT: 1.1,
       lv: [null, { dmg: 26, cd: 1.7, n: 1 }, { dmg: 32, cd: 1.6, n: 1 }, { dmg: 36, cd: 1.5, n: 2 }, { dmg: 42, cd: 1.4, n: 2 }, { dmg: 50, cd: 1.25, n: 3 }],
       lvText: ['', '1 gravity well.', '+Damage, faster.', '2 wells.', '+Damage, faster.', '3 wells.']
     },
     arcwelder: {
-      id: 'arcwelder', name: 'Arc-Welder Coil', short: 'ARC', pair: 'magnet', evo: 'storm', color: '#f4e27a', unlock: 7,
+      id: 'arcwelder', name: 'Stray Current', short: 'ARC', pair: 'magnet', evo: 'storm', color: '#f4e27a', unlock: 7,
       desc: 'Strikes the nearest enemy with lightning that chains onward.', range: 420,
       lv: [null, { dmg: 18, cd: 1.15, n: 3 }, { dmg: 21, cd: 1.05, n: 4 }, { dmg: 24, cd: .95, n: 4 }, { dmg: 28, cd: .88, n: 5 }, { dmg: 33, cd: .78, n: 6 }],
       lvText: ['', 'Chains 3 targets.', '+1 chain, +damage.', 'Faster, +damage.', '+1 chain.', '+1 chain, faster.']
     },
     razor: {
-      id: 'razor', name: 'Razor-Disc Launcher', short: 'RZR', pair: 'gyro', evo: 'ripper', color: '#d8cfbd', unlock: 8,
+      id: 'razor', name: 'Loose Teeth', short: 'RZR', pair: 'gyro', evo: 'ripper', color: '#d8cfbd', unlock: 8,
       desc: 'Carbide discs ricochet between enemies.', speed: 680, range: 1500, pierce: 3,
       lv: [null, { dmg: 20, cd: 1.35, n: 1, bounces: 3 }, { dmg: 24, cd: 1.25, n: 1, bounces: 4 }, { dmg: 27, cd: 1.15, n: 2, bounces: 4 }, { dmg: 31, cd: 1.05, n: 2, bounces: 5 }, { dmg: 36, cd: .95, n: 3, bounces: 6 }],
       lvText: ['', '1 disc, 3 bounces.', '+1 bounce, +damage.', '2 discs.', '+1 bounce, +damage.', '3 discs, +1 bounce.']
     },
     cryo: {
-      id: 'cryo', name: 'Cryo-Chem Sprayer', short: 'CRY', pair: 'tank', evo: 'abszero', color: '#dfe8e2', unlock: 9,
+      id: 'cryo', name: 'Cold Snap', short: 'CRY', pair: 'tank', evo: 'abszero', color: '#dfe8e2', unlock: 9,
       desc: 'Short-range coolant cone that chills and slows.', arc: 0.55,
       lv: [null, { dmg: 7, cd: .14, range: 190 }, { dmg: 8, cd: .13, range: 205 }, { dmg: 10, cd: .13, range: 215 }, { dmg: 11, cd: .12, range: 230 }, { dmg: 13, cd: .11, range: 250 }],
       lvText: ['', 'Chills (-45% speed).', '+Damage, +range.', '+Damage.', '+Range, faster.', '+Damage, +range.']
     }
   });
   Object.assign(LL.EVOLVED, {
-    horizon: { id: 'horizon', name: 'Event Horizon Launcher', short: 'EHL', base: 'singularity', color: '#ffb347', desc: 'Massive gravity wells pull everything inward, then implode with arc lightning.', dmg: 70, cd: 1.3, n: 2, speed: 430, range: 520, pullR: 200, pullT: 1.8, arcs: 5, arcDmg: 34 },
-    storm: { id: 'storm', name: 'Storm-Grid Pylon', short: 'SGP', base: 'arcwelder', color: '#fff1a0', desc: 'Rapid chain lightning plus sky-to-ground plasma bolts that EMP-stun.', dmg: 28, cd: .42, n: 7, range: 500, boltCd: 1.1, bolts: 3, boltDmg: 60, boltR: 75, stun: .7 },
-    ripper: { id: 'ripper', name: 'Ripper Saw-Storm', short: 'RSS', base: 'razor', color: '#ff9a4a', desc: 'Superheated plasma saws orbit in expanding spirals, shredding and igniting.', dmg: 34, n: 4, sawR: 20, r0: 70, r1: 320, period: 3.2, spin: 3.4, hitCd: .2 },
-    abszero: { id: 'abszero', name: 'Absolute-Zero Torrent', short: 'AZT', base: 'cryo', color: '#f2f7f0', desc: 'Flash-freezes targets solid; frozen kills shatter into piercing ice shrapnel.', dmg: 14, cd: .09, range: 300, arc: .75, freeze: 1.6, shards: 6, shardDmg: 24 }
+    horizon: { id: 'horizon', name: 'No Return', short: 'EHL', base: 'singularity', color: '#ffb347', desc: 'Massive gravity wells pull everything inward, then implode with arc lightning.', dmg: 70, cd: 1.3, n: 2, speed: 430, range: 520, pullR: 200, pullT: 1.8, arcs: 5, arcDmg: 34 },
+    storm: { id: 'storm', name: 'Grid Failure', short: 'SGP', base: 'arcwelder', color: '#fff1a0', desc: 'Rapid chain lightning plus sky-to-ground plasma bolts that EMP-stun.', dmg: 28, cd: .42, n: 7, range: 500, boltCd: 1.1, bolts: 3, boltDmg: 60, boltR: 75, stun: .7 },
+    ripper: { id: 'ripper', name: 'Sawmill', short: 'RSS', base: 'razor', color: '#ff9a4a', desc: 'Superheated plasma saws orbit in expanding spirals, shredding and igniting.', dmg: 34, n: 4, sawR: 20, r0: 70, r1: 320, period: 3.2, spin: 3.4, hitCd: .2 },
+    abszero: { id: 'abszero', name: 'Dead Winter', short: 'AZT', base: 'cryo', color: '#f2f7f0', desc: 'Flash-freezes targets solid; frozen kills shatter into piercing ice shrapnel.', dmg: 14, cd: .09, range: 300, arc: .75, freeze: 1.6, shards: 6, shardDmg: 24 }
   });
   Object.assign(LL.PASSIVES, {
     containment: { id: 'containment', name: 'Containment Core', short: 'CTN', tag: 'Area/Duration', pairOf: 'singularity', desc: '+10% area, +8% effect duration per level.' },
@@ -159,9 +159,9 @@
 
   LL.OPERATORS = {
     vanguard: { id: 'vanguard', name: 'Vanguard', rig: 'Standard Rig', color: '#f2c14e', unlockLv: 1, cost: 0, weapon: null, r: 14, desc: 'Balanced. +15% fire rate, 25% faster dash recharge.' },
-    breacher: { id: 'breacher', name: 'Breacher', rig: 'Heavy Rig', color: '#d9783a', unlockLv: 1, cost: 0, weapon: 'scatter', r: 17, desc: '+30% max HP, +10% damage reduction. Deploys with a bonus Scattergun beside the primary. Dash ends in a knockback shockwave.' },
-    arctech: { id: 'arctech', name: 'Arc-Tech', rig: 'Drone Rig', color: '#b9d86a', unlockLv: 3, cost: 350, weapon: 'orbit', r: 14, desc: 'Deploys with a bonus Orbit Drone beside the primary. 20% cooldown reduction, +35% pickup radius.' },
-    outrider: { id: 'outrider', name: 'Outrider', rig: 'Recon Rig', color: '#e8d9a8', unlockLv: 5, cost: 600, weapon: null, r: 12, desc: '+20% move speed, +8% crit chance, +50% crit damage, +1 free reroll per run.' }
+    breacher: { id: 'breacher', name: 'Breacher', rig: 'Heavy Rig', color: '#d9783a', unlockLv: 1, cost: 0, weapon: 'scatter', r: 17, desc: '+30% max HP, +10% damage reduction. Deploys with a bonus Doorkicker beside the primary. Dash ends in a knockback shockwave.' },
+    arctech: { id: 'arctech', name: 'Arc-Tech', rig: 'Drone Rig', color: '#b9d86a', unlockLv: 3, cost: 350, weapon: 'orbit', r: 14, desc: 'Deploys with a bonus Watchdogs pack beside the primary. 20% cooldown reduction, +35% pickup radius.' },
+    outrider: { id: 'outrider', name: 'Outrider', rig: 'Recon Rig', color: '#e8d9a8', unlockLv: 5, cost: 600, weapon: null, r: 12, desc: '+30% move speed, +8% crit chance, +50% crit damage, +1 free reroll per run.' }
   };
 
   LL.DIFFICULTIES = {
@@ -188,11 +188,11 @@
   Object.assign(LL.MODS, {
     overclock: { name: 'Overclocked Capacitor', min: 2, desc: '+25% fire rate while standing still.' },
     afterburner: { name: 'Afterburner Thrusters', min: 2, desc: 'Dash travels 30% farther and leaves burning plasma puddles.' },
-    era: { name: 'Reactive ERA Plating', min: 3, desc: 'When your shield breaks, release a heavy shockwave.' },
+    era: { name: 'Reactive Plating', min: 3, desc: 'When your shield breaks, release a heavy shockwave.' },
     siphon: { name: 'Siphon Core', min: 3, desc: 'Crits restore 1 shield (up to 30% max HP).' }
   });
   LL.SLOT_NOUN.core.push('Overclocked Capacitor', 'Siphon Core');
-  LL.SLOT_NOUN.plating.push('Reactive ERA Plating', 'Spall Liner');
+  LL.SLOT_NOUN.plating.push('Reactive Plating', 'Spall Liner');
   LL.SLOT_NOUN.thruster.push('Afterburner Thrusters', 'Gimbal Pack');
   LL.MYTHIC_NAMES.core.push('Cold Anvil');
   LL.MYTHIC_NAMES.plating.push('Quarry Wall');
@@ -247,25 +247,25 @@
   // ---- Expansion weapons ----
   Object.assign(LL.WEAPONS, {
     magspike: {
-      id: 'magspike', name: 'Mag-Spike Launcher', short: 'MAG', pair: 'sensor', evo: 'needle', color: '#e8d08a', unlock: 1,
+      id: 'magspike', name: 'Coffin Nails', short: 'MAG', pair: 'sensor', evo: 'needle', color: '#e8d08a', unlock: 1,
       desc: 'Rapid homing tungsten flechettes that seek the highest threat.', speed: 760, range: 560, pierce: 0,
       lv: [null, { dmg: 11, cd: .5, n: 2 }, { dmg: 13, cd: .46, n: 2 }, { dmg: 14, cd: .42, n: 3 }, { dmg: 16, cd: .38, n: 4 }, { dmg: 18, cd: .34, n: 5 }],
       lvText: ['', '2 flechettes.', '+Damage, faster.', '3 flechettes.', '4 flechettes.', '5 flechettes, faster.']
     },
     ionbeacon: {
-      id: 'ionbeacon', name: 'Ion Beacon', short: 'ION', pair: 'capacitor', evo: 'solstice', color: '#8fd14f', unlock: 1,
+      id: 'ionbeacon', name: 'Lightning Rod', short: 'ION', pair: 'capacitor', evo: 'solstice', color: '#8fd14f', unlock: 1,
       desc: 'Calls down roaming vertical ion beams that scorch the ground.', range: 520, beamR: 34, life: 3,
       lv: [null, { dmg: 16, cd: 2.6, n: 1 }, { dmg: 19, cd: 2.4, n: 1 }, { dmg: 22, cd: 2.3, n: 2 }, { dmg: 26, cd: 2.1, n: 2 }, { dmg: 30, cd: 1.9, n: 3 }],
       lvText: ['', '1 roaming beam.', '+Damage, faster.', '2 beams.', '+Damage, faster.', '3 beams.']
     },
     seeker: {
-      id: 'seeker', name: 'Seeker Micro-Pod', short: 'SKR', pair: 'thermite', evo: 'hellstorm', color: '#ff9a4a', unlock: 1,
+      id: 'seeker', name: 'Hornet Nest', short: 'SKR', pair: 'thermite', evo: 'hellstorm', color: '#ff9a4a', unlock: 1,
       desc: 'Heavy homing micro-missiles with splash explosions.', speed: 460, range: 620,
       lv: [null, { dmg: 30, cd: 1.7, n: 1 }, { dmg: 34, cd: 1.6, n: 2 }, { dmg: 38, cd: 1.5, n: 2 }, { dmg: 44, cd: 1.4, n: 3 }, { dmg: 50, cd: 1.25, n: 4 }],
       lvText: ['', '1 missile.', '2 missiles.', '+Damage, faster.', '3 missiles.', '4 missiles.']
     },
     repulsor: {
-      id: 'repulsor', name: 'Repulsor Shock-Wave', short: 'RPL', pair: 'containment', evo: 'nova', color: '#f2c14e', unlock: 1,
+      id: 'repulsor', name: 'Stand Clear', short: 'RPL', pair: 'containment', evo: 'nova', color: '#f2c14e', unlock: 1,
       desc: 'Rhythmic kinetic pulses knock back swarmers and delete enemy bullets.', pulseR: 140,
       lv: [null, { dmg: 14, cd: 1.5 }, { dmg: 17, cd: 1.4 }, { dmg: 20, cd: 1.3, pulseR: 160 }, { dmg: 24, cd: 1.15, pulseR: 170 }, { dmg: 28, cd: 1.0, pulseR: 190 }],
       lvText: ['', 'Pulse ring.', '+Damage, faster.', '+Radius.', '+Damage, faster.', '+Radius, faster.']
@@ -274,7 +274,7 @@
   Object.assign(LL.EVOLVED, {
     needle: { id: 'needle', name: 'Swarm-Needle Array', short: 'SNA', base: 'magspike', color: '#fff0b0', desc: 'Continuous stream of piercing homing needles that split on kill.', dmg: 14, cd: .07, n: 1, speed: 900, range: 640, pierce: 2 },
     solstice: { id: 'solstice', name: 'Solstice Orbital Strike', short: 'SOS', base: 'ionbeacon', color: '#c4f07a', desc: 'Four energy pillars converge into a massive strike column with lingering plasma burn.', dmg: 90, cd: 2.4, n: 4, range: 560, conv: 1.3, strikeR: 120, strikeT: 1.1 },
-    hellstorm: { id: 'hellstorm', name: 'Hellstorm Cluster Barrage', short: 'HCB', base: 'seeker', color: '#ff6a2a', desc: '6-missile salvos that burst into secondary cluster bomblets.', dmg: 40, cd: 1.4, n: 6, speed: 520, range: 680, bomblets: 4 },
+    hellstorm: { id: 'hellstorm', name: 'Kicked Hive', short: 'HCB', base: 'seeker', color: '#ff6a2a', desc: '6-missile salvos that burst into secondary cluster bomblets.', dmg: 40, cd: 1.4, n: 6, speed: 520, range: 680, bomblets: 4 },
     nova: { id: 'nova', name: 'Aegis Nova Field', short: 'ANF', base: 'repulsor', color: '#ffd36b', desc: 'Permanent high-frequency plasma aura: slows, shocks, melts close threats, deletes bullets.', dmg: 22, auraR: 170, tick: .2 }
   });
   LL.PASSIVES.sensor = { id: 'sensor', name: 'Ballistic Sensor', short: 'BSN', tag: 'Crit/Tracking', pairOf: 'magspike', desc: '+4% crit chance, +10% crit damage per level.' };
@@ -366,9 +366,9 @@
   Object.assign(LL.SYNERGIES.frostbite, { name: 'Cold Embrittlement' });
   LL.MYTHIC_NAMES = {
     weapon: ['Field Blueprint'],
-    core: ['KR-9 Breeder Core', 'Type-77 Sealed Pile', 'Holloway Coldstart Unit'],
-    plating: ['Bulkhead-6 Monoplate', 'Quarry-Grade Slab Armor', 'Mercer Spall Wall'],
-    thruster: ['Long-Haul Drive Pack', 'VX-2 Vector Rig', 'Teague Kickstage'],
+    core: ['Breeder Core', 'Sealed Pile', 'Holloway Coldstart'],
+    plating: ['Bulkhead Monoplate', 'Quarry-Grade Slab Armor', 'Mercer Spall Wall'],
+    thruster: ['Long-Haul Drive Pack', 'Vector Rig', 'Teague Kickstage'],
     gauntlets: ['Brask Hydraulic Grips', 'Ram-Set Bracers'],
     optics: ['Dunmore Fire-Control Visor', 'Orrin Range-Lock Optic']
   };
@@ -378,10 +378,11 @@
   swap(LL.SLOT_NOUN.thruster, 'Void-Tread Thrusters', 'Grav-Anchor Thrusters');
   swap(LL.SLOT_NOUN.gauntlets, 'Executioner Gauntlets', 'Breaker Gauntlets');
   LL.NAME_REMAP = {
-    'Last Ember': 'KR-9 Breeder Core', 'Sunken Furnace': 'Type-77 Sealed Pile', 'Cold Anvil': 'Holloway Coldstart Unit',
-    "Widow's Bulwark": 'Bulkhead-6 Monoplate', 'Iron Psalm': 'Quarry-Grade Slab Armor', 'Quarry Wall': 'Mercer Spall Wall',
-    'Ghostline': 'Long-Haul Drive Pack', 'Ninth Gear': 'VX-2 Vector Rig', 'Long Haul': 'Teague Kickstage',
-    "Hangman's Grip": 'Brask Hydraulic Grips', 'Ninth Bell': 'Ram-Set Bracers', 'Far Lantern': 'Dunmore Fire-Control Visor', 'Dead Reckoning': 'Orrin Range-Lock Optic'
+    'Last Ember': 'Breeder Core', 'Sunken Furnace': 'Sealed Pile', 'Cold Anvil': 'Holloway Coldstart',
+    "Widow's Bulwark": 'Bulkhead Monoplate', 'Iron Psalm': 'Quarry-Grade Slab Armor', 'Quarry Wall': 'Mercer Spall Wall',
+    'Ghostline': 'Long-Haul Drive Pack', 'Ninth Gear': 'Vector Rig', 'Long Haul': 'Teague Kickstage',
+    "Hangman's Grip": 'Brask Hydraulic Grips', 'Ninth Bell': 'Ram-Set Bracers', 'Far Lantern': 'Dunmore Fire-Control Visor', 'Dead Reckoning': 'Orrin Range-Lock Optic',
+    'KR-9 Breeder Core': 'Breeder Core', 'Type-77 Sealed Pile': 'Sealed Pile', 'Holloway Coldstart Unit': 'Holloway Coldstart', 'Bulkhead-6 Monoplate': 'Bulkhead Monoplate', 'VX-2 Vector Rig': 'Vector Rig' // v2.6.2: no code prefixes
   };
   LL.NAME_PART_REMAP = { 'Fire Core': 'Ignition Core', 'Phoenix Plating': 'Restart Plating', 'Void-Tread Thrusters': 'Grav-Anchor Thrusters', 'Executioner Gauntlets': 'Breaker Gauntlets' };
 })(window.LL);
@@ -391,21 +392,21 @@
   const W = LL.WEAPONS, E = LL.EVOLVED;
   // Per-weapon signature palette (grounded: amber, sulfur, plasma-orange, arc-cyan, corrosive-lime, crimson, cobalt)
   LL.PAL.weapon = { cobalt: '#7d9bd6', crimson: '#e8483a', arc: '#8fd6d8', lime: '#b9e86a', sulfur: '#e8d04a', plasma: '#ff7a2a', frost: '#dfe8e2', steel: '#cfd6dc' };
-  // Viper Gauss-Carbine (id 'pulse' kept for save compatibility)
-  Object.assign(W.pulse, { name: 'Viper Gauss-Carbine', color: '#7d9bd6', speed: 1500, range: 660, spread: 0.035,
+  // Needlework (id 'pulse' kept for save compatibility)
+  Object.assign(W.pulse, { name: 'Needlework', color: '#7d9bd6', speed: 1500, range: 660, spread: 0.035,
     desc: 'Magnetic flechettes; every hit stacks Ruptured (+6% damage taken per stack, max 5).',
     lv: [null, { dmg: 18, cd: .24, n: 1 }, { dmg: 21, cd: .22, n: 1 }, { dmg: 23, cd: .21, n: 2 }, { dmg: 27, cd: .19, n: 2 }, { dmg: 31, cd: .17, n: 3 }],
     lvText: ['', '1 flechette, Ruptures.', '+Damage, faster.', '2 flechettes.', '+Damage, faster.', '3 flechettes.'] });
   Object.assign(E.helios, { name: 'Ragnarok Rail-Storm', color: '#a9c1f0', dmg: 34, cd: .3, n: 2, speed: 2600, range: 860, spread: 0.01, pierce: 99, detonate: 3,
     desc: 'Twin piercing rail lances apply 2 Ruptured stacks; striking a target at 3+ stacks detonates it in a crimson shock blast.' });
   Object.assign(W.scatter, { color: '#ff8a3d', desc: 'Short-range serrated pellet cone. Pellets cause Bleeding (stacks, damage over time).' });
-  Object.assign(E.hellfire, { name: 'Hellfire Airburst Cannon', color: '#ff5a1f', cd: .85, n: 2, speed: 760, frags: 14, fragDmg: 16,
+  Object.assign(E.hellfire, { name: 'House Fire', color: '#ff5a1f', cd: .85, n: 2, speed: 760, frags: 14, fragDmg: 16,
     desc: 'Flak shells airburst at range into a 360° ring of incendiary shrapnel that Scorches and leaves burning pools.' });
   Object.assign(W.tri, { color: '#f08ac8', desc: '3-round piercing bursts that leave targets Shocked (+12% damage taken).' });
-  Object.assign(E.raillance, { name: 'Prism Lance Array', color: '#ff9ad6', dmg: 46, cd: .5, n: 3, range: 900, refract: 3, refractR: 320, spread: 0.5,
+  Object.assign(E.raillance, { name: 'Full Spectrum', color: '#ff9ad6', dmg: 46, cd: .5, n: 3, range: 900, refract: 3, refractR: 320, spread: 0.5,
     desc: 'Hitscan laser that refracts through its first target into a 3-way prism fan. Shocks everything it touches; crits chain lightning.' });
   Object.assign(W.orbit, { color: '#b9e86a', desc: 'Corrosive-lime drones circle you, grinding and Shocking anything they touch.' });
-  Object.assign(E.tesla, { name: 'Tesla Pylon Grid', color: '#8fd6d8', dmg: 22, n: 4, arcCd: 1.1, life: 8, tetherW: 14, tick: .25, zapR: 70, arcDmg: 26, arcR: 210, orbitR: 100,
+  Object.assign(E.tesla, { name: 'Live Fence', color: '#8fd6d8', dmg: 22, n: 4, arcCd: 1.1, life: 8, tetherW: 14, tick: .25, zapR: 70, arcDmg: 26, arcR: 210, orbitR: 100,
     desc: 'Plants up to 4 tesla floor pylons; lightning tethers between them shock and stun anything crossing the grid and zap enemy rounds.' });
   Object.assign(W.arcwelder, { color: '#8fd6d8', desc: 'Arc-cyan lightning chains onward and leaves targets Shocked.' });
   Object.assign(E.storm, { color: '#d8f4f6', desc: 'Rapid Shocking chain lightning plus sky-to-ground plasma bolts that EMP-stun, favouring Shocked targets.' });
@@ -415,19 +416,19 @@
   Object.assign(W.singularity, { desc: 'Lobs a gravity charge that drags enemies inward (Gravitized: slowed, -10% max HP), then implodes.' });
   Object.assign(E.horizon, { n: 1, dmg: 46, cd: 3.4, pullR: 300, pullT: 3.2, force: 540, tick: .5,
     desc: 'One dominant gravity well. Gravitizes everything in reach, then collapses dealing 100% of the damage it dealt during its lifetime and inflicting Gravitized II.' });
-  Object.assign(W.magspike, { color: '#c8e06a', name: 'Mag-Spike Launcher',
+  Object.assign(W.magspike, { color: '#c8e06a', name: 'Coffin Nails',
     desc: 'Variable volleys of 4 warheads: Corrosive Spike (Corroded), HE Frag (blast), Thermite Needle (Scorched), Tungsten Sabot (heavy hit).',
     lvText: ['', '2-warhead volley.', '+Damage, faster.', '3-warhead volley.', '4-warhead volley.', '5-warhead volley, faster.'] });
-  E.needle = Object.assign(E.needle, { name: 'Hydra Ordnance Array', color: '#e8d08a', dmg: 30, cd: 1.6, n: 3, speed: 520, range: 680, siegeDmg: 150, siegeR: 150,
+  E.needle = Object.assign(E.needle, { name: 'Pallbearer', color: '#e8d08a', dmg: 30, cd: 1.6, n: 3, speed: 520, range: 680, siegeDmg: 150, siegeR: 150,
     desc: '3 agile micro-missiles plus 1 massive Siege Warhead whose huge blast splits into 2 secondary seekers.' });
-  Object.assign(W.ionbeacon, { name: 'Ion Beacon', life: 2.2, convR: 170,
+  Object.assign(W.ionbeacon, { name: 'Lightning Rod', life: 2.2, convR: 170,
     desc: 'Calls ion beams around a focal point; they converge inward into a growing plasma burst and detonate in a thermal blast.',
     lvText: ['', '2 converging beams.', '+Damage, faster.', '3 beams.', '+Damage, faster.', '4 beams.'] });
   W.ionbeacon.lv = [null, { dmg: 16, cd: 2.6, n: 2 }, { dmg: 19, cd: 2.4, n: 2 }, { dmg: 22, cd: 2.3, n: 3 }, { dmg: 26, cd: 2.1, n: 3 }, { dmg: 30, cd: 1.9, n: 4 }];
   Object.assign(E.solstice, { conv: 1.6, track: 170, strikeR: 130, strikeT: 0.9, dmg: 110,
     desc: 'Four solar pillars track and converge on one target, then a supernova collapse detonates the focal point and scorches the ground.' });
   Object.assign(E.hellstorm, { desc: '6-missile salvos that burst into Scorching cluster bomblets.' });
-  Object.assign(W.repulsor, { name: 'Repulsor Shock-Wave', color: '#f2c14e',
+  Object.assign(W.repulsor, { name: 'Stand Clear', color: '#f2c14e',
     desc: 'Alternates Pulse A (kinetic burst + knockback) and Pulse B (cryo-static: heavy Chill, strips weak enemy rounds).',
     lvText: ['', 'A/B pulse rhythm.', '+Damage, faster.', '+Radius.', '+Damage, faster.', '+Radius, faster.'] });
   Object.assign(E.nova, { name: 'Aegis Bastion Field', color: '#ffd36b', dmg: 26, auraR: 180, beat: .6, arcs: 8,
@@ -436,7 +437,7 @@
 
   // ---- Operator debuffs, ERA ----
   LL.LIST_CAPS.lasers = 80;
-  LL.ERA_SHIELD = 0.15; // Reactive ERA Plating base shield (fraction of max HP), recharges after 4s without damage
+  LL.ERA_SHIELD = 0.15; // Reactive Plating base shield (fraction of max HP), recharges after 4s without damage
 
   // ---- Supply crates: 2 targeted crates ----
   Object.assign(LL.CRATES, {
@@ -477,7 +478,7 @@
       b2: '+20% max shield, start with a 12% shield that recharges; −15% damage taken while shielded',
       b4: 'Shield break or a lethal hit triggers a 2.5s invulnerability barrier + kinetic shockwave (35s cooldown)', mythic: 'A Mythic Aegis piece grants 1 Emergency Revival per run at 50% HP' },
     void: { name: 'Void-Strider Recon', color: '#7d9bd6', pieces: { core: 'Void-Strider Core', plating: 'Void-Strider Shell', thruster: 'Void-Strider Blink Pack', gauntlets: 'Void-Strider Grips', optics: 'Void-Strider Eye' },
-      b2: '+15% move speed, −15% dash cooldown', b4: 'Dashing drops a gravity-snare pylon: pulls enemies for 3s and makes them take +25% crit damage' },
+      b2: '+22.5% move speed, −15% dash cooldown', b4: 'Dashing drops a gravity-snare pylon: pulls enemies for 3s and makes them take +25% crit damage' },
     thermo: { name: 'Thermobaric Siege', color: '#ff7a2a', pieces: { core: 'Thermobaric Core', plating: 'Thermobaric Blast-Plate', thruster: 'Thermobaric Afterburners', gauntlets: 'Thermobaric Breach-Fists', optics: 'Thermobaric Rangefinder' },
       b2: '+20% explosion radius and burn damage', b4: 'Every 8th crit triggers a cluster-bomb detonation; enemies dying while burning spread Scorched to neighbours' },
     arc: { name: 'Arc-Conduit', color: '#8fd6d8', pieces: { core: 'Conduit Core', plating: 'Conduit Grounding Mail', thruster: 'Conduit Ion Jets', gauntlets: 'Conduit Spark-Gloves', optics: 'Conduit Lattice Lens' },
@@ -487,10 +488,10 @@
   // ---- Talisman / Charm relics (rack: 2 slots, 3rd at Account Lv.10 or after an Ascension) ----
   LL.CHARMS = {
     wartag: { name: "Vanguard's War-Tag", desc: v => '+' + Math.round(22 * v) + '% damage to bosses and elites' },
-    capacitor: { name: 'Capacitor Charm', desc: v => 'XP shards refund ' + (0.08 * v).toFixed(2) + 's of active-skill cooldown and ' + (0.03 * v).toFixed(2) + 's weapon cooldown' },
-    siphon: { name: 'Kinetic Siphon Relic', desc: v => 'Crits restore ' + (2 * v).toFixed(1) + ' shield (up to 25% max HP)' },
-    glacial: { name: 'Glacial Ward Charm', desc: v => 'Enemy debuffs on you last ' + Math.round(40 * Math.min(1.5, v)) + '% shorter' },
-    trauma: { name: 'Trauma Kit Charm', desc: v => 'Kills restore ' + (0.4 * v).toFixed(2) + '% max HP' },
+    capacitor: { name: 'Spare Fuse', desc: v => 'XP shards refund ' + (0.08 * v).toFixed(2) + 's of active-skill cooldown and ' + (0.03 * v).toFixed(2) + 's weapon cooldown' },
+    siphon: { name: 'Blood Magnet', desc: v => 'Crits restore ' + (2 * v).toFixed(1) + ' shield (up to 25% max HP)' },
+    glacial: { name: 'Cold Shoulder', desc: v => 'Enemy debuffs on you last ' + Math.round(40 * Math.min(1.5, v)) + '% shorter' },
+    trauma: { name: 'Field Stitches', desc: v => 'Kills restore ' + (0.4 * v).toFixed(2) + '% max HP' },
     salvager: { name: "Salvager's Coin", desc: v => '+' + Math.round(20 * v) + '% scrap from pickups' }
   };
   LL.CHARM_MUL = { common: 0.6, rare: 0.8, epic: 1, legendary: 1.2, mythic: 1.45 };
@@ -571,6 +572,8 @@
     sss: { name: 'SSS-Grade', mul: 12.5 * 1.35, maxLvl: 100, color: '#e8183a', color2: '#7a1f5c' }
   };
   LL.SS_TRACK = { max: 5, solarCost: [4, 6, 9, 13, 18], voidCost: [4, 6, 9, 13, 18] };
+  LL.MOVE = 300; // Operator move speed in px/s before bonuses (240 until v2.6.2)
+  LL.rank = n => ['0', 'I', 'II', 'III', 'IV', 'V'][n | 0] || String(n); // Divine and Void ranks are shown in Roman numerals, never as E1 or V1 (v2.6.2)
   LL.SS_FORGE = { solar: 14, voidc: 10, scrap: 6000 };
   LL.Grade = {
     // v1.7: of() returns 's' | 'ss' | 'sss' | null. fam() folds SSS into the SS family (tracks, forge, salvage, runtime amp).
@@ -605,47 +608,47 @@
   Object.assign(E.ripper, { sawR: 28, r1: 360 });
 
   // ---- S-Grade primaries (equip-only; enter the in-run draft pool only as your equipped Primary). dmg = weapon ATK. ----
-  Object.assign(W.voidcore, { name: 'X-12 Blackwell', cls: 'Gravity Mortar', color: '#4f93ea', speed: 520, range: 560,
+  Object.assign(W.voidcore, { name: 'Blackwell', cls: 'Gravity Mortar', color: '#4f93ea', speed: 520, range: 560,
     desc: 'Lobs a gravity shell every 3.2s: 220% ATK in a 130px blast, then a 165px singularity for 2.8s that drags hostiles and ticks 35% ATK every 0.4s. Standing inside makes you immune to hostile projectiles.',
     lv: [null, { dmg: 40, cd: 3.2, n: 1 }, { dmg: 46, cd: 3.0, n: 1 }, { dmg: 52, cd: 2.9, n: 2 }, { dmg: 60, cd: 2.7, n: 2 }, { dmg: 70, cd: 2.5, n: 2, big: 1.2 }],
     lvText: ['', '1 gravity shell.', '+ATK, faster.', '2 shells.', '+ATK, faster.', '+20% blast and vortex radius.'] });
-  Object.assign(E.abyssal, { name: 'Event Horizon', color: '#8cc0ff', dmg: 84, cd: 3.0, n: 1, r: 260, speed: 520, range: 620,
+  Object.assign(E.abyssal, { name: 'Long Drop', color: '#8cc0ff', dmg: 84, cd: 3.0, n: 1, r: 260, speed: 520, range: 620,
     desc: 'A 260px vortex that swallows hostile bullets, banks every point of damage it deals, then collapses into a massive implosion paying the bank back out.' });
-  Object.assign(W.glaive, { name: 'K-9 Maelstrom', cls: 'Arc-Glaive', color: '#8fd6d8', range: 330,
+  Object.assign(W.glaive, { name: 'Maelstrom', cls: 'Arc-Glaive', color: '#8fd6d8', range: 330,
     desc: 'Sweeps a 330px crescent plasma wave every 1.25s for 220% ATK, alternating with reverse-direction backslashes. Shocks on hit.',
     lv: [null, { dmg: 40, cd: 1.25, n: 1 }, { dmg: 46, cd: 1.18, n: 1 }, { dmg: 52, cd: 1.12, n: 1, span: 1.2 }, { dmg: 60, cd: 1.05, n: 2 }, { dmg: 70, cd: 0.98, n: 2, span: 1.3 }],
     lvText: ['', 'Crescent / backslash rhythm.', '+ATK, faster.', 'Wider arc.', 'Twin blades per sweep.', '+ATK, widest arc.'] });
-  Object.assign(E.valkyrie, { name: 'Tempest Saw-Array', color: '#d8f4f6', dmg: 76, cd: 1.0, n: 3, range: 360,
+  Object.assign(E.valkyrie, { name: 'Ninth Wave', color: '#d8f4f6', dmg: 76, cd: 1.0, n: 3, range: 360,
     desc: 'Overlapping 360° shockwave sweeps, 3 orbiting saw blades, and every sweep deflects half of the hostile rounds it crosses.' });
-  Object.assign(W.chrono, { name: 'M84 Ballista', cls: 'Split-Rail', color: '#a9c1f0', speed: 2100, range: 780,
+  Object.assign(W.chrono, { name: 'Ballista', cls: 'Split-Rail', color: '#a9c1f0', speed: 2100, range: 780,
     desc: 'Alternates piercing cryo-rails (165% ATK, Chill) and concussive blasts (145% ATK, 105px). Hit one target with both within 1.6s to trigger a 250% ATK detonation.',
     lv: [null, { dmg: 40, cd: 0.95, n: 1 }, { dmg: 46, cd: 0.9, n: 1 }, { dmg: 52, cd: 0.85, n: 2 }, { dmg: 60, cd: 0.8, n: 2 }, { dmg: 70, cd: 0.72, n: 2 }],
     lvText: ['', 'Rail / blast rhythm.', '+ATK, faster.', 'Twin rails.', '+ATK, faster.', '+ATK, faster.'] });
-  Object.assign(E.omega, { name: 'Bifurcation Rail-Cannon', color: '#c8d6ff', dmg: 82, cd: 0.8, n: 2, range: 900,
+  Object.assign(E.omega, { name: 'Split Decision', color: '#c8d6ff', dmg: 82, cd: 0.8, n: 2, range: 900,
     desc: 'Two hitscan beams converge on one target, priming both rail and blast marks at once. Detonations chain into nearby primed targets and double status potency.' });
-  Object.assign(W.mortar, { name: 'G7 Hammerfall', cls: 'Siege Battery', color: '#ff7a2a', range: 760,
+  Object.assign(W.mortar, { name: 'Hammerfall', cls: 'Siege Battery', color: '#ff7a2a', range: 760,
     desc: 'Fires an artillery round every 3.8s: 230% ATK in a 170px blast that leaves a burning scorch zone (35% ATK every 0.5s).',
     lv: [null, { dmg: 40, cd: 3.8, n: 1 }, { dmg: 46, cd: 3.6, n: 1 }, { dmg: 52, cd: 3.4, n: 2 }, { dmg: 60, cd: 3.2, n: 2 }, { dmg: 70, cd: 3.0, n: 3 }],
     lvText: ['', '1 artillery round.', '+ATK, faster.', '2 rounds.', '+ATK, faster.', '3 rounds.'] });
-  Object.assign(E.orbital, { name: 'Hellstorm Orbital Array', color: '#ff5a1f', dmg: 80, cd: 3.4, n: 7, range: 820,
+  Object.assign(E.orbital, { name: 'Falling Sky', color: '#ff5a1f', dmg: 80, cd: 3.4, n: 7, range: 820,
     desc: 'Staggered orbital barrages: 7 strikes walk a ring around the target, each a 170px blast with an overlapping burn zone.' });
   for (const id of ['voidcore', 'glaive', 'chrono', 'mortar']) W[id].grade = 's';
 
   // ---- SS-Grade (forged only; Mythic rarity, two upgrade tracks) ----
   Object.assign(W, {
-    sovereign: { id: 'sovereign', name: 'VX-00 Sovereign', cls: 'Divine/Void Dual-Blade', short: 'VX0', sgrade: true, ss: true, grade: 'ss', pair: 'sensor', evo: 'meridian', color: '#fff1b8', color2: '#ff4d6d', speed: 1700, range: 560,
-      desc: 'Two independent floating blades. Divine (E-track) sweeps a wide 260px crescent every 1.1s; Void (V-track) launches a piercing energy lance every 1.8s.',
+    sovereign: { id: 'sovereign', name: 'Sovereign', cls: 'Divine/Void Dual-Blade', short: 'VX0', sgrade: true, ss: true, grade: 'ss', pair: 'sensor', evo: 'meridian', color: '#fff1b8', color2: '#ff4d6d', speed: 1700, range: 560,
+      desc: 'Two independent floating blades. The Divine blade sweeps a wide 260px crescent every 1.1s; the Void blade launches a piercing energy lance every 1.8s.',
       lv: [null, { dmg: 48, cd: 1.1, cd2: 1.8, n: 1 }, { dmg: 55, cd: 1.05, cd2: 1.7, n: 1 }, { dmg: 63, cd: 1.0, cd2: 1.6, n: 2 }, { dmg: 72, cd: 0.95, cd2: 1.5, n: 2 }, { dmg: 84, cd: 0.9, cd2: 1.35, n: 3 }],
       lvText: ['', 'Divine crescent + Void lance.', '+ATK, faster.', '2 Void lances.', '+ATK, faster.', '3 Void lances.'] },
-    cataclysm: { id: 'cataclysm', name: 'VX-09 Cataclysm', cls: 'Thermobaric/Arc Siege Core', short: 'VX9', sgrade: true, ss: true, grade: 'ss', pair: 'capacitor', evo: 'zerohour', color: '#ff4d6d', color2: '#fff1b8', speed: 300, range: 640,
+    cataclysm: { id: 'cataclysm', name: 'Captive Star', cls: 'Thermobaric/Arc Siege Core', short: 'VX9', sgrade: true, ss: true, grade: 'ss', pair: 'capacitor', evo: 'zerohour', color: '#ff4d6d', color2: '#fff1b8', speed: 300, range: 640,
       desc: 'Launches a 100px plasma sphere every 4.2s (280% ATK on impact) that chains 75% ATK lightning across 5 enemies in flight, then collapses into a 210px implosion and a 300% ATK blast.',
       lv: [null, { dmg: 48, cd: 4.2, n: 1, chain: 5 }, { dmg: 55, cd: 4.0, n: 1, chain: 5 }, { dmg: 63, cd: 3.8, n: 1, chain: 6 }, { dmg: 72, cd: 3.6, n: 2, chain: 6 }, { dmg: 84, cd: 3.4, n: 2, chain: 7 }],
       lvText: ['', '1 plasma sphere.', '+ATK, faster.', '+1 chain target.', '2 spheres.', '+1 chain, faster.'] }
   });
   Object.assign(E, {
-    meridian: { id: 'meridian', name: 'Zero-Meridian Cross-Cut', short: 'ZMC', base: 'sovereign', color: '#fff1b8', color2: '#ff4d6d', dmg: 96, cd: 0.9, cd2: 1.3, n: 3, speed: 1900, range: 640,
+    meridian: { id: 'meridian', name: 'Two Crowns', short: 'ZMC', base: 'sovereign', color: '#fff1b8', color2: '#ff4d6d', dmg: 96, cd: 0.9, cd2: 1.3, n: 3, speed: 1900, range: 640,
       desc: 'Both blades converge on one target; a Divine + Void hit within 1s detonates in a 200px combined blast, and every 3rd cycle carves an X-shaped cross-screen slash.' },
-    zerohour: { id: 'zerohour', name: 'Zero-Hour Payload', short: 'ZHP', base: 'cataclysm', color: '#ff4d6d', color2: '#fff1b8', dmg: 96, cd: 3.4, n: 2, chain: 8, speed: 320, range: 700,
+    zerohour: { id: 'zerohour', name: 'Last Daylight', short: 'ZHP', base: 'cataclysm', color: '#ff4d6d', color2: '#fff1b8', dmg: 96, cd: 3.4, n: 2, chain: 8, speed: 320, range: 700,
       desc: 'Twin plasma spheres chain lightning across 8 targets, collapse into 280px implosions and leave a thermobaric fire field.' }
   });
   LL.SS_WEAPONS = ['sovereign', 'cataclysm'];
@@ -665,7 +668,7 @@
     bulwark: { id: 'bulwark', name: 'BULWARK', rig: 'Juggernaut Tank', color: '#c9a24a', unlockLv: 3, cost: 350, weapon: null, r: 18,
       desc: '+55% Max Hull, +25% damage reduction, anchored (immune to slows, ice drift and recoil).', trait: 'Hits taken stack Kinetic Vengeance (+8% ATK each, up to +40%). Dashing emits a 160px shockwave that shreds 30% enemy armor.' },
     spectre: { id: 'spectre', name: 'SPECTRE', rig: 'Glass-Cannon All-Rounder', color: '#b8c4c8', unlockLv: 5, cost: 600, weapon: null, r: 12, xpGain: 0.15,
-      desc: 'No bonus Hull. +22% Move Speed, −20% Dash cooldown, +18% damage, +15% XP and Scrap.', trait: 'Continuous Hull regeneration at 3.5% per second; at full Hull it charges a shield up to 25% Max Hull.' }
+      desc: 'No bonus Hull. +33% Move Speed, −20% Dash cooldown, +18% damage, +15% XP and Scrap.', trait: 'Continuous Hull regeneration at 3.5% per second; at full Hull it charges a shield up to 25% Max Hull.' }
   };
   LL.OPERATOR_REMAP = { vanguard: 'vulcan', breacher: 'bulwark', arctech: 'spectre', outrider: 'deadeye' };
 
@@ -675,7 +678,7 @@
       tac: { name: 'Double-Fire', desc: () => 'Every 12s, all weapons cycle twice as fast for 3s.' } },
     plating: { sig: { name: 'Ablative Overflow', desc: a => Math.round(25 * a) + '% of overhealing converts into an ablative shield (up to 30% Max Hull).' },
       tac: { name: 'Emergency Defibrillator', desc: () => 'Once per run, a lethal hit restores 40% Hull with 1.5s of invulnerability.' } },
-    thruster: { sig: { name: 'Kill-Streak Drive', desc: a => 'Kills within 2s chain a streak: +' + (2 * a) + '% move speed and fire rate per stack (max 15).' },
+    thruster: { sig: { name: 'Kill-Streak Drive', desc: a => 'Kills within 2s chain a streak: +' + (3 * a) + '% move speed and +' + (2 * a) + '% fire rate per stack (max 15).' },
       tac: { name: 'Breach Dash', desc: () => 'Dashing through hostiles Ruptures them (3 stacks) and shreds 30% armor for 4s.' } },
     gauntlets: { sig: { name: 'Executioner Clamp', desc: a => 'Hits execute non-boss hostiles below ' + Math.round(12 * a) + '% Hull.' },
       tac: { name: 'Fuel-Air Charge', desc: () => 'Every 10th kill triggers a 240px Fuel-Air Detonation.' } },
@@ -707,19 +710,19 @@
   LL.PITY_S = 50; // S-Grade weapon guaranteed within 50 pulls of S-Grade / Vault crates
   LL.SGRADE_CHANCE = { sgrade: 0.12, vault: 0.25 }; // per pull, any rarity (S-Grade is a grade, not a rarity)
   LL.WISHLIST_SHARE = 0.5;
-  LL.MODS.era.name = 'Reactive ERA Plating';
+  LL.MODS.era.name = 'Reactive Plating';
   Object.assign(LL.CRATES.sgrade, { desc: 'Military-grade. Epic+ within 10, Mythic within 40, S-Grade weapon within 50 (wishlist applies).' });
   Object.assign(LL.CRATES.vault, { desc: 'Epic+ only. Mythic within 12 pulls; shares the 50-pull S-Grade guarantee.' });
 })(window.LL);
 
 // ================= v1.1 grounded naming pass (ids unchanged) =================
 (function (LL) {
-  LL.EVOLVED.helios.name = 'RS-4 Rail-Storm';
-  LL.EVOLVED.nova.name = 'Bastion Field Emitter';
+  LL.EVOLVED.helios.name = 'Seamripper';
+  LL.EVOLVED.nova.name = 'Safe Distance';
   LL.ENEMIES.aegis.name = 'Bulkhead Unit';
   LL.ENEMIES.medic.name = 'Tether Medic';
-  LL.CHARMS.wartag.name = 'Commander War-Tag';
-  LL.NAME_REMAP["Vanguard's War-Tag"] = 'Commander War-Tag';
+  LL.CHARMS.wartag.name = 'Commander’s Tag';
+  LL.NAME_REMAP["Vanguard's War-Tag"] = 'Commander’s Tag';
   // stored set-piece names from retired/renamed v1.0 sets
   LL.SET_NAME_REMAP = {
     'Thermobaric Core': 'Harbinger Ordnance Core', 'Thermobaric Blast-Plate': 'Harbinger Siege Plate', 'Thermobaric Afterburners': 'Harbinger Tread-Jets', 'Thermobaric Breach-Fists': 'Harbinger Loader Fists', 'Thermobaric Rangefinder': 'Harbinger Fire-Director',
@@ -741,7 +744,7 @@
     uplink: { name: 'Command Uplink', min: 3, desc: '+1 free draft reroll per run, +10% XP.' },
     triangulate: { name: 'Fire-Control Triangulation', min: 4, desc: '+8% Crit Chance; +25% damage to the Priority-marked hostile.' }
   });
-  // Grav-Anchor Tread no longer spawns a gravity well (only X-12 Blackwell makes singularities)
+  // Grav-Anchor Tread no longer spawns a gravity well (only Blackwell makes singularities)
   Object.assign(M.voidtread, { name: 'Seismic Anchor Tread', desc: 'Dashing slams a 130px seismic stake blast that Ruptures hostiles (2 stacks).' });
   // ---- slot-locked pools: standard (non-named) gear rolls ONLY from its own slot's pool ----
   LL.SLOT_MODS = {
@@ -753,32 +756,34 @@
     weapon: ['overclock', 'redline', 'swarm', 'static', 'detonator']             // fire-control behaviour
   };
   // ---- grounded set names (ids unchanged for saves) ----
-  Object.assign(LL.SETS.harbinger, { name: 'Brimstone Artillery Rig', pieces: { core: 'Brimstone Ordnance Core', plating: 'Brimstone Blast-Plate', thruster: 'Brimstone Tread-Jets', gauntlets: 'Brimstone Loader Fists', optics: 'Brimstone Fire-Director' },
+  Object.assign(LL.SETS.harbinger, { name: 'Brimstone', pieces: { core: 'Brimstone Furnace', plating: 'Brimstone Blast Plate', thruster: 'Brimstone Tread Jets', gauntlets: 'Brimstone Loader Fists', optics: 'Brimstone Spotter' },
     src: 'Sector Operations drops (3× set weight), plus any Epic+ crate or drop', mode: ['sector'],
     kit: { core: ['overclock', 'redline', 'overcharge'], plating: ['spall', 'era', 'phoenix'], thruster: ['smelter', 'breach', 'afterburner'], gauntlets: ['detonator', 'swarm', 'executioner'], optics: ['rangelaser', 'ballistic', 'triangulate'] } });
-  Object.assign(LL.SETS.sable, { name: 'Sable-9 Recon Rig', pieces: { core: 'Sable-9 Recon Core', plating: 'Sable-9 Weave Plating', thruster: 'Sable-9 Ghost-Step Thrusters', gauntlets: 'Sable-9 Trigger Grips', optics: 'Sable-9 Long-Glass Optic' },
+  Object.assign(LL.SETS.sable, { name: 'Sable', pieces: { core: 'Sable Heart', plating: 'Sable Weave', thruster: 'Sable Ghost Steps', gauntlets: 'Sable Trigger Grips', optics: 'Sable Long Glass' },
     src: 'Swarm Mode and Dungeon Expedition drops (3× set weight), plus any Epic+ crate or drop', mode: ['swarm', 'dungeon'],
     kit: { core: ['siphon', 'overclock', 'redline'], plating: ['spall', 'scavenger', 'phoenix'], thruster: ['afterburner', 'breach', 'voidtread'], gauntlets: ['hollowpoint', 'executioner', 'swarm'], optics: ['triangulate', 'rangelaser', 'uplink'] } });
-  Object.assign(LL.SETS.conduit, { name: 'Arc-Grid Capacitor Rig', pieces: { core: 'Arc-Grid Capacitor Core', plating: 'Arc-Grid Grounding Mail', thruster: 'Arc-Grid Ion Jets', gauntlets: 'Arc-Grid Spark-Gloves', optics: 'Arc-Grid Targeting Lens' },
+  Object.assign(LL.SETS.conduit, { name: 'Live Wire', pieces: { core: 'Live Wire Capacitor', plating: 'Live Wire Grounding Mail', thruster: 'Live Wire Ion Jets', gauntlets: 'Live Wire Spark Gloves', optics: 'Live Wire Lens' },
     src: 'Boss Raid rewards (3× set weight), plus any Epic+ crate or drop', mode: ['raid'],
     kit: { core: ['static', 'overcharge', 'siphon'], plating: ['era', 'spall', 'scavenger'], thruster: ['breach', 'voidtread', 'afterburner'], gauntlets: ['executioner', 'hollowpoint', 'detonator'], optics: ['ballistic', 'uplink', 'triangulate'] } });
   // ---- Mythic Uniques: grounded designations, handcrafted kits, superior stat floor (+15–25% over standard Mythics) ----
-  Object.assign(LL.UNIQUES.apex01, { name: 'APEX-01 Command Optic', kit: ['uplink', 'triangulate', 'ballistic'] });
-  Object.assign(LL.UNIQUES.seraphim, { name: 'RP-7 Gilded Reactive Plate', kit: ['era', 'phoenix', 'spall'] });
-  Object.assign(LL.UNIQUES.starless, { name: 'BL-0 Blackline Coil Core', kit: ['overclock', 'siphon', 'static'] });
-  Object.assign(LL.UNIQUES.titan, { name: 'TC-4 Cleaver Gauntlets', kit: ['hollowpoint', 'executioner', 'detonator'] });
+  Object.assign(LL.UNIQUES.apex01, { name: 'Commander’s Eye', kit: ['uplink', 'triangulate', 'ballistic'] });
+  Object.assign(LL.UNIQUES.seraphim, { name: 'Gilded Cage', kit: ['era', 'phoenix', 'spall'] });
+  Object.assign(LL.UNIQUES.starless, { name: 'Blackline', kit: ['overclock', 'siphon', 'static'] });
+  Object.assign(LL.UNIQUES.titan, { name: 'Butcher’s Grip', kit: ['hollowpoint', 'executioner', 'detonator'] });
   LL.UNIQUE_STAT = { lo: 0.15, hi: 0.25, qFloor: 0.55 };
   // ---- named standard Mythics carry a fixed handcrafted kit too ----
   LL.MYTHIC_KITS = {
-    'KR-9 Breeder Core': ['overcharge', 'siphon', 'static'], 'Type-77 Sealed Pile': ['redline', 'overclock', 'overcharge'], 'Holloway Coldstart Unit': ['overclock', 'static', 'siphon'],
-    'Bulkhead-6 Monoplate': ['spall', 'era', 'scavenger'], 'Quarry-Grade Slab Armor': ['spall', 'phoenix', 'era'], 'Mercer Spall Wall': ['spall', 'scavenger', 'phoenix'],
-    'Long-Haul Drive Pack': ['afterburner', 'breach', 'smelter'], 'VX-2 Vector Rig': ['breach', 'voidtread', 'afterburner'], 'Teague Kickstage': ['breach', 'smelter', 'voidtread'],
+    'Breeder Core': ['overcharge', 'siphon', 'static'], 'Sealed Pile': ['redline', 'overclock', 'overcharge'], 'Holloway Coldstart': ['overclock', 'static', 'siphon'],
+    'Bulkhead Monoplate': ['spall', 'era', 'scavenger'], 'Quarry-Grade Slab Armor': ['spall', 'phoenix', 'era'], 'Mercer Spall Wall': ['spall', 'scavenger', 'phoenix'],
+    'Long-Haul Drive Pack': ['afterburner', 'breach', 'smelter'], 'Vector Rig': ['breach', 'voidtread', 'afterburner'], 'Teague Kickstage': ['breach', 'smelter', 'voidtread'],
     'Brask Hydraulic Grips': ['executioner', 'hollowpoint', 'detonator'], 'Ram-Set Bracers': ['detonator', 'swarm', 'executioner'],
     'Dunmore Fire-Control Visor': ['triangulate', 'ballistic', 'rangelaser'], 'Orrin Range-Lock Optic': ['rangelaser', 'ballistic', 'uplink']
   };
   // ---- unified weapon roster: stored blueprint names always resync to LL.WEAPONS[id].name in sanitize() ----
-  LL.WEAPON_NAME_REMAP = { 'Twin-Helix Arc Glaive': 'K-9 Maelstrom', 'Void-Core Singularity Launcher': 'X-12 Blackwell', 'Chrono-Rift Splitter': 'M84 Ballista', 'Dreadnought Siege Mortar': 'G7 Hammerfall' };
-  LL.WEAPON_ID_REMAP = { singularity: 'repulsor' }; // retired gravity-well launcher: old blueprints become Repulsor Shock-Wave (same Containment pairing)
+  // what each standard weapon is, shown under its name (v2.6.2: names no longer spell it out)
+  for (const [id, cls] of Object.entries({ pulse: 'Gauss Carbine', scatter: 'Breaching Shotgun', tri: 'Burst Rifle', orbit: 'Orbiting Drones', singularity: 'Gravity Launcher', arcwelder: 'Arc Projector', razor: 'Disc Launcher', cryo: 'Coolant Sprayer', magspike: 'Warhead Launcher', ionbeacon: 'Orbital Rod Marker', seeker: 'Homing Missiles', repulsor: 'Shockwave Emitter', glaive: 'Arc Glaive', chrono: 'Split Rail', sovereign: 'Twin Blades', cataclysm: 'Plasma Sphere Launcher' })) LL.WEAPONS[id].cls = cls;
+  LL.WEAPON_NAME_REMAP = { 'Twin-Helix Arc Glaive': 'Maelstrom', 'Void-Core Singularity Launcher': 'Blackwell', 'Chrono-Rift Splitter': 'Ballista', 'Dreadnought Siege Mortar': 'Hammerfall' };
+  LL.WEAPON_ID_REMAP = { singularity: 'repulsor' }; // retired gravity-well launcher: old blueprints become Stand Clear (same Containment pairing)
   Object.assign(LL.WEAPONS.cataclysm, { desc: 'Launches a 100px plasma sphere every 4.2s (280% ATK on impact) that chains 75% ATK lightning across 5 enemies in flight, then detonates in a 210px thermobaric collapse for 300% ATK.' });
   Object.assign(LL.EVOLVED.zerohour, { desc: 'Twin plasma spheres chain lightning across 8 targets, detonate in 280px thermobaric collapses and leave a fire field.' });
   LL.RARITY_TAG = { common: 'COMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGENDARY', mythic: 'MYTHIC' };

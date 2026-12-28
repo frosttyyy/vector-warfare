@@ -70,7 +70,7 @@
   };
 
   // =====================================================================================================
-  // B. Ion Beacon → Tungsten Rods. A reticle marks the ground, a rod falls from orbit 0.55 s later.
+  // B. Lightning Rod → Tungsten Rods. A reticle marks the ground, a rod falls from orbit 0.55 s later.
   //    Impact: explosion + a stunning shockwave that Concusses. Solstice walks a rod salvo onto the target,
   //    then drops one heavy Kinetic Lance.
   // =====================================================================================================
@@ -80,7 +80,7 @@
     lvText: ['', '1 rod.', '+Damage, faster.', '2 rods.', '+Damage, faster.', '3 rods.']
   });
   Object.assign(LL.EVOLVED.solstice, {
-    name: 'Solstice Kinetic Barrage', desc: 'Walks a salvo of tungsten rods onto the target, then drops one heavy Kinetic Lance. Every impact stuns and Concusses.'
+    name: 'Steel Rain', desc: 'Walks a salvo of tungsten rods onto the target, then drops one heavy Kinetic Lance. Every impact stuns and Concusses.'
   });
   G.rods = [];
   const rodAt = (w, x, y, delay, dmg, r, lance) => G.rods.push({ x, y, t: -delay, fall: A.ROD.fall, dmg, r, tp: w, lance: !!lance, evo: !!w.evo, snd: false });
@@ -124,6 +124,7 @@
     FX.ring(o.x, o.y, '#fff0c0', o.r * 0.4, R, 0.42, o.lance ? 6 : 4);
     FX.ring(o.x, o.y, '#ffb347', o.r * 0.2, o.r * 1.1, 0.25, 3);
     if (G.fxBudget === undefined || G.fxBudget > 0) { FX.burst(o.x, o.y, '#d8cfbd', o.lance ? 26 : 14, 1.6, 0.6, 2.6); FX.smoke(o.x, o.y, o.lance ? 6 : 3, '#4a423a', 20); }
+    if (LL.A27) LL.A27.plant(o); // v2.6.2: the rod stays standing
     G.shake(o.lance ? 9 : 5); play('rod');
   }
   const baseWU = Wp.update;
@@ -139,8 +140,8 @@
   };
 
   // =====================================================================================================
-  // C. Cryo-Chem Sprayer: constant wide spray (1.8× range, 1.6× arc), Chill builds Frost to Freeze, small Stun chance.
-  //    Absolute-Zero Torrent also inflicts Frostburn.
+  // C. Cold Snap: constant wide spray (1.8× range, 1.6× arc), Chill builds Frost to Freeze, small Stun chance.
+  //    Dead Winter also inflicts Frostburn.
   // =====================================================================================================
   A.CRYO = { range: 1.8, arc: 1.6, dmg: 0.9, dmgEvo: 0.6, frost: 0.09, frostEvo: 0.16, freeze: 1.0, stun: 0.02, fbK: 0.4 };
   Object.assign(LL.WEAPONS.cryo, {
@@ -195,7 +196,7 @@
     'atk+critdmg': { name: 'Breach Charge', txt: 'Crits Shred (+3% damage taken per stack, up to 10).' },
     'atk+crit': { name: 'Marksman Feed', txt: '+3% crit chance, +15% damage against targets above 70% Hull.' },
     'critdmg+rate': { name: 'Hot Barrels', txt: 'Gain crit damage equal to your fire rate bonus (up to +60%).' },
-    'dr+rate': { name: 'Rolling Fortress', txt: '+12% move speed, -12% dash cooldown.' },
+    'dr+rate': { name: 'Rolling Fortress', txt: '+18% move speed, -12% dash cooldown.' },
     same: { name: 'Doubled Down', txt: 'Two artifacts of the same kind: both +25% strength.' },
     spectrum: { name: 'Full Spectrum', txt: 'Three different kinds: +6% damage, +6% damage reduction.' }
   };
@@ -240,7 +241,7 @@
     if (links.has('crit+dr')) st.crit += 0.25 * Math.max(0, st.armor || 0);
     if (links.has('atk+crit')) st.crit += 0.03;
     if (links.has('critdmg+rate')) st.critMul += Math.min(0.6, Math.max(0, (st.rate || 1) - 1));
-    if (links.has('dr+rate')) { if (st.move !== undefined) st.move *= 1.12; if (st.dashCd !== undefined) st.dashCd *= 0.88; }
+    if (links.has('dr+rate')) { if (st.move !== undefined) st.move *= 1.18; if (st.dashCd !== undefined) st.dashCd *= 0.88; }
     if (links.has('spectrum')) { st.dmg *= 1.06; st.armor = Math.min(0.85, 1 - (1 - st.armor) * 0.94); }
     return st;
   };

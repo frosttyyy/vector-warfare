@@ -17,7 +17,7 @@
   Object.assign(LL.SYNERGIES, {
     chain10: { name: 'Chain Magnet', chain: 0, desc: 'While your kill chain is ×10 or higher: +10% pickup radius.' },
     chain25: { name: 'Chain Optics', chain: 1, desc: 'While your kill chain is ×25 or higher: +8% crit damage.' },
-    chain50: { name: 'Chain Servos', chain: 2, desc: 'While your kill chain is ×50 or higher: +8% move speed.' },
+    chain50: { name: 'Chain Servos', chain: 2, desc: 'While your kill chain is ×50 or higher: +12% move speed.' },
     chain100: { name: 'Chain Payload', chain: 3, desc: 'While your kill chain is ×100 or higher: +10% damage.' }
   });
   // Only the next upgrade is ever in the draft pool
@@ -58,7 +58,7 @@
 
   // ---------------- buffs ----------------
   const baseRecalc = G.recalc;
-  G.recalc = initial => { baseRecalc(initial); const s = G.stats; if (!s || !G.c26) return; if (C.active(0)) s.pickup *= 1.1; if (C.active(1)) s.critMul *= 1.08; if (C.active(2)) s.move *= 1.08; if (C.active(3)) s.dmg *= 1.1; };
+  G.recalc = initial => { baseRecalc(initial); const s = G.stats; if (!s || !G.c26) return; if (C.active(0)) s.pickup *= 1.1; if (C.active(1)) s.critMul *= 1.08; if (C.active(2)) s.move *= 1.12; if (C.active(3)) s.dmg *= 1.1; };
 
   // ---------------- run numbers: biggest hit, damage taken, Hull repaired, damage per wave ----------------
   const baseHurt = G.hurtEnemy;

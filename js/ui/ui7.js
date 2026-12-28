@@ -185,7 +185,7 @@
     UI.forgeView = 'weapon'; const head = baseForge().match(/<div class="fview">[\s\S]*?<\/div>/); UI.forgeView = 'celestial';
     const sv = LL.Save.data, a = sv.account, C = V.SSS_COST, ok = V.canForgeSSS(), owned = sv.inventory.some(V.isSSS);
     const ss = sv.inventory.filter(it => V.solarisValue(it) > 0).sort((x, y) => V.solarisValue(y) - V.solarisValue(x));
-    const list = ss.length ? ss.map(it => { const eq = LL.Gear.isEquipped(sv, it.id); return '<div class="srow"><span class="g">' + I.item(it) + '</span><div><b class="r-ss">' + esc(it.name) + '</b>' + UI.badges(it, true) + '<small class="note">' + LL.SLOT_NAME[it.slot] + ' · Lv.' + (it.lvl || 0) + ' · E' + ((it.ev || {}).e | 0) + ' / V' + ((it.ev || {}).v | 0) + '</small></div><button class="btn small" data-act="celSalv" data-id="' + it.id + '"' + (eq ? ' disabled title="Unequip it first"' : '') + '>' + (UI.celArm === it.id ? 'Confirm' : 'Dissolve') + ' · +' + V.solarisValue(it) + '</button></div>'; }).join('')
+    const list = ss.length ? ss.map(it => { const eq = LL.Gear.isEquipped(sv, it.id); return '<div class="srow"><span class="g">' + I.item(it) + '</span><div><b class="r-ss">' + esc(it.name) + '</b>' + UI.badges(it, true) + '<small class="note">' + LL.SLOT_NAME[it.slot] + ' · Lv.' + (it.lvl || 0) + ' · Divine ' + LL.rank((it.ev || {}).e) + ' · Void ' + LL.rank((it.ev || {}).v) + '</small></div><button class="btn small" data-act="celSalv" data-id="' + it.id + '"' + (eq ? ' disabled title="Unequip it first"' : '') + '>' + (UI.celArm === it.id ? 'Confirm' : 'Dissolve') + ' · +' + V.solarisValue(it) + '</button></div>'; }).join('')
       : '<div class="note">No SS-Grade weapons or equipment to dissolve. Forge them in the Weapons and Equipment views.</div>';
     const wd = LL.WEAPONS.nullmeridian;
     return '<div class="ftab cel"><div class="fcol">' + (head ? head[0].replace(/(<\/div>)$/, chip + '$1') : '') +
@@ -193,12 +193,12 @@
       '<ul class="celst"><li><b>Unmade</b> +5% damage taken and −3% move per stack (max 10, 15 with two Meridian Triad pieces).</li><li><b>Severed</b> Hull decays 1.5% Max Hull per second (Commanders 0.15%).</li><li><b>Ascendant</b> each Unmade kill: +5% damage and +3% fire rate for 8s (max 15, 20 with the full Meridian Triad).</li></ul></div></div>' +
       '<div class="fmatrix"><div class="ingr solx"><span class="ingr-ic"></span><div><label>Solaris Cores</label><b class="' + ((a.solaris || 0) >= C.solaris ? 'okc' : 'noc') + '">' + (a.solaris || 0) + '<small> / ' + C.solaris + '</small></b><div class="mtr sx"><i style="width:' + Math.min(100, (a.solaris || 0) / C.solaris * 100) + '%"></i></div><small class="note">Dissolve SS-Grade gear</small></div></div><span class="fop">+</span>' +
       '<div class="ingr"><span class="ingr-ic"></span><div><label>Scrap</label><b class="' + (a.scrap >= C.scrap ? 'okc' : 'noc') + '">' + fmt(a.scrap) + '<small> / ' + fmt(C.scrap) + '</small></b></div></div><span class="fop">=</span>' +
-      '<div class="ingr out' + (ok ? ' ready' : '') + '"><span class="gtag sss">SSS-GRADE</span><b>Null Meridian</b><small class="note">×' + LL.GRADES.sss.mul.toFixed(2) + ' stat curve · Lv.100 · E1–E5 / V1–V5</small></div></div>' +
+      '<div class="ingr out' + (ok ? ' ready' : '') + '"><span class="gtag sss">SSS-GRADE</span><b>Null Meridian</b><small class="note">×' + LL.GRADES.sss.mul.toFixed(2) + ' stat curve · Lv.100 · Divine and Void I–V</small></div></div>' +
       '<button class="btn primary celgo" data-act="celForge"' + (ok ? '' : ' disabled') + '>' + (owned ? 'Forge another Null Meridian' : 'Forge Null Meridian') + '</button></div>' +
-      '<div class="fcol side"><label class="cap">Dissolve for Solaris</label><p class="note">SS weapons give 6 Solaris + 1 per E/V rank. SS equipment gives 4 + 1 per two E/V ranks. Dissolving is permanent.</p><div class="slist">' + list + '</div></div></div>';
+      '<div class="fcol side"><label class="cap">Dissolve for Solaris</label><p class="note">SS weapons give 6 Solaris + 1 per Divine or Void rank. SS equipment gives 4 + 1 per two ranks. Dissolving is permanent.</p><div class="slist">' + list + '</div></div></div>';
   };
   UI.A.celSalv = el => { const id = el.dataset.id; if (UI.celArm !== id) { UI.celArm = id; return UI.showArmory(); } UI.celArm = null; const n = V.salvageSS(id); LL.Audio.play(n ? 'implode' : 'deny'); if (n) UI.toast('+' + n + ' Solaris Cores'); UI.showArmory(); };
-  UI.A.celForge = () => { const it = V.forgeSSS(); if (it) { LL.Audio.play('keystone'); UI.toast('VX-99 Null Meridian forged'); UI.armSel = it.id; } else LL.Audio.play('deny'); UI.showArmory(); };
+  UI.A.celForge = () => { const it = V.forgeSSS(); if (it) { LL.Audio.play('keystone'); UI.toast('Null Meridian forged'); UI.armSel = it.id; } else LL.Audio.play('deny'); UI.showArmory(); };
 
   // ---- Null Meridian world rendering: Eclipse Sentence reticles + Ascendant aura ----
   const R = LL.Render, baseOver = R.drawEndgameOver;
@@ -206,13 +206,7 @@
     baseOver(c);
     const FX = LL.FX;
     if (G.nmMarks) for (const m of G.nmMarks) {
-      if (m.x === undefined) continue; const k = m.t / m.T, r = (m.e ? m.e.r : 30) + 60 * (1 - k) + 10;
-      c.save(); c.translate(m.x, m.y); c.rotate(G.time * 3);
-      c.strokeStyle = 'rgba(232,24,58,' + (0.5 + 0.5 * k) + ')'; c.lineWidth = 3;
-      for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(0, 0, r, i * Math.PI / 2, i * Math.PI / 2 + 0.9); c.stroke(); }
-      c.strokeStyle = 'rgba(122,31,92,0.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-r - 14, 0); c.lineTo(-r + 6, 0); c.moveTo(r - 6, 0); c.lineTo(r + 14, 0); c.moveTo(0, -r - 14); c.lineTo(0, -r + 6); c.moveTo(0, r - 6); c.lineTo(0, r + 14); c.stroke();
-      c.restore();
-      c.globalCompositeOperation = 'lighter'; FX.drawGlow(c, '#b0123a', m.x, m.y, r * (1 + k)); c.globalCompositeOperation = 'source-over';
+      if (m.x !== undefined) LL.K27.sentence(c, m);
     }
     if (G.nmAsc && G.nmAscT > G.time && G.player) { const P = G.player; c.globalCompositeOperation = 'lighter'; FX.drawGlow(c, '#7a1f5c', P.x, P.y, P.r * (2.4 + 0.12 * G.nmAsc) * (1 + 0.06 * Math.sin(G.time * 8))); c.globalCompositeOperation = 'source-over'; }
   };

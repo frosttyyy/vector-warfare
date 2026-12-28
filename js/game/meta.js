@@ -23,7 +23,7 @@
     if (op === 'deadeye') { b.crit += 0.15; b.critMul += 0.25; }
     else if (op === 'vulcan') { b.dmgMul = 1.25; b.rate += 0.2; }
     else if (op === 'bulwark') { b.hpMul = 1.55; b.armor += 0.25; }
-    else if (op === 'spectre') { b.move += 0.22; b.dashcd += 0.2; b.dmgMul = 1.18; b.scrapMul *= 1.15; }
+    else if (op === 'spectre') { b.move += 0.33; b.dashcd += 0.2; b.dmgMul = 1.18; b.scrapMul *= 1.15; }
     return b;
   };
 

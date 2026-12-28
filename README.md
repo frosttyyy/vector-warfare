@@ -110,6 +110,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
+| v2.6.2 (in progress, not released) | `v2.6.2-sss-rework` | [vector-warfare-v2.6.2-sss-rework.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.2-sss-rework.zip) |
 | v2.6.1 (in progress, not released) | `v2.6.1-polish` | [vector-warfare-v2.6.1-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.1-polish.zip) |
 | v2.6.0 (newest release) | `v2.6.0-blackout` | [vector-warfare-v2.6.0-blackout.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.0-blackout.zip) |
 | v2.5.4 | `v2.5.4-frame-polish` | [vector-warfare-v2.5.4-frame-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.4-frame-polish.zip) |
@@ -148,6 +149,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v2.6.2](#v262-update)
 - [v2.6.1](#v261-update)
 - [v2.6.0](#v260-update)
 - [v2.5.4](#v254-update) · [v2.5.3](#v253-update) · [v2.5.2](#v252-update) · [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
@@ -163,6 +165,120 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.6.2 Update
+
+A third SSS item, reworked older weapons, and new effects for every weapon. This version is not released yet.
+
+**Borrowed Time (SSS weapon)**
+- **New weapon:** a time weapon, forged in the Celestial Forge for the same cost as the Null Meridian. It has its own Divine and Void ranks and three Overdrive designs.
+- **Stasis Field (support mode):** a blast of temporal energy hits for 500% ATK, freezes hostiles and leaves a glowing clock on the ground. Hostiles on the clock are slowed and take damage over time, you fire 15% faster on it, and it strikes twelve for 400% ATK when it runs out.
+- **Time left on a clock:** one hand on each clock zone jumps forward with every tick and reaches twelve as the clock runs out. The bright band on the rim is the time left, and the dark part of the face is spent. The band turns white in the last second.
+- **Lost in Time:** hostiles caught by the clock move at 40% speed and take 20% more damage. Commanders keep 80% of their speed. A small watch marks them.
+- **Clock Hands (damage mode):** three separate hands circle you, fly out and hunt on their own. Each picks its own targets, keeps its own distance and goes around walls.
+- **Second hand:** the fastest. It swings at the nearest hostile every 0.5 seconds for 130% ATK plus 0.3% of the target's Max Hull, and causes Rupture.
+- **Minute hand:** two times slower. It sweeps a wide arc through the densest crowd every second for 400% ATK plus 0.6% Max Hull, and applies Lost in Time.
+- **Hour hand:** five times slower. It rises over the toughest hostile, marks the strip it will hit, and slams into the ground every 2.5 seconds for 1,300% ATK plus 1.5% Max Hull. The tip deals another 500% ATK in an area and stuns for 0.9 seconds. It leaves a glowing trench.
+- **Hand design:** the hands look like real clock hands. The second hand is steel with a ring counterweight and a red tip, the minute hand is gilt with a moon-shaped eye, and the hour hand is a pierced bronze spade. The light stays in place as they turn, and each casts its own shadow.
+- **Max Hull damage:** commanders take one sixth of the Max Hull part. Fire rate speeds up all three hands and keeps their 1, 2 and 5 rhythm.
+- **Ticking:** the clock ticks and tocks twice a second while the hands or a clock on the ground are active. Each hand has its own swing, wind-up and impact sound.
+- **Dead Hour:** the evolution adds stronger clocks and a full strike of all three hands every 12 seconds.
+
+**Temporal Energy**
+- **Charge:** kills fill it, a kill chain fills it faster, and so does hitting commanders. It never fills without combat, and the mode never changes by itself.
+- **Global slow:** every hostile is slowed as it builds, from 5% up to 28%. Commanders are slowed by half as much.
+- **Switching modes:** the panel on the left shows the current mode, the charge and the key. At full charge, press C, click the panel or press Y on a controller. The key can be changed in Settings.
+- **Release:** switching spends the charge and stuns every hostile for 2 seconds. Commanders are Staggered, and hostile rounds hang in the air for a moment.
+
+**Two SSS weapons at once**
+- **Either slot:** SS and SSS weapons now fit in the Secondary slot as well as the Primary slot. You cannot carry two of the same weapon.
+- **Own ranks:** each weapon uses the Divine and Void ranks of its own blueprint.
+- **Secondary strength:** an SS or SSS weapon in the Secondary slot deals 80% damage at Lv.0 and 100% at Lv.100.
+- **Meridian Triad:** any SSS weapon in either slot counts as the weapon piece.
+
+**SSS and SS weapons**
+- **Null Meridian lances:** the lances are black splinters with burning edges. They leave the Reality Tear behind.
+- **Reality Tear:** every 6th volley opens a wound in the floor for 4 seconds, and the ground sags towards it. Hostiles near it are lightly pulled in, take 250% ATK on contact and 50% ATK every 0.4 seconds, are slowed by 40% (commanders by 15%) and take 15% more damage. A tear on the same spot rips the old one open again.
+- **Null Meridian wells:** the Void Well is an eclipse with a burning rim and debris falling in.
+- **Eclipse Sentence:** a black sun falls on the target while four blades close in, and the ground stays torn.
+- **Terminus:** the satellite, its targeting grid, its strike and its killbox are now visible. None of them were drawn before.
+- **Sovereign:** the two blades are a gold sabre and a crimson pike with hilts and heat trails.
+- **Captive Star:** the sphere is a caged star held by three clamps, and it bursts into branching plasma.
+
+**Older weapons**
+- **Needlework:** flechettes stay in the target. At 12 they are ripped out for 360% damage and fly at 4 other hostiles.
+- **Doorkicker:** every 3rd blast adds a breaching slug for 500% damage that pierces, knocks back and Staggers.
+- **Three Count:** 3 rounds on one target within half a second detonate for 150% damage.
+- **Watchdogs:** the drones are real machines now, and they fire cutting beams for 60% damage.
+- **Sinkhole:** each implosion throws out 5 heavy shards for 45% damage.
+- **Stray Current:** arcs stay lit between targets for 0.9 seconds and burn whatever crosses them.
+- **Loose Teeth:** discs dig into elites and commanders for extra hits before they move on.
+- **Cold Snap:** coolant freezes to the floor in sheets that Chill hostiles.
+- **Coffin Nails:** Sabots nail a hostile to the floor and reel in the nearest one.
+- **Lightning Rod:** rods stay standing for 2.4 seconds with current running between them.
+- **Hornet Nest:** 4 warheads on one spot set off a 150px saturation blast for 180% damage.
+- **Stand Clear:** the kinetic pulse slams hostiles close to you for 170% damage and Staggers them.
+
+**Effects**
+- **Hammerfall and Hellstorm:** craters are broken ground with glowing cracks, and corner brackets with arrowheads mark where shells land. The old ones looked like clock faces.
+- **Blast shapes:** each weapon has its own shape in place of the same rings: flying debris, floor cracks, ice shards, crossing cuts, live current, torn crescents, plasma or a locked triangle.
+- **Rolling Thunder and Killbox:** incoming shells and the killbox are now marked on the ground. They were described but not drawn.
+- **Weapon crest:** a crest of small plates replaces the spinning rings under the Operator.
+
+**Operator and HUD**
+- **Operator:** all six classes have new art with armour plates, arms, boots that walk, a helmet with a lit visor, and a backpack for each class. Plating rarity and set colours show on the shoulders. The hit area has not changed.
+- **Operator marker:** four corner brackets replace the ring, which would cut through the armour.
+- **Commander bar:** the bar sits slightly higher.
+
+**Move speed**
+- **Base speed:** the Operator moves 25% faster.
+- **Bonuses:** every move speed bonus is 1.5 times as large: gear, sets, classes, modules, skills, ranks, chain and weekly rules. Penalties are unchanged.
+- **Dash:** a dash is always at least 1.5 times as fast as running, so a very fast build never slows down by dashing.
+
+**Version numbers and ranks**
+- **Version format:** versions now read main, large change, small change and build, such as 2.6.2.44. The full number stands under the title in every menu.
+- **Ranks:** Divine and Void ranks are written in Roman numerals, such as Divine III, in place of E3 and V3.
+
+**Names**
+- **No more code prefixes:** weapons, Siege Cores, artifacts, uniques and SS gear lost codes such as VX-99, K-9 and TK-5.
+- **New names:** weapons and gear have new names that describe what they feel like to use. The weapon type stands under the name on draft cards, in the Inspector and in the Codex.
+- **Your items:** items you already own take the new names when you load your save. Nothing else about them changes.
+
+| Weapon | Was | Evolution | Was |
+|---|---|---|---|
+| Needlework | Viper Gauss-Carbine | Seamripper | RS-4 Rail-Storm |
+| Doorkicker | Scattergun | House Fire | Hellfire Airburst Cannon |
+| Three Count | Tri-Burst Carbine | Full Spectrum | Prism Lance Array |
+| Watchdogs | Orbit Drone | Live Fence | Tesla Pylon Grid |
+| Sinkhole | Singularity Projector | No Return | Event Horizon Launcher |
+| Stray Current | Arc-Welder Coil | Grid Failure | Storm-Grid Pylon |
+| Loose Teeth | Razor-Disc Launcher | Sawmill | Ripper Saw-Storm |
+| Cold Snap | Cryo-Chem Sprayer | Dead Winter | Absolute-Zero Torrent |
+| Coffin Nails | Mag-Spike Launcher | Pallbearer | Hydra Ordnance Array |
+| Lightning Rod | Ion Beacon | Steel Rain | Solstice Kinetic Barrage |
+| Hornet Nest | Seeker Micro-Pod | Kicked Hive | Hellstorm Cluster Barrage |
+| Stand Clear | Repulsor Shock-Wave | Safe Distance | Bastion Field Emitter |
+| Blackwell | X-12 Blackwell | Long Drop | Event Horizon |
+| Maelstrom | K-9 Maelstrom | Ninth Wave | Tempest Saw-Array |
+| Ballista | M84 Ballista | Split Decision | Bifurcation Rail-Cannon |
+| Hammerfall | G7 Hammerfall | Falling Sky | Hellstorm Orbital Array |
+| Sovereign | VX-00 Sovereign | Two Crowns | Zero-Meridian Cross-Cut |
+| Captive Star | VX-09 Cataclysm | Last Daylight | Zero-Hour Payload |
+| Null Meridian | VX-99 Null Meridian | Longest Night | Null Meridian: Absolute |
+| Borrowed Time | New in this version | Dead Hour | New in this version |
+
+- **Siege Cores:** Dead Short (ARC-7 Overload Battery), Iron Lung (HX-3 Hardline Frame), Killbox (TK-5 Killbox Beacon), Rolling Thunder (MR-9 Barrage Uplink), Full Throttle (OV-2 Surge Governor) and Terminus (VX-100 Terminus Array).
+- **SS gear:** Furnace Heart (VX-21), Last Wall (VX-32 Bulkhead Monolith), Comet Tail (VX-43 Slipstream Drive), Wrecking Hands (VX-54 Breaker Fists) and High Watch (VX-65 Overwatch Array). SS charms are now called Crowned.
+- **Uniques:** Commander’s Eye (APEX-01 Command Optic), Gilded Cage (RP-7 Gilded Reactive Plate), Blackline (BL-0 Blackline Coil Core), Butcher’s Grip (TC-4 Cleaver Gauntlets), Afterimage (KS-9 Afterimage Drive), Sunhouse (HX-3 Heliostat Reactor), Stone Wall (BW-11 Bastion Lattice), Headsman (EX-2 Headsman Rig) and Oracle (OR-5 Oracle Array).
+- **Artifacts:** Cold Eye (AR-1 Gunsight Relay), Fault Finder (BX-7 Breaker Lens), Metronome (RG-3 Rate Governor), Hungry Belt (CY-9 Cyclic Feed), Dead Weight (TK-5 Tungsten Breech), Door Knocker (HD-2 Hardpoint Driver), Watertight (BK-4 Bulkhead Matrix), Shed Skin (AB-6 Ablative Weave), Short Fuse (DC-8 Demolition Governor) and Empty Quarter (NX-0 Null Lattice).
+- **Sets:** Brimstone, Sable, Live Wire (Arc-Grid), Ironclad, Overrun, Hive (Hive-Link) and Permafrost (Glacier). VX Command Protocol is now Crown Guard. Set pieces follow their set.
+- **Charms:** Commander’s Tag, Spare Fuse (Capacitor Charm), Blood Magnet (Kinetic Siphon Relic), Cold Shoulder (Glacial Ward Charm) and Field Stitches (Trauma Kit Charm). Salvager's Coin keeps its name.
+
+**Fixes**
+- **Move speed bonuses that did nothing:** bonuses from Command Rank multipliers, the growing part of Servo Actuators, the ×50 kill chain, Slipstream-type links, terms and weekly rules were lost during a match. All of them work now.
+- **Overclocked Servos:** the dungeon augment now gives its move speed.
+- **Armory tiles:** the grade tag no longer covers the item icon.
+- **HUD weapon tiles:** the EVO and READY tags no longer cover the weapon icon.
 
 ### v2.6.1 Update
 
@@ -1485,7 +1601,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.6.1. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.6.2. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1495,4 +1611,5 @@ Open minor and medium issues in v2.6.1. Critical and major bugs are fixed as the
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
 | Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
+| Balance | Two SSS weapons, Temporal Energy and the reworked older weapons are checked in simulation only. | Verified by playtesting. |
 | Balance | v2.0 to v2.6 numbers (kill chain upgrades, Overdrive, Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

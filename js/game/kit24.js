@@ -83,7 +83,7 @@
     tempo: { side: help, name: 'Hot bus', txt: 'Your class ability recharges twice as fast.' },
     supply: { side: help, name: 'Supply windfall', txt: 'The run pays double Scrap.' },
     barrels: { side: help, name: 'Hot barrels', txt: 'You fire 25% faster.' },
-    light: { side: help, name: 'Light frame', txt: 'You move 15% faster and dash 25% more often.' },
+    light: { side: help, name: 'Light frame', txt: 'You move 22.5% faster and dash 25% more often.' },
     study: { side: help, name: 'Combat study', txt: 'You gain 40% more XP during the run.' }
   };
   K.NAMES = ['Iron Ledger', 'Cold Harbor', 'Short Fuse', 'Broken Anvil', 'Long Watch', 'Grey Convoy', 'Paper Shield', 'Dead Reckon', 'Low Ceiling', 'Red Clay', 'Hard Winter', 'Second Shift', 'Salt Road', 'Blind Corner', 'Last Rivet', 'Heavy Weather', 'Split Rail', 'Night Freight', 'Burnt Bridge', 'Quiet Furnace', 'Loose Gravel', 'High Tension', 'Rust Season', 'Open Hatch'];
@@ -147,7 +147,7 @@
     const max0 = G.player ? G.player.maxHp : 0; baseRecalc(initial); const h = G.wk && G.wk.has, st = G.stats, P = G.player; if (!h || !st) return;
     if (h.glass) { st.dmg *= 1.5; st.maxHp = Math.max(1, Math.round(st.maxHp * 0.65)); if (P) { if (!initial && st.maxHp > max0) P.hp = Math.min(st.maxHp, P.hp); P.maxHp = st.maxHp; P.hp = Math.min(P.hp, st.maxHp); } }
     if (h.barrels) st.rate *= 1.25;
-    if (h.light) { st.move *= 1.15; st.dashCd *= 0.75; }
+    if (h.light) { st.move *= 1.225; st.dashCd *= 0.75; }
     if (h.study) st.xpMul *= 1.4;
   };
   const baseHeal = G.heal; G.heal = n => baseHeal(G.wk && G.wk.has.ration ? n * 0.5 : n);
@@ -202,7 +202,7 @@
       run: Object.assign(R, { gear: run.gear.filter(i => i && typeof i === 'object' && i.slot && i.id), scrap: num(run.scrap, 0, 1e15), mult: num(run.mult, 0.1, 1e6, 1), pushes: int(run.pushes, 0, 1e4), bossKills: int(run.bossKills, 0, 1e4), keys: int(run.keys, 0, 1e6), portal: int(run.portal, 1, 1e4, 1), parts: Array.isArray(run.parts) ? run.parts : [] }),
       w, p, syn: (Array.isArray(s.syn) ? s.syn : []).filter(k => LL.SYNERGIES[k]), hp: num(s.hp, 0.01, 1, 1), shield: num(s.shield, 0, 1e12), lvl: int(s.lvl, 1, 1e5, 1), xp: num(s.xp, 0, 1e12), revived: s.revived === true,
       free: int(s.free, 0, 99), rr: int(s.rr, 0, 1e4), lock: s.lock && typeof s.lock === 'object' ? s.lock : null, pend: int(s.pend, 0, 200), mini: int(s.mini, 0, 1e5), build: plain(s.build), cleared: int(s.cleared, 0, 1e5),
-      dmg: (Array.isArray(s.dmg) ? s.dmg : []).filter(x => Array.isArray(x) && typeof x[0] === 'string').slice(0, 40).map(x => [x[0], num(x[1], 0, 1e300), int(x[2], 0, 1e12), int(x[3], 0, 1e12)]), l21: Object.assign(flat(s.l21), { raids: [] }), v18: flat(s.v18), f22: flat(s.f22), c25: LL.C25 ? LL.C25.cleanSus(s.c25) : null, c26: LL.C26 ? LL.C26.cleanSus(s.c26) : null
+      dmg: (Array.isArray(s.dmg) ? s.dmg : []).filter(x => Array.isArray(x) && typeof x[0] === 'string').slice(0, 40).map(x => [x[0], num(x[1], 0, 1e300), int(x[2], 0, 1e12), int(x[3], 0, 1e12)]), l21: Object.assign(flat(s.l21), { raids: [] }), v18: flat(s.v18), f22: flat(s.f22), c25: LL.C25 ? LL.C25.cleanSus(s.c25) : null, c26: LL.C26 ? LL.C26.cleanSus(s.c26) : null, t27: LL.T27 ? LL.T27.cleanSus(s.t27) : null
     };
   };
   const okWeek = x => x && typeof x === 'object' && x.w > 0 ? { w: int(x.w, 1, 1e6), n: int(x.n, 0, 1e6), best: int(x.best, 0, 1e12), wave: int(x.wave, 0, 1e5), k: int(x.k, 0, 1e9), c: int(x.c, 0, 1e5), op: LL.OPERATORS[x.op] ? x.op : null, paid: x.paid === true } : null;

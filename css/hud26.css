@@ -77,6 +77,7 @@
 #hud.b26 .hslot{--w:color-mix(in srgb,currentColor 78%,#8a8478);position:relative;width:65px;height:58px;border:1px solid var(--ln0);clip-path:none;box-shadow:none;background:linear-gradient(0deg,color-mix(in srgb,currentColor 30%,#0b0a0e),#0d0c11 75%)}
 #hud.b26 .hslot svg.ic{position:absolute;left:50%;top:7px;width:32px;height:32px;margin-left:-16px}
 #hud.b26 .hslot .hn26{display:none}
+#hud.b26 .hslot:is(.evo,.ready) svg.ic{top:16px;width:28px;height:28px;margin-left:-14px}
 #hud.b26 [data-n=few] .hslot{width:101px;height:85px}#hud.b26 [data-n=few] .hslot svg.ic{width:38px;height:38px;margin-left:-19px;top:9px}
 #hud.b26 [data-n=few] .hslot .hn26{display:block;position:absolute;left:4px;right:4px;bottom:16px;font:600 14px/1.1 var(--ovt);color:#f4f1e8;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hud.b26 .hslot .pips{position:absolute;left:8px;right:8px;bottom:7px;display:flex;gap:3px}#hud.b26 .hslot .pips i{flex:1;width:auto;height:4px;background:#2a2730;box-shadow:none}#hud.b26 .hslot .pips i.on{background:currentColor}
@@ -134,3 +135,14 @@ body.nomotion #kc26 #kc-n{transform:none}
 #hud.b26 #banner{font-size:46px;padding:10px 40px 6px;max-width:660px}
 #hud.b26 [data-n=few] .hslot .hn26{font-size:13px;letter-spacing:-.01em;left:2px;right:2px}
 #hud.b26 #hp-pct{color:#fff!important;animation:none!important}#hud.b26 #bossbar .track{animation:none!important}
+
+/* ---- left: weapon mode of Borrowed Time (v2.6.2) ---- */
+#hud.b26 #tm27{position:relative;width:317px;height:88px;padding:0;display:block;text-align:left;cursor:pointer;pointer-events:auto;color:#f4f1e8;border:1px solid var(--ln0);background:linear-gradient(90deg,#2a2008f2,#0d0b08f0 58%);overflow:hidden}
+#hud.b26 #tm27.hidden{display:none}#tm27 canvas{position:absolute;left:8px;top:8px;width:72px;height:72px}
+#tm27 #tm-r{position:absolute;left:92px;top:9px;font:500 13px/1.1 var(--ovt);color:#c8b27a}#tm27 #tm-n{position:absolute;left:92px;top:24px;font:600 29px/1 var(--head);letter-spacing:.04em;color:#ffe9a8;text-transform:uppercase;white-space:nowrap}
+#tm27 #tm-t{position:absolute;left:92px;bottom:20px;font:500 14px/1.1 var(--ovt);color:#e6dcc0;white-space:nowrap}#tm27 .tmb{position:absolute;left:92px;right:12px;bottom:9px;height:6px;background:#24212a;overflow:hidden}#tm27 .tmb i{display:block;height:100%;background:linear-gradient(90deg,#e08a1e,#ffd84a)}
+#tm27 kbd{position:absolute;right:12px;top:11px;min-width:30px;padding:0 7px;height:30px;border:1px solid #7a6436;background:#0b0a08;font:600 17px/29px var(--ovh);text-align:center;color:#c8b27a}
+#hud.b26 #tm27:hover{border-color:#c8a24a}#hud.b26 #tm27.ready{border-color:#ffd84a;background:linear-gradient(90deg,#5a4208f5,#1c1508f2 66%);box-shadow:0 0 26px #ffd84a55}#tm27.ready kbd{background:#ffd84a;border-color:#ffd84a;color:#0b0a08}#tm27.ready #tm-t{color:#fff;font-weight:600}#tm27.ready .tmb i{background:#fff0b0}
+body:not(.nomotion) #tm27.ready{animation:tm27 1.6s ease-in-out infinite}@keyframes tm27{50%{box-shadow:0 0 42px #ffd84a99}}#hud.b26 #tm27.sw{border-color:#fff6d0;background:#ffd84a}#hud.b26 #tm27.sw :is(#tm-r,#tm-n,#tm-t){color:#1a1206}
+@media(prefers-reduced-motion:reduce){#tm27.ready{animation:none!important}}
+#hud.b26 #bossbar{margin-top:-20px}#hud.b26 #bossbar:not(.hidden)~#banner{top:31%}

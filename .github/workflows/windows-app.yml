@@ -61,6 +61,8 @@ jobs:
         run: |
           tag="v$(jq -r .version package.json)"
           if gh release view "$tag" >/dev/null 2>&1; then echo "$tag is already published"; exit 0; fi
+          game="v$(sed -n "s/^LL.VERSION = '\(.*\)';/\1/p" js/core/version.js)" build="$(sed -n 's/^LL.BUILD = \(.*\);/\1/p' js/core/version.js)"
+          test "$game" = "$tag" || { echo "js/core/version.js says $game, package.json says $tag"; exit 1; }
           awk -v h="### $tag Update" '$0 == h { on = 1; next } on && (/^### / || /^## /) { exit } on' README.md > notes.md
           test -s notes.md || { echo "README.md has no '### $tag Update' section"; exit 1; }
           mkdir dist
@@ -70,7 +72,7 @@ jobs:
           mkdir "$web"
           cp -r index.html js css "$web/"
           sed "s/TAG/$tag/g" scripts/release-footer.md > footer.md
-          { echo "Vector Warfare $tag, browser version"; echo; echo "Extract the whole zip, then double-click index.html."; echo; sed -n '/^### Downsides/,$p' footer.md | sed 's/^### //; s/\*\*//g; s/`//g'; } > "$web/README.txt"
+          { echo "Vector Warfare $tag.$build, browser version"; echo; echo "Extract the whole zip, then double-click index.html."; echo; sed -n '/^### Downsides/,$p' footer.md | sed 's/^### //; s/\*\*//g; s/`//g'; } > "$web/README.txt"
           zip -qr "dist/$web.zip" "$web"
           cat footer.md >> notes.md
-          gh release create "$tag" dist/*.exe dist/*.zip --target "$GITHUB_SHA" --title "Vector Warfare $tag" --notes-file notes.md
+          gh release create "$tag" dist/*.exe dist/*.zip --target "$GITHUB_SHA" --title "Vector Warfare $tag.$build" --notes-file notes.md

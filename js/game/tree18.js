@@ -8,7 +8,7 @@
   const byId = {}; for (const n of LL.SKILLS) byId[n.id] = n;
 
   // ---- wording: no drones left in the draft pool ----
-  if (byId.drone) Object.assign(byId.drone, { name: 'Field Emitter Overclock', desc: '+12% damage from Field weapons (Arc-Welder Coil, Cryo-Chem Sprayer, Repulsor Shock-Wave)' });
+  if (byId.drone) Object.assign(byId.drone, { name: 'Field Emitter Overclock', desc: '+12% damage from Field weapons (Stray Current, Cold Snap, Stand Clear)' });
   if (byId.d_prec) byId.d_prec.desc = '+10% weapon cooldown recovery, +10% Field weapon damage, but −10% area';
   if (byId.r_myth) byId.r_myth.desc = '+20% area, +25% status duration, +15% Field weapon damage and +10% damage.';
   if (byId.b_myth) byId.b_myth.desc = '+25% damage and +35% crit damage. Every gun in the loadout counts as the Primary for Apex Fire-Control salvos.';
@@ -37,7 +37,7 @@
     // Command Ranks
     const c = T18.ranks();
     b.dmg += 0.02 * c.fire; b.rate += 0.015 * c.cadence; b.crit += 0.01 * Math.min(30, c.lethal); b.critMul += 0.03 * c.lethal;
-    b.hpMul *= 1 + 0.03 * c.bulwark; b.armor += Math.min(0.15, 0.003 * c.bulwark); b.move += Math.min(0.3, 0.015 * c.mobility); b.dashcd += Math.min(0.3, 0.01 * c.mobility);
+    b.hpMul *= 1 + 0.03 * c.bulwark; b.armor += Math.min(0.15, 0.003 * c.bulwark); b.move += Math.min(0.45, 0.0225 * c.mobility); b.dashcd += Math.min(0.3, 0.01 * c.mobility);
     b.scrapMul *= 1 + 0.02 * c.fortune; b.luck *= 1 + 0.01 * c.fortune;
     return b;
   };
@@ -78,7 +78,7 @@
     cadence: { name: 'Cadence', desc: '+1.5% fire rate', col: '#f2c14e' },
     lethal: { name: 'Lethality', desc: '+1% crit chance (first 30), +3% crit damage', col: '#e8483a' },
     bulwark: { name: 'Bulwark', desc: '+3% Max Hull, +0.3% damage reduction (max 15%)', col: '#9aa39d' },
-    mobility: { name: 'Mobility', desc: '+1.5% move speed, −1% dash cooldown (max 30% each)', col: '#8fd6d8' },
+    mobility: { name: 'Mobility', desc: '+2.25% move speed (max 45%), −1% dash cooldown (max 30%)', col: '#8fd6d8' },
     fortune: { name: 'Fortune', desc: '+2% Scrap, +1% drop quality', col: '#9fd0a0' }
   };
   T18.data = () => { const a = S().account; if (!a.cmd) a.cmd = { xp: 0, ranks: {} }; return a.cmd; };

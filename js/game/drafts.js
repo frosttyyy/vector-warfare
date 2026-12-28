@@ -184,7 +184,7 @@
     }
     if (o.kind === 'wup' || o.kind === 'wnew') {
       const wd = LL.WEAPONS[o.id], w = ownedW(o.id), nl = w ? w.lv + 1 : 1;
-      return { kind: 'Weapon', name: wd.name, lv: o.kind === 'wnew' ? 'NEW · Lv.1' : 'Lv.' + (nl - 1) + ' → Lv.' + nl, desc: (o.kind === 'wnew' ? wd.desc + ' ' : '') + wd.lvText[nl] + ' Fires alongside your other weapons.', pair: D.pairHTML(o.id) };
+      return { kind: wd.cls || 'Weapon', name: wd.name, lv: o.kind === 'wnew' ? 'NEW · Lv.1' : 'Lv.' + (nl - 1) + ' → Lv.' + nl, desc: (o.kind === 'wnew' ? wd.desc + ' ' : '') + wd.lvText[nl] + ' Fires alongside your other weapons.', pair: D.pairHTML(o.id) };
     }
     if (o.kind === 'pup' || o.kind === 'pnew') {
       const pd = LL.PASSIVES[o.id], lv = (G.passives[o.id] || 0) + 1;

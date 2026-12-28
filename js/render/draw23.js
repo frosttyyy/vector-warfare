@@ -10,7 +10,7 @@
   //    Barrel shape per weapon: a new Primary needs a row here, otherwise it gets the standard rotary barrel.
   // =====================================================================================================
   D.BARREL = {
-    pulse: 'rail', chrono: 'rail', nullmeridian: 'lance', scatter: 'bore', tri: 'triple', arcwelder: 'prong', razor: 'disc', glaive: 'disc', cryo: 'nozzle', magspike: 'spike', ionbeacon: 'dish',
+    pulse: 'rail', chrono: 'rail', nullmeridian: 'lance', escapement: 'escape', scatter: 'bore', tri: 'triple', arcwelder: 'prong', razor: 'disc', glaive: 'disc', cryo: 'nozzle', magspike: 'spike', ionbeacon: 'dish',
     seeker: 'pod', repulsor: 'ring', voidcore: 'mortar', mortar: 'mortar', sovereign: 'blades', cataclysm: 'siege'
   };
   let gear = null;
@@ -41,8 +41,13 @@
     dish: (c, r, k, col) => { box(c, 2 + k * 0.5, -3, r + 6, 6, GUN); c.strokeStyle = GUN2; c.lineWidth = 3.4; c.beginPath(); c.arc(r + 15 + k, 0, 9, Math.PI * 0.62, Math.PI * 1.38); c.stroke(); add(c); FX.drawGlow(c, col, r + 12 + k, 0, 8); src(c); },
     pod: (c, r, k, col, on) => { box(c, 0, -3, r + 8, 6, GUN); for (const s of [-1, 1]) { box(c, 0 + k * 0.6, s * (r * 0.72) - 5, 17, 10, GUN2); for (const y of on ? [-3, 0, 3] : [-2, 2]) box(c, 15 + k * 0.6, s * (r * 0.72) + y - 1, 3, 2, col); } },
     ring: (c, r, k, col) => { box(c, 2 + k * 0.5, -4, r + 2, 8, GUN); c.strokeStyle = GUN2; c.lineWidth = 4; c.beginPath(); c.ellipse(r + 9 + k, 0, 5, 9, 0, 0, TAU); c.stroke(); c.strokeStyle = col; c.lineWidth = 1.4; c.beginPath(); c.ellipse(r + 9 + k, 0, 5, 9, 0, 0, TAU); c.stroke(); },
-    mortar: (c, r, k, col, on) => { box(c, 0 + k * 0.5, -7, r + 2, 14, GUN); box(c, r - 2 + k, -7, on ? 16 : 13, 14, GUN2); box(c, r + (on ? 12 : 9) + k, -8, 3, 16, EDGE); c.fillStyle = '#0c0a08'; c.beginPath(); c.arc(r + (on ? 15 : 12) + k, 0, 4.6, 0, TAU); c.fill(); box(c, r + 1 + k, -7, 2, 14, col); },
+    mortar: (c, r, k, col, on) => { box(c, 0 + k * 0.5, -7, r + 2, 14, GUN); box(c, r - 2 + k, -7, on ? 16 : 13, 14, GUN2); box(c, r + (on ? 12 : 9) + k, -8, 3, 16, EDGE); c.fillStyle = '#0c0a08'; c.beginPath(); c.arc(r + (on ? 15 : 12) + k, 0, 3.4, 0, TAU); c.fill(); box(c, r + 1 + k, -7, 2, 14, col); },
     blades: (c, r, k, col) => { box(c, 0, -4, r + 4, 8, GUN); for (const s of [-1, 1]) { c.fillStyle = col; c.beginPath(); c.moveTo(4 + k, s * (r - 1)); c.lineTo(r + 22 + k, s * (r * 0.42)); c.lineTo(6 + k, s * (r - 6)); c.closePath(); c.fill(); box(c, -4, s * (r - 3) - 3, 10, 6, GUN2); } },
+    escape: (c, r, k, col) => { // a clock movement: escape wheel between two steel bridges
+      box(c, 1 + k * 0.5, -7, r + 3, 14, '#1a150c'); for (const s of [-1, 1]) { c.fillStyle = '#3d3118'; c.beginPath(); c.moveTo(r - 4 + k, s * 9); c.lineTo(r + 19 + k, s * 7); c.lineTo(r + 23 + k, s * 3); c.lineTo(r - 4 + k, s * 4); c.closePath(); c.fill(); box(c, r - 2 + k, s * 7 - 0.7, 20, 1.4, '#a8863a'); }
+      const e = G.t27 ? G.t27.e : 0; c.save(); c.translate(r + 10 + k, 0); c.rotate(Math.floor(G.time * 8) * TAU / 24); c.fillStyle = col; c.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, q = i % 2 ? 5.4 : 8.6; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fill(); c.fillStyle = '#1a150c'; c.fillRect(-3, -3, 6, 6); c.fillStyle = '#fff6d0'; c.fillRect(-1, -1, 2, 2); c.restore();
+      add(c); FX.drawGlow(c, col, r + 10 + k, 0, 9 + 11 * e); src(c);
+    },
     siege: (c, r, k, col) => { box(c, 0 + k * 0.5, -8, r + 4, 16, '#1c1210'); for (const s of [-1, 1]) box(c, r - 2 + k, s * 6 - 2.4, 18, 4.8, GUN2); box(c, r + 14 + k, -9, 3, 18, EDGE); add(c); FX.drawGlow(c, col, r + 6 + k, 0, 10 + Math.sin(G.time * 9) * 2); src(c); }
   };
   // returns true when it drew the Primary (draw.js then skips its standard barrel)
@@ -53,21 +58,19 @@
   // plates and set stripe over the hull, before the barrel
   R.drawRig = (c, P, op) => {
     const g = gear, r = P.r, st = G.q23 ? G.q23.stage : 0; if (!g) return;
-    if (g.thr) for (const s of [-1, 1]) { box(c, -r - 5, s * r * 0.38 - 2.6, 7, 5.2, GUN2); box(c, -r - 5.5, s * r * 0.38 - 2, 2, 4, g.thr); }
+    if (g.thr) for (const s of [-1, 1]) { box(c, -r - 3.6, s * r * 0.34 - 2, 3, 4, GUN2); box(c, -r - 4, s * r * 0.34 - 1.6, 1.3, 3.2, g.thr); }
     if (g.plate) for (const s of [-1, 1]) { // side plates: the first is thrown at stage 2, the second at stage 3
       if ((s < 0 && st >= 2) || (s > 0 && st >= 3)) { c.strokeStyle = 'rgba(10,8,6,0.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-r * 0.5, s * r * 0.72); c.lineTo(-r * 0.1, s * r * 0.88); c.lineTo(r * 0.3, s * r * 0.66); c.stroke(); continue; }
-      c.fillStyle = '#1d1913'; c.beginPath(); c.moveTo(-r * 0.75, s * r * 0.62); c.lineTo(-r * 0.55, s * (r + 5)); c.lineTo(r * 0.4, s * (r + 4)); c.lineTo(r * 0.62, s * r * 0.62); c.closePath(); c.fill();
-      c.strokeStyle = g.plateSS ? '#ffd36b' : g.plate; c.lineWidth = g.plateSS ? 2.2 : 1.6; c.beginPath(); c.moveTo(-r * 0.55, s * (r + 4.4)); c.lineTo(r * 0.4, s * (r + 3.4)); c.lineTo(r * 0.6, s * r * 0.7); c.stroke();
-      if (g.set) { box(c, -r * 0.32, s * (r * 0.84) - 1.6, r * 0.5, 3.2, g.set.col); if (g.set.n >= 4) box(c, r * 0.26, s * (r * 0.84) - 1.6, 2.4, 3.2, g.set.col); }
+      c.strokeStyle = g.plateSS ? '#ffd36b' : g.plate; c.lineWidth = g.plateSS ? 1.7 : 1.2; const q = R.opPad(op), X = i => q[i] * r * 0.93, Y = i => s * r * (0.88 + (q[i + 1] - 0.88) * 0.9); c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(2), Y(2)); c.lineTo(X(4), Y(4)); c.lineTo(X(6), Y(6)); c.stroke(); // trim on the pauldron, in the plating's rarity
+      if (g.set) { box(c, -r * 0.26, s * r * 0.9 - 0.9, r * 0.36, 1.8, g.set.col); if (g.set.n >= 4) box(c, r * 0.17, s * r * 0.9 - 0.9, 1.8, 1.8, g.set.col); }
     }
-    if (g.core) { c.fillStyle = '#0d0b08'; c.beginPath(); c.arc(-r * 0.28, 0, 4, 0, TAU); c.fill(); c.fillStyle = g.core; c.beginPath(); c.arc(-r * 0.28, 0, 2.5, 0, TAU); c.fill(); }
+    if (g.core) { c.fillStyle = '#0d0b08'; c.beginPath(); c.arc(-r * 0.62, 0, 2.6, 0, TAU); c.fill(); c.fillStyle = g.core; c.beginPath(); c.arc(-r * 0.62, 0, 1.6, 0, TAU); c.fill(); }
     if (st) D.wounds(c, r, st);
   };
-  // SSS: fracture shards turning around the hull. SS: a short gold bracket front and back. Drawn in world space under the shield ring.
+  // SSS: fracture shards turning around the hull. Drawn in world space under the shield ring.
   D.aura = (c, P) => {
-    const g = gear; if (!g || !(g.sss || g.ss)) return; c.save(); c.translate(P.x, P.y);
-    if (g.sss) { c.fillStyle = '#e8183a'; for (let i = 0; i < 5; i++) { const a = G.time * 0.8 + i / 5 * TAU, q = P.r + 21 + Math.sin(G.time * 2 + i) * 2; c.save(); c.translate(Math.cos(a) * q, Math.sin(a) * q); c.rotate(a + 0.6); c.beginPath(); c.moveTo(-4, -1.4); c.lineTo(4, 0); c.lineTo(-3, 2); c.closePath(); c.fill(); c.restore(); } }
-    else { c.strokeStyle = 'rgba(255,211,107,0.75)'; c.lineWidth = 1.6; for (const a of [P.face, P.face + Math.PI]) { c.beginPath(); c.arc(0, 0, P.r + 20, a - 0.22, a + 0.22); c.stroke(); } }
+    const g = gear; if (!g || !g.sss) return; c.save(); c.translate(P.x, P.y);
+    if (g.sss) { c.fillStyle = '#e8183a'; for (let i = 0; i < 5; i++) { const a = G.time * 0.8 + i / 5 * TAU, q = P.r + 40 + Math.sin(G.time * 2 + i) * 2; c.save(); c.translate(Math.cos(a) * q, Math.sin(a) * q); c.rotate(a + 0.6); c.beginPath(); c.moveTo(-4, -1.4); c.lineTo(4, 0); c.lineTo(-3, 2); c.closePath(); c.fill(); c.restore(); } }
     c.restore();
   };
 
@@ -119,7 +122,7 @@
       c.fillStyle = 'rgba(0,0,0,0.4)'; c.fillRect(-4, -h + 5, 18, h * 2); for (let i = 0; i < 5; i++) { const y = -h + i * h * 0.4; c.fillStyle = i % 2 ? '#4a3c22' : '#3c321f'; c.fillRect(-9, y + 1, 18, h * 0.4 - 2); c.fillStyle = '#c9a24a'; c.fillRect(6, y + 1, 3, h * 0.4 - 2); if (k < 0.8 - i * 0.15) { c.fillStyle = '#15110b'; c.fillRect(-5, y + 8, 12, 3); c.fillRect(-1, y + 16, 9, 3); } }
       c.fillStyle = '#0d0b08'; c.fillRect(-15, -h, 3, h * 2); c.fillStyle = k > 0.3 ? '#ffd36b' : '#e8483a'; c.fillRect(-15, -h, 3, h * 2 * U.clamp(k, 0, 1)); c.restore();
     }
-    if (q.black > 0) { const k = q.black / Q.ABIL.spectre.dur; c.strokeStyle = 'rgba(223,232,234,0.8)'; c.lineWidth = 2.5; c.beginPath(); c.arc(P.x, P.y, P.r + 17, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); c.strokeStyle = 'rgba(184,196,200,0.16)'; c.lineWidth = 1.5; c.beginPath(); c.arc(P.x, P.y, Q.N.black.r, 0, TAU); c.stroke(); }
+    if (q.black > 0) { const k = q.black / Q.ABIL.spectre.dur; c.strokeStyle = 'rgba(223,232,234,0.8)'; c.lineWidth = 2.5; c.beginPath(); c.arc(P.x, P.y, P.r + 29, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); c.strokeStyle = 'rgba(184,196,200,0.16)'; c.lineWidth = 1.5; c.beginPath(); c.arc(P.x, P.y, Q.N.black.r, 0, TAU); c.stroke(); }
     D.aura(c, P); const e = G.boss; if (e && e.marked && !e.dead && !(e.arrT > 0) && G.vis(e.x, e.y, e.r + 60)) D.scar(c, e);
   };
 
