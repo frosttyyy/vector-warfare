@@ -468,3 +468,13 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Icons:** 48-unit grid; `a` lit face, `b` shaded face at 42%, `l` and `s` lines, `k` and `h` cuts in the plate colour. Mitred corners, facets instead of curves where the object allows. `UI.glyph` and `UI.opIcon` are replaced there too.
 - **Save schema:** stays 20. New field `c25: {t:{class:[0|1|2 ×3]}, terms:[id], fav:{id: 1|2|-1}}`, cleaned by `C.sanitize`.
 - **Checks:** harness `t7.js` (ranks, all talents, every term's effect, favor odds, every route, suspend and resume, junk saves). Frost allowed browser screenshots for this version: `shot.js` seeds a strong save and captures every menu, the HUD and the in-run sheets at 1600x900, 1280x720 and 1920x1080. The rule against headless runs otherwise stands. Balance has not been played.
+
+## 28. v2.5.1 changes — bug-fix patch (branch `v2.5.1-bugfix`, base `v2.5-command-doctrine`)
+- **Threat and terms:** `C.threatMul()` (class25.js) scales `M.readout` and `M.raidReadout`, only while `G.state` is the menu, so live Threat, portal gates and raid boss adaptation are unchanged. A new Deployment Term that changes combat strength needs a factor there.
+- **Hull card:** `UI.incoming(save)` (ui16.js) falls back to the nearest recorded front of the same mode, scaled by difficulty damage.
+- **Cover steering:** `F.steer` (field22.js) drifts a hostile towards the nearer wall end within 200 px when the wall blocks its line to the Operator. Commanders, lunges and squad members are excluded.
+- **Rendering:** `D.NARROW[type]` (draw19.js) sets a smaller volume radius for narrow chassis. Restored commander plates flash (`reseat`).
+- **Audio:** the v1.6 Signature rail calls `raillance`.
+- **Controller text entry:** `UI.pad.type(input)` (ui22.js) opens `#kbd24`; the field is written once, on Done. `UI.pad.closeKeys()` closes it (Start, Y, or switching to mouse and keyboard).
+- **Checks:** harness `t8.js`. Not checked in a browser or with a real controller: the key overlay layout, plate flash and shading.
+- **Still open:** older line-style icons (set pieces, artifacts, Tech-Parts, tree), the death recap estimate covering the last hit only, SmartScreen (needs a code signing certificate), in-app updates (deferred by Frost), browser audio before a first key press on a controller, unplayed balance numbers.

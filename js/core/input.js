@@ -101,6 +101,7 @@
     I.axis.x = I.axis.y = 0; pad.fire = false;
     const ui = LL.UI.pad; if (!ui) return;
     for (const i of hit) {
+      if ((i === 9 || i === 3) && G.state === 'paused' && ui.closeKeys) ui.closeKeys();
       if (i === 9 && G.state === 'paused') I.pressed.p = true;
       else if (i === 3 && G.dg && G.state === 'paused') I.pressed.m = true;
       else if (i === 11) I.pressed.g = true;

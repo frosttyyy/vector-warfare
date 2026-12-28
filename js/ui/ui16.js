@@ -29,14 +29,29 @@
     return baseEnd(...a);
   };
 
+  // No record for this exact front: borrow the nearest recorded one in the same mode, scaled by difficulty damage.
+  UI.incoming = sv => {
+    const inc = (sv.tl && sv.tl.inc) || {}, key = frontKey(sv);
+    if (inc[key] > 0) return { v: inc[key], exact: true };
+    const [mode, place, diff] = key.split(':'), at = p => { const i = LL.SECTORS.findIndex(s => s.id === p); return i < 0 ? +p || 0 : i; };
+    const dmg = k => (LL.DIFFICULTIES[k] && LL.DIFFICULTIES[k].dmg) || 1;
+    let best = null, score = 1e9;
+    for (const k in inc) {
+      const [m, p, d] = k.split(':'); if (m !== mode || !(inc[k] > 0) || !LL.DIFFICULTIES[d]) continue;
+      const s = Math.abs(at(p) - at(place)) * 10 + Math.abs(Math.log(dmg(diff) / dmg(d)));
+      if (s < score) { score = s; best = { v: inc[k] * dmg(diff) / dmg(d), exact: false }; }
+    }
+    return best;
+  };
+
   // =====================================================================================================
   // B. Hull readouts
   // =====================================================================================================
   // out of match: same language as the HUD bar (Hull, % shield cap, DR, effective Hull, lifetime on the selected front)
   UI.hullCard = () => {
-    const sv = S(), st = M.preRunStats(), hp = st.maxHp, ehp = hp / Math.max(0.05, 1 - (st.armor || 0)), inc = sv.tl && sv.tl.inc && sv.tl.inc[frontKey(sv)];
+    const sv = S(), st = M.preRunStats(), hp = st.maxHp, ehp = hp / Math.max(0.05, 1 - (st.armor || 0)), got = UI.incoming(sv), inc = got && got.v;
     const life = inc > 0 ? ehp * (1 - (st.armor || 0)) / inc : null;
-    const lifeTxt = life === null ? 'No combat data on this front yet' : '~' + dur(life) + ' under the incoming fire of your runs here';
+    const lifeTxt = life === null ? 'No combat data on this front yet' : '~' + dur(life) + (got.exact ? ' under the incoming fire of your runs here' : ', estimated from your runs on nearby fronts');
     const cls = life === null ? '' : life < 8 ? ' crit' : life < 20 ? ' warn' : ' ok';
     return '<div class="hull20' + cls + '"><div class="h20h"><label>Hull</label><b class="num">' + fmt(hp) + '</b><span class="h20l num">' + (life === null ? '—' : dur(life)) + '<small>lifetime</small></span></div>' +
       '<div class="h20bar"><i style="width:100%"></i><em>100%</em></div>' +

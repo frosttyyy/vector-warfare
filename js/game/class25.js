@@ -224,6 +224,26 @@
   const baseUse = Q.use;
   Q.use = () => { if (has('d_abil')) { play('deny'); return false; } const r = baseUse(); if (r) { const k = (G.b19 && G.b19.K && G.b19.K.abcd) || 0; G.q23.cd *= (1 - k) * (has('b_abil') ? 0.7 : 1); } return r; };
 
+  // ---- Deploy Threat readout: hostile terms raise it, terms that strengthen you lower it. Weighted like Power and Threat.
+  C.threatMul = () => {
+    if (!C.d().terms.length) return 1;
+    const on = k => C.d().terms.includes(k), d = M.difficulty(), el = 1 + 1.6 * (M.sector().eliteChance + (d.elite || 0));
+    const foe = (on('d_crowd') ? Math.sqrt(1.3) : 1) * (on('d_elite') ? (el + 0.16) / el : 1) * (on('d_fast') ? 1.06 : 1) * (on('d_boss') ? 1.2 : 1);
+    const off = (on('b_dmg') ? 1.2 : 1) * (on('t_glass') ? 1.35 : 1) * (on('t_rate') ? 1.25 : 1);
+    const def = (on('b_hull') ? 1.25 : 1) * (on('d_hull') ? 0.75 : 1) * (on('t_glass') ? 0.7 : 1) * (on('t_plate') ? 1.35 : 1) * (on('d_heal') ? 0.9 : 1) / (on('t_rate') ? 1.2 : 1) / (on('t_blood') ? 1.25 : 1);
+    return foe / (Math.pow(off, 0.8) * Math.pow(def, 0.35));
+  };
+  const inMenu = () => !G.state || G.state === 'menu';
+  const baseReadout = M.readout;
+  M.readout = startWave => {
+    const r = baseReadout(startWave); if (!inMenu()) return r;
+    const k = C.threatMul(); if (k === 1) return r;
+    r.entryT = Math.max(1, Math.round(r.entryT * k)); r.midT = Math.max(1, Math.round(r.midT * k));
+    r.entry = M.threatLabel(r.entryP, r.entryT); r.mid = M.threatLabel(r.midP, r.midT); return r;
+  };
+  const baseRaidRead = M.raidReadout;
+  M.raidReadout = (pw, t) => { const r = baseRaidRead(pw, t), k = inMenu() ? C.threatMul() : 1; return k === 1 ? r : Object.assign({}, r, { t: Math.max(1, Math.round(r.t * k)) }); };
+
   // ---- signature traits: R.sig runs from 0 to 1 and becomes up to C.sigMax extra damage
   C.sigNow = () => G.c25 && G.op && C.SIGN[G.op.id] ? G.c25.sig * C.sigMax(G.op.id) : 0;
   const key = k => (G.b19 && G.b19.K && G.b19.K[k]) || 0;

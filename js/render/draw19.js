@@ -25,6 +25,9 @@
     return (vol[q] = c);
   };
 
+  // narrow chassis keep the round volume sprite inside the body
+  D.NARROW = { skitterer: 0.6, stalker: 0.6 };
+
   // ---------- D. commander armour ----------
   D.PLATES = 12;
   let cueT = 0;
@@ -34,10 +37,15 @@
     FX.ring(x, y, '#ffcf6a', 4, 26, 0.25, 2);
     if (G.time - cueT > 0.18) { cueT = G.time; play('freqbreak'); }
   };
+  const reseat = (e, i) => {
+    const a = (i + 0.5) / D.PLATES * TAU, rr = e.r + 6;
+    FX.ring(e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr, '#8fd0ff', 18, 4, 0.3, 2);
+  };
   function armour(c, e) {
     const k = Math.max(0, e.hp / e.max), n = Math.ceil(k * D.PLATES - 1e-6);
     if (e.p19 === undefined) e.p19 = n;
     while (e.p19 > n && e.p19 > 0) { e.p19--; shed(e, e.p19); }
+    while (e.p19 < n) reseat(e, e.p19++); // repair: flash each plate that returns
     const rot = 0;
     const r0 = e.r + 2, r1 = e.r + 9, span = TAU / D.PLATES, gap = 0.06;
     c.save(); c.translate(e.x, e.y);
@@ -93,7 +101,7 @@
       }
       if (!G.vis(e.x, e.y, e.r + 60)) continue;
       // A. volume (skip tiny swarm units and low quality)
-      if (!lowQ && e.r >= 9 && !(e.state === 'phase')) { const s = D.volume(e.r * 0.92), h = s.width / 2; c.drawImage(s, e.x - h, e.y - h); }
+      if (!lowQ && e.r >= 9 && !(e.state === 'phase')) { const s = D.volume(e.r * (D.NARROW[e.type] || 0.92)), h = s.width / 2; c.drawImage(s, e.x - h, e.y - h); }
       // B. hit rim
       if (e.flash > 0 && e.r >= 8) { c.strokeStyle = 'rgba(255,240,208,0.55)'; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x, e.y, e.r + 2.5, 0, TAU); c.stroke(); }
       // D. commander armour (main bosses and raid bosses; not mini-bosses or parts)
