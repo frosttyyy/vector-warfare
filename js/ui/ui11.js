@@ -99,7 +99,7 @@
     let h = baseForge().replace(/<div class="ult18[\s\S]*$/, '');
     if (UI.forgeView !== 'celestial') return h;
     const head = (h.match(/<div class="fview">[\s\S]*?<\/div>/) || [''])[0], side = (h.match(/<div class="fcol side">[\s\S]*$/) || ['</div>'])[0];
-    const a = S().account, pick = ['ta', 'es'].includes(UI.sssPick) ? UI.sssPick : 'nm', PICK = { nm: ['Null Meridian', 'Null Meridian'], es: ['Escapement', 'Escapement'], ta: ['Terminus', 'Terminus'] }[pick];
+    const a = S().account, pick = ['ta', 'es'].includes(UI.sssPick) ? UI.sssPick : 'nm', PICK = { nm: ['Null Meridian', 'Null Meridian'], es: ['Borrowed Time', 'Borrowed Time'], ta: ['Terminus', 'Terminus'] }[pick];
     const NM = LL.V16.SSS_COST, TA = A18.SSS_ULT_COST, wd = LL.WEAPONS.nullmeridian, ud = LL.ULTIMATES.vx100;
     const card = (id, plate, name, cls, desc, c, owned, slot) => '<button class="ssspick' + (pick === id ? ' on' : '') + '" data-act="sssPick" data-id="' + id + '"><span class="g">' + plate + '</span><span class="sp-b"><span class="badges">' + UI.gradePlate({ slot: slot, weapon: 'nullmeridian', usss: id === 'ta', ult: 'vx100', rarity: 'mythic', grade: 'sss' }) + '</span><b>' + esc(name) + '</b><small class="cls">' + esc(cls) + '</small><p>' + esc(desc) + '</p>' +
       '<span class="sp-cost"><i>' + c.solaris + ' Solaris</i><i>' + fmt(c.scrap) + ' Scrap</i>' + (owned ? '<i class="own">OWNED ×' + owned + '</i>' : '') + '</span></span><span class="sp-sel">' + (pick === id ? 'SELECTED' : 'SELECT') + '</span></button>';

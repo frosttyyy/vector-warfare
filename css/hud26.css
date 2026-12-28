@@ -136,7 +136,7 @@ body.nomotion #kc26 #kc-n{transform:none}
 #hud.b26 [data-n=few] .hslot .hn26{font-size:13px;letter-spacing:-.01em;left:2px;right:2px}
 #hud.b26 #hp-pct{color:#fff!important;animation:none!important}#hud.b26 #bossbar .track{animation:none!important}
 
-/* ---- left: weapon mode of the Escapement (v2.6.2) ---- */
+/* ---- left: weapon mode of Borrowed Time (v2.6.2) ---- */
 #hud.b26 #tm27{position:relative;width:317px;height:88px;padding:0;display:block;text-align:left;cursor:pointer;pointer-events:auto;color:#f4f1e8;border:1px solid var(--ln0);background:linear-gradient(90deg,#2a2008f2,#0d0b08f0 58%);overflow:hidden}
 #hud.b26 #tm27.hidden{display:none}#tm27 canvas{position:absolute;left:8px;top:8px;width:72px;height:72px}
 #tm27 #tm-r{position:absolute;left:92px;top:9px;font:500 13px/1.1 var(--ovt);color:#c8b27a}#tm27 #tm-n{position:absolute;left:92px;top:24px;font:600 29px/1 var(--head);letter-spacing:.04em;color:#ffe9a8;text-transform:uppercase;white-space:nowrap}

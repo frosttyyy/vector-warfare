@@ -170,12 +170,12 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 A third SSS item, reworked older weapons, and new effects for every weapon. This version is not released yet.
 
-**Escapement (SSS weapon)**
+**Borrowed Time (SSS weapon)**
 - **New weapon:** a time weapon, forged in the Celestial Forge for the same cost as the Null Meridian. It has its own Divine and Void ranks and three Overdrive designs.
 - **Stasis Field (support mode):** a blast of temporal energy hits for 500% ATK, freezes hostiles and leaves a glowing clock on the ground. Hostiles on the clock are slowed and take damage over time, you fire 15% faster on it, and it strikes twelve for 400% ATK when it runs out.
 - **Lost in Time:** hostiles caught by the clock move at 40% speed and take 20% more damage. Commanders keep 80% of their speed. A small watch marks them.
 - **Clock Hands (damage mode):** three hands swing around you. The second hand is fast and light (90% ATK a pass), the minute hand lands heavy ticks (450% ATK) and the hour hand is slow and crushing (1,600% ATK).
-- **Stroke of Midnight:** the evolution adds stronger clocks and a full strike of all three hands every 12 seconds.
+- **Dead Hour:** the evolution adds stronger clocks and a full strike of all three hands every 12 seconds.
 
 **Temporal Energy**
 - **Charge:** kills fill it, a kill chain fills it faster, and so does hitting commanders. It never fills without combat, and the mode never changes by itself.
@@ -248,7 +248,7 @@ A third SSS item, reworked older weapons, and new effects for every weapon. This
 | Sovereign | VX-00 Sovereign | Two Crowns | Zero-Meridian Cross-Cut |
 | Captive Star | VX-09 Cataclysm | Last Daylight | Zero-Hour Payload |
 | Null Meridian | VX-99 Null Meridian | Longest Night | Null Meridian: Absolute |
-| Escapement | New in this version | Stroke of Midnight | New in this version |
+| Borrowed Time | New in this version | Dead Hour | New in this version |
 
 - **Siege Cores:** Dead Short (ARC-7 Overload Battery), Iron Lung (HX-3 Hardline Frame), Killbox (TK-5 Killbox Beacon), Rolling Thunder (MR-9 Barrage Uplink), Full Throttle (OV-2 Surge Governor) and Terminus (VX-100 Terminus Array).
 - **SS gear:** Furnace Heart (VX-21), Last Wall (VX-32 Bulkhead Monolith), Comet Tail (VX-43 Slipstream Drive), Wrecking Hands (VX-54 Breaker Fists) and High Watch (VX-65 Overwatch Array). SS charms are now called Crowned.

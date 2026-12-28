@@ -1,4 +1,4 @@
-// VECTOR WARFARE v2.6.2 — weapon mode panel of the Escapement: mode, Temporal Energy and the switch key. Loads last.
+// VECTOR WARFARE v2.6.2 — weapon mode panel of Borrowed Time: mode, Temporal Energy and the switch key. Loads last.
 // It sits on the left, above the weapon slots, and exists only while the weapon is carried. Styles: css/hud26.css (#tm27).
 (function (LL) {
   const UI = LL.UI, G = LL.G, T = LL.T27, U = LL.U, TAU = Math.PI * 2, $ = id => document.getElementById(id);

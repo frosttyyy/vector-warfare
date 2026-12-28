@@ -1,7 +1,7 @@
 // VECTOR WARFARE v2.6.2 — what a hit looks like (LL.K27). Loads after clock27.js. Looks only.
 // A blast used to be a circle whatever made it, so every weapon ended up as the same stack of rings (and Hammerfall's craters read as
 // clocks). Each weapon now has its own shock shape, drawn as one filled path. A plain circle is left to the Repulsor and to real area limits;
-// a dial with ticks is left to the Escapement.
+// a dial with ticks is left to Borrowed Time.
 (function (LL) {
   const K = LL.K27 = {}, G = LL.G, U = LL.U, FX = LL.FX, TAU = U.TAU, lift = FX.lift, rgba = FX.rgba;
   const add = c => { c.globalCompositeOperation = 'lighter'; }, src = c => { c.globalCompositeOperation = 'source-over'; };
