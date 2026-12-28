@@ -27,6 +27,9 @@ VOICES = {  # each is one polyphonic Faust voice: freq, gain, gate
       e=en.adsr(.16,.4,.8,.7,gate); vib(k)=1+os.osc(4.6+k*.37)*.0045*en.asr(.7,1,.3,gate); sng(k,d)=os.sawtooth(freq*(1+d)*vib(k));
       src(a,c)=sng(a,.004)+sng(a+1,-.0052)+sng(c+2,.0011)+no.noise*.05; ah(x)=x<:fi.resonbp(620,5,1)+fi.resonbp(1040,7,.55)+fi.resonbp(2450,9,.2)+fi.resonbp(3300,9,.1)+fi.lowpass(1,240)*.35;
       process=(src(0,1):ah),(src(2,4):ah):par(i,2,*(e*gain*.32));''',
+    'bow': '''import("stdfaust.lib"); freq=hslider("freq",100,20,8000,.01); gain=hslider("gain",.5,0,1,.01); gate=button("gate");
+      e=en.adsr(.045,.3,.7,.28,gate); vib(k)=1+os.osc(4.9+k*.31)*.0028*en.asr(.5,1,.3,gate); s(d,k)=os.sawtooth(freq*(1+d)*vib(k));
+      v(a,b,k)=(s(a,k)+s(0-b,k+1)+s(a*.3,k+2)+no.noise*.09*e)*.36:fi.peak_eq(3,240,160):fi.peak_eq(-5,900,600):ve.moog_vcf_2bn(.3,min(320+freq*1.7+1300*gain*e,5200)):*(e*gain); process=v(.0036,.0051,0),v(.0047,.0032,3);''',
     'saw': '''import("stdfaust.lib"); freq=hslider("freq",200,20,8000,.01); gain=hslider("gain",.5,0,1,.01); gate=button("gate");
       e=en.adsr(.004,.2,.55,.12,gate); fe=en.adsr(.002,.16,.2,.1,gate); v(d)=(os.sawtooth(freq*(1+d))+os.sawtooth(freq*(1-d*1.3))+os.square(freq*.5)*.4)*.35:ve.moog_vcf_2bn(.6,min(240+freq*1.4+4200*fe*gain,9000)):*(e*gain); process=v(.004),v(-.0046);''',
 }

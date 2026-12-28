@@ -93,6 +93,13 @@ def tempo(I, N, bar, slow):
     print('intro %.6f loop %.6f' % (J, L)); return wt, J, L
 put = add
 
+def subs(notes, d):
+    """A plain sine an octave-true root under the fast parts: weight that is felt, with a little drive so small speakers show it."""
+    x = np.zeros((2, int(round(d * SR))))
+    for k, v, t, l in notes:
+        n = max(.06, l); f = 440 * 2 ** ((k - 69) / 12); f = f * 2 if f < 34 else f; u = T(n + .05); add(x, np.tanh(1.7 * np.sin(2 * np.pi * f * (u + .004 * (1 - np.exp(-u / .02))))) * np.minimum(1, u / .004) * np.clip((n + .05 - u) / .05, 0, 1), t, v * .5)
+    return x
+
 def siege():
     """Commanders. The slow threat is an intro that plays once. The loop never goes back to it: weight, a hollow half-time stretch, a march under
     a rising bass, a second peak in a new key and a grinding way down that lands on the first peak again."""
@@ -101,11 +108,11 @@ def siege():
     # part of every bar: 0 threat, 1 full weight, 2 full weight with the tune, 3 hollow, 4 climb, 5 second peak
     part = [0] * 4 + [1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8; third = {38: 3, 39: 4, 36: 3, 34: 4, 31: 3, 33: 4, 32: 4, 41: 3}
     order = bars(I, N)
-    slow = [{0: 1.16 - .03 * i, 3: 1.08, 4: 1.14 - .022 * ((i - I) % 8)}.get(q, 1) for i, q in enumerate(part)]  # the opening and the climb start heavy and gather speed
+    slow = [{0: 1.16 - .03 * i, 3: 1.08, 4: 1.14 - .022 * ((i - I) % 8), 5: [1, 1, 1, 1, 1.01, 1.04, 1.09, 1.16][(i - I) % 8], 1: [1.07, 1.03, 1, 1, 1, 1, 1, 1][(i - I) % 8]}.get(q, 1) for i, q in enumerate(part)]  # the opening and the climb start heavy and gather speed; the end slows down into the loop
     wt, RJ, RL = tempo(I, N, bar, slow); add = lambda buf, x, at, g=1., pan=0.: put(buf, x, wt(at), g, pan); bd = lambda n: [(k, v, wt(t), wt(t + l) - wt(t)) for k, v, t, l in body(n, J, L)]
     vol = ride(order, bar, lambda i: [(0, (i - I - 24) * .75 - 6), (.999, (i - I - 23) * .75 - 6)] if part[i] == 4 else [(0, 0), (.999, 0)], wt)  # the climb starts low and swells
     def pad(d):
-        n, h, c = [], [], []
+        n, h, c, w = [], [], [], []  # c: voices, only in the slow parts; w: low strings everywhere else
         for i, r in enumerate(prog):
             t, q, o = third[r], part[i], i * bar
             for k, v in [(12, .5), (19, .4), (24, .3)]: n.append((r + k, v, o, bar * 1.02))
@@ -114,20 +121,23 @@ def siege():
             elif q == 4: h += [(r + (12 if k % 2 else 0), .55 + .05 * (i % 8), o + k * b, b * .7) for k in range(4)]
             if i % 4 == 3: h += [(r + 1, .9, o + 2 * b, b * .8), (r + 13, .75, o + 2 * b, b * .8), (r, .95, o + 3 * b, b * .9), (r + 12, .8, o + 3 * b, b * .9)]
             if q in (0, 3): c += [(r + 12, .5, o, bar * .98), (r + 19, .4, o, bar * .98)]
-            elif q == 4: c += [(r + 24, .35 + .06 * (i % 8), o, bar * .96), (r + 24 + t, .3 + .06 * (i % 8), o, bar * .96)]
-            else: c += [(r + k, .85, o + a * b, l * b) for k in (12, 24, 24 + t, 31, 36) for a, l in (((0, 1.6), (2, .45), (2.75, 1.1)) if q != 5 else ((0, .8), (1.5, .4), (2, .8), (3, .8)))]
-        return play('pad', bd(n), d, 14) * .45 + play('horn', bd(h), d, 10) * .85 + play('choir', bd(c), d, 16) * 1.5
+            elif q == 4: w += [(r + 24, .35 + .06 * (i % 8), o, bar * .96), (r + 24 + t, .3 + .06 * (i % 8), o, bar * .96)]
+            else: w += [(r + k, .95, o + a * b, l * b) for k in (0, 12, 19, 24, 24 + t) for a, l in (((0, 1.6), (2, .45), (2.75, 1.1)) if q != 5 else ((0, .8), (1.5, .4), (2, .8), (3, .8)))]
+        return play('pad', bd(n), d, 14) * .45 + play('horn', bd(h), d, 10) * .85 + play('choir', bd(c), d, 16) * 1.3 + play('bow', bd(w), d, 16) * 1.1
     loop('siege_pad', pad, RL, (HighpassFilter(45), Compressor(-18, 2.5, 20, 160)), .4, .9, -20, intro=RJ, shape=vol)
     def bass(d):
-        n = []
+        n, deep = [], []
         for i, r in enumerate(prog):
             q = part[i]; lo = r - (12 if r > 36 else 0)
             if q == 3: n += [(lo, .95, i * bar, bar * .45), (lo, .7, i * bar + 10 * s16, s16 * 1.6), (lo + (1 if i % 2 else 0), .75, i * bar + 14 * s16, s16 * 1.8)]; continue
-            for s in ((0, 1, 3, 6, 8, 9, 11, 14) if q == 0 else (0, 3, 6, 8, 11, 14) if q == 5 and i % 4 == 2 else range(16)):
+            if q in (1, 2, 5): # a riff with holes in it instead of a stream of sixteenths
+                riff = [(0, 2.7, 0), (3, 2.7, 0), (6, 1.7, 0), (8, 2.7, 0), (11, .9, 12), (12, .9, 0), (13, .9, 0), (14, 1.8, 1)] if i % 2 == 0 else [(0, 2.7, 0), (3, .9, 0), (4, 1.8, 12), (6, 1.7, 0), (8, 1.7, 0), (10, .9, 0), (11, 2.7, 3), (14, 1.8, 1)]
+                part_ = [(lo + iv, 1 if s in (0, 8) else .85, i * bar + s * s16, s16 * l) for s, l, iv in riff]; n += part_; deep += part_; continue
+            for s in ((0, 1, 3, 6, 8, 9, 11, 14) if q == 0 else range(16)):
                 if s in (5, 13) and i % 2 == 0: continue
                 n.append((lo + (12 if s in (3, 11) else 1 if (s == 14 and i % 4 == 1) else 0), .95 if s % 4 == 0 else .62 + .12 * (s % 2 == 0), i * bar + s * s16, s16 * .85))
-        return play('bass', bd(n), d, 4)
-    loop('siege_bass', bass, RL, (Distortion(6), Compressor(-18, 3.5, 4, 70), HighpassFilter(34)), .05, .3, -20, True, intro=RJ, shape=vol)
+        return play('bass', bd(n), d, 4) + subs(bd(deep), d)
+    loop('siege_bass', bass, RL, (Distortion(6), Compressor(-18, 3.5, 4, 70), HighpassFilter(30)), .05, .3, -17.5, True, intro=RJ, shape=vol)
     def drums(d):
         x = np.zeros((2, int(d * SR))); w = np.zeros_like(x); lo, mid, hi = TAIKO(52), TAIKO(74, .8), TAIKO(108, .6)
         for j, i in enumerate(order):
@@ -161,7 +171,7 @@ def siege():
         low = [(0, 62, 6), (6, 63, 2), (8, 62, 8), (16, 63, 4), (20, 65, 2), (22, 63, 2), (24, 62, 8)]
         for at, tn, v in ((I + 8, one, .8), (I + 16, low, .6), (I + 32, two, .9)):
             for t, k, l in tn: m += [(k, v, at * bar + t * b, l * b * .96), (k - 12, v * .94, at * bar + t * b, l * b * .96)]
-        return play('string', bd(n), d, 12) * .85 + play('horn', bd(m), d, 8) * .8 + play('choir', bd([(k, .7, t, l) for k, v, t, l in m if k > 65]), d, 8) * .9
+        return play('string', bd(n), d, 12) * .85 + play('horn', bd(m), d, 8) * .8 + play('bow', bd([(k - 12, .9, t, l) for k, v, t, l in m]), d, 8) * .9
     loop('siege_lead', lead, RL, (HighpassFilter(180),), .32, .8, -22, intro=RJ, shape=vol)
 
 def choir():
@@ -178,15 +188,16 @@ def choir():
     tune2 = [(0, 69, 2), (2, 72, 1), (3, 70, 1), (4, 69, 3), (7, 67, 1), (8, 70, 2), (10, 69, 1), (11, 67, 1), (12, 69, 2), (14, 73, 2)]
     tune3 = [(0, 74, 3), (3, 72, 1), (4, 74, 2), (6, 77, 2), (8, 74, 3), (11, 72, 1), (12, 73, 4), (16, 74, 3), (19, 76, 1), (20, 77, 4), (24, 75, 4), (28, 73, 4)]
     tune4 = [(0, 74, 3), (3, 75, 1), (4, 75, 4), (8, 74, 2), (10, 70, 2), (12, 73, 4), (16, 74, 3), (19, 77, 1), (20, 75, 4), (24, 74, 2), (26, 70, 2), (28, 69, 2), (30, 73, 2)]  # stays dark: no F or C major
-    slow = [{0: 1.12, 2: 1.1 - .24 * up(i), 7: .93, 4: 1.12, 5: 1.08 - .22 * up(i), 6: .95 + .012 * (i - first[6])}.get(q, 1) for i, q in enumerate(part)]
+    slow = [{0: 1.12, 2: 1.1 - .24 * up(i), 7: .93, 4: 1.12, 5: 1.08 - .22 * up(i), 6: [.95, .95, .95, .96, .98, 1.03, 1.1, 1.18][(i - first[6]) % 8], 1: [1.1, 1.06, 1.03, 1, 1, 1, 1, 1][(i - first[1]) % 8]}.get(q, 1) for i, q in enumerate(part)]
     wt, RJ, RL = tempo(I, N, bar, slow); add = lambda buf, x, at, g=1., pan=0.: put(buf, x, wt(at), g, pan); bd = lambda n: [(k, v, wt(t), wt(t + l) - wt(t)) for k, v, t, l in body(n, J, L)]
     def hold(i, l): return min(l, 2.9 * b) if last(i) else l
+    early = lambda i: part[i] in (0, 4, 7) or first[1] <= i < first[1] + 4  # low strings here, voices only from the second verse on
     def points(i):  # climbs swell; their last beat drops away, so the drop lands in a hole
         if part[i] not in (2, 5): return [(0, 1.5), (.999, 1.5)] if part[i] in (3, 6, 7) else [(0, 0), (.999, 0)]
         g0, g1 = 5 * (up(i) - 1 / size[part[i]]) - 5, 5 * up(i) - 5; return [(0, g0), (.735, g1), (.76, -26), (.985, -30), (.999, 1.5)] if last(i) else [(0, g0), (.999, g1)]
     vol = ride(order, bar, points, wt)
     def pad(d):
-        o, h, c = [], [], []
+        o, h, c, w = [], [], [], []
         for i, r in enumerate(prog):
             t, q, at = third[r], part[i], i * bar
             for k, v in [(0, .6), (12, .5), (19, .4), (24 + t, .34)]: o.append((r + k, v, at, hold(i, bar * 1.02)))
@@ -194,25 +205,25 @@ def choir():
             elif q == 1: h += [(r, .8, at, bar * .55), (r + 12, .65, at, bar * .55)]
             elif q in (2, 5): h += [(r + 12, .35 + .55 * up(i), at + s * b, b * .8) for s in range(3 if last(i) else 4)]
             v = {0: .35, 1: .55, 2: .3 + .6 * up(i), 3: .85, 4: .6, 5: .4 + .5 * up(i), 6: .95, 7: .95}[q]
-            for k in ((12, 19) if q == 0 else (12, 19, 24, 24 + t) + ((31, 36) if q in (3, 6, 7) else ())): c.append((r + k, v, at, hold(i, bar * .97)))
-        return play('pad', bd(o), d, 14) * .55 + play('horn', bd(h), d, 10) * .8 + play('choir', bd(c), d, 16) * 1.5
+            for k in ((12, 19) if q == 0 else (12, 19, 24, 24 + t) + ((31, 36) if q in (3, 6) else ())): (w if early(i) else c).append((r + k - (12 if early(i) and k > 12 else 0), v, at, hold(i, bar * .97)))
+        return play('pad', bd(o), d, 14) * .55 + play('horn', bd(h), d, 10) * .8 + play('choir', bd(c), d, 16) * 1.4 + play('bow', bd(w), d, 16) * 1.3
     loop('choir_pad', pad, RL, (HighpassFilter(40), Compressor(-18, 2, 25, 200)), .45, .93, -20, intro=RJ, shape=vol)
     def bass(d):
-        n = []
+        n, deep = [], []
         for i, r in enumerate(prog):
             q = part[i]; lo = r - (12 if r > 36 else 0); at = i * bar
             if q in (0, 4): n.append((lo, .55, at, bar * .95)); continue
             if q in (2, 5): # the bass thins out on the way up, so the drop has room to land
                 if up(i) <= .5: n += [(lo, .6, at + s * b, b * .5) for s in range(4)]
                 continue
-            if q == 7: n += [(lo + (12 if s in (6, 14) else 0), .98 if s % 4 == 0 else .74, at + s * s16, s16 * .9) for s in range(16) if s not in (3, 11)]; continue
+            if q == 7: n += [(lo + (12 if s in (6, 14) else 0), .98 if s % 4 == 0 else .74, at + s * s16, s16 * .9) for s in range(16) if s not in (3, 11)]; deep += [(lo, 1, at + s * s16, s16 * l) for s, l in ((0, 2.8), (4, 1.7), (6, 1.7), (8, 2.8), (12, 1.7), (14, 1.7))]; continue
             pat = [(0, 5), (6, 1.7), (8, 3), (11, 1.4), (12, 1.6), (14, 1.6)] if q == 1 else [(0, 5.5), (6, 1), (7, 2.6), (10, 3.6), (14, .9), (15, .9)] if i % 2 == 0 else [(0, 5.5), (6, 1), (7, 2.6), (10, 1.6), (12, 1.2), (13, 1.2), (14, 1.8)]
             for s, l in pat: n.append((lo + (7 if s == 11 else 12 if q != 1 and s == 13 else 0), .98 if s == 0 else .8, at + s * s16, s16 * l))
-        x = play('bass', bd(n), d, 4)
+        x = play('bass', bd(n), d, 4) + subs(bd(deep), d)
         for j, i in enumerate(order): # the drop itself: a sine that falls into the ground
             if i in (first[3], first[3] + 4, first[7], first[6], first[6] + 4): add(x, sweep(2.6, 150, 31, .16) * exp(2.6, .9, .003), j * bar, 1.2)
         return x
-    loop('choir_bass', bass, RL, (Distortion(5), Compressor(-18, 3, 6, 110), HighpassFilter(29)), .06, .4, -20.5, True, intro=RJ, shape=vol)
+    loop('choir_bass', bass, RL, (Distortion(5), Compressor(-18, 3, 6, 110), HighpassFilter(28)), .06, .4, -18, True, intro=RJ, shape=vol)
     def drums(d):
         x = np.zeros((2, int(d * SR))); w = np.zeros_like(x); lo, mid = TAIKO(46, 1.5), TAIKO(70, .9); bell = room(play('bell', [(50, 1, 0, 3), (62, .5, 0, 2.6)], 3.4, 3), .9, .4); big = np.tanh(1.4 * (np.pad(KICK, (0, int(.9 * SR)))[:int(1.2 * SR)] + .8 * TAIKO(40, 1.2)[:int(1.2 * SR)]))
         for j, i in enumerate(order):
@@ -255,10 +266,10 @@ def choir():
         return x + room(w, .88, .62)
     loop('choir_drums', drums, RL, (Compressor(-14, 2.6, 12, 130),), .1, .7, -18.5, intro=RJ, shape=vol)
     def lead(d):
-        c, h, n = [], [], []
+        c, h, n, w = [], [], [], []
         for start, tn, oc, br in ((I, tune, 0, 0), (I + 4, tune2, 0, 0), (first[3], tune3, 0, 1), (first[7], tune3, 0, 1), (first[4], tune, 0, 0), (first[6], tune4, 0, 1)):
             for t, k, l in tn:
-                at = start * bar + t * b; c += [(k + oc, .85, at, l * b * .97), (k + oc - 12, .72, at, l * b * .97)] + ([(k + 12, .4, at, l * b * .97)] if br and k < 77 else [])
+                at = start * bar + t * b; (w if early(start) else c).extend([(k + oc, .85, at, l * b * .97), (k + oc - 12, .72, at, l * b * .97)] + ([(k + 12, .4, at, l * b * .97)] if br and k < 77 and not early(start) else []))
                 if br: h += [(k - 12, .9, at, l * b * .97), (k, .65, at, l * b * .97)]
         for i, r in enumerate(prog):
             q = part[i]; at = i * bar
@@ -267,7 +278,7 @@ def choir():
                 for s in range(6 if last(i) else 8): c += [(62 + st, .35 + .5 * up(i), at, hold(i, bar * .96))] if s == 0 else []; n += [(62 + st + (12 if s % 2 else 0), .4 + .4 * up(i), at + s * b / 2, b * .4)]
             elif q not in (0, 4):
                 for s in range(12): n.append((r + (36 if q == 7 else 24) + [0, 7, 12, 12 + third[r], 12, 7][s % 6], .6 if s % 3 == 0 else .38, at + s * b / 3, b / 3 * .85))
-        return play('choir', bd(c), d, 14) * 1.6 + play('horn', bd(h), d, 8) * .8 + play('string', bd(n), d, 12) * .55
+        return play('choir', bd(c), d, 14) * 1.5 + play('bow', bd(w), d, 14) * 1.5 + play('horn', bd(h), d, 8) * .8 + play('string', bd(n), d, 12) * .55
     loop('choir_lead', lead, RL, (HighpassFilter(130),), .42, .9, -21, intro=RJ, shape=vol)
 
 def pulse():

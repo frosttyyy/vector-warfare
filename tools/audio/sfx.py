@@ -33,10 +33,10 @@ def SP(d, n, lo=2500, hi=9000, fall=.4):  # crackle of fire and current: soft gr
         at = d * R.random() ** 1.6 * .9; g = noise(.03) * dec(.03, R.uniform(.0015, .007), .0008) * R.uniform(.15, 1) ** 2 * np.exp(-at / (d * fall)); i = int(at * SR); x[i:i + len(g)] += g
     return bp(x, 350, min(hi, 3800))[:int(d * SR)] * .9
     x = np.zeros(int(d * SR)); at = (d * R.random(n) ** 1.7 * .92 * SR).astype(int); x[at] = R.uniform(-1, 1, n) * np.exp(-at / SR / (d * fall)); return bp(x, lo, hi) * 9
-def DB(d, n, lo=500, hi=3000):  # debris: dull lumps of concrete and dirt landing. Noise only: small ringing pieces of metal sounded like chimes
+def DB(d, n, lo=500, hi=3000):  # debris: a soft patter of dirt under the blast. Few loud lumps sounded like the explosion was shaking
     x = np.zeros(int(d * SR) + 9600)
-    for _ in range(n):
-        at = d * R.random() ** 1.7 * .85; c = R.uniform(120, 750); m = R.uniform(.012, .05); g = bp(noise(.18), c * .6, c * 2.2) * dec(.18, m, .002) * R.uniform(.1, 1) ** 1.5 * (1 - at / d); i = int(at * SR); x[i:i + len(g)] += g * 1.6
+    for _ in range(n * 3):
+        at = d * (.08 + .8 * R.random() ** 1.4); c = R.uniform(140, 900); g = bp(noise(.12), c * .6, c * 2) * dec(.12, R.uniform(.01, .03), .003) * R.uniform(.25, .7) * (1 - at / d) ** 1.5; i = int(at * SR); x[i:i + len(g)] += g * .55
     return x[:int(d * SR)]
 def TN(d, f, fall, harm=(1, .3, .12), atk=.004): t = T(d); return sum(np.sin(2 * np.pi * f * (i + 1) * t) * a * np.exp(-t * i * .8 / fall) for i, a in enumerate(harm)) * dec(d, fall, atk)  # plain note
 def BR(d, f, fall, cut=1800, atk=.02): t = T(d); return lp(sum(((f * k * t) % 1) - .5 for k in (1, 1.006, .994)) / 1.5, cut) * dec(d, fall, atk) * np.minimum(1, (d - t) / .04)  # brass-like note
@@ -57,19 +57,23 @@ def BOOM(d, deep=60, body=1500, ring=.14, k=2.6, grit=.5): return DR(S(d, deep *
 # guns, blasts, blades: built from how the real thing behaves
 def FC(d, f0, f1, tau, fall, atk=.0006):  # noise that gets duller as it fades, which is what makes a bang sound like a bang
     x = noise(d + .05); f, t, z = stft(x, SR, nperseg=512, noverlap=384); c = f1 + (f0 - f1) * np.exp(-t / tau); z *= 1 / (1 + (f[:, None] / c[None]) ** 3); y = istft(z, SR, nperseg=512, noverlap=384)[1][:int(d * SR)]; return y * dec(len(y) / SR + 1e-9, fall, atk)[:len(y)]
-def ROLL(d, fall, cut=380):  # the rumble that rolls on behind a blast, uneven like an echo off buildings
-    n = int(d * SR); k = np.interp(np.arange(n), np.linspace(0, n, max(4, int(d * 14))), R.uniform(.25, 1, max(4, int(d * 14)))); return lp(noise(d), cut)[:n] * k * dec(d, fall, .05)
+def ROLL(d, fall, cut=380):  # the rumble that rolls on behind a blast: long, low and smooth
+    n = int(d * SR); m = max(3, int(d * 3.5)); k = np.interp(np.arange(n), np.linspace(0, n, m), R.uniform(.72, 1, m)); return lp(noise(d), cut)[:n] * k * dec(d, fall, .05)
 def XP(d, z=1., crack=.5, tail=1.):  # explosion. z: .3 pop, 1 grenade, 2 artillery, 3 building
-    return DR(crack * hp(noise(d), 900) * dec(d, .004) + 1.5 * FC(d, 6500 / z ** .4, 170 / z ** .3, .035 * z ** .6, .085 * z ** .8) + 2.2 * lp(noise(d), 230 / z ** .3) * dec(d, .17 * z ** .7, .005) + .8 * S(d, 105 / z ** .3, 40 / z ** .2, .05, .13 * z ** .6), 1.9) + .75 * tail * ROLL(d, .3 * z ** .7)
+    return DR(crack * hp(noise(d), 900) * dec(d, .004) + 1.5 * FC(d, 6500 / z ** .4, 170 / z ** .3, .035 * z ** .6, .085 * z ** .8) + 2.2 * lp(noise(d), 230 / z ** .3) * dec(d, .17 * z ** .7, .005) + 1.25 * S(d, 125 / z ** .3, 38 / z ** .2, .045, .19 * z ** .6), 1.9) + .75 * tail * ROLL(d, .3 * z ** .7)
 def GUN(d, z=1., crack=.7, tail=1.):  # gunshot. z: .4 light carbine, 1 battle rifle, 1.6 shotgun, 2.5 field gun
     return DR(crack * hp(noise(d), 1800) * dec(d, .0022) + 1.7 * FC(d, 8500 / z ** .3, 420 / z ** .3, .011 * z, .024 * z ** .8) + 1.1 * S(d, 210 / z ** .4, 72 / z ** .3, .014, .03 * z ** .8) + 1.3 * lp(noise(d), 420 / z ** .3) * dec(d, .035 * z ** .8, .002), 2.2) + .22 * tail * FC(d, 2600, 320, .09, .09 * z ** .6, .012)
 def ACT(d, p=1.):  # a bolt or pump: two dull clacks
     return mix(d, *[(bp(noise(.06), 700 * q * p, 2600 * q * p) * dec(.06, .007) + .5 * bp(noise(.06), 260, 700) * dec(.06, .012), t, g) for q, t, g in ((1, 0, .7), (.75, .085, 1))])
 def FIRE(d, fall, atk=.05): n = int(d * SR); k = lp(noise(d), 14)[:n]; k = .55 + .45 * k / (np.abs(k).max() + 1e-9); return (lp(noise(d), 750) * .9 + bp(noise(d), 700, 2200) * .22) * k * dec(d, fall, atk) + .5 * SP(d, int(40 * d), fall=.6) * dec(d, fall * 1.4, atk)  # flames: a low roar that flutters
-def THUD(d, f=62, z=1.): return DR(1.2 * S(d, f * 1.7, f, .018, .075 * z, .002) + 1.7 * lp(noise(d), 240) * dec(d, .04 * z, .002) + .7 * bp(noise(d), 250, 950) * dec(d, .011), 1.8)  # weight hitting the ground
-def SWORD(d, f0, f1, at=.42, steel=.35):  # a long blade: the air opens, closes, and the edge hisses
-    e = np.sin(np.pi * np.clip(T(d) / (d * .92), 0, 1)) ** 2
-    return .8 * W(d, f0, f1, .32, 'hump', at) + .5 * W(d, f0 * .42, f1 * .42, .45, 'hump', at) + .35 * lp(noise(d), 260) * e + steel * .5 * (bp(noise(d), 2700, 3300) + .7 * bp(noise(d), 4100, 4700)) * np.interp(T(d) / d, [0, at * .7, at, 1], [0, .15, 1, 0]) ** 1.5
+def THUD(d, f=62, z=1.): return DR(1.5 * S(d, f * 2.4, f, .012, .085 * z, .0015) + 1.6 * FC(d, 1500, 130, .012, .032 * z, .001) + 1.2 * lp(noise(d), 170) * dec(d, .06 * z, .003), 2) + .25 * lp(noise(d), 500) * dec(d, .11 * z, .03)  # weight hitting the ground: knock, body, dirt
+def SWORD(d, f0, f1, at=.42, steel=.35):  # a blade cutting air: a quick narrow rush that peaks as it passes and drops in pitch behind it
+    n = int(d * SR); x = noise(d + .1); f, t, z = stft(x, SR, nperseg=512, noverlap=384); u = np.clip(t / d, 0, 1); c = np.where(u < at, np.log2(f0) + (np.log2(f1) - np.log2(f0)) * (u / at) ** 2, np.log2(f1) - 1.3 * (u - at) / (1 - at)); o = np.log2(np.maximum(f, 20))[:, None]
+    z = z * (np.exp(-((o - c) ** 2) / (2 * .27 ** 2)) + .45 * np.exp(-((o - c + 1.1) ** 2) / (2 * .3 ** 2)) + .22 * steel * np.exp(-((o - c - .9) ** 2) / (2 * .16 ** 2))); y = istft(z, SR, nperseg=512, noverlap=384)[1][:n]; v = T(d)[:len(y)] / d
+    e = np.where(v < at, np.exp(-((v - at) / (.42 * at)) ** 2), np.exp(-(v - at) / (.3 * (1 - at)))) * np.minimum(1, (1 - v) / .08); y = y * e; return y / (np.abs(y).max() + 1e-9)
+def TCK(p=1., deep=1.):  # one beat of a big clock: the pallet drops on a tooth, the case answers
+    d = .16; t = T(d); r = lambda f, tau, a: a * np.sin(2 * np.pi * f * p * t) * np.exp(-t / tau); k = r(1180, .0055, .5) + r(1910, .0035, .35) + r(2870, .0022, .2) + bp(noise(d), 900, 3000) * dec(d, .0018, .0003) * .8
+    return mix(d, (k, 0, .35), (k, .017, 1), (r(205, .02, 1) + r(410, .012, .4) + lp(noise(d), 500) * dec(d, .012, .001), .017, .8 * deep))
 
 # ---------------- the cues ----------------
 C = {}  # name: (loudness dB, shortest gap s, takes, room size, wet, recipe(p pitch, v take))
@@ -133,7 +137,7 @@ cue('blackwell', HVY - 1.5, .12, 2, .8, .3, lambda p, v: mix(1.7, (S(1.5, 120 * 
 cue('voidPop', MID + 1, .1, 3, .6, .24, lambda p, v: mix(1, (W(.14, 140, 1300, .7, 'rise'), 0, .4), (XP(.85, .8 * p, .15), .135, 1), (S(.6, 240 * p, 50, .06, .1), .135, .3)))
 cue('abyssCol', BIG, .12, 2, .9, .34, lambda p, v: mix(3, (W(.34, 70, 1500, .8, 'rise'), 0, .6), (XP(2.6, 3 * p, .25, 1.5), .33, 1), (S(2.2, 74 * p, 27, .4, .7), .34, .7), (TR(W(2, 600, 60, .7, 'fall'), 7), .36, .4)))
 for i, (a, b) in enumerate([(700, 3000), (2600, 620), (900, 5200)]):  # throw, return, spin
-    cue(f'maelstrom{i}', HVY - (1.5 if i < 2 else 0), .1, 2, .5, .2, lambda p, v, i=i, a=a, b=b: mix(.9, (TR(W(.6, a * p, b * p, .4, 'hump', .35), [24, 24, 40][i]), 0, .8), (M(.7, [620, 540, 760][i] * p, .12, 14, .8), .01, .4), (S(.4, 170 * p, 52, .05, .1), 0, .6), (BZ(.5, 150 * p, .1, .8), .03, .25)))
+    cue(f'maelstrom{i}', HVY - (1.5 if i < 2 else 0), .1, 2, .5, .2, lambda p, v, i=i, a=a, b=b: mix(.9, (TR(W(.6, a * p, b * p, .4, 'hump', .35), [24, 24, 40][i]), 0, .8), (SWORD(.5, 260 * p, [1500, 1100, 1900][i] * p, .4, .3), 0, .7), (S(.4, 170 * p, 52, .05, .1), 0, .6), (BZ(.5, 150 * p, .1, .8), .03, .25)))
 cue('valkCut', L + 1, .06, 4, .3, .1, lambda p, v: mix(.34, (SWORD(.3, 1100 * p, 2600 * p, .3, .5), 0, 1), (N(.06, 900, 3200, .008), .08, .4)))
 cue('ballista0', HVY, .09, 3, .55, .22, lambda p, v: mix(1.2, (GUN(1.1, 1.75 * p, .8, 1.2), 0, 1), (TR(BR(.8, 58 * p, .2, 600, .004), 28), .01, .3)))
 cue('ballista1', HVY + 1, .09, 2, .65, .25, lambda p, v: mix(1.5, (GUN(1.4, 2.3 * p, .8, 1.3), 0, 1), (THUD(.6, 50, 1.6), .01, .6), (W(1.2, 2200, 260, .6, 'fall'), .03, .25)))
@@ -149,7 +153,7 @@ cue('solar', HVY - 1.5, .09, 3, .6, .22, lambda p, v: mix(1, (SWORD(.62, 520 * p
 cue('voidlance', HVY, .1, 3, .65, .24, lambda p, v: mix(1.2, (W(.08, 300, 2400, .5, 'rise'), 0, .4), (GUN(1, 1.6 * p, .4), .07, .9), (TR(FM(1, 58 * p, 1.5, 5, .26), 34), .075, .45)))
 cue('solarFlare', BIG, .12, 2, .85, .32, lambda p, v: mix(3, (W(.3, 200, 2600, .8, 'rise'), 0, .5), (XP(2.6, 2.8 * p, .5, 1.4), .28, 1), *[(BR(2, hz(n), .6, 1100, .02), .3, .12) for n in (38, 45, 50)], (FIRE(2.5, .8), .34, .9)))
 cue('cataclysm', HVY, .15, 2, .85, .32, lambda p, v: mix(2, (S(1.6, 60 * p, 150 * p, .5, .7, .05), 0, .6), (BR(1.6, 55 * p, .6, 700, .08) + BR(1.6, 82.4 * p, .6, 700, .08), 0, .35), (FIRE(1.8, .8, .2), 0, .8), (THUD(.8, 50, 1.8), 0, .7)))
-cue('starArc', L + 1, .05, 4, .4, .16, lambda p, v: mix(.45, (BZ(.38, 104 * p, .08, .85, 320), 0, .7), (FC(.15, 4800, 800, .02, .02), 0, .6)))
+cue('starArc', L + 1, .05, 4, .4, .16, lambda p, v: mix(.45, (FC(.4, 5200, 500, .018, .035), 0, 1), (S(.35, 420 * p, 70, .025, .07), 0, .8), (TR(lp(noise(.35), 900), 48 * p, .8) * dec(.35, .06, .002), .01, .5)))
 cue('starFall', HVY, .12, 2, .75, .28, lambda p, v: mix(1.4, (W(.75, 110, 1500, .7, 'rise'), 0, .6), (REV(BR(.75, 65 * p, .3, 700)), 0, .5), (THUD(.6, 52, 1.6), .74, .9)))
 cue('starCol', BIG + .5, .12, 3, .88, .33, lambda p, v: mix(3.2, (XP(2.9, 3 * p, .5, 1.5), 0, 1), (THUD(1, 38, 2.6), 0, .7), (FIRE(2.6, .8), .08, .6), (DB(2.1, 44), .15, .6)))
 # -- SSS weapons --
@@ -157,18 +161,18 @@ cue('nullLance', HVY, .1, 4, .7, .26, lambda p, v: mix(1.4, (REV(FC(.1, 3200, 40
 cue('nullWell', HVY - 1, .12, 2, .85, .33, lambda p, v: mix(1.9, (S(1.7, 88 * p, 26, .4, .6, .04), 0, 1), (TR(BR(1.6, 49 * p, .5, 600, .08), 4), 0, .5), (W(1.6, 1200, 70, .6, 'fall'), 0, .4)))
 cue('nullMark', MID, .2, 2, .5, .18, lambda p, v: mix(.9, (THUD(.6, 50 * p, 1.7), 0, 1), (THUD(.6, 44 * p, 2), .2, .9), (ROLL(.7, .2, 260), .02, .7)))
 cue('nullCol', BIG + .5, .12, 2, .9, .35, lambda p, v: mix(3.5, (W(.4, 60, 2400, .9, 'rise'), 0, .6), (XP(3, 3.4 * p, .5, 1.6), .39, 1), (THUD(1.4, 34, 3.2), .39, .9), *[(BR(2.4, hz(n), .7, 900, .03), .4, .13) for n in (26, 38, 45)], (DB(2.4, 50), .55, .6)))
-cue('tear', HVY, .2, 3, .75, .3, lambda p, v: mix(1.7, (TR(DR(W(.45, 260, 3200 * p, .8, 'hump', .55), 2.2), 61), 0, .8), (S(1.2, 200 * p, 31, .1, .35), .38, .8), (XP(1.1, 1.1, .2), .38, .5), (TR(W(1.2, 1100, 120, .4, 'fall'), 11), .4, .45)))
-cue('timecast', L + 1, .12, 3, .45, .16, lambda p, v: mix(.6, *[(N(.05, 1100, 3600, .004), i * .055, .3 + .05 * i) for i in range(4)], (THUD(.4, 72 * p, 1.2), .22, 1)))
-cue('timetick', L - 3, .12, 3, .3, .12, lambda p, v: mix(.12, (N(.05, 3200, 8000, .003), 0, .7), (M(.1, 2350 * p, .01, 5), 0, .5)))
-cue('timetock', L - 3, .12, 3, .3, .12, lambda p, v: mix(.14, (N(.05, 1800, 5200, .004), 0, .7), (M(.12, 1560 * p, .013, 5), 0, .5)))
-cue('timesec', L + .5, .1, 3, .35, .12, lambda p, v: mix(.34, (SWORD(.3, 1300 * p, 3000 * p, .45, .6), 0, 1)))
-cue('timemin', MID + .5, .08, 3, .45, .16, lambda p, v: mix(.7, (SWORD(.55, 480 * p, 1900 * p, .42, .55), 0, 1), (THUD(.35, 78 * p), .24, .5)))
-cue('timeraise', MID, .2, 2, .5, .18, lambda p, v: mix(.75, (TR(W(.6, 500 * p, 1500 * p, .5, 'rise'), 23), 0, .8), *[(ACT(.12, .6 + .06 * i), i * .13, .25 + .06 * i) for i in range(4)], (lp(noise(.6), 260) * np.linspace(0, 1, int(.6 * SR)) ** 2, 0, .8)))
-cue('timehour', BIG + 1.5, .12, 2, .85, .3, lambda p, v: mix(2.8, (THUD(1.4, 38 * p, 3.4), 0, 1.2), (XP(2.2, 2.4 * p, .5, 1.3), .004, .8), (TN(2.4, hz(26), .7, (1, .5, .3, .12), .004), 0, .35), (DB(1.8, 40), .1, .7)))
+cue('tear', HVY, .2, 3, .75, .3, lambda p, v: mix(1.7, (W(.42, 90, 700 * p, .7, 'rise'), 0, .7), (FC(1, 3200 * p, 160, .12, .16, .004), .36, 1), (THUD(1, 42, 2.4), .36, .9), (S(1.2, 150 * p, 29, .12, .4), .36, .7), (W(1.2, 700, 90, .5, 'fall'), .4, .5)))
+cue('timecast', L + 1, .12, 3, .45, .16, lambda p, v: mix(.6, (TCK(p), 0, .5), (TCK(p * .94), .1, .6), (THUD(.4, 72 * p, 1.2), .2, 1)))
+cue('timetick', L - 2, .12, 3, .35, .14, lambda p, v: TCK(p))
+cue('timetock', L - 2, .12, 3, .35, .14, lambda p, v: TCK(p * .8, 1.25))
+cue('timesec', L + .5, .1, 3, .35, .12, lambda p, v: mix(.3, (SWORD(.27, 900 * p, 2900 * p, .38, .8), 0, 1)))
+cue('timemin', MID + .5, .08, 3, .45, .16, lambda p, v: mix(.6, (SWORD(.46, 380 * p, 1500 * p, .44, .6), 0, 1), (SWORD(.4, 130, 420 * p, .5, 0), .02, .7)))
+cue('timeraise', MID, .2, 2, .5, .18, lambda p, v: mix(.8, (W(.62, 110 * p, 420 * p, .5, 'rise'), 0, .8), *[(TCK(.62 + .05 * i, 1.6), i * .14, .35 + .07 * i) for i in range(4)]))
+cue('timehour', BIG + 1.5, .12, 2, .85, .3, lambda p, v: mix(2.8, (SWORD(.2, 160, 600, .8, 0), 0, .4), (THUD(1.6, 36 * p, 3.6), .15, 1.3), (XP(2.2, 2.4 * p, .35, 1.4), .153, .75), (DB(1.8, 34), .28, .7)))
 cue('timeblast', MID + 1, .1, 3, .7, .26, lambda p, v: mix(1.5, (THUD(.8, 58 * p, 1.7), 0, 1), (XP(1.1, .9, .3), .004, .7), (TN(1.4, hz(38) * [1, 1.0595, .9439][v], .4, (1, .6, .35, .15), .003), 0, .4)))
 cue('timenoon', HVY + 1, .16, 2, .85, .32, lambda p, v: mix(3, (TN(2.9, hz([38, 33][v]), .9, (1, .7, .45, .25, .1), .003), 0, .7), (THUD(1, 46 * p, 2.2), 0, .9), (ROLL(1.6, .5, 300), .02, .8)))
-cue('timefull', MID, .5, 2, .6, .22, lambda p, v: mix(1.4, *[(N(.05, 1100, 3600, .005), .09 * i, .2 + .06 * i) for i in range(4)], (lp(noise(.4), 700) * np.linspace(0, 1, int(.4 * SR)) ** 2, 0, .5), (THUD(.7, 60, 1.6), .38, 1), (TN(1, hz([45, 50][v]), .28, (1, .5, .25), .004), .38, .4)))
-cue('timebreak', BIG, .4, 2, .9, .34, lambda p, v: mix(3.6, *[(N(.06, 900, 3200, .006), t, .45) for t in (0, .07, .16, .28, .44)], (lp(noise(.62), 600) * np.linspace(0, 1, int(.62 * SR)) ** 2.5, 0, .8), (THUD(1.6, 36, 3.4), .64, 1.2), (XP(2.8, 2.8 * p, .5, 1.5), .645, .8), (TN(2.8, hz(26), .9, (1, .6, .35, .15), .004), .64, .4)))
+cue('timefull', MID, .5, 2, .6, .22, lambda p, v: mix(1.2, *[(TCK(p * (.8 + .06 * i)), t, .4 + .09 * i) for i, t in enumerate((0, .16, .29, .39, .46))], (THUD(.6, 58, 1.5), .54, 1), (TCK(.55 * p, 2), .54, .9)))  # wound up, then it locks
+cue('timebreak', BIG, .4, 2, .9, .34, lambda p, v: mix(3.6, *[(TCK(.75 * p, 1.4), t, .5) for t in (0, .09, .2, .34, .52)], (lp(noise(.7), 480) * np.linspace(0, 1, int(.7 * SR)) ** 3, 0, .7), (THUD(1.8, 34, 3.6), .7, 1.2), (XP(2.8, 2.8 * p, .4, 1.7), .705, .8)))  # the clock runs down, then stops hard
 # -- active skills, Siege Cores, class abilities --
 cue('skRail', HVY + 1.5, .2, 2, .6, .24, lambda p, v: mix(1.5, (W(.16, 500, 7000, .5, 'rise'), 0, .5), (DR(N(.8, 1200, 12000, .024) + S(.8, 3000 * p, 48, .035, .12) + S(.8, 130, 38, .05, .22), 3.2), .15, 1), (M(1.2, 760 * p, .25, 16, .84), .155, .45)))
 cue('skBurst', HVY + 1, .2, 2, .5, .2, lambda p, v: mix(1.2, *[(DR(N(.4, 180, 4600, .04) + S(.4, 190 * p, 50, .03, .1), 2.8), i * .06, .7) for i in range(4)], (M(.3, 360, .04, 10), .42, .2)))
@@ -201,11 +205,11 @@ cue('cookoff', HVY, .1, 2, .5, .2, lambda p, v: mix(1.2, *[(DR(N(.2, 500, 6000, 
 cue('explosion', MID + 1, .06, 4, .5, .2, lambda p, v: mix(1.4, (XP(1.25, [1, .8, 1.25, .9][v], .6), 0, 1), (DB(.9, 14), .07, .5)))
 cue('bigBlast', HVY + 1, .09, 3, .65, .24, lambda p, v: mix(2, (XP(1.9, 1.9 * p, .6, 1.2), 0, 1), (DB(1.4, 26), .1, .6)))
 cue('shieldPop', MID + 1, .1, 2, .5, .18, lambda p, v: mix(.8, (FC(.5, 5200, 700, .04, .06), 0, .8), (THUD(.4, 88), 0, .8), (FM(.5, 240 * p, 1.41, 4, .09, 90), 0, .3), (G(.3, 820 * p, .04), 0, .12)))
-cue('miniDown', BIG - 1, .2, 2, .7, .26, lambda p, v: mix(2.3, (XP(2, 2 * p, .6, 1.2), 0, 1), (XP(.8, .7, .4), .16, .45), (DB(1.8, 36), .14, .7)))
-cue('bossDown', BIG + 1.5, .3, 2, .88, .34, lambda p, v: mix(4, (XP(1, .8, .6), 0, .5), (XP(1, 1, .6), .17, .55), (XP(3.6, 3.6 * p, .6, 1.7), .36, 1), (THUD(1.6, 34, 3.6), .36, .8), (FIRE(3.4, 1.1), .5, .6), (DB(3.2, 90), .45, .8), *[(BR(2.6, hz(n), .7, 1000, .03), .365, .12) for n in (26, 38, 45)]))
-cue('raidDown', BIG + 2, .3, 2, .92, .38, lambda p, v: mix(5.2, *[(XP(1.1, .8 + .15 * i, .6), i * .17, .5) for i in range(4)], (XP(4.4, 4.6 * p, .6, 2), .72, 1), (THUD(2, 30, 4.5), .72, .9), (TI(4, 36.7, 1.5), .72, .5), *[(BR(3.8, hz(n), 1.1, 1300, .03), .73, .15) for n in (26, 38, 45, 50)], (FIRE(4.2, 1.5), .9, .6), (DB(4, 120), .85, .9)))
+cue('miniDown', BIG - 1, .2, 2, .7, .26, lambda p, v: mix(2.3, (XP(2.2, 2.2 * p, .6, 1.3), 0, 1), (DB(1.8, 30), .14, .6)))
+cue('bossDown', BIG + 1.5, .3, 2, .88, .34, lambda p, v: mix(4, (lp(noise(.3), 500) * np.linspace(0, 1, int(.3 * SR)) ** 3, 0, .7), (XP(3.6, 3.8 * p, .7, 1.9), .3, 1), (THUD(1.8, 34, 3.6), .3, 1), (FIRE(3.4, 1.1), .5, .6), (DB(3, 60), .5, .7)))  # one blast after an indrawn breath
+cue('raidDown', BIG + 2, .3, 2, .92, .38, lambda p, v: mix(5.2, (lp(noise(.6), 420) * np.linspace(0, 1, int(.6 * SR)) ** 3, 0, .8), (XP(4.5, 5 * p, .7, 2.3), .6, 1), (THUD(2.4, 30, 4.8), .6, 1.1), (S(4, 60, 24, .6, 1.4, .01), .6, .5), (FIRE(4.2, 1.5), .8, .6), (DB(4, 90), .8, .8)))
 cue('commanderBlow', BIG, .2, 2, .8, .3, lambda p, v: mix(3, (XP(2.6, 2.7 * p, .6, 1.4), 0, 1), (THUD(1, 44, 2.4), 0, .6), (DB(2.3, 60), .1, .8)))
-cue('breakup', MID + 1.5, .08, 3, .5, .2, lambda p, v: mix(1.1, (XP(1, .8 * p, .5), 0, .9), (M(.4, 150 * p, .05, 12, .5), .003, .25), (DB(.9, 22), .04, .9)))
+cue('breakup', MID + 1.5, .08, 3, .5, .2, lambda p, v: mix(1.1, (XP(1, .8 * p, .7), 0, 1), (THUD(.4, 84), 0, .4), (DB(.9, 22), .05, .8)))
 cue('tankFire', HVY + 1, .1, 2, .6, .22, lambda p, v: mix(1.9, (XP(1.6, 1.4 * p, .5), 0, 1), (FIRE(1.8, .5), .03, 1)))
 cue('tankFrost', HVY, .1, 2, .65, .24, lambda p, v: mix(1.5, (XP(1.1, .9 * p, .4), 0, .9), (W(1.3, 4200, 1500, .7, 'fall'), .01, .6), (SP(1, 70, fall=.5), .03, .9)))
 cue('tankShock', HVY, .1, 2, .6, .24, lambda p, v: mix(1.4, (XP(1.2, 1.1 * p, .6), 0, 1), (BZ(1, 70 * p, .25, .9, 200), .01, .35)))

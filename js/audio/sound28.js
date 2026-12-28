@@ -107,8 +107,8 @@
     menu: { len: 48, bars: 16 },
     march: { name: 'Iron March', len: 38.4, bars: 16, note: 'Steady and restrained. A calm version plays in the menus.' },
     pulse: { name: 'Night Shift', len: 128 * 60 / 90, bars: 32, note: 'Dark, driving synths. Regular waves.' },
-    siege: { name: 'Siege Engine', len: 86.618947, bars: 40, intro: 9.389474, note: 'War drums and brass. Commanders.' },
-    choir: { name: 'Last Rites', len: 129.125455, bars: 48, intro: 12.218182, note: 'Choir and kettledrums that slow down, race and drop twice. Raids.' }
+    siege: { name: 'Siege Engine', len: 87.461053, bars: 40, intro: 9.389474, note: 'War drums and brass. Commanders.' },
+    choir: { name: 'Last Rites', len: 130.090909, bars: 48, intro: 12.218182, note: 'Choir and kettledrums that slow down, race and drop twice. Raids.' }
   };
   const up = (x, a, b) => { const t = U.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   Snd.LAYER = { // volume of each layer for a fight intensity of 0 to 1 (M.read)
