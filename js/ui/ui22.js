@@ -207,7 +207,7 @@
   if (UI.recPages) {
     const row = (c, live) => { const o = K.op(c.w); return '<div class="wkrow24' + (live ? ' live' : '') + '"><div><b>' + esc(o.name) + '</b><small>' + esc(secName(o.sector)) + ' · ' + esc(dName(o.diff)) + '</small></div><div><small>' + (live ? 'This week' : (K.week() - c.w === 1 ? 'Last week' : K.week() - c.w + ' weeks ago')) + '</small><b>' + (live ? 'Ends in ' + left(K.left()) : c.n + (c.n === 1 ? ' run' : ' runs')) + '</b></div>' +
       '<div><small>Wave</small><b class="num">' + (c.wave || 'None') + '</b></div><div><small>Commanders</small><b class="num">' + c.c + '</b></div><div><small>Class</small><b>' + esc((LL.OPERATORS[c.op] || { name: 'None' }).name) + '</b></div><div class="wkb24"><small>Best score</small><b class="num">' + (c.best ? fmt(c.best) : 'None') + '</b></div></div>'; };
-    UI.recPages.weekly = () => { const c = K.cur(); return '<p class="note">A new operation starts every Monday. Score: 100 per wave, 1 per hostile, 500 per commander and 200 per objective. Only your best run of the week counts.</p>' + modList(K.op().mods) + '<div class="wkl24">' + row(c, true) + K.d().h.map(x => row(x)).join('') + '</div>'; };
+    UI.recPages.weekly = () => { const c = K.cur(); return '<p class="note">A new operation starts every Monday. Score: 100 per wave, 1 per hostile, 500 per commander and 200 per objective. Only your best run of the week counts.</p>' + UI.weekHTML() + '<div class="wkl24">' + row(c, true) + K.d().h.map(x => row(x)).join('') + '</div>'; };
     UI.recTabs.push(['weekly', 'Weekly Operation']);
   }
   const CP = UI.codexPages, cx = UI.cx;

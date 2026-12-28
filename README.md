@@ -108,7 +108,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.5.3 (newest) | `v2.5.3-match-visuals` | [vector-warfare-v2.5.3-match-visuals.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.3-match-visuals.zip) |
+| v2.5.4 (newest) | `v2.5.4-frame-polish` | [vector-warfare-v2.5.4-frame-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.4-frame-polish.zip) |
+| v2.5.3 | `v2.5.3-match-visuals` | [vector-warfare-v2.5.3-match-visuals.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.3-match-visuals.zip) |
 | v2.5.2 | `v2.5.2-icons` | [vector-warfare-v2.5.2-icons.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.2-icons.zip) |
 | v2.5.1 | `v2.5.1-bugfix` | [vector-warfare-v2.5.1-bugfix.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.1-bugfix.zip) |
 | v2.5.0 | `v2.5-command-doctrine` | [vector-warfare-v2.5-command-doctrine.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5-command-doctrine.zip) |
@@ -143,7 +144,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v2.5.3](#v253-update) · [v2.5.2](#v252-update) · [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
+- [v2.5.4](#v254-update) · [v2.5.3](#v253-update) · [v2.5.2](#v252-update) · [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
 - [v2.4.0](#v240-update)
 - [v2.3.0](#v230-update)
 - [v2.2.0](#v220-update)
@@ -156,6 +157,27 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.5.4 Update
+
+Cleaner frames, stronger gold, and fewer tabs.
+
+**Frames and colour**
+- **Black corners:** the dark blocks in the top corners of the light frames are gone, on the results screen, Codex, Record, Settings and Crates. The same blocks are gone from the dark frames, along with the faint boxes behind the Armory columns.
+- **Gold:** frames, plates, dividers and buttons use a brighter, warmer gold with slightly heavier lines. Titles on dark frames have a gold gradient.
+- **Foundry Atlas:** the web is back to its true proportions instead of being stretched sideways, and the inspector beside it is wider.
+
+**Fewer tabs**
+- **Deploy:** two tabs instead of four. Mission holds the mode, sector, difficulty and portal together, and Operator holds the classes.
+- **Sectors:** ten small plates. One line below them describes the sector you point at or have chosen.
+- **Weekly Operation:** a card beside the other modes. It opens the briefing on the Record screen, where you can start the operation.
+- **Build:** two tabs instead of four. Class holds Class Mastery and Specialization side by side, and Artifacts and slots holds the artifact rack, Slot Mastery and presets.
+- **Sets & Uniques:** two tabs instead of three.
+- **Milestones:** one list with pages instead of six tabs.
+
+**Less clutter**
+- **Deploy:** mode and portal explanations and the smaller difficulty and raid tier figures appear when you point at them.
+- **Build:** the build stats are one slim line instead of eight boxes.
 
 ### v2.5.3 Update
 
@@ -1371,7 +1393,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.5.3. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.5.4. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|

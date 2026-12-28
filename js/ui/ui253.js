@@ -35,14 +35,29 @@
   function arrange(scr, f) {
     if (f.dataset.a253) return; f.dataset.a253 = 1; const is = c => f.classList.contains(c);
     if (scr.classList.contains('docked')) for (const b of qa('.frame>.row>.btn', scr)) if (b.parentElement.children.length === 1 && b.textContent.trim() === 'Back') b.parentElement.classList.add('off253'); // the dock is the way back; Esc and the controller still use the button
-    if (is('dep3')) { // Deploy: Mission, Sector, Operator, Weekly Operation; the readout and Launch stay beside all of them
+    if (is('dep3')) { // Deploy: Mission (mode, difficulty, sector) and Operator; the readout and Launch stay beside both
       const main = q('.dmain', f), side = q('.dside', f), head = q('.dhead', f), kids = main ? [...main.children] : []; if (!main || !side || !head) return;
       const cut = kids.findIndex(e => e.matches('.cap') && kids.indexOf(e) > 0 && !e.classList.contains('big20')), mis = cut < 0 ? kids : kids.slice(0, cut), sec = cut < 0 ? [] : kids.slice(cut);
       const modes = q('.dmodes', f), goal = q('.goal21', f), wk = q('.wk24', f), ops = q('.dops', f), ocap = ops && ops.previousElementSibling; if (modes) main.prepend(modes); if (goal) side.prepend(goal); for (const e of [ocap, ops, wk]) if (e) main.append(e);
-      for (const c of qa('.dsect', main)) { const d = q('.dsbody>small', c); if (d && !c.title) c.title = d.textContent; } // two lines on the card, all of it on hover
       for (const c of qa('.dcard', side)) { const n = qa('.note', c).find(x => /^Projection/.test(x.textContent)); if (n) { c.title = n.textContent; n.remove(); } }
-      if (sec[0]) sec[0].remove(); if (ocap) ocap.remove(); if (wk) wk.classList.add('big253');
-      split('dep', q('h2', head), 'afterend', [['mission', 'Mission', [modes, ...mis]], ['sector', sec[0] ? sec[0].firstChild.textContent.trim() : 'Sector', sec.slice(1)], ['op', 'Operator', [ops]], ['week', 'Weekly Operation', [wk]]]);
+      if (ocap) ocap.remove();
+      if (modes) for (const b of modes.children) { const d = q('small', b); if (d) b.title = d.textContent; } // the explanation is one hover away, so the row stays quiet
+      if (wk && modes) { // the Weekly Operation is one more way to play: its card opens the briefing on the Record screen
+        const n = q('.wkh24 b', wk), e = qa('.susn24 b', wk).pop(), c = mk('button', 'dmode wk254', '<span class="dmic">' + (q('.dmode .dmic', f) ? LL.Icons.svg('raid') : '') + '</span><span class="dmt"><b>Weekly Operation</b><em>' + (e ? 'Ends in ' + e.textContent : '') + '</em></span>');
+        c.dataset.act = 'recTab'; c.dataset.id = 'weekly'; c.title = (n ? n.textContent + '. ' : '') + 'A fixed sector and modifiers with your own best score. Opens the briefing.'; modes.append(c); wk.remove();
+      }
+      const grid = sec.find(e => e.matches('.dsectors')); let line = null;
+      if (grid) { // ten small plates; the line below them describes the one under the pointer, else the chosen one
+        const mega = q('.dsx19', grid); if (mega) { const m = q('.mega19', grid); const d = m && q('.dsbody>small', m); if (d) d.textContent += ' ' + qa('li', mega).map(l => q('b', l).textContent + ': ' + q('span', l).textContent).join(' '); mega.remove(); }
+        line = mk('div', 'dsl254'); const cards = qa('.dsect', grid), tell = c => { const t = (s, k) => { const x = q(s, c); return x ? (k || '') + x.textContent.trim() : ''; }, st = qa('.dsk span', c).map(x => x.innerHTML).join('<i></i>'); line.innerHTML = '<b>' + t('.dshead b') + '</b><span>' + (t('.lockmsg') || t('.dsbody>small')) + '</span><em>' + st + '</em>'; };
+        const base = () => { const c = cards.find(x => x.classList.contains('on')) || cards[0]; if (c) tell(c); }; for (const c of cards) { c.addEventListener('mouseenter', () => tell(c)); c.addEventListener('focus', () => tell(c)); } grid.addEventListener('mouseleave', base); base(); grid.after(line);
+      }
+      const dc = mis.find(e => e.matches('.cap')) || mis[0]; if (grid && dc) for (const e of [sec[0], grid, line]) if (e) dc.before(e); // mode, sector, difficulty, then the extras
+      for (const c of qa('.ddiff', main)) { const s = qa('.ddk span', c); if (s[2]) { c.title += ' ' + s[2].textContent.replace('Cmdr DR', 'Commander damage reduction '); s[2].remove(); } }
+      for (const c of qa('.rtier', main)) { c.title = qa('.ddk span', c).map(x => x.textContent.replace(/^(Best|Enrage|Loot)/, '$1 ')).join(', '); const k = q('.ddk', c); if (k) k.remove(); }
+      const ph = q('.dpanel .dph', main), pn = ph && q('small', ph); if (pn) { ph.title = pn.textContent; pn.remove(); }
+      if (modes) main.prepend(modes);
+      split('dep', q('h2', head), 'afterend', [['mission', 'Mission', [modes, ...mis, ...sec, line]], ['op', 'Operator', [ops]]]);
       if (ops) { // operators: a row of badges, one dossier below
         const cards = qa('.dop', ops), on = Math.max(0, cards.findIndex(c => c.classList.contains('on'))), box = mk('div', 'opd253');
         cards.forEach((c, i) => { const d = mk('div', 'ops253'); d.append(mk('h3', '', q('.doph b, .doph h3', c) ? q('.doph b, .doph h3', c).innerHTML : ''), ...qa('.perk', c)); d.hidden = i !== on; box.append(d); const see = () => { [...box.children].forEach((x, j) => { x.hidden = j !== i; }); cards.forEach((x, j) => x.classList.toggle('see', j === i)); }; c.addEventListener('mouseenter', see); c.addEventListener('focusin', see); });
@@ -50,8 +65,8 @@
       }
     } else if (is('armory')) {
       const doll = q('.a3-l>.paperdoll', f), sec2 = q('.a3-l>.x18row', f); if (doll && sec2) doll.after(sec2);
-      const b = q('.bld19', f); if (b) { const sum = q('.bsum19', b); split('build', sum || b, sum ? 'afterend' : 'afterbegin', [['mast', 'Class Mastery', [q('.mast25', b)]], ['art', 'Artifacts', [q('.art19', b)]], ['spec', 'Specialization', [q('.spec19', b)]], ['slot', 'Slots and presets', [q('.side19', b)]]]); }
-      const st = q('.stab', f), cg = q('.cmdgrid', f); if (st && cg) { const cap = cg.previousElementSibling; st.classList.add('one253'); split('sets', q('.atabs', f), 'afterend', [['tac', 'Tactical Sets', [st.children[0]]], ['uq', 'Mythic Uniques', [st.children[1]]], ['cmd', 'Command Sets', [cap && cap.matches('.cap') ? cap : null, cg]]]); }
+      const b = q('.bld19', f); if (b) { const sum = q('.bsum19', b); const m = q('.mast25', b), cols = q('.bcols19', b), chips = q('.opchips19', b); if (m && cols) cols.prepend(m); if (chips && cols) cols.prepend(chips); split('build', sum || b, sum ? 'afterend' : 'afterbegin', [['class', 'Class', [chips, m, q('.spec19', b)]], ['gear', 'Artifacts and slots', [q('.art19', b), q('.side19', b)]]]); const sy = q('.syn19', b), bar = q('.sub253', b); if (sy && bar) { const w = sy.parentElement; w.classList.add('syn254'); bar.append(w); } for (const n of qa('.spec19>.note,.mtt25>.note', b)) { n.parentElement.title = n.textContent; n.remove(); } }
+      const st = q('.stab', f), cg = q('.cmdgrid', f); if (st && cg) { const cap = cg.previousElementSibling; st.classList.add('one253'); split('sets', q('.atabs', f), 'afterend', [['tac', 'Tactical Sets', [st.children[0]]], ['uq', 'Uniques and Command Sets', [cap && cap.matches('.cap') ? cap : null, cg, st.children[1]]]]); }
     } else if (is('sk7')) {
       const h = q('.dhead h2', f), seg = q('.skseg20', f), side = q('.sk7body .sk7side', f), lg = q('.tlegend', f), logs = q('.tlogs7', f); if (h && seg) h.after(seg);
       for (const c of qa('.cmd18', f)) if (!q('.ci253', c)) c.prepend(mk('span', 'ci253', LL.Icons.svg(CMDI[c.dataset.id] || 'cal_dmg')));
@@ -59,14 +74,14 @@
     } else if (is('codex3')) {
       for (const c of qa('.ccard .cch', f)) { const b = q('b', c), i = q('.ccic', c), g = b && i && statIcon(b.textContent.trim()); if (g) i.innerHTML = g; }
       for (const c of qa('.st20', f)) { const i = q('.stdot20', c), g = statIcon(q('b', c).textContent.trim()); if (i && g) { i.style.color = i.style.backgroundColor; i.innerHTML = g; } }
-    } else if (is('rec21')) { const m = q('.mlg21', f); if (m) split('miles', m, 'beforebegin', [...m.children].map((s, i) => ['m' + i, label(s, 'Group') + ' <small>' + ((q('.num', s) || {}).textContent || '') + '</small>', [s]])); }
+    } else if (is('rec21')) { /* milestones run on over pages, see FLOW */ }
   }
 
   // ---------------- 2. pages ----------------
   const isGrid = e => /grid|flex/.test(getComputedStyle(e).display) && e.children.length > 1, CAP = '.cap,.cxsec,h3,.sthead0';
   const FLOW = [ // [list, column it stands in (space below the list is kept free), children that stay on every page]
     ['.cxbody', null, '.sort20'], ['.a3-l'], ['.a3-m'], ['.a3-r .grid', '.a3-r'], ['.a3-r'], ['.tpclist', '.tpl'], ['.tpgrid', '.tpr'], ['.tpm'], ['.ftab>.fcol:first-child', null, '.fview'], ['.ftab>.fcol.side'], ['.scards', '.one253>div'], ['.ucards', '.one253>div'], ['.art19 .agrid19'],
-    ['.mlg21>section', null, '.mlh21'], ['.lgrid'], ['.dsectors'], ['.wcards0'], ['.spanels'], ['.hist21'], ['.rgr21'], ['.ddlist'], ['.srows'], ['.cbanners']
+    ['.mlg21'], ['.lgrid'], ['.dsectors'], ['.wcards0'], ['.spanels'], ['.hist21'], ['.rgr21'], ['.ddlist'], ['.srows'], ['.cbanners']
   ];
   const last = e => { const k = [...e.children].filter(x => shown(x) && getComputedStyle(x).position !== 'absolute'); return k.length ? k[k.length - 1] : null; };
   function flow(list, col, pin, key, lim, z) {

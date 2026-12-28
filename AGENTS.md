@@ -494,3 +494,10 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Status text:** a new `LL.Status.DEF` entry needs `desc`, and a glyph in `STATI` (ui253.js).
 - **Save schema:** stays 20, no new fields.
 - **Checks:** harness t1 to t9 (t4 `crawler win` is intermittent since v2.5.1), `look.js` and `menus.js` (scroll, nested scroll, cut text, overlapping text, HUD overlap). Not checked: a real controller, frame rate on a real GPU.
+
+## 31. v2.5.4 changes — frames, gold, fewer tabs (branch `v2.5.4-frame-polish`, base `v2.5.3-match-visuals`)
+- **Design rule (Frost, 2026-12-28):** do not overclutter menus and use as few tabs as possible. Prefer merging and moving detail to a hover over adding a tab. Never stretch artwork or a layout in one direction only.
+- **Frames:** the masthead is a full rectangle and carries its own top corner ornaments, `--cnl` and `--cnr` (`css/img/corner-*-l.svg` and `-r.svg`, drawn by `scripts/plates.mjs`). `frame-*.svg` has ornaments only in the two bottom corners. Do not clip the masthead: the frame fill shows through as black blocks on ivory.
+- **Gold ramp:** `#ffecb0`, `#ffdc85` (`--amber2`), `#e8ae40` (`--amber`), `#d19c3c`, `#b98a35` (`--rail`), `#a2782f`, `#57431f` for quiet dividers. The canvas palette `LL.PAL` is unchanged.
+- **Deploy:** `arrange()` in ui253.js builds the sector plates and the `.dsl254` line, removes `.wk24` and adds the `.wk254` mode card (`recTab` weekly). `UI.recPages.weekly` holds `UI.weekHTML()` with Start operation.
+- **Checks:** harness t1 to t9, `look.js`, `menus.js` at three sizes, all Deploy modes, the weekly start and a suspended run.
