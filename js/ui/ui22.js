@@ -18,7 +18,7 @@
   UI.pickHint = n => In.device === 'pad' ? In.pad.label('confirm') + ' to pick' : '1–' + n + ' to pick';
   LL.onDevice = d => {
     if (document.body && document.body.classList) document.body.classList.toggle('padmode', d === 'pad');
-    UI.skSig = ''; UI.hint(); for (const el of qa('.pickhint24')) el.textContent = UI.pickHint(+el.dataset.n); if (d !== 'pad') pad.clear();
+    UI.skSig = ''; UI.hint(); for (const el of qa('.pickhint24')) el.textContent = UI.pickHint(+el.dataset.n); if (d !== 'pad') { if (pad.closeKeys) pad.closeKeys(); pad.clear(); }
   };
 
   // =====================================================================================================
@@ -30,11 +30,38 @@
   const hostOf = el => el.tagName === 'INPUT' && el.type !== 'range' && el.closest ? el.closest('label') || el : el; // switches and pills are hidden inputs inside a label
   const sigOf = el => { const d = el.dataset || {}; return [d.act || d.atl || d.set || el.className, d.id || '', el.type === 'radio' || el.type === 'checkbox' ? el.value : ''].join('|'); };
   pad.list = () => {
+    const kb = keys(); if (kb) return qa('button', kb).map(el => ({ el, host: el, r: rectOf(el) })).filter(x => x.r);
     const open = q('.xsl.show'); if (open) return qa('.xso', open).map(el => ({ el, host: el, r: rectOf(el) })).filter(x => x.r); // an open dropdown takes the focus
     const roots = [$('screens')]; if (G.state === 'menu') roots.push($('topbar'), $('dock'));
     const out = [], seen = new Set();
-    for (const r of roots) for (const el of qa(SEL, r)) { if (el.tagName === 'INPUT' && /^(text|number|file)$/.test(el.type)) continue; const host = hostOf(el), b = rectOf(host); if (!b || seen.has(host)) continue; seen.add(host); out.push({ el, host, r: b }); }
+    for (const r of roots) for (const el of qa(SEL, r)) { if (el.tagName === 'INPUT' && el.type === 'file') continue; const host = hostOf(el), b = rectOf(host); if (!b || seen.has(host)) continue; seen.add(host); out.push({ el, host, r: b }); }
     return out;
+  };
+  // On-screen keys for text and number fields. The field is written once, on Done, because some screens redraw on every change.
+  let kbd = null;
+  const keys = () => kbd && kbd.isConnected !== false ? kbd : null;
+  const closeKeys = () => { if (kbd) kbd.remove(); kbd = null; pad.host = null; };
+  const LETTERS = '1234567890QWERTYUIOPASDFGHJKLZXCVBNM-,';
+  pad.closeKeys = () => { if (kbd) closeKeys(); };
+  pad.type = input => {
+    const num = input.type === 'number', find = input.dataset && input.dataset.set ? '#screens [data-set="' + input.dataset.set + '"]' : input.id ? '#' + input.id : null;
+    let val = String(input.value || '');
+    const k = (id, label) => '<button type="button" class="btn small" data-k="' + id + '">' + label + '</button>';
+    closeKeys(); kbd = document.createElement('div'); kbd.id = 'kbd24';
+    kbd.innerHTML = '<div class="kbox24"><output></output><div class="kgrid24' + (num ? ' num24' : '') + '">' + Array.from(num ? '1234567890' : LETTERS).map(c => k(c, c)).join('') +
+      '</div><div class="kfoot24">' + (num ? '' : k('space', 'Space')) + k('del', 'Delete') + k('clear', 'Clear') + k('done', 'Done') + '</div></div>';
+    document.body.appendChild(kbd);
+    const show = () => { const o = kbd.querySelector('output'); if (o) o.textContent = val || ' '; };
+    kbd.addEventListener('click', ev => {
+      const b = ev.target.closest && ev.target.closest('[data-k]'); if (!b) return; ev.stopPropagation(); const id = b.dataset.k;
+      if (id === 'done') {
+        const to = input.isConnected ? input : find && document.querySelector(find); closeKeys(); if (!to) return;
+        to.value = val; to.dispatchEvent(new Event('input', { bubbles: true })); to.dispatchEvent(new Event('change', { bubbles: true })); return;
+      }
+      if (id === 'del') val = val.slice(0, -1); else if (id === 'clear') val = ''; else if (val.length < 60) val += id === 'space' ? ' ' : num ? id : id.toLowerCase();
+      show();
+    });
+    show(); pad.host = null; pad.scr = ''; pad.tick();
   };
   const mid = r => ({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 });
   pad.set = it => {
@@ -57,7 +84,7 @@
   const START = ['.card', '.launch', '.btn.primary', '.xc.safe', '.atab.on', 'button'];
   pad.home = list => { for (const s of START) { const it = list.find(x => x.host.matches && x.host.matches(s)); if (it) return it; } return list[0]; };
   pad.tick = () => {
-    const list = pad.host && pad.host.isConnected && rectOf(pad.host) && !(q('.xsl.show') && !pad.host.matches('.xso')) ? null : pad.list(); if (!list) return;
+    const list = pad.host && pad.host.isConnected && rectOf(pad.host) && !(q('.xsl.show') && !pad.host.matches('.xso')) && !(keys() && !keys().contains(pad.host)) ? null : pad.list(); if (!list) return;
     if (!list.length) { pad.host = null; return; }
     const same = pad.scr === UI.cur, old = pad.sig && list.find(x => sigOf(x.el) === pad.sig); let to = old && same ? old : null; // the screen was drawn again
     if (!to && same && pad.rect) { const c = mid(pad.rect); to = list.reduce((a, x) => { const m = mid(x.r), d = Math.hypot(m.x - c.x, m.y - c.y); return !a || d < a.d ? { x, d } : a; }, null).x; }
@@ -70,15 +97,16 @@
     if (el.dataset && el.dataset.atl) { key(el, { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' }[dir]); const f = document.activeElement; if (f && f !== el && f.dataset && f.dataset.atl) { pad.set({ el: f, host: f }); return; } } // the Foundry Atlas walks its own links
     const from = rectOf(pad.host), to = from && pad.pick(from, dir, pad.list().filter(x => x.host !== pad.host)); if (to) { pad.set(to); play('tick'); }
   };
-  pad.confirm = () => { if (In.capture) return; pad.tick(); const el = pad.el; if (!pad.host || el.type === 'range') return; if (el.click && el.tagName !== 'g') el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); };
+  pad.confirm = () => { if (In.capture) return; pad.tick(); const el = pad.el; if (!pad.host || el.type === 'range') return; if (el.tagName === 'INPUT' && /^(text|number)$/.test(el.type)) return pad.type(el); if (el.click && el.tagName !== 'g') el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); };
   pad.back = () => {
     if (In.capture) return In.capture('escape');
+    if (keys()) return closeKeys();
     if (q('.xsl.show')) { document.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
     for (const a of ['shrineLeave', 'back', 'sheetBack']) { const b = q('#screens [data-act="' + a + '"]'); if (b) { b.click(); return; } }
     if (G.state === 'paused') { const b = q('#screens [data-act="resume"]'); if (b) b.click(); return; }
     if (G.state === 'menu' && UI.tab !== 'deploy' && $('dock') && !$('dock').classList.contains('hidden')) { play('ui'); A.deploy({ dataset: {} }); }
   };
-  const cycle = (list, d) => { if (list.length < 2) return; const i = list.findIndex(x => x.classList.contains('on')); list[(i + d + list.length) % list.length].click(); };
+  const cycle = (list, d) => { if (keys()) return; if (list.length < 2) return; const i = list.findIndex(x => x.classList.contains('on')); list[(i + d + list.length) % list.length].click(); };
   pad.tab = d => { if (In.capture) return; const dk = G.state === 'menu' ? qa('.dk', $('dock')).filter(rectOf) : []; cycle(dk.length ? dk : qa('.atab'), d); };
   pad.sub = d => { if (!In.capture) cycle(qa('.atab').filter(rectOf), d); };
   pad.scroll = dy => { let el = pad.host || q('#screens .screen'); while (el && el !== document.body) { if (el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY)) break; el = el.parentElement; } if (!el || el === document.body) el = q('#screens .screen'); if (el) el.scrollTop += dy; };

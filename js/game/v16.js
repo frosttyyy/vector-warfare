@@ -117,7 +117,7 @@
     if (w === G.weapons[0] && G.uqAfter) { G.uqAfter = false; G.afterT = G.time + 0.25; }
     if (sigOn(w) && w.id === 'pulse' && (w.volley || 0) % 6 === 0) {
       const P = G.player, a = G.lastAim != null ? G.lastAim : P.face, s = Wp.mkShot(P.x, P.y, a, 2200 * G.stats.projSpd, 3 * Wp.stats(w).dmg * G.stats.dmg, 0.5, 6, 99, '#ffd36b', 'rail', G.rollCrit());
-      s.tp = w; G.shots.push(s); play('rail');
+      s.tp = w; G.shots.push(s); play('raillance');
     }
   };
 

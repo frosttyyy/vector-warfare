@@ -224,3 +224,11 @@ input[type=text],input[type=number],.srch21 input{font-family:var(--font);backgr
 .sg25{position:relative}.sg25 em{position:absolute;right:0;top:12px;font-style:normal;font-size:13px;color:var(--amber2)}
 @media(max-width:1500px){.codex3 .atab{font-size:13px;padding:10px 6px 11px;letter-spacing:.03em}.codex3 .atabs h2{margin-right:8px}.frame>.atabs:first-child{padding-left:28px;padding-right:28px}}
 .bbfang{display:none}#bossbar{padding:0 10px}#plate22 b{font:800 44px/1 var(--disp);letter-spacing:.04em}#plate22 small{font:600 15px/1.2 var(--font);letter-spacing:.02em}
+
+/* v2.5.1: on-screen keys for controller text entry */
+#kbd24{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:4vh 16px;background:rgba(8,7,6,.72)}
+#kbd24 .kbox24{background:#15120f;border:1px solid #d9a227;padding:14px;width:min(560px,100%)}
+#kbd24 output{display:block;min-height:1.6em;margin-bottom:10px;border-bottom:1px solid #6b5520;color:#f4e3b5;font:600 20px var(--disp);white-space:pre;overflow:hidden}
+#kbd24 .kgrid24{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+#kbd24 .kgrid24 button{min-width:0;padding:8px 0}
+#kbd24 .kfoot24{display:flex;gap:6px;margin-top:10px;justify-content:flex-end}

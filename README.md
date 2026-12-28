@@ -94,7 +94,8 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.5.0 (newest) | `v2.5-command-doctrine` | [vector-warfare-v2.5-command-doctrine.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5-command-doctrine.zip) |
+| v2.5.1 (newest) | `v2.5.1-bugfix` | [vector-warfare-v2.5.1-bugfix.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5.1-bugfix.zip) |
+| v2.5.0 | `v2.5-command-doctrine` | [vector-warfare-v2.5-command-doctrine.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.5-command-doctrine.zip) |
 | v2.4.0 | `v2.4-field-kit` | [vector-warfare-v2.4-field-kit.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.4-field-kit.zip) |
 | v2.3.0 | `v2.3-class-identity` | [vector-warfare-v2.3-class-identity.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.3-class-identity.zip) |
 | v2.2.0 | `v2.2-living-battlefield` | [vector-warfare-v2.2-living-battlefield.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.2-living-battlefield.zip) |
@@ -126,7 +127,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
-- [v2.5.0](#v250-update)
+- [v2.5.1](#v251-update) · [v2.5.0](#v250-update)
 - [v2.4.0](#v240-update)
 - [v2.3.0](#v230-update)
 - [v2.2.0](#v220-update)
@@ -139,6 +140,18 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v2.5.1 Update
+
+A bug-fix patch for the open issues from earlier versions.
+
+- **Deploy Threat:** the Threat readout now includes your Deployment Terms, so hostile drawbacks raise it and terms that strengthen you lower it.
+- **Hull card:** a sector and difficulty you have not fought on now shows an estimated lifetime from your runs on nearby fronts, and says that it is an estimate.
+- **Bulkheads:** hostiles start walking around a bulkhead before they run into it, so they no longer bunch up behind it.
+- **Commander armour:** plates restored by a repair now flash as they return.
+- **Hostile shading:** shading on Skitterers and Stalkers stays inside the body.
+- **Viper Gauss-Carbine:** the Lv.5 Signature rail now plays its sound.
+- **Controller text entry:** text and number fields can be filled in with on-screen keys.
 
 ### v2.5.0 Update
 
@@ -1303,20 +1316,13 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.5.0. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v2.5.1. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
-| Hull card | Lifetime shows "No combat data" until you finish a run of 20 seconds or more on that exact sector and difficulty. | A first estimate from nearby fronts. |
-| Rendering | Volume shading on narrow hostiles (Skitterer, Stalker) can tint a sliver of floor at the body edge. | Shading only inside the body. |
-| Rendering | Commander armour plates reappear without an effect when a VULCAN-IX repair totem heals. | A flash when a plate re-seats. |
 | Results | The death recap estimates what the last hit needed from that hit alone. Dodge, revives and healing are not part of the estimate. | An estimate that covers the whole defence. |
-| Deploy | The Threat readout does not include Deployment Terms. | A readout that follows the chosen terms. |
 | Icons | Set pieces, artifacts, Tech-Parts and tree symbols still use the older line style inside the new plates. | One style for every symbol. |
 | Windows app | Windows SmartScreen warns when you run the installer, because it is not code signed. | No warning. |
 | Windows app | Updates are installed by running the new installer. | The app updates itself. |
-| Cover | Skitterers can bunch up behind a bulkhead for a moment before they walk around it. | They path around it from a distance. |
-| Audio | The Viper Gauss-Carbine's Lv.5 Signature rail fires without a sound. | It plays a rail cue. |
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
-| Controller | Text and number fields in Settings are skipped by the controller highlight. | An on-screen keyboard. |
 | Balance | v2.0 to v2.5 numbers (Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

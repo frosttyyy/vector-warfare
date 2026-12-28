@@ -1,7 +1,7 @@
 {
   "name": "vector-warfare-desktop",
   "private": true,
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Desktop packaging for Vector Warfare. The game itself has no build step and no npm dependencies.",
   "scripts": {
     "stage": "node scripts/stage.mjs",

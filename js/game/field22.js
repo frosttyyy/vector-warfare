@@ -111,6 +111,24 @@
       else { const dx = P.x - c.x, dy = P.y - c.y, d = Math.hypot(dx, dy) || 1, m = P.r + c.r; if (d < m) { P.x = c.x + dx / d * m; P.y = c.y + dy / d * m; } }
     }
   };
+  // Steering: a hostile whose straight line to the Operator crosses a bulkhead starts drifting to the nearer end before it touches it.
+  const STEER = 200;
+  const crosses = (x0, y0, x1, y1, c, pad) => { // segment against the padded wall rectangle (slab test)
+    let lo = 0, hi = 1;
+    for (const [p, d, mid, half] of [[x0, x1 - x0, c.x, c.w / 2 + pad], [y0, y1 - y0, c.y, c.h / 2 + pad]]) {
+      if (!d) { if (Math.abs(p - mid) >= half) return false; continue; }
+      const a = (mid - half - p) / d, b = (mid + half - p) / d; lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b));
+    }
+    return lo < hi;
+  };
+  const steer = (e, c, P, dt) => {
+    if (e.boss || !(e.spd > 0) || e.state === 'lunge' || (e.sq && e.sq.on) || e.stunT > 0 || e.frozenT > 0) return;
+    if (Math.abs(e.x - c.x) > c.w / 2 + STEER || Math.abs(e.y - c.y) > c.h / 2 + STEER || !crosses(e.x, e.y, P.x, P.y, c, e.r * 0.9)) return;
+    const sp = e.spd * 0.6 * dt;
+    if (c.w >= c.h) e.x += (Math.abs(P.x - c.x) > c.w / 2 ? Math.sign(P.x - c.x) : Math.sign(e.x - c.x) || 1) * sp;
+    else e.y += (Math.abs(P.y - c.y) > c.h / 2 ? Math.sign(P.y - c.y) : Math.sign(e.y - c.y) || 1) * sp;
+  };
+  F.steer = steer;
   const updateCover = dt => {
     const C = G.f22.cover, P = G.player; if (!C.length) return;
     for (const c of C) {
@@ -121,10 +139,10 @@
         for (const s of G.shots) { if (Math.abs(s.x - c.x) > 90 || Math.abs(s.y - c.y) > 90) continue; if (segD2(c.x, c.y, s.px === undefined ? s.x : s.px, s.py === undefined ? s.y : s.py, s.x, s.y) < (c.r + (s.r || 3)) ** 2) { chip(c, 1); if (c.gone) break; } }
         continue;
       }
-      for (const e of G.query(c.x, c.y, Math.max(c.w, c.h) / 2 + 70, tmp)) {
+      for (const e of G.query(c.x, c.y, Math.max(c.w, c.h) / 2 + STEER, tmp)) {
         if (e.dead || e.attached || FLY[e.type] || e.hopT > 0 || e.arrT > 0) continue;
         if (e.boss) { if (Math.abs(e.x - c.x) < c.w / 2 + e.r * 0.8 && Math.abs(e.y - c.y) < c.h / 2 + e.r * 0.8) { breakWall(c); break; } continue; }
-        const f = F.pushOut(e, e.r * 0.9, c); if (!f) continue;
+        const f = F.pushOut(e, e.r * 0.9, c); if (!f) { steer(e, c, P, dt); continue; }
         if (e.state === 'lunge' && e.type === 'rammer') { e.state = 'recover'; e.t = 1.6; e.stunT = Math.max(e.stunT || 0, 1.2); c.hp -= 6; FX.burst(e.x, e.y, '#ffcf6a', 8, 0.9); play('wallhit'); }
         else if (!(e.stunT > 0) && !(e.frozenT > 0)) { // walk round the nearer end
           const sp = e.spd * 0.75 * dt;
