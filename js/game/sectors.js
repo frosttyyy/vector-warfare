@@ -27,7 +27,7 @@
       floor: { base: '#0e0d0e', plate: [27, 25, 27], mark: '#4a2422', accent: '#e8483a' },
       weights: W8({ skitterer: 0.9, rammer: 1, hulk: 0.9, aegis: 1.1, sniper: 1.2, hopper: 0.8, medic: 1.3, stalker: 2, turret: 0.9, brood: 1.2, sapper: 0.8 }),
       bosses: ['nullarch', 'vulcan9', 'nullarch', 'valiant'], loot: { cores: [3, 4], gearMin: 4, mythic: 1, parts: 2 },
-      desc: 'Sealed anomaly containment. Built for 250k+ SS-Grade builds (E3–E5 / V2–V5).', hazardName: 'Distortion Rifts',
+      desc: 'Sealed anomaly containment. Built for 250k+ SS-Grade builds (Divine III–V, Void II–V).', hazardName: 'Distortion Rifts',
       hazardTxt: 'Reality-distortion rifts tear open near you and drop squads of double-affix Elites.' }
   );
   LL.BOSSES.push(

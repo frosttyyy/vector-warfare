@@ -56,7 +56,7 @@
   const baseUnder = Wp.drawUnder;
   Wp.drawUnder = c => {
     baseUnder(c); const R = G.a27, V = FX.vfx();
-    if (R) { for (const p of R.ice) if (G.vis(p.x, p.y, p.r)) { const k = p.t / p.max, z = p.r * 1.12; c.globalAlpha = Math.min(1, k * 2) * Math.min(1, (1 - k) * 12) * 0.62; c.drawImage(sheet(p.v), p.x - z, p.y - z, z * 2, z * 2); } c.globalAlpha = 1; for (const o of R.cuts) K.rift(c, o, 0.5 + 0.5 * V); }
+    if (R) { for (const p of R.ice) if (G.vis(p.x, p.y, p.r)) { const k = p.t / p.max, z = p.r * 1.12; c.globalAlpha = Math.min(1, k * 2) * Math.min(1, (1 - k) * 12) * 0.62; c.drawImage(sheet(p.v), p.x - z, p.y - z, z * 2, z * 2); } c.globalAlpha = 1; for (const o of R.cuts) K.tear(c, o, 0.5 + 0.5 * V); }
     const u = G.ult; if (u && u.beacon && u.beacon.t > 0) K.killbox(c, u.beacon);
   };
   // ---------------- over them ----------------

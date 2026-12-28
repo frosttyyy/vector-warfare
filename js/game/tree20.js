@@ -15,7 +15,7 @@
   T.STAT = {
     dmg: [0.03, v => '+' + pc(v) + ' damage'], rate: [0.025, v => '+' + pc(v) + ' fire rate'], crit: [0.012, v => '+' + pc(v) + ' crit chance'],
     critMul: [0.05, v => '+' + pc(v) + ' crit damage'], hull: [0.04, v => '+' + pc(v) + ' Max Hull'], dr: [0.012, v => '+' + pc(v) + ' damage reduction'],
-    move: [0.02, v => '+' + pc(v) + ' move speed'], dash: [0.03, v => '-' + pc(v) + ' dash cooldown'], dodge: [0.01, v => '+' + pc(v) + ' dodge chance'],
+    move: [0.03, v => '+' + pc(v) + ' move speed'], dash: [0.03, v => '-' + pc(v) + ' dash cooldown'], dodge: [0.01, v => '+' + pc(v) + ' dodge chance'],
     area: [0.03, v => '+' + pc(v) + ' area'], dur: [0.04, v => '+' + pc(v) + ' effect duration'], cdr: [0.012, v => '+' + pc(v) + ' cooldown recovery'],
     blast: [0.05, v => '+' + pc(v) + ' explosion damage'], burn: [0.05, v => '+' + pc(v) + ' damage over time'], stHit: [0.03, v => '+' + pc(v) + ' damage to targets with a status'],
     boss: [0.04, v => '+' + pc(v) + ' damage to commanders'], far: [0.04, v => '+' + pc(v) + ' damage to targets beyond 300px'],
@@ -31,7 +31,7 @@
       not: [['Shaped Charges', { blast: 0.2 }], ['Wide Dispersal', { area: 0.12 }], ['Shrapnel Packing', { blast: 0.05 }, 'Explosions Shred (+3% damage taken per stack, up to 10).', 'shrap'], ['Demolition Crews', { blast: 0.1, area: 0.06, dmg: 0.04 }]],
       key: ['Saturation Doctrine', 'Explosions deal +40% damage and cover +20% area. Other hits deal −10% damage.', { area: 0.2 }, 'satur'] },
     { k: 'mob', name: 'Mobility', col: '#62b46c', small: ['move', 'dash', 'dodge', 'dmg'],
-      not: [['Slipstream', { move: 0.08, dash: 0.1 }], ['Evasive Drill', { dodge: 0.05 }], ['Hit and Run', { move: 0.03 }, 'After you dash, hits deal +20% damage for 1.5s.', 'hitRun'], ['Runner\'s High', { pickup: 0.25, move: 0.04, dodge: 0.02 }]],
+      not: [['Slipstream', { move: 0.12, dash: 0.1 }], ['Evasive Drill', { dodge: 0.05 }], ['Hit and Run', { move: 0.045 }, 'After you dash, hits deal +20% damage for 1.5s.', 'hitRun'], ['Runner\'s High', { pickup: 0.25, move: 0.06, dodge: 0.02 }]],
       key: ['Ghost Protocol', '+8% dodge chance. After you dash or dodge, hits deal +30% damage for 1.5s. −15% Max Hull.', { dodge: 0.08, hull: -0.15 }, 'ghost'] },
     { k: 'arm', name: 'Armour', col: '#8fb4e0', small: ['hull', 'dr', 'regen'],
       not: [['Reactive Plating', { dr: 0.04, hull: 0.05 }], ['Deep Reserves', { hull: 0.15 }], ['Counter-Fire', { dr: 0.02 }, 'After you take a hit, hits deal +25% damage for 2s.', 'counter'], ['Field Repairs', { regen: 0.004, hull: 0.04 }]],

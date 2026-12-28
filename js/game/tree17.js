@@ -53,7 +53,7 @@
   const DESC = { // refreshed per-rank text for existing nodes (values match tree.js / tree16.js)
     velo: '+5% damage, +6% projectile speed', shred: '+7% damage to Commanders, Lieutenants and Elites', lethal: '+3% crit chance, +15% crit damage', multi: '+7% fire rate',
     cool: '+5% weapon cooldown recovery', radius: '+7% area and +5% effect duration', potency: '+15% burn and bleed damage, +8% status duration', drone: '+12% damage from Drone and Field weapons',
-    plate: '+15 max Hull, +1.5% damage reduction', regen: '+0.8 shield per second, up to 10% of max Hull', vector: '+4% move speed, −7% dash cooldown', magnet: '+15% pickup radius, +4% XP',
+    plate: '+15 max Hull, +1.5% damage reduction', regen: '+0.8 shield per second, up to 10% of max Hull', vector: '+6% move speed, −7% dash cooldown', magnet: '+15% pickup radius, +4% XP',
     m_bal: '+4% damage, +1.5% crit chance', m_rea: '+5% area, +6% status duration', m_hul: '+5% max Hull, +0.4 shield per second',
     scrap: '+10% scrap yield', luck: '+8% higher-rarity drop chance', reroll: '−4 reroll cost; rank 3: +1 free reroll', start: 'Start runs +1 level (bonus draft)'
   };

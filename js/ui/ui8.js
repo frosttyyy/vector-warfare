@@ -200,7 +200,7 @@
     P.gear = () => {
       let h = baseGear();
       // SSS row after the SS row of the grade table; stale 50-pull text
-      h = h.replace(/(<tr><td><span class="gtag ss">SS-GRADE<\/span>[\s\S]*?<\/tr>)/, '$1<tr class="sssrow"><td>' + UI.gradePlate({ grade: 'sss', rarity: 'mythic', slot: 'weapon', weapon: 'nullmeridian' }) + '</td><td class="num">×' + LL.GRADES.sss.mul.toFixed(2) + '</td><td class="num">' + LL.GRADES.sss.maxLvl + '</td><td>Celestial Forge only: Null Meridian (' + LL.V16.SSS_COST.solaris + ' Solaris Cores, ' + U.fmt(LL.V16.SSS_COST.scrap) + ' Scrap). Mythic Unique, Handcrafted, SS-family E1–E5 / V1–V5 tracks.</td></tr>');
+      h = h.replace(/(<tr><td><span class="gtag ss">SS-GRADE<\/span>[\s\S]*?<\/tr>)/, '$1<tr class="sssrow"><td>' + UI.gradePlate({ grade: 'sss', rarity: 'mythic', slot: 'weapon', weapon: 'nullmeridian' }) + '</td><td class="num">×' + LL.GRADES.sss.mul.toFixed(2) + '</td><td class="num">' + LL.GRADES.sss.maxLvl + '</td><td>Celestial Forge only: Null Meridian (' + LL.V16.SSS_COST.solaris + ' Solaris Cores, ' + U.fmt(LL.V16.SSS_COST.scrap) + ' Scrap). Mythic Unique, Handcrafted, Divine and Void ranks I–V.</td></tr>');
       h = h.replace('50-pull guarantee', LL.PITY_S + '-pull guarantee');
       return h + UI.cx.sec('Command Sets', 'Bonuses count equipped SS-Grade gear and Mythic Uniques instead of set-tagged drops.') + '<div class="cgrid">' + Object.keys(LL.CMD_SETS).map(k => '<div class="ccard" style="--bc:' + LL.CMD_SETS[k].color + '">' + cmdRow(k, V.cmdCounts()[k], false) + '</div>').join('') + '</div>' +
         UI.cx.sec('Handcrafted & Twin Fusion', 'Mythic Uniques, set pieces, named kits and SS / SSS items are Handcrafted: fixed kits and quality floors.') +

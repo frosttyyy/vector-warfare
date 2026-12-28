@@ -107,7 +107,7 @@
     baseline: { name: 'Line Infantry', nodes: [
       N('b1', 1, 'Drill Discipline', { dmg: 0.03 }, '+3% damage'), N('b2', 1, 'Cycle Training', { rate: 0.025 }, '+2.5% fire rate'), N('b3', 1, 'Plate Drill', { hull: 0.04 }, '+4% Max Hull'),
       N('b4', 2, 'Marksman Course', { crit: 0.02, cdmg: 0.06 }, '+2% crit chance, +6% crit damage'), N('b5', 2, 'Hardening Course', { dr: 0.03 }, '+3% damage reduction'), N('b6', 2, 'Breach Course', { boss: 0.06 }, '+6% damage to commanders'),
-      N('b7', 3, 'Combined Arms', { dmg: 0.08, rate: 0.05 }, '+8% damage, +5% fire rate'), N('b8', 3, 'Field Logistics', { move: 0.06, dash: 0.1, area: 0.1 }, '+6% move, −10% dash cooldown, +10% area'),
+      N('b7', 3, 'Combined Arms', { dmg: 0.08, rate: 0.05 }, '+8% damage, +5% fire rate'), N('b8', 3, 'Field Logistics', { move: 0.09, dash: 0.1, area: 0.1 }, '+9% move, −10% dash cooldown, +10% area'),
       N('b_std', 4, 'Standard Issue', { dmg: 0.1, rate: 0.1, dr: 0.08 }, '+10% damage, +10% fire rate, +8% damage reduction'),
       N('b_adapt', 4, 'Field Adaptation', { adapt: 1 }, '+4% damage per weapon in the run, +2% damage reduction per evolved weapon') ] },
     deadeye: { name: 'Precision Marksman', nodes: [
@@ -129,9 +129,9 @@
       N('w_ret', 4, 'Iron Retort', { retort: 1 }, 'Each hit taken stores Retort (max 5, one per 0.5s, drains 1 per 2s): +12% damage per Retort'),
       N('w_siege', 4, 'Siegebreaker', { siege: 1 }, 'Each Vengeance stack also gives 3% damage reduction and +6% damage to commanders') ] },
     spectre: { name: 'Phase Raider', nodes: [
-      N('s1', 1, 'Light Frame', { move: 0.03 }, '+3% move speed'), N('s2', 1, 'Quickstep', { dash: 0.04 }, '−4% dash cooldown'), N('s3', 1, 'Ghost Rounds', { dmg: 0.03 }, '+3% damage'),
+      N('s1', 1, 'Light Frame', { move: 0.045 }, '+4.5% move speed'), N('s2', 1, 'Quickstep', { dash: 0.04 }, '−4% dash cooldown'), N('s3', 1, 'Ghost Rounds', { dmg: 0.03 }, '+3% damage'),
       N('s4', 2, 'Phase Edge', { phase: 0.1 }, 'Phase Strike +10% damage'), N('s5', 2, 'Recovery Loop', { regen: 0.2 }, 'Regeneration +20%'), N('s6', 2, 'Ambush Doctrine', { crit: 0.02, cdmg: 0.05 }, '+2% crit chance, +5% crit damage'),
-      N('s7', 3, 'Slipstream', { move: 0.08, dash: 0.12, rate: 0.05 }, '+8% move, −12% dash cooldown, +5% fire rate'), N('s8', 3, 'Predator Window', { phaseT: 0.5, phase: 0.15 }, 'Phase Strike lasts +0.5s and hits +15% harder'),
+      N('s7', 3, 'Slipstream', { move: 0.12, dash: 0.12, rate: 0.05 }, '+12% move, −12% dash cooldown, +5% fire rate'), N('s8', 3, 'Predator Window', { phaseT: 0.5, phase: 0.15 }, 'Phase Strike lasts +0.5s and hits +15% harder'),
       N('s_ghost', 4, 'Ghost Step', { ghost: 1, phaseT: 1 }, 'Phase Strike lasts +1s. Kills during it cut dash cooldown by 0.3s'),
       N('s_echo', 4, 'Echo Strike', { echo: 1 }, 'Every dash fires 6 tungsten lances for 2 Primary hits each') ] },
     sapper: { name: 'Breach Engineer', nodes: [
@@ -171,7 +171,7 @@
   B.smNeed = l => Math.round(10 * Math.pow(l, 1.5));
   B.SM_MILE = {
     weapon: [{ dmg: 0.05 }, { dmg: 0.08 }, 'damage'], core: [{ rate: 0.04 }, { rate: 0.06 }, 'fire rate'], plating: [{ dr: 0.03 }, { dr: 0.04 }, 'damage reduction'],
-    thruster: [{ dash: 0.08, move: 0.04 }, { dash: 0.06, move: 0.06 }, 'dash / move'], gauntlets: [{ cdmg: 0.15 }, { cdmg: 0.25 }, 'crit damage'], optics: [{ crit: 0.03 }, { crit: 0.04 }, 'crit chance']
+    thruster: [{ dash: 0.08, move: 0.06 }, { dash: 0.06, move: 0.09 }, 'dash / move'], gauntlets: [{ cdmg: 0.15 }, { cdmg: 0.25 }, 'crit damage'], optics: [{ crit: 0.03 }, { crit: 0.04 }, 'crit chance']
   };
   B.smd = () => { const d = S(); if (!d.smast || typeof d.smast !== 'object') d.smast = {}; return d.smast; };
   B.smProg = slot => { let x = B.smd()[slot] || 0, l = 1; while (l < B.SM_MAX && x >= B.smNeed(l)) { x -= B.smNeed(l); l++; } return { l, x, need: l < B.SM_MAX ? B.smNeed(l) : 0 }; };

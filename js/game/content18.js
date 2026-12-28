@@ -285,7 +285,7 @@
     executioner: { name: 'Finisher Protocol', tag: 'Execute', max: 1, desc: 'Hits on non-commanders below 12% Hull execute them.', hit: (e, n) => !e.boss && e.hp < e.max * 0.12 },
     aegisfield: { name: 'Bulkhead Field', tag: 'Shield', max: 2, desc: 'Entering a room grants a shield worth 15% Max Hull per stack.', room: n => { const P = G.player; P.shield = Math.max(P.shield, P.maxHp * 0.15 * n); } },
     scrapper: { name: 'Scrapper\'s Cut', tag: 'Loot', max: 3, desc: '+20% run Scrap and +10% loot multiplier per stack (applied once).', once: n => { G.run.mult *= 1.1; } },
-    overclock: { name: 'Overclocked Servos', tag: 'Speed', max: 2, desc: '+10% move speed, −15% dash cooldown per stack.', st: (s, n) => { s.speed *= 1 + 0.1 * n; s.dashCd *= Math.pow(0.85, n); } }
+    overclock: { name: 'Overclocked Servos', tag: 'Speed', max: 2, desc: '+15% move speed, −15% dash cooldown per stack.', st: (s, n) => { s.move *= 1 + 0.15 * n; s.dashCd *= Math.pow(0.85, n); } }
   };
   C.aug = () => (G.dg && G.dg.aug) || {};
   C.augN = k => C.aug()[k] || 0;

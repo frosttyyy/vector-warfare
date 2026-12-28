@@ -196,7 +196,7 @@
     'atk+critdmg': { name: 'Breach Charge', txt: 'Crits Shred (+3% damage taken per stack, up to 10).' },
     'atk+crit': { name: 'Marksman Feed', txt: '+3% crit chance, +15% damage against targets above 70% Hull.' },
     'critdmg+rate': { name: 'Hot Barrels', txt: 'Gain crit damage equal to your fire rate bonus (up to +60%).' },
-    'dr+rate': { name: 'Rolling Fortress', txt: '+12% move speed, -12% dash cooldown.' },
+    'dr+rate': { name: 'Rolling Fortress', txt: '+18% move speed, -12% dash cooldown.' },
     same: { name: 'Doubled Down', txt: 'Two artifacts of the same kind: both +25% strength.' },
     spectrum: { name: 'Full Spectrum', txt: 'Three different kinds: +6% damage, +6% damage reduction.' }
   };
@@ -241,7 +241,7 @@
     if (links.has('crit+dr')) st.crit += 0.25 * Math.max(0, st.armor || 0);
     if (links.has('atk+crit')) st.crit += 0.03;
     if (links.has('critdmg+rate')) st.critMul += Math.min(0.6, Math.max(0, (st.rate || 1) - 1));
-    if (links.has('dr+rate')) { if (st.move !== undefined) st.move *= 1.12; if (st.dashCd !== undefined) st.dashCd *= 0.88; }
+    if (links.has('dr+rate')) { if (st.move !== undefined) st.move *= 1.18; if (st.dashCd !== undefined) st.dashCd *= 0.88; }
     if (links.has('spectrum')) { st.dmg *= 1.06; st.armor = Math.min(0.85, 1 - (1 - st.armor) * 0.94); }
     return st;
   };

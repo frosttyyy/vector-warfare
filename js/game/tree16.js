@@ -16,7 +16,7 @@
     { id: 'd_prec', name: 'Doctrine: Precision Reactor', desc: '+10% weapon cooldown recovery, +10% Drone / Field damage, but −10% area', max: 1, cost: 2, b: 1, c: 1, row: 3, req: ['potency', 'drone'], reqAll: true, reqN: 2, excl: 'rea', doc: true },
     { id: 'm_rea', name: 'Reactor Mastery', desc: '+1.5% area, +2% status duration', per: true, max: 10, cost: 1, b: 1, c: 0.5, row: 5, req: ['zpf'] },
     { id: 'd_fort', name: 'Doctrine: Fortress', desc: '+15% max Hull, +4% damage reduction, but −6% move speed', max: 1, cost: 2, b: 2, c: 0, row: 3, req: ['vector', 'magnet'], reqAll: true, reqN: 2, excl: 'hul', doc: true },
-    { id: 'd_intc', name: 'Doctrine: Interceptor', desc: '+10% move speed, −12% dash cooldown, but −8% max Hull', max: 1, cost: 2, b: 2, c: 1, row: 3, req: ['vector', 'magnet'], reqAll: true, reqN: 2, excl: 'hul', doc: true },
+    { id: 'd_intc', name: 'Doctrine: Interceptor', desc: '+15% move speed, −12% dash cooldown, but −8% max Hull', max: 1, cost: 2, b: 2, c: 1, row: 3, req: ['vector', 'magnet'], reqAll: true, reqN: 2, excl: 'hul', doc: true },
     { id: 'm_hul', name: 'Hull Mastery', desc: '+2% max Hull, +0.15 shield per second', per: true, max: 10, cost: 1, b: 2, c: 0.5, row: 5, req: ['salvage'] }
   ];
   const at = LL.SKILLS.findIndex(n => n.b === 'log');
@@ -52,7 +52,7 @@
     if (r('d_over')) b.hpMul *= 0.94;
     if (r('d_prec')) b.cdr += 0.1;
     if (r('d_fort')) { b.hpMul *= 1.15; b.armor += 0.04; b.move -= 0.06; }
-    if (r('d_intc')) { b.move += 0.1; b.dashcd += 0.12; b.hpMul *= 0.92; }
+    if (r('d_intc')) { b.move += 0.15; b.dashcd += 0.12; b.hpMul *= 0.92; }
     b.dmg += 0.04 * r('m_bal'); b.crit += 0.015 * r('m_bal'); // v1.7: Masteries are Rare 2-rank nodes
     b.hpMul *= 1 + 0.05 * r('m_hul');
     b.t16 = { sustain: !!r('d_sustain'), over: !!r('d_over'), prec: !!r('d_prec'), mrea: r('m_rea'), mhul: r('m_hul') };

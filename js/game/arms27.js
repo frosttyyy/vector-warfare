@@ -6,7 +6,7 @@
   A.N = {
     pulse: { darts: 12, rip: 0.3, out: 4, outK: 0.6 }, scatter: { every: 3, k: 5, pierce: 2 }, tri: { hits: 3, win: 0.5, k: 1.5, r: 95 }, orbit: { cd: 1.1, range: 340, k: 0.6 },
     mass: { n: 5, k: 0.45 }, link: { t: 0.9, tick: 0.25, k: 0.28, end: 0.6, w: 16, cap: 16 }, grind: { t: 0.6, tick: 0.12, k: 0.35 }, ice: { every: 0.16, t: 2.6, cap: 16 }, pin: 0.5,
-    rod: { t: 2.4, tick: 0.3, k: 0.18, reach: 300, cap: 8 }, sat: { n: 4, win: 0.7, near: 120, r: 150, k: 1.8 }, slam: { r: 0.5, k: 1.7 }, sever: { every: 6, k: 5, tickK: 1, t: 1.2 }
+    rod: { t: 2.4, tick: 0.3, k: 0.18, reach: 300, cap: 8 }, sat: { n: 4, win: 0.7, near: 120, r: 150, k: 1.8 }, slam: { r: 0.5, k: 1.7 }, tear: { every: 6, len: 400, r: 115, t: 4, in: 2.5, tick: 0.4, k: 0.5, pull: 70, slow: 0.6, slowBoss: 0.85, take: 0.15, max: 3 }
   };
   const N = A.N, fresh = () => ({ links: [], grind: [], ice: [], rods: [], booms: [], slabs: [], cuts: [] });
   A.st = () => G.a27 || (G.a27 = fresh());
@@ -76,9 +76,29 @@
     w.cutI = ((w.cutI || 0) + 1) % w.orbs.length; w.cutT = N.orbit.cd / w.orbs.length; const o = w.orbs[w.cutI], e = Wp.nearest(o.x, o.y, N.orbit.range); if (!e) return; o.hot = 1;
     const c = G.rollCrit(); G.lasers.push({ x1: o.x, y1: o.y, x2: e.x, y2: e.y, t: 0.11, max: 0.11, w: 4, col: '#b9e86a' }); G.hurtEnemy(e, Wp.stats(w).dmg * G.stats.dmg * N.orbit.k * (c ? G.stats.critMul : 1), { crit: c, silent: !c, status: ['shock', 1.5] }); FX.burst(e.x, e.y, '#b9e86a', 3, 0.6, 0.2, 1.5); play('orbit');
   };
-  // Null Meridian: every sixth volley severs the ground itself
-  A.sever = (w, x, y, ang, len, atk) => { const c = { x, y, a: ang, len, t: 0, T: N.sever.t, tick: 0.3, w: 13, s: Math.random() * 99, atk, wp: w }; A.st().cuts.push(c); cap(A.st().cuts, 5); cut(c, N.sever.k); G.shake(5, ang + Math.PI); play('voidlance'); play('collapse'); };
-  const cut = (c, k) => as(c.wp, () => along(c.x, c.y, c.x + Math.cos(c.a) * c.len, c.y + Math.sin(c.a) * c.len, 26, e => { const q = G.rollCrit(); G.hurtEnemy(e, c.atk * k * (q ? G.stats.critMul : 1), { crit: q, silent: !q, kind: 'evo', status: ['unmade', 4, 1] }); }));
+  // Null Meridian: every sixth volley opens a Reality Tear in the floor. It stays, draws hostiles in, and marks whoever comes near.
+  St.DEF.torn = { name: 'Torn', color: '#e8183a', take: N.tear.take, desc: 'Slowed by 40% (commanders 15%) and takes 15% more damage. From a Reality Tear.' };
+  const baseTk = St.takenMul; St.takenMul = e => baseTk(e) + (St.has(e, 'torn') ? N.tear.take : 0);
+  const baseSl = St.slowMul; St.slowMul = e => baseSl(e) * (St.has(e, 'torn') ? (e.boss ? N.tear.slowBoss : N.tear.slow) : 1);
+  if (LL.A20 && LL.A20.STATUS) LL.A20.STATUS.push(['torn', 'Torn', '#e8183a', 'Slowed by 40% (commanders 15%) and takes 15% more damage. From a Reality Tear.']);
+  A.tear = (w, x, y, ang, range, atk) => {
+    const T = N.tear, e = G.findTarget(x, y, range), d = e ? Math.min(range, Math.hypot(e.x - x, e.y - y)) : range * 0.6, a = ang + (Math.random() < 0.5 ? -1 : 1) * U.rand(0.5, 1.1), ar = Math.sqrt(G.stats.area), len = T.len * ar;
+    const cx = x + Math.cos(ang) * d, cy = y + Math.sin(ang) * d;
+    const near = A.st().cuts.find(c => U.dist2(c.cx, c.cy, cx, cy) < (len * 0.6) ** 2 && c.t < c.T * 0.86); // a tear never opens across another one: the old wound is torn open again
+    if (near) { near.t = Math.min(near.t, 0.22); near.re = G.time; near.in.clear(); near.atk = atk; G.shake(5, ang); play('tear'); return; }
+    A.st().cuts.push({ x: cx - Math.cos(a) * len / 2, y: cy - Math.sin(a) * len / 2, cx, cy, a, len, r: T.r * ar, t: 0, T: T.t * Math.min(1.5, G.stats.dur || 1), tick: T.tick, s: Math.random() * 99, atk, wp: w, in: new Set() });
+    const L = A.st().cuts; while (L.length > T.max) L.shift(); G.shake(6, ang); play('tear');
+  };
+  const tearHit = (c, e, k) => { const q = G.rollCrit(); G.hurtEnemy(e, c.atk * k * (q ? G.stats.critMul : 1), { crit: q, silent: !q, kind: 'evo', status: ['unmade', 4, 1] }); };
+  const tearRun = (c, dt) => {
+    const T = N.tear, ux = Math.cos(c.a), uy = Math.sin(c.a), tick = (c.tick -= dt) <= 0; if (tick) c.tick += T.tick;
+    as(c.wp, () => along(c.x, c.y, c.x + ux * c.len, c.y + uy * c.len, c.r, e => {
+      if (!c.in.has(e)) { c.in.add(e); tearHit(c, e, T.in); FX.burst(e.x, e.y, '#ff5a70', 6, 1, 0.3, 2); } else if (tick) tearHit(c, e, T.k);
+      if (e.dead) return; St.apply(e, 'torn', 0.4);
+      if (e.boss || e.attached) return; // a light pull towards the nearest point of the wound
+      const t = U.clamp((e.x - c.x) * ux + (e.y - c.y) * uy, c.len * 0.1, c.len * 0.9), dx = c.x + ux * t - e.x, dy = c.y + uy * t - e.y, d = Math.hypot(dx, dy); if (d > 10) { const v = Math.min(d, T.pull * dt); e.x += dx / d * v; e.y += dy / d * v; }
+    }));
+  };
 
   // ---------------- per frame ----------------
   const upd = dt => {
@@ -94,7 +114,7 @@
     for (let i = R.ice.length - 1; i >= 0; i--) if ((R.ice[i].t -= dt) <= 0) R.ice.splice(i, 1);
     if (R.ice.length && (R.iceT = (R.iceT || 0) - dt) <= 0) { R.iceT = 0.25; for (const p of R.ice) for (const e of G.query(p.x, p.y, p.r)) if (!e.dead && U.dist2(e.x, e.y, p.x, p.y) < p.r * p.r) e.chillT = Math.max(e.chillT || 0, 0.8); }
     for (let i = R.slabs.length - 1; i >= 0; i--) if ((R.slabs[i].t += dt) >= R.slabs[i].T) R.slabs.splice(i, 1);
-    for (let i = R.cuts.length - 1; i >= 0; i--) { const c = R.cuts[i]; c.t += dt; if ((c.tick -= dt) <= 0) { c.tick = 0.3; cut(c, N.sever.tickK); } if (c.t >= c.T) R.cuts.splice(i, 1); }
+    for (let i = R.cuts.length - 1; i >= 0; i--) { const c = R.cuts[i]; c.t += dt; tearRun(c, dt); if (c.t >= c.T) R.cuts.splice(i, 1); }
     if (G.ult && G.ult.hits) for (let i = G.ult.hits.length - 1; i >= 0; i--) if ((G.ult.hits[i].t -= dt) <= 0) G.ult.hits.splice(i, 1);
   };
   const baseWU = Wp.update; Wp.update = (...a) => { const r = baseWU(...a); upd(a[0]); G.tpCtx = null; return r; };
@@ -102,5 +122,5 @@
   // ---------------- card text ----------------
   const more = { pulse: ' 12 flechettes in one target are ripped out for 360% and fly at 4 others.', scatter: ' Every 3rd blast adds a breaching slug (500%, pierces, Staggers).', tri: ' 3 rounds on one target within 0.5s detonate for 150%.', orbit: ' Drones also fire cutting beams at hostiles nearby (60%).', singularity: ' The implosion throws out 5 mass shards (45%).', arcwelder: ' Arcs stay lit between targets for 0.9s and burn whatever crosses them.', razor: ' Discs dig into elites and commanders for 5 extra hits (35%).', cryo: ' Coolant freezes to the floor and Chills hostiles on it.', magspike: ' Sabots nail a hostile down for 0.5s and reel in the nearest one.', ionbeacon: ' Rods stay standing for 2.4s with current between them.', seeker: ' 4 warheads on one spot set off a 150px saturation blast (180%).', repulsor: ' Pulse A slams hostiles close to you for 170% and Staggers them.' };
   for (const k in more) { const d = LL.WEAPONS[k], i = d.desc.indexOf(' Lv.5 Signature:'); d.desc = i < 0 ? d.desc + more[k] : d.desc.slice(0, i) + more[k] + d.desc.slice(i); }
-  LL.WEAPONS.nullmeridian.desc += ' Every 6th volley severs the ground along its line: 500% ATK at once, then 100% every 0.3s.';
+  LL.WEAPONS.nullmeridian.desc += ' Every 6th volley opens a Reality Tear for 4s: hostiles near it are pulled in, slowed by 40%, take 15% more damage, and take 250% ATK on contact plus 50% every 0.4s.';
 })(window.LL);

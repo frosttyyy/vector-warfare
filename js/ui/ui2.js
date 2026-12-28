@@ -129,7 +129,7 @@
       const ev = sel.ev || { e: 0, v: 0 };
       const row = (k, nm, cls, desc) => {
         const cost = LL.Forge.trackCost(sel, k), can = LL.Forge.canTrack(sel, k), r = ev[k] | 0;
-        return '<div class="trk ' + cls + '"><div class="trk-h"><b>' + nm + ' ' + (k === 'e' ? 'E' : 'V') + r + '</b>' + pips(r) + '</div><small>' + desc + '</small>' +
+        return '<div class="trk ' + cls + '"><div class="trk-h"><b>' + nm + ' ' + LL.rank(r) + '</b>' + pips(r) + '</div><small>' + desc + '</small>' +
           '<button class="btn small" data-act="ssTrack" data-id="' + sel.id + ':' + k + '"' + (can ? '' : ' disabled') + '>' + (cost ? 'Advance · ' + (cost.solar || cost.voidc) + (k === 'e' ? ' Divine' : ' Void') : 'Track complete') + '</button></div>';
       };
       tracks = '<div class="tracks">' + row('e', 'Divine', 'sol', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.sssTxt(sel) : LL.SS_TRACK_TXT).e) + row('v', 'Void', 'vd', (LL.Grade.isSSS && LL.Grade.isSSS(sel) ? LL.sssTxt(sel) : LL.SS_TRACK_TXT).v) + '</div>';
@@ -142,7 +142,7 @@
   UI.showArmory = () => {
     G.state = 'menu'; UI.showHUD(false); UI.tab = 'armory';
     const sv = S(), g = LL.Gear.aggregate(sv), st = LL.Meta.preRunStats(), b = LL.Meta.bonus(), op = LL.Meta.operator();
-    const atk = Math.round(100 * st.dmg * st.rate / (1 - st.cdr)), spd = Math.round(240 * (1 + g.move + b.move));
+    const atk = Math.round(100 * st.dmg * st.rate / (1 - st.cdr)), spd = Math.round(LL.MOVE * (1 + g.move + b.move));
     const f = UI.armFilter;
     const inv = LL.A18 ? LL.A18.sortInv(sv.inventory.slice(), sv.settings.invSort, score) : sv.inventory.slice().sort((x, y) => (score(y) - score(x)) || (y.lvl - x.lvl) || y.roll - x.roll); // v1.8: sort modes
     const list = inv.filter(i => f === 'all' || (f === 'grade' ? !!gradeOf(i) : f === 'set' ? !!(i.set || i.unique) : i.slot === f));
@@ -185,7 +185,7 @@
       LL.RARITIES.map(r => crow('<span class="rsw" style="background:var(--' + r + ')"></span><b class="' + rc(r) + '">' + LL.RARITY_NAME[r] + '</b>', '<span class="kv"><i>Stats</i>×' + LL.RARITY_MUL[r].toFixed(2) + '</span><span class="kv"><i>Max Lv</i>' + LL.RARITY_MAXLVL[r] + '</span><span class="kv w"><i>Perks</i>' + esc(LL.RARITY_PERKS[r]) + '</span>', 'var(--' + r + ')')).join('') +
       '<h3>Equipment Grade</h3>' +
       crow(UI.gradeCrest({ grade: 's' }) + '<b>S-Grade</b>', '<span class="kv"><i>Stats</i>×' + LL.GRADES.s.mulBonus + ' on top of rarity</span><span class="kv"><i>Max Lv</i>+' + LL.GRADES.s.lvlBonus + '</span><span class="kv w"><i>Source</i>S-Grade and Apex Vault crates at any rarity, 50-pull guarantee, wishlist.</span>', LL.GRADES.s.color) +
-      crow(UI.gradeCrest({ grade: 'ss' }) + '<b>SS-Grade</b>', '<span class="kv"><i>Stats</i>×' + LL.GRADES.ss.mul + '</span><span class="kv"><i>Max Lv</i>' + LL.GRADES.ss.maxLvl + '</span><span class="kv w"><i>Source</i>Forge only (' + LL.SS_FORGE.solar + ' Divine, ' + LL.SS_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_FORGE.scrap) + ' Scrap). Always Mythic rarity. Divine E1–E5 and Void V1–V5 tracks.</span>', LL.GRADES.ss.color),
+      crow(UI.gradeCrest({ grade: 'ss' }) + '<b>SS-Grade</b>', '<span class="kv"><i>Stats</i>×' + LL.GRADES.ss.mul + '</span><span class="kv"><i>Max Lv</i>' + LL.GRADES.ss.maxLvl + '</span><span class="kv w"><i>Source</i>Forge only (' + LL.SS_FORGE.solar + ' Divine, ' + LL.SS_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_FORGE.scrap) + ' Scrap). Always Mythic rarity. Divine and Void ranks I–V.</span>', LL.GRADES.ss.color),
     sets: () => '<p class="note">Sets roll on Epic+ gear. Bonuses count equipped pieces across Core, Plating, Thruster, Gauntlets and Optics.</p>' +
       Object.values(LL.SETS).map(d => crow('<span class="stic" style="color:' + d.color + '">' + I.svg('set_' + d.icon + '_core') + '</span><b style="color:' + d.color + '">' + esc(d.name) + '</b>',
         '<div class="cx-pieces">' + Object.entries(d.pieces).map(([sl, n]) => '<span class="piece">' + I.slot(sl) + esc(n) + '</span>').join('') + '</div><div class="stb on"><span class="pc">2-PC</span>' + esc(d.b2) + '</div><div class="stb on"><span class="pc">4-PC</span>' + esc(d.b4) + '</div>', d.color)).join(''),

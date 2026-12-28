@@ -15,7 +15,7 @@
   // =====================================================================================================
   Object.assign(LL.OPERATORS.bulwark, { desc: '+55% Max Hull, +25% damage reduction, +12% ATK, anchored (immune to slows, ice drift and recoil). −5% Move Speed.',
     trait: 'Hits taken stack Kinetic Vengeance (+12% ATK each, up to +60%). Dashing emits a 160px shockwave that shreds 30% enemy armor. At 5 stacks your hits also stagger non-boss hostiles.' });
-  Object.assign(LL.OPERATORS.spectre, { desc: 'No bonus Hull. +22% Move Speed, −20% Dash cooldown, +30% damage, +15% XP and Scrap. Dash phase lasts 0.6s.',
+  Object.assign(LL.OPERATORS.spectre, { desc: 'No bonus Hull. +33% Move Speed, −20% Dash cooldown, +30% damage, +15% XP and Scrap. Dash phase lasts 0.6s.',
     trait: 'Continuous Hull regeneration at 3.5% per second; at full Hull it charges a shield up to 25% Max Hull. Phase Strike: for 2s after a dash, hits deal +35% damage and crits refund 0.1s of every cooldown.' });
   if (LL.OP_PROFILE) { LL.OP_PROFILE.bulwark = [3, 5, 1, 3]; LL.OP_PROFILE.spectre = [4, 2, 5, 3]; }
   const baseBonus = LL.Meta.bonus;
@@ -84,8 +84,8 @@
   cat.desc = 'Launches a 100px plasma sphere every 2.8s (280% ATK on impact) that chains 110% ATK lightning across 6 enemies every 0.3s in flight, then collapses into a 210px implosion and a 400% ATK blast.';
   Object.assign(LL.EVOLVED.zerohour, { dmg: 110, cd: 1.9, n: 3, chain: 9, desc: 'Three plasma spheres chain lightning across 9 targets, collapse into 280px implosions and leave a thermobaric fire field.' });
   LL.SS_TRACK_TXT = {
-    e: 'Per rank: +20% Divine damage, +5% area. E3: Divine hits apply 2 Rupture stacks. E5 adds a reverse follow-up strike.',
-    v: 'Per rank: +20% Void damage, +chain reach. V3: Void hits Shock for 3s. V5 adds one extra Void projectile.'
+    e: 'Per rank: +20% Divine damage, +5% area. Rank III: Divine hits apply 2 Rupture stacks. Rank V adds a reverse follow-up strike.',
+    v: 'Per rank: +20% Void damage, +chain reach. Rank III: Void hits Shock for 3s. Rank V adds one extra Void projectile.'
   };
 
   // =====================================================================================================
@@ -252,8 +252,8 @@
   LL.EVOLVED.nullcrown = { id: 'nullcrown', name: 'Longest Night', short: 'NMA', base: 'nullmeridian', color: '#e8183a', color2: '#7a1f5c', dmg: 120, cd: 0.4, n: 3, speed: 2200, range: 780,
     desc: 'Three lances per volley, Void Wells every 3s and Eclipse Sentence every 8s.' };
   LL.SSS_TXT = {
-    e: 'Per rank: +20% lance damage. E5 adds a third lance.',
-    v: 'Per rank: +20% Void Well and Eclipse Sentence damage. V5 cuts the Sentence cooldown to 7s.'
+    e: 'Per rank: +20% lance damage. Rank V adds a third lance.',
+    v: 'Per rank: +20% Void Well and Eclipse Sentence damage. Rank V cuts the Sentence cooldown to 7s.'
   };
   const ssE = () => (G.ss && G.ss.e) || 0, ssV = () => (G.ss && G.ss.v) || 0;
   const strike = (e, dmg, o) => { const c = G.rollCrit(); return G.hurtEnemy(e, dmg * (c ? G.stats.critMul : 1), Object.assign({ crit: c, silent: !c }, o)); };
@@ -268,7 +268,7 @@
         const sh = Wp.mkShot(P.x + nx * off, P.y + ny * off, face + nm.side * 0.02, sp, 2.2 * A * (1 + 0.2 * E), range * 1.2 / sp, 7, 99, i % 2 ? '#7a1f5c' : '#e8183a', 'lance', G.rollCrit());
         sh.evo = true; sh.src = 'nullmeridian'; sh.onHit = (q, e) => St.apply(e, 'unmade', 4, 1); G.shots.push(sh);
       }
-      if (LL.A27 && (nm.vol = (nm.vol || 0) + 1) % LL.A27.N.sever.every === 0) LL.A27.sever(w, P.x + Math.cos(face) * 30, P.y + Math.sin(face) * 30, face, range, A * (1 + 0.2 * E)); // v2.6.2
+      if (LL.A27 && (nm.vol = (nm.vol || 0) + 1) % LL.A27.N.tear.every === 0) LL.A27.tear(w, P.x + Math.cos(face) * 30, P.y + Math.sin(face) * 30, face, range, A * (1 + 0.2 * E)); // v2.6.2
       FX.ring(P.x + Math.cos(face) * 20, P.y + Math.sin(face) * 20, '#e8183a', 3, 34, 0.18, 3); play('voidlance');
     }
     // Void Well on the densest cluster in range

@@ -87,7 +87,7 @@
     let h = baseExtra ? baseExtra(it) : '';
     if (it && it.usss) {
       const ev = it.ev || { e: 0, v: 0 };
-      const row = (k, nm, cls) => { const cost = LL.Forge.trackCost(it, k), can = LL.Forge.canTrack(it, k), r = ev[k] | 0; return '<div class="trk ' + cls + '"><div class="trk-h"><b>' + nm + ' ' + (k === 'e' ? 'E' : 'V') + r + '</b>' + pips(r) + '</div><small>' + esc(LL.TA_TXT[k]) + '</small><button class="btn small" data-act="ssTrack" data-id="' + it.id + ':' + k + '"' + (can ? '' : ' disabled') + '>' + (cost ? 'Advance · ' + (cost.solar || cost.voidc) + (k === 'e' ? ' Divine' : ' Void') : 'Track complete') + '</button></div>'; };
+      const row = (k, nm, cls) => { const cost = LL.Forge.trackCost(it, k), can = LL.Forge.canTrack(it, k), r = ev[k] | 0; return '<div class="trk ' + cls + '"><div class="trk-h"><b>' + nm + ' ' + LL.rank(r) + '</b>' + pips(r) + '</div><small>' + esc(LL.TA_TXT[k]) + '</small><button class="btn small" data-act="ssTrack" data-id="' + it.id + ':' + k + '"' + (can ? '' : ' disabled') + '>' + (cost ? 'Advance · ' + (cost.solar || cost.voidc) + (k === 'e' ? ' Divine' : ' Void') : 'Track complete') + '</button></div>'; };
       h += '<div class="x18box ta19"><b>Terminus Tracks</b><small class="note">Lance every ' + V.taCd(it).toFixed(1) + 's · ' + (V.TA.dps * A18.ultMag(it)).toFixed(1) + 's of DPS per strike</small><div class="tracks">' + row('e', 'Divine', 'sol') + row('v', 'Void', 'vd') + '</div></div>';
     }
     return h;
@@ -111,7 +111,7 @@
       card('es', I.item({ slot: 'weapon', weapon: 'escapement', rarity: 'mythic', grade: 'sss' }), ed.name, 'SSS weapon · ' + ed.cls, 'Two modes: clock dials that freeze and slow, or three swinging clock hands. Fits either weapon slot. Meridian Triad weapon piece.', NM, eOwn, 'weapon') +
       card('ta', I.plate('ult_vx100', { rarity: 'mythic', grade: 'sss' }), ud.name, 'SSS Siege Core · ' + ud.cls, ud.desc(2.2), TA, tOwn, 'ultimate') + '</div>' +
       '<div class="fmatrix">' + meter('Solaris Cores', a.solaris || 0, C.solaris, 'solx') + '<span class="fop">+</span>' + meter('Scrap', a.scrap, C.scrap) + '<span class="fop">=</span>' +
-      '<div class="ingr out' + (ok ? ' ready' : '') + '"><span class="gtag sss">SSS-GRADE</span><b>' + PICK[1] + '</b><small class="note">Lv.100 · Divine E1–E5 / Void V1–V5</small></div></div>' +
+      '<div class="ingr out' + (ok ? ' ready' : '') + '"><span class="gtag sss">SSS-GRADE</span><b>' + PICK[1] + '</b><small class="note">Lv.100 · Divine and Void ranks I–V</small></div></div>' +
       '<button class="btn primary celgo" data-act="sssForge"' + (ok ? '' : ' disabled') + '>Forge ' + PICK[0] + '</button>';
     return '<div class="ftab cel"><div class="fcol">' + head + '<label class="cap">Choose an SSS forge</label>' + body + '</div>' + side;
   };

@@ -16,13 +16,13 @@
   C.TIER_AT = [1, 2, 4];         // mastery rank that opens each talent tier
   C.SIG = { base: 0.24, perRank: 0.02 };
   C.MAST = {
-    baseline: { up: { dmg: 0.02, move: 0.01 }, upT: '+2% damage, +1% move speed', soft: { hull: 0.022 }, softT: '+2.2% Max Hull, against the class penalty of 10%',
+    baseline: { up: { dmg: 0.02, move: 0.015 }, upT: '+2% damage, +1.5% move speed', soft: { hull: 0.022 }, softT: '+2.2% Max Hull, against the class penalty of 10%',
       p3: ['Road Legs', '−12% dash cooldown', { dash: 0.12 }], p5: ['Pathfinder', '+10% fire rate, and the signature trait caps 8 points higher', { rate: 0.1, sigp: 0.08 }] },
     deadeye: { up: { crit: 0.01, cdmg: 0.05 }, upT: '+1% crit chance, +5% crit damage', soft: { rate: 0.0175 }, softT: '+1.8% fire rate, against the class penalty of 8%',
       p3: ['Second Lens', '+10% damage beyond 380 px', { far: 0.1 }], p5: ['Master Marksman', '+10% Overcrit chance, and the signature trait caps 8 points higher', { oc: 0.1, sigp: 0.08 }] },
     vulcan: { up: { dmg: 0.02, rate: 0.01 }, upT: '+2% damage, +1% fire rate', soft: { hull: 0.022 }, softT: '+2.2% Max Hull, against the class penalty of 10%',
       p3: ['Hot Start', 'Heat bonuses +20%', { heat: 0.2 }], p5: ['Master Gunner', 'Heat builds 25% faster, and the signature trait caps 8 points higher', { heatGain: 0.25, sigp: 0.08 }] },
-    bulwark: { up: { hull: 0.03, dmg: 0.015 }, upT: '+3% Max Hull, +1.5% damage', soft: { move: 0.0105 }, softT: '+1.1% move speed, against the class penalty of 5%',
+    bulwark: { up: { hull: 0.03, dmg: 0.015 }, upT: '+3% Max Hull, +1.5% damage', soft: { move: 0.01575 }, softT: '+1.6% move speed, against the class penalty of 5%',
       p3: ['Deep Reserves', '+4% damage reduction', { dr: 0.04 }], p5: ['Master of the Wall', 'Vengeance +3% damage per stack, and the signature trait caps 8 points higher', { veng: 0.03, sigp: 0.08 }] },
     spectre: { up: { dmg: 0.02, dash: 0.015 }, upT: '+2% damage, −1.5% dash cooldown', soft: { hull: 0.03 }, softT: '+3% Max Hull, for the class without a Hull bonus',
       p3: ['Long Shadow', 'Phase Strike lasts 0.4 s longer', { phaseT: 0.4 }], p5: ['Master Raider', 'Phase Strike +20% damage, and the signature trait caps 8 points higher', { phase: 0.2, sigp: 0.08 }] },
@@ -39,7 +39,7 @@
   };
   const T = (n, txt, fx) => ({ n, txt, fx });
   C.TAL = {
-    baseline: [[T('Long Stride', '+8% move speed, −10% dash cooldown', { move: 0.08, dash: 0.1 }), T('Packed Mess', '+12% Max Hull', { hull: 0.12 })],
+    baseline: [[T('Long Stride', '+12% move speed, −10% dash cooldown', { move: 0.12, dash: 0.1 }), T('Packed Mess', '+12% Max Hull', { hull: 0.12 })],
       [T('Point Man', '+15% damage within 240 px', { near: 0.15 }), T('Overwatch', '+15% damage beyond 380 px', { far: 0.15 })],
       [T('Post Relay', 'Forward Post recharges 25% faster', { abcd: 0.25 }), T('Field Promotion', '+8% damage, +10% fire rate', { dmg: 0.08, rate: 0.1 })]],
     deadeye: [[T('Match Barrel', '+6% crit chance', { crit: 0.06 }), T('Soft Lead', '+25% crit damage', { cdmg: 0.25 })],

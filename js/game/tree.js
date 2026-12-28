@@ -22,7 +22,7 @@
     // ---- III · Hull
     { id: 'plate', name: 'Ablative Plating', desc: '+12 max Hull, +1% damage reduction', per: true, max: 5, cost: 1, b: 2, c: 0, row: 1, req: ['ignite'] },
     { id: 'regen', name: 'Shield Regen', desc: '+0.6 shield per second, up to 10% of max Hull', per: true, max: 4, cost: 1, b: 2, c: 1, row: 1, req: ['ignite'] },
-    { id: 'vector', name: 'Thruster Vectoring', desc: '+3% move speed, -5% dash cooldown', per: true, max: 4, cost: 2, b: 2, c: 0, row: 2, req: ['plate', 'regen'] },
+    { id: 'vector', name: 'Thruster Vectoring', desc: '+4.5% move speed, -5% dash cooldown', per: true, max: 4, cost: 2, b: 2, c: 0, row: 2, req: ['plate', 'regen'] },
     { id: 'magnet', name: 'XP Magnet', desc: '+12% pickup radius, +3% XP', per: true, max: 4, cost: 2, b: 2, c: 1, row: 2, req: ['plate', 'regen'] },
     { id: 'salvage', name: 'Tactical Salvage Protocol', desc: '+25% Scrap and Weapon Designs. XP you collect also charges an overcharge shield (25% of its value, up to 25% of max Hull).', max: 1, cost: 4, b: 2, c: 0.5, row: 3, req: ['vector', 'magnet'], reqAll: true, reqN: 2, key: true },
     // ---- Field Logistics (kept from v1.3; need Central Ignition)
@@ -78,7 +78,7 @@
     b.crit += 0.03 * r('lethal'); b.critMul += 0.15 * r('lethal');
     b.rate += 0.07 * r('multi');
     b.cdr += 0.05 * r('cool');
-    b.move += 0.04 * r('vector'); b.dashcd += 0.07 * r('vector');
+    b.move += 0.06 * r('vector'); b.dashcd += 0.07 * r('vector');
     b.pickup += 0.05 * r('magnet'); b.scrapMul *= 1 + 0.02 * r('scrap'); b.luck *= 1 + 0.02 * r('luck'); // base bonus already adds 0.10/rank for the kept 'magnet' id
     if (r('salvage')) b.scrapMul *= 1.25;
     b.tree = { velo: r('velo'), shred: r('shred'), radius: r('radius'), potency: r('potency'), drone: r('drone'), regen: r('regen'), magnet: r('magnet'), apex: !!r('apex'), zpf: !!r('zpf'), salvage: !!r('salvage') };

@@ -216,7 +216,7 @@
     if (ld.streak && (ld.streakT -= dt) <= 0) ld.streak = 0;
     if (ld.kv && (ld.kvT -= dt) <= 0) { ld.kv--; ld.kvT = 1; }
     if (perk('core', 'tac')) { if (ld.df > 0) ld.df -= dt; else if ((ld.dfT -= dt) <= 0) { ld.dfT = 12; ld.df = 3; FX.ring(P.x, P.y, '#f2c14e', P.r, 90, 0.3, 4); play('overload'); } }
-    G.stats.move = (G.stats.moveBase || G.stats.move) * (1 + (ld.streak ? 0.02 * amp('thruster') * ld.streak : 0));
+    G.stats.move = (G.stats.moveBase || G.stats.move) * (1 + (ld.streak ? 0.03 * amp('thruster') * ld.streak : 0));
     if (op() === 'spectre' && P.hp > 0) { // continuous regeneration; overflow charges a 25% shield
       const r = P.maxHp * 0.035 * dt;
       if (P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + r);

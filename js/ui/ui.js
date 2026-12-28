@@ -92,7 +92,7 @@
     $('topbar').classList.toggle('hidden', !on); $('dock').classList.toggle('hidden', !on);
     if (!on) return;
     const a = S().account, need = LL.Save.acctXpNeed(a.level);
-    $('topbar').innerHTML = '<div class="brand"><span>VECTOR</span><b>WARFARE</b></div><div class="tb-item"><label>Account</label><b>Lv.' + a.level + '</b><i class="tb-xp"><i style="width:' + (a.xp / need * 100) + '%"></i></i></div>' +
+    $('topbar').innerHTML = '<div class="brand"><span>VECTOR</span><b>WARFARE</b><i class="ver">' + LL.FULL_VERSION + '</i></div><div class="tb-item"><label>Account</label><b>Lv.' + a.level + '</b><i class="tb-xp"><i style="width:' + (a.xp / need * 100) + '%"></i></i></div>' +
       '<div class="tb-item"><label>Power</label><b style="color:var(--amber2)">' + U.fmt(UI.livePower()) + '</b></div>' +
       '<div class="tb-item"><label>Scrap</label><b title="' + a.scrap + '">' + U.fmt(a.scrap) + '</b></div>' +
       '<div class="tb-item"><label>Keys</label><b style="color:var(--legendary)">' + a.keys + '</b></div>' +
@@ -233,7 +233,7 @@
     return '<div class="detail"><div class="big ' + UI.rarityClass(it) + '">' + esc(it.name) + ' <span class="note">+' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + '</span></div>' + UI.badges(it) + setInfo + // v1.7: HANDCRAFTED sits inside the badge row
       '<div class="note">' + (g ? '' : '<span class="' + rc(it.rarity) + '">' + LL.RARITY_NAME[it.rarity] + '</span> ') + LL.SLOT_NAME[it.slot] + (it.fz ? ' · <b class="twinb">TWIN ' + ['', 'I', 'II', 'III'][it.fz] + '</b>' : '') + ' · ×' + LL.Grade.mul(it).toFixed(2) + ' stats · roll ' + it.roll + '%' + (eq ? ' · <b style="color:var(--green)">EQUIPPED</b>' : '') + '</div>' +
       (wd ? '<div class="note" style="margin-top:4px">' + (wd.cls ? '<b style="color:var(--legendary)">' + wd.cls + (g ? '. Equip-only: enters in-run drafts only as your Primary Weapon.' : '') + '</b><br>' : '') + wd.desc + '<br><span class="mod">Tier perk:</span> ' + LL.WEAPON_TIER_PERKS[it.rarity] +
-        (LL.Grade.isSS(it) ? '<br><span class="mod">Tracks:</span> Divine E' + ((it.ev && it.ev.e) || 0) + '/5 · Void V' + ((it.ev && it.ev.v) || 0) + '/5' : '') + '</div>' + LL.Drafts.recipeHTML(it.weapon) : '') +
+        (LL.Grade.isSS(it) ? '<br><span class="mod">Tracks:</span> Divine ' + LL.rank(it.ev && it.ev.e) + ' of V · Void ' + LL.rank(it.ev && it.ev.v) + ' of V' : '') + '</div>' + LL.Drafts.recipeHTML(it.weapon) : '') +
       '<ul>' + compareHTML(it) + '</ul>' +
       it.mods.map(m => '<div class="mod">◆ ' + LL.MODS[m].name + ' — <span style="color:#c8c6bc">' + LL.MODS[m].desc + '</span></div>').join('') +
       '<div class="row" style="margin-top:10px">' +
@@ -260,7 +260,7 @@
   UI.showArmory = () => {
     G.state = 'menu'; UI.showHUD(false); UI.tab = 'armory';
     const sv = S(), g = LL.Gear.aggregate(sv), st = LL.Meta.preRunStats(), b = LL.Meta.bonus(), op = LL.Meta.operator();
-    const atk = Math.round(100 * st.dmg * st.rate / (1 - st.cdr)), spd = Math.round(240 * (1 + g.move + b.move));
+    const atk = Math.round(100 * st.dmg * st.rate / (1 - st.cdr)), spd = Math.round(LL.MOVE * (1 + g.move + b.move));
     const inv = sv.inventory.slice().sort((a, b2) => LL.RARITIES.indexOf(b2.rarity) - LL.RARITIES.indexOf(a.rarity) || (b2.lvl - a.lvl) || b2.roll - a.roll);
     const list = inv.filter(i => UI.armFilter === 'all' || i.slot === UI.armFilter);
     const sel = sv.inventory.find(i => i.id === UI.armSel);

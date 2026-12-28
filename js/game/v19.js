@@ -179,7 +179,7 @@
     Object.assign(LL.ULTIMATES.vx100, { cd: T.cd,
       desc: m => 'SSS. +20% damage, +10% damage reduction, +20% crit damage. Every ' + T.cd + 's an orbital lance strikes the toughest hostile in 1,000px: ' + (T.dps * m).toFixed(1) + 's of your DPS plus ' + Math.round(T.hull * 100) + '% Max Hull (commanders ' + Math.round(T.hullBoss * 100) + '%), then a 4s killbox (+' + Math.round(T.amp * 100) + '% damage taken) on the impact.' });
   }
-  LL.TA_TXT = { e: 'Per rank: +20% lance damage, +3% damage, +6% module stats. E5: the lance splits into 3 strikes.', v: 'Per rank: −0.6s cooldown, +10% killbox amplification. V5: every lance also drops an Eclipse mark (Severed + 5 Unmade).' };
+  LL.TA_TXT = { e: 'Per rank: +20% lance damage, +3% damage, +6% module stats. Rank V: the lance splits into 3 strikes.', v: 'Per rank: −0.6s cooldown, +10% killbox amplification. Rank V: every lance also drops an Eclipse mark (Severed + 5 Unmade).' };
   if (A) {
     const baseMag = A.ultMag;
     A.ultMag = it => baseMag(it) * (it && it.ult === 'vx100' ? 1 + V.TA.dpsE * (V.taEV(it).e | 0) : 1);
@@ -188,7 +188,7 @@
     A.applyStats = (st, sv, live) => {
       const u = A.ultItem(sv);
       if (u && u.ult === 'vx100') { st.dmg *= 1.2 + 0.03 * (V.taEV(u).e | 0); st.armor = Math.min(0.8, st.armor + 0.1); st.critMul += 0.2; }
-      if (live && G.ult && G.ult.ovT > 0) { const m = G.ult.ovM || 1; st.rate *= 1 + 0.4 * m; if (st.move !== undefined) st.move *= 1 + 0.2 * m; st.crit += 0.12 * m; }
+      if (live && G.ult && G.ult.ovT > 0) { const m = G.ult.ovM || 1; st.rate *= 1 + 0.4 * m; if (st.move !== undefined) st.move *= 1 + 0.3 * m; st.crit += 0.12 * m; }
       A.ssApply(st, sv);
       return st;
     };

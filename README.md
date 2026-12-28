@@ -174,7 +174,12 @@ A third SSS item, reworked older weapons, and new effects for every weapon. This
 - **New weapon:** a time weapon, forged in the Celestial Forge for the same cost as the Null Meridian. It has its own Divine and Void ranks and three Overdrive designs.
 - **Stasis Field (support mode):** a blast of temporal energy hits for 500% ATK, freezes hostiles and leaves a glowing clock on the ground. Hostiles on the clock are slowed and take damage over time, you fire 15% faster on it, and it strikes twelve for 400% ATK when it runs out.
 - **Lost in Time:** hostiles caught by the clock move at 40% speed and take 20% more damage. Commanders keep 80% of their speed. A small watch marks them.
-- **Clock Hands (damage mode):** three hands swing around you. The second hand is fast and light (90% ATK a pass), the minute hand lands heavy ticks (450% ATK) and the hour hand is slow and crushing (1,600% ATK).
+- **Clock Hands (damage mode):** three separate hands circle you, fly out and hunt on their own. Each picks its own targets, keeps its own distance and goes around walls.
+- **Second hand:** the fastest. It swings at the nearest hostile every 0.5 seconds for 130% ATK plus 0.3% of the target's Max Hull, and causes Rupture.
+- **Minute hand:** two times slower. It sweeps a wide arc through the densest crowd every second for 400% ATK plus 0.6% Max Hull, and applies Lost in Time.
+- **Hour hand:** five times slower. It rises over the toughest hostile, marks the strip it will hit, and slams into the ground every 2.5 seconds for 1,300% ATK plus 1.5% Max Hull. The tip deals another 500% ATK in an area and stuns for 0.9 seconds. It leaves a glowing trench.
+- **Max Hull damage:** commanders take one sixth of the Max Hull part. Fire rate speeds up all three hands and keeps their 1, 2 and 5 rhythm.
+- **Ticking:** the clock ticks and tocks twice a second while the hands or a clock on the ground are active. Each hand has its own swing, wind-up and impact sound.
 - **Dead Hour:** the evolution adds stronger clocks and a full strike of all three hands every 12 seconds.
 
 **Temporal Energy**
@@ -190,7 +195,8 @@ A third SSS item, reworked older weapons, and new effects for every weapon. This
 - **Meridian Triad:** any SSS weapon in either slot counts as the weapon piece.
 
 **SSS and SS weapons**
-- **Null Meridian lances:** the lances are black splinters with burning edges. Every 6th volley tears the ground open along its line for 500% ATK, then 100% ATK every 0.3 seconds.
+- **Null Meridian lances:** the lances are black splinters with burning edges. They leave the Reality Tear behind.
+- **Reality Tear:** every 6th volley opens a wound in the floor for 4 seconds, and the ground sags towards it. Hostiles near it are lightly pulled in, take 250% ATK on contact and 50% ATK every 0.4 seconds, are slowed by 40% (commanders by 15%) and take 15% more damage. A tear on the same spot rips the old one open again.
 - **Null Meridian wells:** the Void Well is an eclipse with a burning rim and debris falling in.
 - **Eclipse Sentence:** a black sun falls on the target while four blades close in, and the ground stays torn.
 - **Terminus:** the satellite, its targeting grid, its strike and its killbox are now visible. None of them were drawn before.
@@ -221,6 +227,15 @@ A third SSS item, reworked older weapons, and new effects for every weapon. This
 - **Operator:** all six classes have new art with armour plates, arms, boots that walk, a helmet with a lit visor, and a backpack for each class. Plating rarity and set colours show on the shoulders. The hit area has not changed.
 - **Operator marker:** four corner brackets replace the ring, which would cut through the armour.
 - **Commander bar:** the bar sits slightly higher.
+
+**Move speed**
+- **Base speed:** the Operator moves 25% faster.
+- **Bonuses:** every move speed bonus is 1.5 times as large: gear, sets, classes, modules, skills, ranks, chain and weekly rules. Penalties are unchanged.
+- **Dash:** a dash is always at least 1.5 times as fast as running, so a very fast build never slows down by dashing.
+
+**Version numbers and ranks**
+- **Version format:** versions now read main, large change, small change and build, such as 2.6.2.43. The full number stands under the title in every menu.
+- **Ranks:** Divine and Void ranks are written in Roman numerals, such as Divine III, in place of E3 and V3.
 
 **Names**
 - **No more code prefixes:** weapons, Siege Cores, artifacts, uniques and SS gear lost codes such as VX-99, K-9 and TK-5.
@@ -258,6 +273,8 @@ A third SSS item, reworked older weapons, and new effects for every weapon. This
 - **Charms:** Commander’s Tag, Spare Fuse (Capacitor Charm), Blood Magnet (Kinetic Siphon Relic), Cold Shoulder (Glacial Ward Charm) and Field Stitches (Trauma Kit Charm). Salvager's Coin keeps its name.
 
 **Fixes**
+- **Move speed bonuses that did nothing:** bonuses from Command Rank multipliers, the growing part of Servo Actuators, the ×50 kill chain, Slipstream-type links, terms and weekly rules were lost during a match. All of them work now.
+- **Overclocked Servos:** the dungeon augment now gives its move speed.
 - **Armory tiles:** the grade tag no longer covers the item icon.
 - **HUD weapon tiles:** the EVO and READY tags no longer cover the weapon icon.
 

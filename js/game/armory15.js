@@ -86,7 +86,7 @@
     vx32: { slot: 'plating', name: 'Last Wall', cls: 'Reactive Monoplate', kit: ['spall', 'era', 'phoenix'],
       desc: a => '+12% damage reduction. A hit that removes more than 6% Max Hull refunds ' + Math.round(40 * a) + '% of it as shield and triggers a 300px retaliation ring for ' + Math.round(150 * a) + '% ATK (3s cooldown).' },
     vx43: { slot: 'thruster', name: 'Comet Tail', cls: 'Plasma Vector Drive', kit: ['afterburner', 'breach', 'voidtread'],
-      desc: a => '−30% Dash cooldown. Dashing lays a 2.5s plasma wake that burns hostiles for ' + Math.round(45 * a) + '% ATK every 0.25s and grants +25% move speed for 2s.' },
+      desc: a => '−30% Dash cooldown. Dashing lays a 2.5s plasma wake that burns hostiles for ' + Math.round(45 * a) + '% ATK every 0.25s and grants +37.5% move speed for 2s.' },
     vx54: { slot: 'gauntlets', name: 'Wrecking Hands', cls: 'Hydraulic Breaching Rig', kit: ['hollowpoint', 'executioner', 'detonator'],
       desc: a => '+40% Crit Damage. Crits on commanders and elites stack Fracture (max 12, 5s): +' + (3 * a).toFixed(1) + '% damage taken per stack.' },
     vx65: { slot: 'optics', name: 'High Watch', cls: 'Multi-Target Fire Director', kit: ['triangulate', 'ballistic', 'rangelaser'],
@@ -130,7 +130,7 @@
       src: 'Dungeon Expedition drops (3× set weight), plus any Epic+ crate or drop', mode: ['dungeon'],
       kit: { core: ['siphon', 'overcharge', 'static'], plating: ['spall', 'era', 'scavenger'], thruster: ['smelter', 'breach', 'voidtread'], gauntlets: ['detonator', 'executioner', 'hollowpoint'], optics: ['uplink', 'ballistic', 'rangelaser'] } },
     overrun: { name: 'Overrun', color: '#d4583a', icon: 'overrun', pieces: mk('Overrun', ['Hot Feed', 'Assault Vest', 'Sprint Jets', 'Breacher Gloves', 'Snap Sight']),
-      b2: '+15% Move Speed, +15% Fire Rate', b4: 'Kills stack Momentum (+3% damage each, max 20, 4s); at 20 stacks your next dash fires a 12-round shrapnel nova',
+      b2: '+22.5% Move Speed, +15% Fire Rate', b4: 'Kills stack Momentum (+3% damage each, max 20, 4s); at 20 stacks your next dash fires a 12-round shrapnel nova',
       src: 'Swarm Mode drops (3× set weight), plus any Epic+ crate or drop', mode: ['swarm'],
       kit: { core: ['redline', 'overclock', 'overcharge'], plating: ['scavenger', 'spall', 'phoenix'], thruster: ['afterburner', 'smelter', 'breach'], gauntlets: ['swarm', 'executioner', 'detonator'], optics: ['ballistic', 'triangulate', 'uplink'] } },
     hivelink: { name: 'Hive', color: '#b9e86a', icon: 'hivelink', pieces: mk('Hive', ['Relay', 'Carrier Plate', 'Tender Jets', 'Uplink Gloves', 'Swarm Eye']),
@@ -162,7 +162,7 @@
   LL.CALIBRATIONS = {
     core: { hotload: { name: 'Hot-Loaded Feed', k: 'dmg', v: 0.07, unit: '%', icon: 'cal_dmg' }, cyclic: { name: 'Cyclic Governor', k: 'rate', v: 0.06, unit: '%', icon: 'cal_rate' }, coolant: { name: 'Coolant Loop', k: 'cdr', v: 0.035, unit: '%', icon: 'cal_cdr' } },
     plating: { bulkhead: { name: 'Bulkhead Inserts', k: 'hp', v: 22, unit: '', icon: 'cal_hp' }, ablative: { name: 'Ablative Lining', k: 'armor', v: 0.03, unit: '%', icon: 'cal_armor' }, nanoweave: { name: 'Patch-Weave', k: 'regen', v: 0.6, unit: '/s', icon: 'cal_regen' } },
-    thruster: { lightweight: { name: 'Lightened Frame', k: 'move', v: 0.05, unit: '%', icon: 'cal_move' }, quickcycle: { name: 'Quick-Cycle Valves', k: 'dashcd', v: 0.06, unit: '%-', icon: 'cal_dash' }, tractor: { name: 'Tractor Coil', k: 'pickup', v: 0.18, unit: '%', icon: 'cal_pickup' } },
+    thruster: { lightweight: { name: 'Lightened Frame', k: 'move', v: 0.075, unit: '%', icon: 'cal_move' }, quickcycle: { name: 'Quick-Cycle Valves', k: 'dashcd', v: 0.06, unit: '%-', icon: 'cal_dash' }, tractor: { name: 'Tractor Coil', k: 'pickup', v: 0.18, unit: '%', icon: 'cal_pickup' } },
     gauntlets: { trigger: { name: 'Hair Trigger', k: 'crit', v: 0.03, unit: '%', icon: 'cal_crit' }, heavy: { name: 'Heavy Strikers', k: 'critdmg', v: 0.15, unit: '%', icon: 'cal_critdmg' }, breaker: { name: 'Breaker Studs', k: 'elite', v: 0.09, unit: '%', icon: 'cal_elite' } },
     optics: { longsight: { name: 'Long-Sight Lens', k: 'range', v: 0.07, unit: '%', icon: 'cal_range' }, velocity: { name: 'Muzzle Ballistics', k: 'projspd', v: 0.09, unit: '%', icon: 'cal_speed' }, spotter: { name: 'Spotter Link', k: 'crit', v: 0.025, unit: '%', icon: 'cal_crit' } }
   };
@@ -215,7 +215,7 @@
   Object.assign(LL.OPERATORS.deadeye, { desc: '+15% Crit Rate, 2.25× Crit Damage, +20% Range and Projectile Speed. −8% Fire Rate.' });
   Object.assign(LL.OPERATORS.vulcan, { desc: '+25% ATK, +20% Fire Rate, +1 projectile on every 4th volley. −10% Max Hull.' });
   Object.assign(LL.OPERATORS.bulwark, { desc: '+55% Max Hull, +25% damage reduction, anchored (immune to slows, ice drift and recoil). −10% Move Speed.' });
-  Object.assign(LL.OPERATORS.spectre, { desc: 'No bonus Hull. +22% Move Speed, −20% Dash cooldown, +18% damage, +15% XP and Scrap. Dash phase lasts 0.6s (others 0.3s).' });
+  Object.assign(LL.OPERATORS.spectre, { desc: 'No bonus Hull. +33% Move Speed, −20% Dash cooldown, +18% damage, +15% XP and Scrap. Dash phase lasts 0.6s (others 0.3s).' });
   // stat profile for menus (0–5 per axis)
   LL.OP_PROFILE = { deadeye: [4, 2, 2, 3], vulcan: [5, 1, 2, 2], bulwark: [2, 5, 1, 3], spectre: [3, 1, 5, 3], sapper: [4, 2, 2, 4] };
   LL.OP_AXES = ['Offense', 'Defense', 'Mobility', 'Utility'];
@@ -262,7 +262,7 @@
     if (op === 'deadeye') { st.range *= 1.2; st.projSpd *= 1.2; }
     if (op === 'sapper') st.area *= 1.2;
     if (setN('ironclad') >= 2) { st.maxHp = Math.round(st.maxHp * 1.25); st.armor = Math.min(0.75, st.armor + 0.08); }
-    if (setN('overrun') >= 2) { st.move *= 1.15; st.rate *= 1.15; }
+    if (setN('overrun') >= 2) { st.move *= 1.225; st.rate *= 1.15; }
     if (setN('glacier') >= 2) st.chill *= 1.4;
     if (ssOn('vx32')) st.armor = Math.min(0.75, st.armor + 0.12);
     if (ssOn('vx43')) st.dashCd *= 0.7;
@@ -343,7 +343,7 @@
     const P = G.player, ld = G.ld; if (!ld) return;
     if (ld.monoCd > 0) ld.monoCd -= dt;
     if (ld.momT > 0 && (ld.momT -= dt) <= 0) { ld.mom = 0; ld.momReady = false; }
-    if (ld.slipT > 0) { ld.slipT -= dt; G.stats.move *= 1.25; } // base L.update re-derives move from moveBase every frame
+    if (ld.slipT > 0) { ld.slipT -= dt; G.stats.move *= 1.375; } // base L.update re-derives move from moveBase every frame
     // Furnace Heart
     if (ssOn('vx21')) {
       if (ld.furOn > 0) ld.furOn -= dt;

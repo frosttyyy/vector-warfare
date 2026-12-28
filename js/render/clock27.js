@@ -34,7 +34,6 @@
     c.strokeStyle = rgba('#fff2c0', A * 0.85); c.lineWidth = w; c.beginPath(); c.arc(x, y, R, a0 + d * 0.35, a1, d < 0); c.stroke();
   };
   const put = (c, kind, x, y, a, L, sc) => { const im = hand(kind), k = L / 256; c.save(); c.translate(x, y); c.rotate(a); c.drawImage(im, -40 * k, -40 * (sc || 1), 304 * k, 80 * (sc || 1)); c.restore(); };
-  const shadow = (c, x, y, a, L, w) => { c.strokeStyle = 'rgba(0,0,0,0.4)'; c.lineWidth = w; c.beginPath(); c.moveTo(x + 5, y + 9); c.lineTo(x + 5 + Math.cos(a) * L * 0.94, y + 9 + Math.sin(a) * L * 0.94); c.stroke(); };
 
   // ---------------- on the ground ----------------
   const dialAt = (c, d, V) => {
@@ -50,13 +49,22 @@
     put(c, 'h', d.x, d.y, UP + (d.t < 0 ? -spin : p * TAU / 12 - TAU / 12), r * 0.44, 0.5); put(c, 'm', d.x, d.y, UP + (d.t < 0 ? spin * 2 : p * TAU), r * 0.66, 0.42); if (d.t > 0) put(c, 's', d.x, d.y, UP + tick * TAU / 24, r * 0.8, 0.4);
     c.fillStyle = '#fff6d0'; c.fillRect(d.x - 3, d.y - 3, 6, 6);
   };
+  // where the hour hand came down: a trench in its outline, still hot along the middle
+  const scar = (c, o, V) => {
+    const k = 1 - o.t / o.T, N = i => { const v = Math.sin(i * 12.9898 + o.s) * 43758.5453; return v - Math.floor(v); }, n = 12; if (!o.p) { o.p = []; for (let i = 0; i <= n; i++) o.p.push(0.65 + 0.6 * N(i), 0.65 + 0.6 * N(i + 40)); }
+    const path = w => { c.beginPath(); for (const e of [0, 1]) for (let j = 0; j <= n; j++) { const i = e ? n - j : j, t = i / n, b = (t < 0.55 ? 0.35 + 0.2 * t : t < 0.7 ? 1 : (1 - t) / 0.3) * w * o.p[i * 2 + e]; c[!e && !j ? 'moveTo' : 'lineTo'](t * o.L * 0.98, (e ? 1 : -1) * b); } c.closePath(); };
+    c.save(); c.translate(o.x, o.y); c.rotate(o.a); c.globalAlpha = 0.7 * Math.min(1, k * 2); c.fillStyle = '#2b1f10'; path(o.w * 0.72); c.fill(); c.fillStyle = '#080502'; path(o.w * 0.5); c.fill();
+    const hot = Math.max(0, (k - 0.35) / 0.65); if (hot) { add(c); c.globalAlpha = hot * (0.4 + 0.6 * V); c.fillStyle = '#c8620f'; path(o.w * 0.26); c.fill(); c.fillStyle = '#ffd88a'; path(o.w * 0.1); c.fill(); src(c); }
+    c.restore(); c.globalAlpha = 1;
+  };
   const baseUnder = Wp.drawUnder;
   Wp.drawUnder = c => {
     baseUnder(c); const R = G.t27; if (!R) return; const V = FX.vfx();
     for (const d of R.dials) if (G.vis(d.x, d.y, d.r + 40)) dialAt(c, d, V);
+    for (const o of R.scars) if (G.vis(o.x, o.y, o.L + 40)) scar(c, o, V);
     const w = LL.T27.weapon(), P = G.player;
     if (w && P && R.m === 1) { // Clock Hands: a faint dial under the Operator, so the hands read as a clock
-      const r = LL.T27.N.sec.R * G.stats.area * 1.04, k = Math.min(1, R.sw * 2.5); add(c); c.globalAlpha = 0.26 * k * (0.5 + 0.5 * V); c.drawImage(D.dial(), P.x - r, P.y - r, r * 2, r * 2); src(c); c.globalAlpha = 1;
+      const r = 250 * G.stats.area, k = Math.min(1, R.sw * 2.5); add(c); c.globalAlpha = 0.26 * k * (0.5 + 0.5 * V); c.drawImage(D.dial(), P.x - r, P.y - r, r * 2, r * 2); src(c); c.globalAlpha = 1;
     }
   };
 
@@ -75,21 +83,26 @@
     }
     src(c); c.globalAlpha = 1;
   }
+  // the pivot of a loose hand: a small gear that turns at the pace of its hand
+  const HUB = () => FX.sprite('hub27', GOLD, 64, 64, g => { g.translate(32, 32); const gear = (r, d, n) => { g.beginPath(); for (let i = 0; i < n * 4; i++) { const q = (i + 0.5) / (n * 4) * TAU, k = i % 4 < 2 ? r + d : r; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * k, Math.sin(q) * k); } g.closePath(); }; g.fillStyle = '#1a1206'; gear(23, 7, 10); g.fill(); const k = g.createLinearGradient(0, -26, 0, 26); k.addColorStop(0, '#ffe9a8'); k.addColorStop(1, '#94601a'); g.fillStyle = k; gear(20.5, 6.5, 10); g.fill(); g.fillStyle = '#1a1206'; for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; g.beginPath(); g.arc(Math.cos(q) * 12, Math.sin(q) * 12, 4.4, 0, TAU); g.fill(); } g.fillStyle = '#e8404f'; g.beginPath(); g.arc(0, 0, 5, 0, TAU); g.fill(); g.fillStyle = '#ffd0c8'; g.fillRect(-2, -3, 3, 2); });
+  const LOOK = { s: { w: 0.62, hub: 24, edge: 2, trail: 0.9, glow: 28, tip: GOLD }, m: { w: 0.68, hub: 34, edge: 5.5, trail: 1, glow: 44, tip: '#ffb83a' }, h: { w: 0.86, hub: 46, edge: 0, trail: 0, glow: 64, tip: '#ff9a2a' } };
   function handsAt(c, R, V) {
-    const P = G.player, h = R.h, N = LL.T27.N, ar = G.stats.area, x = P.x, y = P.y, k = Math.min(1, R.sw * 3), w = LL.T27.weapon(), two = w.ssev && w.ssev.e >= 5;
-    const Ls = N.sec.R * ar * k, Lm = N.min.R * ar * k, Lh = N.hr.R * ar * k, bt = N.sec.turn / 12, q = U.clamp(h.beat / (bt * 0.75), 0, 1);
-    add(c); for (let i = 0; i < (two ? 2 : 1); i++) swing(c, x, y, Ls, h.sec - 0.75 + i * Math.PI, h.sec + i * Math.PI, 1.6, V * (0.55 + 0.25 * (1 - q)));
-    if (h.mv) { const t = 1 - (1 - Math.min(1, h.mv.t / N.min.T)) ** 2.6; swing(c, x, y, Lm, h.mv.a0 + h.mv.da * Math.max(0, t - 0.75), h.mv.a0 + h.mv.da * t, 5, V * (1 - h.mv.t / N.min.T * 0.5)); }
-    if (h.full) { const t = 1 - (1 - Math.min(1, h.full.t / N.mid.T)) ** 2.6; swing(c, x, y, N.mid.R * ar, h.full.a + TAU * Math.max(0, t - 0.6), h.full.a + TAU * t, 8, V); }
-    const s = h.slam; let hs = 1, lh = Lh * 0.62;
-    if (s) { // raised (thin and short), then down at full reach
-      const u = Math.min(1, s.t / N.hr.wind); if (!s.done) { lh = Lh * (0.62 + 0.2 * u); hs = 1 + 0.35 * u; c.globalAlpha = 0.35 + 0.5 * u; c.strokeStyle = GOLD; c.lineWidth = 2; const W = N.hr.w * Math.sqrt(ar), ux = Math.cos(s.a), uy = Math.sin(s.a); c.beginPath(); for (const g of [-1, 1]) { c.moveTo(x - uy * W * g + ux * 40, y + ux * W * g + uy * 40); c.lineTo(x - uy * W * g + ux * Lh, y + ux * W * g + uy * Lh); } c.stroke(); c.globalAlpha = 1; }
-      else { const f = 1 - U.clamp((s.t - N.hr.wind) / 0.32, 0, 1); lh = Lh; hs = 1 + 0.5 * f; c.globalAlpha = V * f; LL.S26.beam(c, s.x, s.y, s.x + Math.cos(s.a) * s.L, s.y + Math.sin(s.a) * s.L, 40 * f + 4, GOLD, f); c.globalAlpha = 1; }
+    const P = G.player, h = R.h, N = LL.T27.N, k = Math.min(1, R.sw * 3), L0 = h.units; if (!L0) return;
+    if (h.full) { const t = 1 - (1 - Math.min(1, h.full.t / N.mid.T)) ** 2.6; add(c); swing(c, P.x, P.y, N.mid.R * G.stats.area, h.full.a + TAU * Math.max(0, t - 0.6), h.full.a + TAU * t, 9, V); src(c); }
+    for (const kind of ['h', 'm', 's']) for (const u of L0) if (u.k === kind) { // the heavy hand lies lowest
+      const o = LOOK[kind], pc = N.pace[kind], x = P.x + u.x, y = P.y + u.y, act = N.act * pc, live = u.st === 'act' && !h.full, up = u.lift, L = u.L * k * (1 + 0.16 * up), sp = Math.hypot(u.vx, u.vy);
+      if (sp > 160 && kind !== 'h') { add(c); for (let i = 1; i < 4; i++) { c.globalAlpha = V * 0.2 * (1 - i / 4) * Math.min(1, sp / 700); put(c, kind, x - u.vx * 0.016 * i, y - u.vy * 0.016 * i, u.a, L, o.w); } src(c); c.globalAlpha = 1; } // ghosts while it flies
+      if (kind === 'h' && u.st === 'wind') { // the strip it will hit, filling as the hand rises
+        const W = N.hand.h.w * Math.sqrt(G.stats.area); c.save(); c.translate(x, y); c.rotate(u.a0); c.globalAlpha = 0.1 + 0.16 * up; c.fillStyle = GOLD; c.fillRect(0, -W, u.L * up, W * 2); c.globalAlpha = 0.35 + 0.5 * up; c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath(); for (const e of [-1, 1]) { c.moveTo(0, W * e); c.lineTo(u.L, W * e); c.moveTo(u.L - 16, W * e); c.lineTo(u.L, W * e); c.lineTo(u.L, W * e * 0.6); } c.stroke(); c.restore(); c.globalAlpha = 1;
+      }
+      if (live && kind !== 'h') { const t = 1 - (1 - Math.min(1, u.t / act)) ** 2.6; add(c); swing(c, x, y, L, u.a0 + u.da * Math.max(0, t - (kind === 's' ? 0.6 : 0.8)), u.a, o.edge, V * o.trail * (1 - 0.6 * u.t / act)); src(c); }
+      const sh = 7 + 46 * up; c.save(); c.globalAlpha = 0.42 - 0.2 * up; c.strokeStyle = '#000'; c.lineWidth = (kind === 's' ? 5 : kind === 'm' ? 11 : 24) * (1 + 0.5 * up); c.beginPath(); c.moveTo(x + 4, y + sh); c.lineTo(x + 4 + Math.cos(u.a) * L * 0.92, y + sh + Math.sin(u.a) * L * 0.92); c.stroke(); c.restore();
+      const yy = y - 30 * up;
+      if (kind === 'h' && live && u.t >= act * 0.16) { const f = 1 - U.clamp((u.t - act * 0.16) / 0.32, 0, 1); if (f > 0) { add(c); c.globalAlpha = V * f; LL.S26.beam(c, x, y, x + Math.cos(u.a) * u.L, y + Math.sin(u.a) * u.L, 46 * f + 4, GOLD, f); src(c); c.globalAlpha = 1; } }
+      put(c, kind, x, yy, u.a, L, o.w * (1 + 0.3 * up));
+      const z = o.hub * k; c.save(); c.translate(x, yy); c.rotate(G.time * 3.2 / pc * (kind === 'm' ? -1 : 1)); c.drawImage(HUB(), -z / 2, -z / 2, z, z); c.restore();
+      add(c); c.globalAlpha = V * (live ? 1 : 0.6); FX.drawGlow(c, o.tip, x + Math.cos(u.a) * L, yy + Math.sin(u.a) * L, o.glow * (1 + 0.5 * up)); src(c); c.globalAlpha = 1;
     }
-    src(c); const lm = h.mv || h.full ? Lm : Lm * 0.72;
-    shadow(c, x, y, h.hour, lh, 12); shadow(c, x, y, h.min, lm, 7);
-    put(c, 'h', x, y, h.hour, lh, 0.62 * hs); put(c, 'm', x, y, h.min, lm, 0.56); put(c, 's', x, y, h.sec, Ls, 0.6); if (two) put(c, 's', x, y, h.sec + Math.PI, Ls, 0.6);
-    add(c); FX.drawGlow(c, GOLD, x + Math.cos(h.sec) * Ls, y + Math.sin(h.sec) * Ls, 26); FX.drawGlow(c, '#ffb83a', x + Math.cos(h.min) * lm, y + Math.sin(h.min) * lm, 34); FX.drawGlow(c, '#ff9a2a', x + Math.cos(h.hour) * lh, y + Math.sin(h.hour) * lh, 46 * hs); src(c);
   }
   const LOST = () => FX.sprite('lost27', GOLD, 64, 64, (g, hex) => { g.strokeStyle = rgba(hex, 0.95); g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 26, 0, TAU); g.stroke(); g.lineWidth = 4; for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; g.beginPath(); g.moveTo(32 + Math.cos(a) * 17, 32 + Math.sin(a) * 17); g.lineTo(32 + Math.cos(a) * 25, 32 + Math.sin(a) * 25); g.stroke(); } });
   const baseTop = Wp.drawSGrade;

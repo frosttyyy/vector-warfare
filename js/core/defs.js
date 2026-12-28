@@ -59,7 +59,7 @@
     optics: { id: 'optics', name: 'Targeting Optics', short: 'OPT', tag: 'Crit/Range', pairOf: 'tri', desc: '+5% crit chance, +8% range per level.' },
     magnet: { id: 'magnet', name: 'Magnet Core', short: 'MAG', tag: 'Pickup Radius', pairOf: 'arcwelder', desc: '+30% pickup radius, +4% XP per level.' },
     mesh: { id: 'mesh', name: 'Ablative Mesh', short: 'ABL', tag: 'Durability', pairOf: null, desc: '+15 max HP, +2% damage reduction per level.' },
-    servo: { id: 'servo', name: 'Servo Actuators', short: 'SRV', tag: 'Mobility', pairOf: null, desc: '+6% move speed, -6% dash cooldown per level.' }
+    servo: { id: 'servo', name: 'Servo Actuators', short: 'SRV', tag: 'Mobility', pairOf: null, desc: '+9% move speed, -6% dash cooldown per level.' }
   };
   LL.MAX_WEAPONS = 5;
   LL.MAX_PASSIVES = 6;
@@ -88,7 +88,7 @@
   LL.GEAR_STATS = {
     core: [['dmg', 'Damage', 0.06, '%'], ['rate', 'Fire Rate', 0.05, '%'], ['crit', 'Crit Chance', 0.03, '%']],
     plating: [['hp', 'Max HP', 14, ''], ['armor', 'Damage Reduction', 0.03, '%'], ['regen', 'HP Regen /s', 0.4, '']],
-    thruster: [['move', 'Move Speed', 0.05, '%'], ['dashcd', 'Dash Cooldown', 0.06, '%-'], ['pickup', 'Pickup Radius', 0.12, '%']]
+    thruster: [['move', 'Move Speed', 0.075, '%'], ['dashcd', 'Dash Cooldown', 0.06, '%-'], ['pickup', 'Pickup Radius', 0.12, '%']]
   };
   LL.RARITY_MUL = { common: 1, rare: 1.45, epic: 1.9, legendary: 2.4, mythic: 3.0 };
   LL.RARITY_STATS = { common: 1, rare: 2, epic: 2, legendary: 3, mythic: 3 };
@@ -161,7 +161,7 @@
     vanguard: { id: 'vanguard', name: 'Vanguard', rig: 'Standard Rig', color: '#f2c14e', unlockLv: 1, cost: 0, weapon: null, r: 14, desc: 'Balanced. +15% fire rate, 25% faster dash recharge.' },
     breacher: { id: 'breacher', name: 'Breacher', rig: 'Heavy Rig', color: '#d9783a', unlockLv: 1, cost: 0, weapon: 'scatter', r: 17, desc: '+30% max HP, +10% damage reduction. Deploys with a bonus Doorkicker beside the primary. Dash ends in a knockback shockwave.' },
     arctech: { id: 'arctech', name: 'Arc-Tech', rig: 'Drone Rig', color: '#b9d86a', unlockLv: 3, cost: 350, weapon: 'orbit', r: 14, desc: 'Deploys with a bonus Watchdogs pack beside the primary. 20% cooldown reduction, +35% pickup radius.' },
-    outrider: { id: 'outrider', name: 'Outrider', rig: 'Recon Rig', color: '#e8d9a8', unlockLv: 5, cost: 600, weapon: null, r: 12, desc: '+20% move speed, +8% crit chance, +50% crit damage, +1 free reroll per run.' }
+    outrider: { id: 'outrider', name: 'Outrider', rig: 'Recon Rig', color: '#e8d9a8', unlockLv: 5, cost: 600, weapon: null, r: 12, desc: '+30% move speed, +8% crit chance, +50% crit damage, +1 free reroll per run.' }
   };
 
   LL.DIFFICULTIES = {
@@ -478,7 +478,7 @@
       b2: '+20% max shield, start with a 12% shield that recharges; −15% damage taken while shielded',
       b4: 'Shield break or a lethal hit triggers a 2.5s invulnerability barrier + kinetic shockwave (35s cooldown)', mythic: 'A Mythic Aegis piece grants 1 Emergency Revival per run at 50% HP' },
     void: { name: 'Void-Strider Recon', color: '#7d9bd6', pieces: { core: 'Void-Strider Core', plating: 'Void-Strider Shell', thruster: 'Void-Strider Blink Pack', gauntlets: 'Void-Strider Grips', optics: 'Void-Strider Eye' },
-      b2: '+15% move speed, −15% dash cooldown', b4: 'Dashing drops a gravity-snare pylon: pulls enemies for 3s and makes them take +25% crit damage' },
+      b2: '+22.5% move speed, −15% dash cooldown', b4: 'Dashing drops a gravity-snare pylon: pulls enemies for 3s and makes them take +25% crit damage' },
     thermo: { name: 'Thermobaric Siege', color: '#ff7a2a', pieces: { core: 'Thermobaric Core', plating: 'Thermobaric Blast-Plate', thruster: 'Thermobaric Afterburners', gauntlets: 'Thermobaric Breach-Fists', optics: 'Thermobaric Rangefinder' },
       b2: '+20% explosion radius and burn damage', b4: 'Every 8th crit triggers a cluster-bomb detonation; enemies dying while burning spread Scorched to neighbours' },
     arc: { name: 'Arc-Conduit', color: '#8fd6d8', pieces: { core: 'Conduit Core', plating: 'Conduit Grounding Mail', thruster: 'Conduit Ion Jets', gauntlets: 'Conduit Spark-Gloves', optics: 'Conduit Lattice Lens' },
@@ -572,6 +572,8 @@
     sss: { name: 'SSS-Grade', mul: 12.5 * 1.35, maxLvl: 100, color: '#e8183a', color2: '#7a1f5c' }
   };
   LL.SS_TRACK = { max: 5, solarCost: [4, 6, 9, 13, 18], voidCost: [4, 6, 9, 13, 18] };
+  LL.MOVE = 300; // Operator move speed in px/s before bonuses (240 until v2.6.2)
+  LL.rank = n => ['0', 'I', 'II', 'III', 'IV', 'V'][n | 0] || String(n); // Divine and Void ranks are shown in Roman numerals, never as E1 or V1 (v2.6.2)
   LL.SS_FORGE = { solar: 14, voidc: 10, scrap: 6000 };
   LL.Grade = {
     // v1.7: of() returns 's' | 'ss' | 'sss' | null. fam() folds SSS into the SS family (tracks, forge, salvage, runtime amp).
@@ -635,7 +637,7 @@
   // ---- SS-Grade (forged only; Mythic rarity, two upgrade tracks) ----
   Object.assign(W, {
     sovereign: { id: 'sovereign', name: 'Sovereign', cls: 'Divine/Void Dual-Blade', short: 'VX0', sgrade: true, ss: true, grade: 'ss', pair: 'sensor', evo: 'meridian', color: '#fff1b8', color2: '#ff4d6d', speed: 1700, range: 560,
-      desc: 'Two independent floating blades. Divine (E-track) sweeps a wide 260px crescent every 1.1s; Void (V-track) launches a piercing energy lance every 1.8s.',
+      desc: 'Two independent floating blades. The Divine blade sweeps a wide 260px crescent every 1.1s; the Void blade launches a piercing energy lance every 1.8s.',
       lv: [null, { dmg: 48, cd: 1.1, cd2: 1.8, n: 1 }, { dmg: 55, cd: 1.05, cd2: 1.7, n: 1 }, { dmg: 63, cd: 1.0, cd2: 1.6, n: 2 }, { dmg: 72, cd: 0.95, cd2: 1.5, n: 2 }, { dmg: 84, cd: 0.9, cd2: 1.35, n: 3 }],
       lvText: ['', 'Divine crescent + Void lance.', '+ATK, faster.', '2 Void lances.', '+ATK, faster.', '3 Void lances.'] },
     cataclysm: { id: 'cataclysm', name: 'Captive Star', cls: 'Thermobaric/Arc Siege Core', short: 'VX9', sgrade: true, ss: true, grade: 'ss', pair: 'capacitor', evo: 'zerohour', color: '#ff4d6d', color2: '#fff1b8', speed: 300, range: 640,
@@ -666,7 +668,7 @@
     bulwark: { id: 'bulwark', name: 'BULWARK', rig: 'Juggernaut Tank', color: '#c9a24a', unlockLv: 3, cost: 350, weapon: null, r: 18,
       desc: '+55% Max Hull, +25% damage reduction, anchored (immune to slows, ice drift and recoil).', trait: 'Hits taken stack Kinetic Vengeance (+8% ATK each, up to +40%). Dashing emits a 160px shockwave that shreds 30% enemy armor.' },
     spectre: { id: 'spectre', name: 'SPECTRE', rig: 'Glass-Cannon All-Rounder', color: '#b8c4c8', unlockLv: 5, cost: 600, weapon: null, r: 12, xpGain: 0.15,
-      desc: 'No bonus Hull. +22% Move Speed, −20% Dash cooldown, +18% damage, +15% XP and Scrap.', trait: 'Continuous Hull regeneration at 3.5% per second; at full Hull it charges a shield up to 25% Max Hull.' }
+      desc: 'No bonus Hull. +33% Move Speed, −20% Dash cooldown, +18% damage, +15% XP and Scrap.', trait: 'Continuous Hull regeneration at 3.5% per second; at full Hull it charges a shield up to 25% Max Hull.' }
   };
   LL.OPERATOR_REMAP = { vanguard: 'vulcan', breacher: 'bulwark', arctech: 'spectre', outrider: 'deadeye' };
 
@@ -676,7 +678,7 @@
       tac: { name: 'Double-Fire', desc: () => 'Every 12s, all weapons cycle twice as fast for 3s.' } },
     plating: { sig: { name: 'Ablative Overflow', desc: a => Math.round(25 * a) + '% of overhealing converts into an ablative shield (up to 30% Max Hull).' },
       tac: { name: 'Emergency Defibrillator', desc: () => 'Once per run, a lethal hit restores 40% Hull with 1.5s of invulnerability.' } },
-    thruster: { sig: { name: 'Kill-Streak Drive', desc: a => 'Kills within 2s chain a streak: +' + (2 * a) + '% move speed and fire rate per stack (max 15).' },
+    thruster: { sig: { name: 'Kill-Streak Drive', desc: a => 'Kills within 2s chain a streak: +' + (3 * a) + '% move speed and +' + (2 * a) + '% fire rate per stack (max 15).' },
       tac: { name: 'Breach Dash', desc: () => 'Dashing through hostiles Ruptures them (3 stacks) and shreds 30% armor for 4s.' } },
     gauntlets: { sig: { name: 'Executioner Clamp', desc: a => 'Hits execute non-boss hostiles below ' + Math.round(12 * a) + '% Hull.' },
       tac: { name: 'Fuel-Air Charge', desc: () => 'Every 10th kill triggers a 240px Fuel-Air Detonation.' } },

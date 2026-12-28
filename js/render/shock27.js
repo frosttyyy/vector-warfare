@@ -126,12 +126,30 @@
     c.restore(); K.eclipse(c, m.x, m.y - h, r * (0.55 + 0.35 * k), G.time * 0.7, A);
     add(c); c.globalAlpha = 0.5 * k; c.fillStyle = '#e8183a'; poly(c, [m.x - 2, m.y - h, m.x - 7, m.y, m.x + 7, m.y, m.x + 2, m.y - h]); c.fill(); c.globalAlpha = 1; src(c);
   };
-  // rifts left on the floor by Null Meridian: { x, y, a, len, t, T, w }
-  K.rift = (c, o, A) => {
-    const k = o.t / o.T, open = Math.min(1, o.t / 0.09) * (k > 0.7 ? (1 - k) / 0.3 : 1), n = 26; if (open <= 0) return; if (!o.p) { o.p = []; for (let i = 0; i <= n; i++) o.p.push((N(i * 3 + o.s) - 0.5) * 15, 0.55 + 0.6 * N(i * 7 + o.s)); }
-    const path = h => { c.beginPath(); for (const e of [1, -1]) for (let j = 0; j <= n; j++) { const i = e > 0 ? j : n - j, t = i / n, y = o.p[i * 2] + e * h * o.p[i * 2 + 1] * Math.sin(Math.min(1, t * 1.15 + 0.02) * Math.PI) * open; c[e > 0 && !j ? 'moveTo' : 'lineTo'](t * o.len, y); } c.closePath(); };
-    c.save(); c.translate(o.x, o.y); c.rotate(o.a); add(c); c.globalAlpha = A * 0.5; c.fillStyle = '#b0123a'; path(o.w * 2.1); c.fill(); c.globalAlpha = A; c.fillStyle = '#ff5a70'; path(o.w * 1.25); c.fill(); src(c); c.globalAlpha = 1; c.fillStyle = '#070308'; path(o.w * 0.85); c.fill();
-    add(c); c.globalAlpha = A * open; c.fillStyle = '#ffb0b8'; for (let i = 0; i < 7; i++) { const p = (N(i * 5 + o.s) + G.time * 0.9) % 1, x = o.len * (0.08 + 0.84 * N(i * 9 + o.s)), y = (i % 2 ? 1 : -1) * (6 + p * 42); c.globalAlpha = A * open * (1 - p); poly(c, [x, y - 5, x + 2.5, y, x, y + 5, x - 2.5, y]); c.fill(); } c.restore(); src(c); c.globalAlpha = 1;
+  // Reality Tear, left on the floor by Null Meridian: { x, y, a, len, r, t, T }. The floor sags towards a wound with torn lips; there is
+  // depth behind it and strands of floor still hold the two sides together.
+  const DIP = () => FX.sprite('dip27', '#e8183a', 512, 320, g => { // painted once: a long basin, darker towards the middle, with contour lines that bunch up as the floor drops
+    g.save(); g.scale(1, 320 / 512); const k = g.createRadialGradient(256, 256, 20, 256, 256, 250); k.addColorStop(0, 'rgba(4,1,5,0.95)'); k.addColorStop(0.35, 'rgba(12,3,9,0.8)'); k.addColorStop(0.72, 'rgba(22,6,14,0.4)'); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(0, 0, 512, 512);
+    const lit = g.createRadialGradient(256, 330, 30, 256, 300, 215); lit.addColorStop(0, 'rgba(232,70,88,0)'); lit.addColorStop(0.55, 'rgba(232,70,88,0.2)'); lit.addColorStop(1, 'rgba(232,70,88,0)'); g.fillStyle = lit; g.fillRect(0, 250, 512, 262); g.restore(); // the near slope catches the light of the wound
+    for (let i = 0; i < 7; i++) { // lit on the far side, in shadow on the near side: reads as a hollow
+      const f = 1 - (i / 7) ** 0.7 * 0.86, rx = 244 * f, ry = 150 * f; for (const [a0, a1, col, al] of [[0.04, 0.96, '#ff9aa2', 0.24 + i * 0.07], [1.04, 1.96, '#7a3440', 0.26 + i * 0.04]]) { g.strokeStyle = rgba(col, al); g.lineWidth = 1.6 + i * 0.45; g.beginPath(); for (let j = 0; j <= 30; j++) { const q = (a0 + (a1 - a0) * j / 30) * Math.PI, w = 1 + 0.045 * Math.sin(q * 5 + i * 1.7) + 0.03 * Math.sin(q * 11 + i); g[j ? 'lineTo' : 'moveTo'](256 + Math.cos(q) * rx * w, 160 + Math.sin(q) * ry * w); } g.stroke(); }
+    }
+    for (let i = 0; i < 26; i++) { const q = i / 26 * TAU + N(i) * 0.2, r0 = 0.95 - 0.25 * N(i + 9), r1 = 0.32 + 0.2 * N(i + 5); g.strokeStyle = rgba('#c0505c', 0.2 + 0.2 * N(i + 3)); g.lineWidth = 1.3; g.beginPath(); g.moveTo(256 + Math.cos(q) * 240 * r0, 160 + Math.sin(q) * 146 * r0); g.lineTo(256 + Math.cos(q + 0.05) * 240 * r1, 160 + Math.sin(q + 0.05) * 146 * r1); g.stroke(); }
+  });
+  K.tear = (c, o, A) => {
+    const k = o.t / o.T, open = Math.min(1, o.t / 0.22) ** 0.6 * (k > 0.86 ? (1 - k) / 0.14 : 1) * (1 + 0.05 * Math.sin(o.t * 3.1) + 0.3 * Math.max(0, 1 - (G.time - (o.re || -9)) * 3)), n = 22, W = 30 * o.r / 115; if (open <= 0) return;
+    if (!o.p) { o.p = []; let y = 0; for (let i = 0; i <= n; i++) { y = y * 0.86 + (N(i * 3 + o.s) - 0.5) * 11; o.p.push(y, 0.86 + 0.3 * N(i * 7 + o.s) + (i % 5 === 2 ? 0.28 : 0), 0.86 + 0.3 * N(i * 11 + o.s) + (i % 6 === 4 ? 0.28 : 0)); } }
+    const edge = (i, e, h) => o.p[i * 3] + e * h * o.p[i * 3 + (e > 0 ? 2 : 1)] * Math.sin(i / n * Math.PI) ** 0.9 * open;
+    const lips = (h, dy = 0) => { c.beginPath(); for (const e of [-1, 1]) for (let j = 0; j <= n; j++) { const i = e < 0 ? j : n - j; c[e < 0 && !j ? 'moveTo' : 'lineTo'](i / n * o.len, edge(i, e, h) + dy); } c.closePath(); };
+    c.save(); c.translate(o.x, o.y); c.rotate(o.a);
+    const rx = (o.len / 2 + o.r) * (0.75 + 0.25 * Math.min(1, open)), ry = o.r * 1.12 * Math.min(1, open); c.globalAlpha = Math.min(1, open); c.drawImage(DIP(), o.len / 2 - rx, -ry, rx * 2, ry * 2);
+    c.fillStyle = '#3a0d16'; lips(W * 1.65); c.fill(); c.fillStyle = '#7d1424'; lips(W * 1.3); c.fill(); // raw layers under the floor
+    add(c); c.globalAlpha = A * 0.9; c.fillStyle = '#ff4258'; lips(W * 1.08); c.fill(); src(c); c.globalAlpha = 1; c.fillStyle = '#050106'; lips(W * 0.9); c.fill();
+    c.save(); lips(W * 0.9); c.clip(); // what lies behind: slow violet and crimson depth, a few drifting lights
+    add(c); for (let i = 0; i < 5; i++) { const p = (N(i * 5 + o.s) + G.time * 0.06 * (i % 2 ? 1 : -1) + 9) % 1; c.globalAlpha = A * (0.3 + 0.2 * Math.sin(G.time * 1.7 + i)); FX.drawGlow(c, i % 2 ? '#7a1f5c' : '#b0123a', p * o.len, (N(i + o.s) - 0.5) * W, 54); } c.fillStyle = '#ffd6da'; for (let i = 0; i < 12; i++) { const p = (N(i * 7 + o.s) + G.time * 0.03) % 1, z = 1 + 1.6 * N(i * 3); c.globalAlpha = A * (0.35 + 0.6 * N(i + Math.floor(G.time * 5 + i))); c.fillRect(p * o.len, (N(i * 13 + o.s) - 0.5) * W * 1.6, z, z); } c.restore(); src(c); c.globalAlpha = Math.min(1, open);
+    c.strokeStyle = '#a81c30'; c.fillStyle = '#5a0f1c'; for (let i = 4; i < n - 2; i += 5) { const x = i / n * o.len, x2 = x + (N(i + o.s) - 0.5) * 26, y0 = edge(i, -1, W), y1 = edge(i, 1, W), m = 1.4 + 1.6 * N(i * 2 + o.s); if (y1 - y0 < 8) continue; c.beginPath(); c.moveTo(x - 5, y0); c.quadraticCurveTo((x + x2) / 2 - m / 2, (y0 + y1) / 2, x2 - 5, y1); c.lineTo(x2 + 5, y1); c.quadraticCurveTo((x + x2) / 2 + m / 2, (y0 + y1) / 2, x + 5, y0); c.closePath(); c.fill(); c.lineWidth = 0.8; c.stroke(); }
+    add(c); c.fillStyle = '#ff9aa4'; for (let i = 0; i < 12; i++) { const p = (N(i * 5 + o.s) + G.time * 0.7) % 1, x = o.len * (0.06 + 0.88 * N(i * 9 + o.s)), y = (i % 2 ? 1 : -1) * o.r * (1 - p) ** 1.4, L = 4 + 12 * p; c.globalAlpha = A * Math.min(1, open) * Math.sin(p * Math.PI) * 0.8; poly(c, [x - 1.4, y, x, y - L / 2, x + 1.4, y, x, y + L / 2]); c.fill(); } // chips of floor slide in
+    c.restore(); src(c); c.globalAlpha = 1;
   };
 
   // ---------------- F. Terminus: the satellite itself, its lattice, the lance and the killbox ----------------

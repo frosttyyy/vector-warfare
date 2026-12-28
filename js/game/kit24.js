@@ -83,7 +83,7 @@
     tempo: { side: help, name: 'Hot bus', txt: 'Your class ability recharges twice as fast.' },
     supply: { side: help, name: 'Supply windfall', txt: 'The run pays double Scrap.' },
     barrels: { side: help, name: 'Hot barrels', txt: 'You fire 25% faster.' },
-    light: { side: help, name: 'Light frame', txt: 'You move 15% faster and dash 25% more often.' },
+    light: { side: help, name: 'Light frame', txt: 'You move 22.5% faster and dash 25% more often.' },
     study: { side: help, name: 'Combat study', txt: 'You gain 40% more XP during the run.' }
   };
   K.NAMES = ['Iron Ledger', 'Cold Harbor', 'Short Fuse', 'Broken Anvil', 'Long Watch', 'Grey Convoy', 'Paper Shield', 'Dead Reckon', 'Low Ceiling', 'Red Clay', 'Hard Winter', 'Second Shift', 'Salt Road', 'Blind Corner', 'Last Rivet', 'Heavy Weather', 'Split Rail', 'Night Freight', 'Burnt Bridge', 'Quiet Furnace', 'Loose Gravel', 'High Tension', 'Rust Season', 'Open Hatch'];
@@ -147,7 +147,7 @@
     const max0 = G.player ? G.player.maxHp : 0; baseRecalc(initial); const h = G.wk && G.wk.has, st = G.stats, P = G.player; if (!h || !st) return;
     if (h.glass) { st.dmg *= 1.5; st.maxHp = Math.max(1, Math.round(st.maxHp * 0.65)); if (P) { if (!initial && st.maxHp > max0) P.hp = Math.min(st.maxHp, P.hp); P.maxHp = st.maxHp; P.hp = Math.min(P.hp, st.maxHp); } }
     if (h.barrels) st.rate *= 1.25;
-    if (h.light) { st.move *= 1.15; st.dashCd *= 0.75; }
+    if (h.light) { st.move *= 1.225; st.dashCd *= 0.75; }
     if (h.study) st.xpMul *= 1.4;
   };
   const baseHeal = G.heal; G.heal = n => baseHeal(G.wk && G.wk.has.ration ? n * 0.5 : n);
