@@ -1,5 +1,5 @@
 # Builds the Windows installer, installs it, launches the game and checks that it reads and writes a save.
-# When package.json holds a version that has no GitHub Release yet, a passing build publishes it, with its README notes.
+# When package.json holds a version that has no GitHub Release yet, a passing build publishes the installer and a browser zip, with its README notes.
 name: Windows app
 
 on:
@@ -65,4 +65,12 @@ jobs:
           test -s notes.md || { echo "README.md has no '### $tag Update' section"; exit 1; }
           mkdir dist
           find out -name '*.exe' -exec cp {} "dist/Vector-Warfare-Setup-$tag.exe" \;
-          gh release create "$tag" dist/*.exe --target "$GITHUB_SHA" --title "Vector Warfare $tag" --notes-file notes.md
+          # browser version: the game files alone, in one folder, with its own read-me
+          web="Vector-Warfare-Browser-$tag"
+          mkdir "$web"
+          cp -r index.html js css "$web/"
+          sed "s/TAG/$tag/g" scripts/release-footer.md > footer.md
+          { echo "Vector Warfare $tag, browser version"; echo; echo "Extract the whole zip, then double-click index.html."; echo; sed -n '/^### Downsides/,$p' footer.md | sed 's/^### //; s/\*\*//g; s/`//g'; } > "$web/README.txt"
+          zip -qr "dist/$web.zip" "$web"
+          cat footer.md >> notes.md
+          gh release create "$tag" dist/*.exe dist/*.zip --target "$GITHUB_SHA" --title "Vector Warfare $tag" --notes-file notes.md

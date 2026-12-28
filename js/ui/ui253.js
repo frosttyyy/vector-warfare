@@ -1,0 +1,130 @@
+// VECTOR WARFARE v2.5.3 — screens that fit. Loads after icons251.js (last UI file).
+// Every menu and sheet is laid out for a 1600x900 view (draw.js scales the whole UI to the window), so nothing scrolls:
+//   1. arrange()  splits a tall screen into named tabs, or moves blocks into the space beside them
+//   2. flow()     turns a list that is still too long into pages; the wheel, Page Up / Page Down and the arrows turn them
+//   3. squeeze    a small leftover is scaled away; only below 74 percent (a very large UI scale) does the screen scroll again
+// It runs on a MutationObserver over #screens, before the frame is painted, so screens keep rendering with plain innerHTML.
+(function (LL) {
+  const UI = LL.UI, A = UI.A, G = LL.G, T20 = LL.T20;
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined' || !document.getElementById('screens') || !document.getElementById('screens').querySelectorAll) return;
+  const root = document.getElementById('screens'), q = (s, e) => (e || root).querySelector(s), qa = (s, e) => [...(e || root).querySelectorAll(s)];
+  const play = n => LL.Audio.play(n), rc = e => e.getBoundingClientRect(), shown = e => !e.hidden && e.offsetParent !== null;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; return e; };
+  const TAB = UI.tab253 = {}, PG = UI.page253 = {};
+
+  // ---------------- 1. named tabs inside a screen ----------------
+  // groups: [[id, label, [elements]]]. The bar goes into `host`; the choice is remembered per key
+  const split = (key, host, where, groups) => {
+    groups = groups.map(g => [g[0], g[1], g[2].filter(Boolean)]).filter(g => g[2].length); if (groups.length < 2) return;
+    const cur = groups.some(g => g[0] === TAB[key]) ? TAB[key] : groups[0][0];
+    const bar = mk('div', 'sub253', groups.map(g => '<button class="' + (g[0] === cur ? 'on' : '') + '" role="tab" aria-selected="' + (g[0] === cur) + '" data-act="tab253" data-key="' + key + '" data-id="' + g[0] + '">' + g[1] + '</button>').join('')); bar.setAttribute('role', 'tablist');
+    host.insertAdjacentElement(where, bar); for (const g of groups) for (const e of g[2]) { e.classList.add('g253'); e.dataset.g = g[0]; e.classList.toggle('off253', g[0] !== cur); }
+  };
+  A.tab253 = el => {
+    const { key, id } = el.dataset; if (TAB[key] === id) return; TAB[key] = id; play('navswipe'); const f = el.closest('.frame');
+    for (const b of el.parentElement.children) { b.classList.toggle('on', b === el); b.setAttribute('aria-selected', b === el); }
+    for (const e of qa('.g253', f)) e.classList.toggle('off253', e.dataset.g !== id); fit();
+  };
+  const label = (e, s) => { const c = e && e.querySelector('.cap'); return c ? c.firstChild.textContent.trim() || s : s; };
+
+  // Command Ranks and the Codex status cards each get their own glyph instead of a plain label or one shared clock
+  const CMDI = { fire: 'cal_dmg', cadence: 'cal_rate', lethal: 'cal_crit', bulwark: 'cal_armor', mobility: 'cal_move', fortune: 'hud_scrap' };
+  const STATI = { Gravitized: 'S:singularity', Ruptured: 'G:shred', Corroded: 'S:tp_cluster', Bleeding: 'S:cal_regen', Shocked: 'G:r_amp', Scorched: 'G:ignite', Burning: 'G:ignite', Chilled: 'G:cool', 'Chilled / Frozen': 'S:tp_cryo', Frozen: 'S:tp_cryo', Stunned: 'S:hud_power', Staggered: 'G:d_heavy', Concussed: 'S:cal_range', Frostburn: 'G:cool', Shredded: 'G:shred', Jammed: 'S:cal_cdr', Unmade: 'S:singularity', Severed: 'G:b_exec' };
+  const statIcon = n => { const v = STATI[n]; return !v ? null : v[0] === 'S' ? LL.Icons.svg(v.slice(2)) : UI.glyph(v.slice(2)); };
+
+  function arrange(scr, f) {
+    if (f.dataset.a253) return; f.dataset.a253 = 1; const is = c => f.classList.contains(c);
+    if (scr.classList.contains('docked')) for (const b of qa('.frame>.row>.btn', scr)) if (b.parentElement.children.length === 1 && b.textContent.trim() === 'Back') b.parentElement.classList.add('off253'); // the dock is the way back; Esc and the controller still use the button
+    if (is('dep3')) { // Deploy: Mission, Sector, Operator, Weekly Operation; the readout and Launch stay beside all of them
+      const main = q('.dmain', f), side = q('.dside', f), head = q('.dhead', f), kids = main ? [...main.children] : []; if (!main || !side || !head) return;
+      const cut = kids.findIndex(e => e.matches('.cap') && kids.indexOf(e) > 0 && !e.classList.contains('big20')), mis = cut < 0 ? kids : kids.slice(0, cut), sec = cut < 0 ? [] : kids.slice(cut);
+      const modes = q('.dmodes', f), goal = q('.goal21', f), wk = q('.wk24', f), ops = q('.dops', f), ocap = ops && ops.previousElementSibling; if (modes) main.prepend(modes); if (goal) side.prepend(goal); for (const e of [ocap, ops, wk]) if (e) main.append(e);
+      for (const c of qa('.dsect', main)) { const d = q('.dsbody>small', c); if (d && !c.title) c.title = d.textContent; } // two lines on the card, all of it on hover
+      for (const c of qa('.dcard', side)) { const n = qa('.note', c).find(x => /^Projection/.test(x.textContent)); if (n) { c.title = n.textContent; n.remove(); } }
+      if (sec[0]) sec[0].remove(); if (ocap) ocap.remove(); if (wk) wk.classList.add('big253');
+      split('dep', q('h2', head), 'afterend', [['mission', 'Mission', [modes, ...mis]], ['sector', sec[0] ? sec[0].firstChild.textContent.trim() : 'Sector', sec.slice(1)], ['op', 'Operator', [ops]], ['week', 'Weekly Operation', [wk]]]);
+      if (ops) { // operators: a row of badges, one dossier below
+        const cards = qa('.dop', ops), on = Math.max(0, cards.findIndex(c => c.classList.contains('on'))), box = mk('div', 'opd253');
+        cards.forEach((c, i) => { const d = mk('div', 'ops253'); d.append(mk('h3', '', q('.doph b, .doph h3', c) ? q('.doph b, .doph h3', c).innerHTML : ''), ...qa('.perk', c)); d.hidden = i !== on; box.append(d); const see = () => { [...box.children].forEach((x, j) => { x.hidden = j !== i; }); cards.forEach((x, j) => x.classList.toggle('see', j === i)); }; c.addEventListener('mouseenter', see); c.addEventListener('focusin', see); });
+        ops.addEventListener('mouseleave', () => { [...box.children].forEach((x, j) => { x.hidden = j !== on; }); cards.forEach(x => x.classList.remove('see')); }); ops.append(box);
+      }
+    } else if (is('armory')) {
+      const doll = q('.a3-l>.paperdoll', f), sec2 = q('.a3-l>.x18row', f); if (doll && sec2) doll.after(sec2);
+      const b = q('.bld19', f); if (b) { const sum = q('.bsum19', b); split('build', sum || b, sum ? 'afterend' : 'afterbegin', [['mast', 'Class Mastery', [q('.mast25', b)]], ['art', 'Artifacts', [q('.art19', b)]], ['spec', 'Specialization', [q('.spec19', b)]], ['slot', 'Slots and presets', [q('.side19', b)]]]); }
+      const st = q('.stab', f), cg = q('.cmdgrid', f); if (st && cg) { const cap = cg.previousElementSibling; st.classList.add('one253'); split('sets', q('.atabs', f), 'afterend', [['tac', 'Tactical Sets', [st.children[0]]], ['uq', 'Mythic Uniques', [st.children[1]]], ['cmd', 'Command Sets', [cap && cap.matches('.cap') ? cap : null, cg]]]); }
+    } else if (is('sk7')) {
+      const h = q('.dhead h2', f), seg = q('.skseg20', f), side = q('.sk7body .sk7side', f), lg = q('.tlegend', f), logs = q('.tlogs7', f); if (h && seg) h.after(seg);
+      for (const c of qa('.cmd18', f)) if (!q('.ci253', c)) c.prepend(mk('span', 'ci253', LL.Icons.svg(CMDI[c.dataset.id] || 'cal_dmg')));
+      if (side && logs) { const cap = logs.previousElementSibling; side.append(cap, logs); if (lg) side.append(lg); }
+    } else if (is('codex3')) {
+      for (const c of qa('.ccard .cch', f)) { const b = q('b', c), i = q('.ccic', c), g = b && i && statIcon(b.textContent.trim()); if (g) i.innerHTML = g; }
+      for (const c of qa('.st20', f)) { const i = q('.stdot20', c), g = statIcon(q('b', c).textContent.trim()); if (i && g) { i.style.color = i.style.backgroundColor; i.innerHTML = g; } }
+    } else if (is('rec21')) { const m = q('.mlg21', f); if (m) split('miles', m, 'beforebegin', [...m.children].map((s, i) => ['m' + i, label(s, 'Group') + ' <small>' + ((q('.num', s) || {}).textContent || '') + '</small>', [s]])); }
+  }
+
+  // ---------------- 2. pages ----------------
+  const isGrid = e => /grid|flex/.test(getComputedStyle(e).display) && e.children.length > 1, CAP = '.cap,.cxsec,h3,.sthead0';
+  const FLOW = [ // [list, column it stands in (space below the list is kept free), children that stay on every page]
+    ['.cxbody', null, '.sort20'], ['.a3-l'], ['.a3-m'], ['.a3-r .grid', '.a3-r'], ['.a3-r'], ['.tpclist', '.tpl'], ['.tpgrid', '.tpr'], ['.tpm'], ['.ftab>.fcol:first-child', null, '.fview'], ['.ftab>.fcol.side'], ['.scards', '.one253>div'], ['.ucards', '.one253>div'], ['.art19 .agrid19'],
+    ['.mlg21>section', null, '.mlh21'], ['.lgrid'], ['.dsectors'], ['.wcards0'], ['.spanels'], ['.hist21'], ['.rgr21'], ['.ddlist'], ['.srows'], ['.cbanners']
+  ];
+  const last = e => { const k = [...e.children].filter(x => shown(x) && getComputedStyle(x).position !== 'absolute'); return k.length ? k[k.length - 1] : null; };
+  function flow(list, col, pin, key, lim, z) {
+    const R = rc(list); if (!R.height) return false;
+    const tail = col && col !== list && last(col) ? Math.max(0, rc(last(col)).bottom - R.bottom) : 0, end = lim - tail; if (R.bottom <= end + 2) return false;
+    const it = []; const put = (el, host) => { const r = rc(el); if (r.height) it.push({ el, host, top: r.top, bottom: r.bottom, cap: !host && el.matches(CAP) }); };
+    if (isGrid(list) && getComputedStyle(list).flexDirection !== 'column' || list.matches('.grid,.tpclist,.lgrid,.dsectors')) for (const c of list.children) put(c, null);
+    else for (const c of list.children) {
+      if (!shown(c) || pin && c.matches(pin)) continue; const tb = c.tagName === 'TABLE' ? [...c.rows].slice(1) : null;
+      if (tb && tb.length > 3) tb.forEach(r => put(r, c)); else if ((c.matches('.slist') || !c.matches('.row,.settrk,.sscard,.fmatrix') && getComputedStyle(c).display === 'grid') && c.children.length > 1 && rc(c.lastElementChild).top > rc(c.firstElementChild).bottom - 2) for (const g of c.children) put(g, c); else put(c, null);
+    }
+    const rows = []; for (const i of it) { const r = rows[rows.length - 1]; if (r && r.host === i.host && i.top < r.bottom - 2) { r.els.push(i.el); r.bottom = Math.max(r.bottom, i.bottom); } else rows.push({ els: [i.el], host: i.host, top: i.top, bottom: i.bottom, cap: i.cap }); }
+    if (rows.length < 2) return false;
+    const room = end - rows[0].top - 46 * z, pages = []; let cur = [], start = rows[0].top;
+    for (const r of rows) { if (cur.some(x => !x.cap) && r.bottom - start > room) { const keep = []; while (cur.length > 1 && cur[cur.length - 1].cap) keep.unshift(cur.pop()); pages.push(cur); cur = keep; start = (keep[0] || r).top; } cur.push(r); } pages.push(cur); if (pages.length < 2) return false;
+    const p = PG[key] = Math.min(PG[key] || 0, pages.length - 1), on = new Set(pages[p].flatMap(r => r.els)), hosts = new Set(pages[p].map(r => r.host));
+    for (const r of rows) { for (const e of r.els) e.classList.toggle('pg253', !on.has(e)); if (r.host) r.host.classList.toggle('pg253', !hosts.has(r.host)); }
+    const own = list.matches('.a3,.fcol'); // a whole column keeps the bar at its own foot
+    list.style.minHeight = Math.max(0, (end - R.top - (own ? 0 : 46 * z)) / z) + 'px'; list.dataset.p253 = key;
+    const bar = mk('div', 'pgr253', '<button aria-label="Previous page"' + (p ? '' : ' disabled') + ' data-act="page253" data-k="' + key + '" data-id="-1"><svg viewBox="0 0 12 12"><path d="M8 1.500 3.500 6 8 10.500"/></svg></button>' + (pages.length < 10 ? '<span class="pd253">' + pages.map((_, i) => '<i class="' + (i === p ? 'on' : '') + '"></i>').join('') + '</span>' : '') + '<b class="num">' + (p + 1) + ' / ' + pages.length + '</b><button aria-label="Next page"' + (p < pages.length - 1 ? '' : ' disabled') + ' data-act="page253" data-k="' + key + '" data-id="1"><svg viewBox="0 0 12 12"><path d="M4 1.500 8.500 6 4 10.500"/></svg></button>');
+    bar.dataset.n = pages.length; if (own) bar.classList.add('own'); list.insertAdjacentElement(own ? 'beforeend' : 'afterend', bar); return true;
+  }
+  const turn = (key, d) => { const b = qa('.pgr253').find(x => q('[data-k]', x).dataset.k === key); if (!b) return; const n = (PG[key] || 0) + d; if (n < 0 || n >= +b.dataset.n) return; PG[key] = n; play('ui'); fit(); const nb = q('[data-k="' + key + '"][data-id="' + d + '"]'); if (nb && document.activeElement === document.body) nb.focus({ preventScroll: true }); };
+  A.page253 = el => turn(el.dataset.k, +el.dataset.id);
+  let wheelT = 0;
+  root.addEventListener('wheel', e => { const t = e.target; if (!t.closest || t.closest('#atlmap,.xs-list,.xsl')) return; const all = qa('[data-p253]'), l = t.closest('[data-p253]') || (all.length === 1 ? all[0] : all.find(x => x.parentElement.contains(t))); if (!l) return; const now = performance.now(); if (now - wheelT < 140 || Math.abs(e.deltaY) < 4) return; wheelT = now; turn(l.dataset.p253, e.deltaY > 0 ? 1 : -1); }, { passive: true });
+  document.addEventListener('keydown', e => { const d = e.key === 'PageDown' ? 1 : e.key === 'PageUp' ? -1 : 0; if (!d || /INPUT|TEXTAREA/.test((e.target || {}).tagName)) return; const l = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-p253]') || q('[data-p253]'); if (l) { e.preventDefault(); turn(l.dataset.p253, d); } });
+
+  // the two trees use the height that is there: rows move closer, links stretch with them
+  function tree(t, end, z) {
+    const h = t.dataset.h || (t.dataset.h = parseFloat(t.style.height)), room = (end - rc(t).top) / z, k = Math.min(1, Math.max(0.5, room / h)); t.style.height = h * k + 'px'; t.classList.toggle('tight253', k < 0.95);
+    for (const n of qa('.snode7', t)) { if (!n.dataset.t) n.dataset.t = parseFloat(n.style.top); n.style.top = n.dataset.t * k + 'px'; }
+  }
+
+  // ---------------- 3. fit ----------------
+  let obs = null, busy = false;
+  function fit() {
+    const scr = root.firstElementChild, f = scr && scr.classList.contains('screen') && q('.frame', scr); if (!f || busy) return; busy = true;
+    try {
+      f.style.zoom = f.style.maxWidth = f.style.width = f.style.minHeight = ''; for (const b of qa('.pgr253')) b.remove(); for (const e of qa('.pg253')) e.classList.remove('pg253'); for (const e of qa('[data-p253]')) { delete e.dataset.p253; e.style.minHeight = ''; }
+      arrange(scr, f); scr.classList.add('fit253'); const anim = scr.getAnimations ? [scr, f].flatMap(e => e.getAnimations()) : [], z = parseFloat(getComputedStyle(root).zoom) || 1; for (const a of anim) try { a.finish(); } catch (e) { /* endless */ }
+      const cs = getComputedStyle(scr), fs = getComputedStyle(f), S = rc(scr); scr.scrollTop = 0;
+      const pad = (parseFloat(fs.paddingBottom) + parseFloat(fs.borderBottomWidth)) * z, free = () => { const F = rc(f); return S.bottom - parseFloat(cs.paddingBottom) * z - pad - (scr.classList.contains('docked') ? 0 : Math.max(0, F.top - S.top - parseFloat(cs.paddingTop) * z)); };
+      // a sheet over a run is centred, so its lower limit is measured from the top it will have when full
+      const lim = scr.classList.contains('docked') ? free() : rc(f).top + S.height - (parseFloat(cs.paddingBottom) + parseFloat(cs.paddingTop)) * z - pad - (rc(f).top - Math.max(rc(f).top, S.top + parseFloat(cs.paddingTop) * z));
+      const top = q('.on', q('.atabs', f) || f), base = (UI.cur || '') + (top ? top.textContent.trim().slice(0, 16) : '');
+      for (const t of qa('.ttree7', f)) if (shown(t)) { const foot = q('.ascfoot', f); tree(t, lim - (foot && shown(foot) ? rc(foot).height + 14 * z : 0), z); }
+      const map = q('.atlmap20', f); if (map && shown(map)) map.style.height = Math.max(360, (lim - rc(map).top) / z) + 'px';
+      FLOW.forEach(([s, c, pin], n) => qa(s, f).forEach((l, i) => { if (!shown(l) || q('.pgr253', l) || l.closest('[data-p253]')) return; const col = c ? l.closest(c) : [...f.children].find(x => x === l) ? f : null; flow(l, col, pin, base + n + '.' + i + (l.dataset.g || ''), lim, z); }));
+      const roomH = S.height - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * z, w = rc(f).width / z; let k = 1; // a scaled frame gets wider inside, so its text needs fewer lines: settle in up to three steps
+      for (let i = 0; i < 3; i++) { const over = rc(f).height / roomH; if (over <= 1.003 && (k === 1 || over > 0.985)) break; const n = Math.min(1, Math.max(0.74, k / over - 0.003)); if (i === 2 && over <= 1.003) break; k = n; f.style.zoom = k; f.style.width = f.style.maxWidth = w / k + 'px'; if (scr.classList.contains('docked')) f.style.minHeight = 700 + 'px'; }
+      if (k < 1) f.style.minHeight = scr.classList.contains('docked') ? 738 / k + 'px' : '';
+      scr.classList.toggle('fits', rc(f).height <= S.height + 2);
+    } finally { busy = false; if (obs) obs.takeRecords(); }
+  }
+  UI.fit = fit;
+  obs = new MutationObserver(rs => { if (rs.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !(r.target.closest && r.target.closest('#atinsp,#skinsp,#coreinsp,.roul,.reveal'))))) fit(); });
+  obs.observe(root, { childList: true, subtree: true });
+  let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(fit); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})(window.LL);

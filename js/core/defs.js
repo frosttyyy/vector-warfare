@@ -4,8 +4,8 @@
 
   LL.BASE_HULL = 150; // v1.9: base Operator Hull (was 100)
   LL.PAL = {
-    bg: '#0b0d0e', floor: '#171b1c', plate: '#1e2325', seam: '#0f1213', bolt: '#2c3335',
-    mark: '#3b3f33', hazard: '#d9a227', hazardDark: '#16140e', wall: '#2a2f30',
+    bg: '#090807', floor: '#14120f', plate: '#221f1b', seam: '#0c0b0a', bolt: '#3a342b',
+    mark: '#3b3f33', hazard: '#d9a227', hazardDark: '#16140e', wall: '#2f2b25',
     player: '#f2c14e', playerCore: '#fff4d6', dash: '#ffd88a',
     xp: '#9fe06b', scrap: '#c9b48a', heal: '#e8603e',
     skitterer: '#e07a3f', rammer: '#d94b3b', hulk: '#c08a2e', aegis: '#8d9a96', shield: '#f1e7c2',
@@ -303,15 +303,15 @@
   // ---- Sectors ----
   LL.SECTORS = [
     { id: 'foundry', name: 'Foundry Bay 07', num: '01', rec: 100, hp: 1, reward: 1, eliteChance: 0.04, unlock: null,
-      floor: { base: '#171b1c', plate: [30, 35, 37], mark: '#3b3f33', accent: '#d9a227' },
+      floor: { base: '#0e0c0a', plate: [34, 31, 27], mark: '#5a4826', accent: '#d9a227' },
       weights: { skitterer: 1, rammer: 1, hulk: 1, aegis: 1, sniper: 0.5, hopper: 0.8, medic: 0.4 }, bosses: ['warden', 'toll', 'juggernaut'],
       desc: 'Smelting deck. Balanced waves.' },
     { id: 'cryo', name: 'Cryo-Refinery', num: '02', rec: 450, hp: 1.7, reward: 1.6, eliteChance: 0.06, unlock: 'foundry',
-      floor: { base: '#161b1d', plate: [34, 40, 43], mark: '#45504f', accent: '#c8d4cf' }, ice: true,
+      floor: { base: '#111110', plate: [42, 42, 41], mark: '#6c6a60', accent: '#c8d4cf' }, ice: true,
       weights: { skitterer: 0.7, rammer: 0.8, hulk: 1.8, aegis: 2, sniper: 1.2, hopper: 0.6, medic: 1.2 }, bosses: ['juggernaut', 'carrier', 'toll'],
       desc: 'Frost-etched slate. Armored units, slippery cryo-vents.' },
     { id: 'reactor', name: 'Reactor Core', num: '03', rec: 1300, hp: 2.8, reward: 2.4, eliteChance: 0.14, unlock: 'cryo',
-      floor: { base: '#1a1514', plate: [40, 31, 28], mark: '#5a3a28', accent: '#ff6a2a' }, heat: true,
+      floor: { base: '#120c0a', plate: [40, 31, 27], mark: '#66381f', accent: '#ff6a2a' }, heat: true,
       weights: { skitterer: 1.4, rammer: 1.8, hulk: 0.8, aegis: 0.9, sniper: 1, hopper: 1.6, medic: 0.9 }, bosses: ['colossus', 'carrier', 'colossus'],
       desc: 'High-heat containment grid. Dense elite swarms, relentless bosses.' }
   ];

@@ -28,8 +28,10 @@
   };
   R.NATIVE_CAP = [1920, 1080]; R.NATIVE_CAP_W = 2560;
   R.rect = { x: 0, y: 0, w: 1, h: 1 };
+  // v2.5.3: menus and HUD are laid out for 1600x900 and scale with the window, so a screen that fits there fits everywhere. UI scale multiplies on top
+  R.uiFit = () => U.clamp(Math.min(innerWidth / 1600, innerHeight / 900), 0.5, 3);
   R.resize = () => {
-    const st = (LL.Save.data && LL.Save.data.settings) || {}, rs = st.renderScale || 1, ui = st.uiScale || 1, mode = st.resMode || 'native';
+    const st = (LL.Save.data && LL.Save.data.settings) || {}, rs = st.renderScale || 1, ui = R.uiFit() * (st.uiScale || 1), mode = st.resMode || 'native';
     const [bw, bh] = R.base(), vw = innerWidth, vh = innerHeight, asp = bw / bh;
     let dw = vw, dh = vh;
     if (mode !== 'native') { if (vw / vh > asp) { dh = vh; dw = vh * asp; } else { dw = vw; dh = vw / asp; } } // letterbox / pillarbox, never crop
@@ -63,34 +65,13 @@
     const F = sc.floor;
     const c = document.createElement('canvas'); c.width = G.W; c.height = G.H;
     const g = c.getContext('2d');
-    g.fillStyle = F.base; g.fillRect(0, 0, G.W, G.H);
-    const S = 120;
-    for (let x = 0; x < G.W; x += S) for (let y = 0; y < G.H; y += S) {
-      const v = Math.random() * 10 - 5;
-      g.fillStyle = 'rgb(' + (F.plate[0] + v) + ',' + (F.plate[1] + v) + ',' + (F.plate[2] + v) + ')';
-      g.fillRect(x + 2, y + 2, S - 4, S - 4);
-      g.fillStyle = PAL.bolt;
-      for (const [bx, by] of [[8, 8], [S - 10, 8], [8, S - 10], [S - 10, S - 10]]) g.fillRect(x + bx, y + by, 3, 3);
-      if (Math.random() < 0.18) { g.strokeStyle = 'rgba(255,255,255,0.025)'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(x + 10 + i * 6, y + 20); g.lineTo(x + 10 + i * 6, y + S - 20); g.stroke(); } }
-    }
-    // grime
-    for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(0,0,0,' + U.rand(0.04, 0.12) + ')'; g.beginPath(); g.arc(Math.random() * G.W, Math.random() * G.H, U.rand(10, 70), 0, U.TAU); g.fill(); }
-    // worn painted markings
-    g.globalAlpha = 0.55;
-    g.strokeStyle = F.mark; g.lineWidth = 6; g.setLineDash([40, 22]);
-    g.beginPath(); g.arc(G.W / 2, G.H / 2, 320, 0, U.TAU); g.stroke();
-    g.beginPath(); g.arc(G.W / 2, G.H / 2, 700, 0, U.TAU); g.stroke();
-    g.setLineDash([]);
-    g.lineWidth = 4;
-    for (const k of [0.25, 0.75]) { g.beginPath(); g.moveTo(G.W * k, 80); g.lineTo(G.W * k, G.H - 80); g.stroke(); g.beginPath(); g.moveTo(80, G.H * k); g.lineTo(G.W - 80, G.H * k); g.stroke(); }
-    g.fillStyle = F.mark; g.font = 'bold 64px Bahnschrift, Arial Narrow, sans-serif'; g.textAlign = 'center';
+    LL.D253.plates(g, sc); // v2.5.3: deck, rails, lettering and border live in draw253.js
     const L = { foundry: ['BAY 07', 'BAY 08', 'BAY 11', 'BAY 12', 'LOADING ZONE'], cryo: ['COOLANT A', 'COOLANT B', 'VENT 3', 'VENT 4', 'CRYO STAGING'], reactor: ['CORE 1', 'CORE 2', 'FLUX 3', 'FLUX 4', 'CONTAINMENT'], drydock: ['DOCK 4A', 'DOCK 4B', 'BERTH 9', 'BERTH 10', 'MAG-RAIL DECK'], munitions: ['PRESS 2', 'PRESS 5', 'CAST 7', 'CAST 8', 'SLAG RUN'], blacksite: ['VAULT 0', 'VAULT 6', 'CELL 13', 'CELL 21', 'NO ENTRY'] }[sc.id] || ['SECTOR', 'SECTOR', 'SECTOR', 'SECTOR', sc.name.toUpperCase()];
-    [[L[0], G.W * 0.25, G.H * 0.25 - 30], [L[1], G.W * 0.75, G.H * 0.25 - 30], [L[2], G.W * 0.25, G.H * 0.75 - 30], [L[3], G.W * 0.75, G.H * 0.75 - 30], [L[4], G.W / 2, G.H / 2 - 340]].forEach(([t, x, y]) => g.fillText(t, x, y));
-    g.globalAlpha = 1;
+    LL.D253.marks(g, sc, L);
     if (sc.id === 'foundry') { // steel floor grates
-      for (let i = 0; i < 18; i++) { const x = U.rand(120, G.W - 240), y = U.rand(120, G.H - 240); g.fillStyle = '#0e1112'; g.fillRect(x, y, 120, 80); g.strokeStyle = '#2c3335'; g.lineWidth = 2; for (let k = 6; k < 120; k += 9) { g.beginPath(); g.moveTo(x + k, y + 4); g.lineTo(x + k, y + 76); g.stroke(); } }
+      for (let i = 0; i < 18; i++) { const x = U.rand(120, G.W - 240), y = U.rand(120, G.H - 240); g.fillStyle = '#0c0b0a'; g.fillRect(x, y, 120, 80); g.strokeStyle = '#4a3a1e'; g.lineWidth = 1; g.strokeRect(x - 2.5, y - 2.5, 125, 85); g.strokeStyle = '#2f2a23'; g.lineWidth = 2; for (let k = 6; k < 120; k += 9) { g.beginPath(); g.moveTo(x + k, y + 4); g.lineTo(x + k, y + 76); g.stroke(); } }
     } else if (sc.id === 'cryo') { // coolant conduits + frost etching
-      for (const k of [0.15, 0.5, 0.85]) { g.fillStyle = '#20282a'; g.fillRect(60, G.H * k - 14, G.W - 120, 28); g.fillStyle = '#3a4648'; g.fillRect(60, G.H * k - 14, G.W - 120, 5); for (let x = 100; x < G.W - 100; x += 160) { g.fillStyle = '#4a5654'; g.fillRect(x, G.H * k - 18, 10, 36); } }
+      for (const k of [0.15, 0.5, 0.85]) { g.fillStyle = '#232321'; g.fillRect(60, G.H * k - 14, G.W - 120, 28); g.fillStyle = '#454541'; g.fillRect(60, G.H * k - 14, G.W - 120, 5); for (let x = 100; x < G.W - 100; x += 160) { g.fillStyle = '#5a5850'; g.fillRect(x, G.H * k - 18, 10, 36); } }
       g.strokeStyle = 'rgba(210,225,220,0.07)'; g.lineWidth = 1;
       for (let i = 0; i < 500; i++) { const x = Math.random() * G.W, y = Math.random() * G.H, a = Math.random() * U.TAU, l = U.rand(10, 40); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
     } else if (sc.hazard && LL.Render.floorArt) { LL.Render.floorArt(g, sc); // v1.4 endgame sectors (rail deck / slag channels / anomaly vault)
@@ -102,14 +83,7 @@
       const gr = g.createRadialGradient(G.W / 2, G.H / 2, 0, G.W / 2, G.H / 2, 300); gr.addColorStop(0, 'rgba(255,90,40,0.18)'); gr.addColorStop(1, 'rgba(255,90,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, G.W, G.H);
     }
     g.globalAlpha = 1;
-    // hazard border band
-    const B = 40;
-    g.save(); g.beginPath(); g.rect(0, 0, G.W, G.H); g.rect(B, B, G.W - B * 2, G.H - B * 2); g.clip('evenodd');
-    g.fillStyle = PAL.hazardDark; g.fillRect(0, 0, G.W, G.H);
-    g.strokeStyle = F.accent; g.lineWidth = 16; g.globalAlpha = 0.7;
-    for (let i = -G.H; i < G.W + G.H; i += 44) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + G.H, G.H); g.stroke(); }
-    g.restore();
-    g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeRect(B, B, G.W - B * 2, G.H - B * 2);
+    LL.D253.border(g, sc);
     if (R.floorExtra) R.floorExtra(g, sc); // v2.2.0 Hollowline landmarks
     return c;
   }
@@ -117,7 +91,7 @@
   function buildVignette() {
     const c = document.createElement('canvas'); c.width = G.viewW; c.height = G.viewH;
     const g = c.getContext('2d'), gr = g.createRadialGradient(G.viewW / 2, G.viewH / 2, Math.min(G.viewW, G.viewH) * 0.35, G.viewW / 2, G.viewH / 2, Math.max(G.viewW, G.viewH) * 0.75);
-    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.6)');
+    gr.addColorStop(0, 'rgba(6,4,2,0)'); gr.addColorStop(0.55, 'rgba(6,4,2,0.2)'); gr.addColorStop(1, 'rgba(6,4,2,0.72)');
     g.fillStyle = gr; g.fillRect(0, 0, G.viewW, G.viewH); return c;
   }
 
@@ -330,9 +304,9 @@
     ctx.fillStyle = e.mini ? PAL.rarity.legendary : e.lieutenant ? '#e8603e' : e.elite ? '#e2503a' : '#d8cfb8'; ctx.fillRect(x, y, w * k, h);
     ctx.fillStyle = 'rgba(8,8,8,0.7)'; for (let i = 1; i < 4; i++) ctx.fillRect(x + w * i / 4 - 0.5, y, 1, h);
     if (big) {
-      ctx.font = 'bold 11px Bahnschrift, Arial Narrow, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+      ctx.font = '700 15px ' + R.F_NUM; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
       ctx.textAlign = 'left'; ctx.strokeText(e.name, x, y - 5); ctx.fillStyle = '#e8dcc0'; ctx.fillText(e.name, x, y - 5);
-      const pc = (k * 100).toFixed(k < 0.1 ? 1 : 0) + '%'; ctx.textAlign = 'right'; ctx.font = 'bold 13px Bahnschrift, Arial Narrow, sans-serif'; ctx.strokeText(pc, x + w, y - 5); ctx.fillStyle = k < 0.25 ? '#ff6a4a' : '#fff0c0'; ctx.fillText(pc, x + w, y - 5);
+      const pc = (k * 100).toFixed(k < 0.1 ? 1 : 0) + '%'; ctx.textAlign = 'right'; ctx.font = '800 16px ' + R.F_NUM; ctx.strokeText(pc, x + w, y - 5); ctx.fillStyle = k < 0.25 ? '#ff6a4a' : '#fff0c0'; ctx.fillText(pc, x + w, y - 5);
       ctx.textAlign = 'center';
     }
   }
@@ -349,11 +323,7 @@
 
   // v0.4 telegraph kit: radial detonation fill, progress sweep ring, dashed perimeter chevrons, dark/bright contrast edge
   function telegraphCircle(x, y, r, k) {
-    ctx.fillStyle = FX.rgba(PAL.telegraph, 0.06 + 0.08 * k); ctx.beginPath(); ctx.arc(x, y, r, 0, U.TAU); ctx.fill();
-    ctx.fillStyle = FX.rgba(PAL.telegraph, 0.18 + 0.22 * k); ctx.beginPath(); ctx.arc(x, y, r * k, 0, U.TAU); ctx.fill(); // detonation fill grows to the edge
-    ctx.strokeStyle = 'rgba(8,8,8,0.7)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, r, 0, U.TAU); ctx.stroke();
-    ctx.strokeStyle = FX.rgba(PAL.telegraph, 0.9); ctx.lineWidth = 2; ctx.setLineDash([10, 7]); ctx.lineDashOffset = -G.time * 30; ctx.beginPath(); ctx.arc(x, y, r, 0, U.TAU); ctx.stroke(); ctx.setLineDash([]);
-    ctx.strokeStyle = '#ffe2c8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 6, -Math.PI / 2, -Math.PI / 2 + U.TAU * k); ctx.stroke(); // progress sweep
+    LL.D253.warnCircle(ctx, x, y, r, k, PAL.telegraph);
     ctx.fillStyle = FX.rgba(PAL.telegraph, 0.9);
     for (let i = 0; i < 4; i++) { const a = i / 4 * U.TAU + G.time * 0.8, cx = x + Math.cos(a) * (r + 14), cy = y + Math.sin(a) * (r + 14); ctx.save(); ctx.translate(cx, cy); ctx.rotate(a + Math.PI); ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-3, -5); ctx.lineTo(-1, 0); ctx.lineTo(-3, 5); ctx.closePath(); ctx.fill(); ctx.restore(); } // inward chevrons
   }
@@ -450,14 +420,13 @@
     for (const d of G.drops) {
       const col = d.type === 'gear' ? PAL.rarity[d.item.rarity] : d.type === 'heal' ? PAL.heal : PAL.scrap;
       FX.drawGlow(ctx, col, d.x, d.y, d.type === 'gear' ? 46 + Math.sin(G.time * 6) * 6 : 20);
+      if (d.type === 'gear' && (d.item.rarity === 'legendary' || d.item.rarity === 'mythic')) LL.D253.beam(ctx, col, d.x, d.y, 150);
     }
     ctx.globalCompositeOperation = 'source-over';
     for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; R.drawGem(g); }
     for (const d of G.drops) {
       if (d.type === 'gear') {
-        ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(G.time * 1.5);
-        ctx.fillStyle = '#16120d'; ctx.fillRect(-9, -9, 18, 18); ctx.strokeStyle = PAL.rarity[d.item.rarity]; ctx.lineWidth = 2.5; ctx.strokeRect(-9, -9, 18, 18);
-        ctx.restore();
+        LL.D253.gear(ctx, d, PAL.rarity[d.item.rarity]);
       } else if (d.type === 'heal') { ctx.fillStyle = '#ffd8c8'; ctx.fillRect(d.x - 6, d.y - 2, 12, 4); ctx.fillRect(d.x - 2, d.y - 6, 4, 12); }
       else { ctx.fillStyle = PAL.scrap; ctx.fillRect(d.x - 3, d.y - 3, 6, 6); }
     }
@@ -694,7 +663,7 @@
     const a = Math.atan2(sy - G.viewH / 2, sx - G.viewW / 2), m = 30;
     const t = Math.min((G.viewW / 2 - m) / Math.abs(Math.cos(a) || 1e-6), (G.viewH / 2 - m) / Math.abs(Math.sin(a) || 1e-6));
     ctx.save(); ctx.translate(G.viewW / 2 + Math.cos(a) * t, G.viewH / 2 + Math.sin(a) * t); ctx.rotate(a);
-    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(size, 0); ctx.lineTo(-size * 0.6, -size * 0.65); ctx.lineTo(-size * 0.3, 0); ctx.lineTo(-size * 0.6, size * 0.65); ctx.closePath(); ctx.fill();
+    R.arrow(ctx, col, size);
     ctx.restore();
   }
   function drawPointers() {

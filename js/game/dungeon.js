@@ -244,7 +244,7 @@
     ctx.strokeStyle = '#0c0d0d'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(g.sx, g.sy, g.sr, 0, U.TAU); ctx.stroke();
     ctx.strokeStyle = '#e8fbe0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.sx, g.sy, g.sr, 0, U.TAU); ctx.stroke();
     ctx.strokeStyle = '#9fe06b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(g.sx, g.sy, g.sr + 8, -Math.PI / 2, -Math.PI / 2 + U.TAU * (1 - k)); ctx.stroke();
-    ctx.fillStyle = '#e8fbe0'; ctx.font = 'bold 16px Bahnschrift, sans-serif'; ctx.textAlign = 'center'; ctx.fillText((g.T - g.t).toFixed(1), g.sx, g.sy + 6);
+    ctx.fillStyle = '#e8fbe0'; ctx.font = '700 19px ' + LL.Render.F_NUM; ctx.textAlign = 'center'; ctx.fillText((g.T - g.t).toFixed(1), g.sx, g.sy + 6);
   };
 
   // ================= Torment Pacts (pre-dungeon curses) =================
@@ -299,8 +299,8 @@
     ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, on ? '#c8323a' : '#3a2a20', CX, CY, 90 + Math.sin(G.time * 3) * 8); ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#16120e'; ctx.fillRect(CX - 34, CY - 20, 68, 44); ctx.fillStyle = '#2a1a12'; ctx.fillRect(CX - 24, CY - 40, 48, 24);
     ctx.fillStyle = on ? '#ff6a2a' : '#4a3a2a'; ctx.fillRect(CX - 16, CY - 34, 32, 10);
-    if (on) { ctx.strokeStyle = 'rgba(200,50,58,0.6)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(CX, CY, 90, 0, U.TAU); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#e8dcc0'; ctx.font = 'bold 12px Bahnschrift, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('CURSED FOUNDRY ALTAR', CX, CY + 46); }
-    if (r.phase === 'ambush' && r.ambT > 0) { ctx.fillStyle = '#ff6a2a'; ctx.font = 'bold 20px Bahnschrift, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(Math.ceil(r.ambT) + 's', CX, CY + 70); }
+    if (on) { ctx.strokeStyle = 'rgba(200,50,58,0.6)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(CX, CY, 90, 0, U.TAU); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#e8dcc0'; ctx.font = '700 15px ' + LL.Render.F_NUM; ctx.textAlign = 'center'; ctx.fillText('CURSED FOUNDRY ALTAR', CX, CY + 46); }
+    if (r.phase === 'ambush' && r.ambT > 0) { ctx.fillStyle = '#ff6a2a'; ctx.font = '700 23px ' + LL.Render.F_NUM; ctx.textAlign = 'center'; ctx.fillText(Math.ceil(r.ambT) + 's', CX, CY + 70); }
   };
   // ---------- rendering: walls + blast doors (world space), mini-map (screen space) ----------
   D.drawRoom = ctx => {
@@ -309,8 +309,8 @@
     ctx.fillStyle = '#050606';
     ctx.fillRect(B.x0 - 2000, B.y0 - 2000, (B.x1 - B.x0) + 4000, 2000); ctx.fillRect(B.x0 - 2000, B.y1, (B.x1 - B.x0) + 4000, 2000);
     ctx.fillRect(B.x0 - 2000, B.y0, 2000, B.y1 - B.y0); ctx.fillRect(B.x1, B.y0, 2000, B.y1 - B.y0);
-    ctx.fillStyle = '#1e2325'; ctx.fillRect(B.x0, B.y0, B.x1 - B.x0, W); ctx.fillRect(B.x0, B.y1 - W, B.x1 - B.x0, W); ctx.fillRect(B.x0, B.y0, W, B.y1 - B.y0); ctx.fillRect(B.x1 - W, B.y0, W, B.y1 - B.y0);
-    ctx.strokeStyle = '#3a3f40'; ctx.lineWidth = 2; ctx.strokeRect(B.x0 + W, B.y0 + W, B.x1 - B.x0 - 2 * W, B.y1 - B.y0 - 2 * W);
+    ctx.fillStyle = LL.D253.tape(ctx, '#4a3816', '#15120e', 28); ctx.fillRect(B.x0, B.y0, B.x1 - B.x0, W); ctx.fillRect(B.x0, B.y1 - W, B.x1 - B.x0, W); ctx.fillRect(B.x0, B.y0, W, B.y1 - B.y0); ctx.fillRect(B.x1 - W, B.y0, W, B.y1 - B.y0);
+    for (const [i, lw, col] of [[W, 7, '#0a0908'], [W, 2, '#b98a35'], [W + 7, 1, '#6f5424']]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.strokeRect(B.x0 + i, B.y0 + i, B.x1 - B.x0 - 2 * i, B.y1 - B.y0 - 2 * i); }
     for (const d in r.nb) {
       const horiz = d === 'N' || d === 'S', x = horiz ? CX - DOOR : d === 'W' ? B.x0 : B.x1 - W, y = horiz ? (d === 'N' ? B.y0 : B.y1 - W) : CY - DOOR, w = horiz ? DOOR * 2 : W, h = horiz ? W : DOOR * 2;
       if (sealed) { // hazard-striped blast door
@@ -320,7 +320,7 @@
       } else {
         ctx.fillStyle = '#0d1110'; ctx.fillRect(x, y, w, h);
         ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#9fe06b', x + w / 2, y + h / 2, 60 + Math.sin(G.time * 4) * 6); ctx.globalCompositeOperation = 'source-over';
-        const nr = dg.rooms[r.nb[d]]; ctx.fillStyle = D.TYPES[nr.type].c; ctx.font = 'bold 13px Bahnschrift, sans-serif'; ctx.textAlign = 'center';
+        const nr = dg.rooms[r.nb[d]]; ctx.fillStyle = D.TYPES[nr.type].c; ctx.font = '700 16px ' + LL.Render.F_NUM; ctx.textAlign = 'center';
         ctx.fillText(nr.cleared ? '✓' : (D.TYPES[nr.type].i || '•'), x + w / 2, y + h / 2 + 5);
       }
     }
@@ -370,20 +370,20 @@
     const dg = G.dg; if (!dg) return;
     const S = 220, ox = vw - S - 16, oy = 104;
     ctx.fillStyle = 'rgba(10,12,13,0.78)'; ctx.fillRect(ox, oy, S, S + 20); ctx.strokeStyle = '#2c3234'; ctx.lineWidth = 1; ctx.strokeRect(ox + 0.5, oy + 0.5, S - 1, S + 19);
-    ctx.fillStyle = '#c8c6bc'; ctx.font = 'bold 11px Bahnschrift, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#c8c6bc'; ctx.font = '700 14px ' + LL.Render.F_NUM; ctx.textAlign = 'left';
     ctx.fillText('FLOOR ' + D.roman(dg.depth) + ' · ' + dg.cleared + '/' + (dg.rooms.length - 1), ox + 8, oy + 15);
     ctx.textAlign = 'right'; ctx.fillStyle = '#7d8580'; ctx.fillText('[M] MAP', ox + S - 8, oy + 15);
     drawGraph(ctx, ox + 8, oy + 22, S - 16, S - 8, false);
     if (!D.mapOpen) return;
     const W = vw * 0.75, H = (vh || 720) * 0.75, x0 = (vw - W) / 2, y0 = ((vh || 720) - H) / 2;
     ctx.fillStyle = 'rgba(8,10,11,0.86)'; ctx.fillRect(x0, y0, W, H); ctx.strokeStyle = '#d9a227'; ctx.lineWidth = 2; ctx.strokeRect(x0, y0, W, H);
-    ctx.fillStyle = '#f2c14e'; ctx.font = 'bold 18px Bahnschrift, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('TACTICAL MAP — FLOOR ' + D.roman(dg.depth), x0 + 20, y0 + 32);
-    ctx.fillStyle = '#7d8580'; ctx.font = '12px Bahnschrift, sans-serif'; ctx.fillText('Rooms cleared ' + dg.cleared + '/' + (dg.rooms.length - 1) + ' · enemies ×' + dg.hpMul.toFixed(2) + ' HP · rewards ×' + dg.rew.toFixed(2) + ' · press M to close', x0 + 20, y0 + 52);
+    ctx.fillStyle = '#f2c14e'; ctx.font = '700 21px ' + LL.Render.F_NUM; ctx.textAlign = 'left'; ctx.fillText('TACTICAL MAP — FLOOR ' + D.roman(dg.depth), x0 + 20, y0 + 32);
+    ctx.fillStyle = '#7d8580'; ctx.font = '500 12px ' + LL.Render.F_TXT; ctx.fillText('Rooms cleared ' + dg.cleared + '/' + (dg.rooms.length - 1) + ' · enemies ×' + dg.hpMul.toFixed(2) + ' HP · rewards ×' + dg.rew.toFixed(2) + ' · press M to close', x0 + 20, y0 + 52);
     const LW = 210;
     drawGraph(ctx, x0 + 20, y0 + 70, W - LW - 50, H - 90, true);
     const lx = x0 + W - LW - 10; let ly = y0 + 84;
-    ctx.fillStyle = '#c8c6bc'; ctx.font = 'bold 12px Bahnschrift, sans-serif'; ctx.fillText('LEGEND', lx, ly); ly += 22;
-    for (const t of ['boss', 'combat', 'trap', 'shrine', 'vault', 'start']) { glyph(ctx, t, lx + 10, ly - 4, 8, D.TYPES[t].c); ctx.fillStyle = '#c8c6bc'; ctx.font = '12px Bahnschrift, sans-serif'; ctx.fillText(({ boss: 'Boss Sanctum', combat: 'Standard Combat', trap: 'Trap Gauntlet', shrine: 'Shrine / Altar', vault: 'Armory Vault', start: 'Staging' })[t], lx + 26, ly); ly += 24; }
+    ctx.fillStyle = '#c8c6bc'; ctx.font = '700 15px ' + LL.Render.F_NUM; ctx.fillText('LEGEND', lx, ly); ly += 22;
+    for (const t of ['boss', 'combat', 'trap', 'shrine', 'vault', 'start']) { glyph(ctx, t, lx + 10, ly - 4, 8, D.TYPES[t].c); ctx.fillStyle = '#c8c6bc'; ctx.font = '500 12px ' + LL.Render.F_TXT; ctx.fillText(({ boss: 'Boss Sanctum', combat: 'Standard Combat', trap: 'Trap Gauntlet', shrine: 'Shrine / Altar', vault: 'Armory Vault', start: 'Staging' })[t], lx + 26, ly); ly += 24; }
     ly += 6; ctx.strokeStyle = '#5d6e62'; ctx.strokeRect(lx + 3, ly - 12, 14, 14); ctx.strokeStyle = '#9fe06b'; ctx.beginPath(); ctx.moveTo(lx + 6, ly - 5); ctx.lineTo(lx + 9, ly - 2); ctx.lineTo(lx + 15, ly - 9); ctx.stroke(); ctx.fillStyle = '#c8c6bc'; ctx.fillText('Cleared', lx + 26, ly); ly += 24;
     ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 2.5; ctx.strokeRect(lx + 3, ly - 12, 14, 14); ctx.fillStyle = '#c8c6bc'; ctx.fillText('Active room', lx + 26, ly); ly += 24;
     ctx.strokeStyle = 'rgba(90,98,100,0.8)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.strokeRect(lx + 3, ly - 12, 14, 14); ctx.setLineDash([]); ctx.fillText('Unexplored', lx + 26, ly);
@@ -489,20 +489,18 @@
     if (dg.cur !== D.lastCur) { D.lastCur = dg.cur; if (D.lastCur !== undefined) LL.Audio.play('mapping'); }
     const W = 250, H = 232, ox = vw - W - 16, oy = 100, total = dg.rooms.length - 1, rs = dg.rooms, room = rs[dg.cur];
     ctx.save();
-    ctx.fillStyle = 'rgba(9,11,12,0.86)'; cham(ctx, ox, oy, W, H, 12); ctx.fill();
-    ctx.strokeStyle = dg.state === 'sealed' ? 'rgba(232,72,58,0.8)' : '#3a4244'; ctx.lineWidth = 1.2; cham(ctx, ox + 0.5, oy + 0.5, W - 1, H - 1, 12); ctx.stroke();
-    ctx.fillStyle = '#d9a227'; ctx.fillRect(ox + 12, oy, 46, 2);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#e6e2d6'; ctx.font = 'bold 12px Bahnschrift, sans-serif'; ctx.fillText('FLOOR ' + D.roman(dg.depth), ox + 12, oy + 19);
-    ctx.fillStyle = dg.state === 'sealed' ? '#e8603e' : '#9fe06b'; ctx.font = 'bold 10px Bahnschrift, sans-serif'; ctx.fillText(dg.state === 'sealed' ? 'DOORS SEALED' : 'DOORS OPEN', ox + 76, oy + 19);
+    LL.D253.plate(ctx, ox, oy, W, H, dg.state === 'sealed');
+    ctx.textAlign = 'left'; ctx.fillStyle = '#e6e2d6'; ctx.font = '700 15px ' + LL.Render.F_NUM; ctx.fillText('FLOOR ' + D.roman(dg.depth), ox + 12, oy + 19);
+    ctx.fillStyle = dg.state === 'sealed' ? '#e8603e' : '#9fe06b'; ctx.font = '700 13px ' + LL.Render.F_NUM; ctx.fillText(dg.state === 'sealed' ? 'DOORS SEALED' : 'DOORS OPEN', ox + 76, oy + 19);
     ctx.textAlign = 'right'; ctx.fillStyle = '#7d8580'; ctx.fillText('M · MAP', ox + W - 12, oy + 19);
     // cleared-room progress segments
     const sw = (W - 24 - (total - 1) * 2) / Math.max(1, total);
-    for (let i = 0; i < total; i++) { ctx.fillStyle = i < dg.cleared ? '#9fe06b' : '#262c2e'; ctx.fillRect(ox + 12 + i * (sw + 2), oy + 26, sw, 3); }
+    for (let i = 0; i < total; i++) { ctx.fillStyle = i < dg.cleared ? '#9fe06b' : '#33291a'; ctx.fillRect(ox + 12 + i * (sw + 2), oy + 26, sw, 3); }
     const route = graph(ctx, ox + 8, oy + 36, W - 16, H - 68, 34, false);
     // footer: active room + objective
-    ctx.textAlign = 'left'; ctx.font = 'bold 11px Bahnschrift, sans-serif'; ctx.fillStyle = RC[room.type] || '#c8c6bc';
+    ctx.textAlign = 'left'; ctx.font = '700 14px ' + LL.Render.F_NUM; ctx.fillStyle = RC[room.type] || '#c8c6bc';
     ctx.fillText(NAME[room.type].toUpperCase() + (room.cleared ? ' · CLEAR' : ''), ox + 12, oy + H - 18);
-    ctx.font = '10px Bahnschrift, sans-serif'; ctx.fillStyle = route && route.boss ? '#e8603e' : '#9aa09a';
+    ctx.font = '500 12px ' + LL.Render.F_TXT; ctx.fillStyle = route && route.boss ? '#e8603e' : '#9aa09a';
     ctx.fillText(route ? (route.boss ? 'SANCTUM ' + (route.path.length - 1) + ' ROOM' + (route.path.length > 2 ? 'S' : '') + ' AWAY' : 'NEXT: ' + NAME[rs[route.path[route.path.length - 1]].type].toUpperCase() + ' · ' + (route.path.length - 1) + ' AWAY') : 'ALL KNOWN ROOMS EXPLORED', ox + 12, oy + H - 6);
     const left = ['vault', 'shrine', 'trap'].filter(t => rs.some(r => r.type === t && !r.cleared && r.seen));
     left.forEach((t, i) => glyph(ctx, t, ox + W - 18 - i * 18, oy + H - 14, 5, RC[t]));
@@ -511,21 +509,21 @@
     // tactical overlay
     const TW = vw * 0.72, TH = (vh || 720) * 0.74, x0 = (vw - TW) / 2, y0 = ((vh || 720) - TH) / 2, LW = 220;
     ctx.save();
-    ctx.fillStyle = 'rgba(7,9,10,0.9)'; cham(ctx, x0, y0, TW, TH, 22); ctx.fill(); ctx.strokeStyle = '#d9a227'; ctx.lineWidth = 2; cham(ctx, x0, y0, TW, TH, 22); ctx.stroke();
-    ctx.fillStyle = '#f2c14e'; ctx.font = 'bold 20px Bahnschrift, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('TACTICAL MAP · FLOOR ' + D.roman(dg.depth), x0 + 24, y0 + 36);
-    ctx.fillStyle = '#9aa09a'; ctx.font = '12px Bahnschrift, sans-serif'; ctx.fillText('Rooms cleared ' + dg.cleared + '/' + total + ' · hostile Hull ×' + dg.hpMul.toFixed(2) + ' · rewards ×' + dg.rew.toFixed(2) + ' · M to close', x0 + 24, y0 + 56);
+    LL.D253.plate(ctx, x0, y0, TW, TH);
+    ctx.fillStyle = '#f2c14e'; ctx.font = '700 23px ' + LL.Render.F_NUM; ctx.textAlign = 'left'; ctx.fillText('TACTICAL MAP · FLOOR ' + D.roman(dg.depth), x0 + 24, y0 + 36);
+    ctx.fillStyle = '#9aa09a'; ctx.font = '500 12px ' + LL.Render.F_TXT; ctx.fillText('Rooms cleared ' + dg.cleared + '/' + total + ' · hostile Hull ×' + dg.hpMul.toFixed(2) + ' · rewards ×' + dg.rew.toFixed(2) + ' · M to close', x0 + 24, y0 + 56);
     const xs = rs.map(r => r.gx), ys = rs.map(r => r.gy), cols = Math.max(...xs) - Math.min(...xs) + 1, rows = Math.max(...ys) - Math.min(...ys) + 1;
     const gw = TW - LW - 60, gh = TH - 96, pitch = Math.min(gw / cols, gh / rows, 110);
     graph(ctx, x0 + 24, y0 + 72, gw, gh, pitch, true);
     let lx = x0 + TW - LW - 12, ly = y0 + 92;
-    ctx.fillStyle = '#e6e2d6'; ctx.font = 'bold 12px Bahnschrift, sans-serif'; ctx.fillText('LEGEND', lx, ly); ly += 24;
+    ctx.fillStyle = '#e6e2d6'; ctx.font = '700 15px ' + LL.Render.F_NUM; ctx.fillText('LEGEND', lx, ly); ly += 24;
     for (const t of ['boss', 'combat', 'trap', 'shrine', 'vault', 'start']) {
       const n = rs.filter(r => r.type === t), c = n.filter(r => r.cleared).length;
-      glyph(ctx, t, lx + 9, ly - 4, 7, RC[t]); ctx.fillStyle = '#c8c6bc'; ctx.font = '12px Bahnschrift, sans-serif'; ctx.fillText(NAME[t], lx + 26, ly);
+      glyph(ctx, t, lx + 9, ly - 4, 7, RC[t]); ctx.fillStyle = '#c8c6bc'; ctx.font = '500 12px ' + LL.Render.F_TXT; ctx.fillText(NAME[t], lx + 26, ly);
       ctx.textAlign = 'right'; ctx.fillStyle = '#7d8580'; ctx.fillText(t === 'start' ? '' : c + '/' + n.length, lx + LW - 20, ly); ctx.textAlign = 'left'; ly += 24;
     }
     ly += 8;
-    const key = (draw, label) => { draw(); ctx.fillStyle = '#c8c6bc'; ctx.font = '12px Bahnschrift, sans-serif'; ctx.fillText(label, lx + 26, ly); ly += 24; };
+    const key = (draw, label) => { draw(); ctx.fillStyle = '#c8c6bc'; ctx.font = '500 12px ' + LL.Render.F_TXT; ctx.fillText(label, lx + 26, ly); ly += 24; };
     key(() => { ctx.fillStyle = '#9fe06b'; ctx.fillRect(lx + 5, ly - 10, 8, 8); }, 'Cleared');
     key(() => { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 2.2; ctx.strokeRect(lx + 2, ly - 13, 14, 14); }, 'Active room');
     key(() => { ctx.strokeStyle = 'rgba(150,158,160,0.7)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.strokeRect(lx + 2, ly - 13, 14, 14); ctx.setLineDash([]); }, 'Seen, not entered');
