@@ -2,3 +2,4 @@ node_modules/
 app-dist/
 src-tauri/target/
 src-tauri/gen/
+.test-code

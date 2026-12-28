@@ -107,6 +107,7 @@
     return (art[key] = { body, head, vis, col });
   };
 
+  V.kit = { mix, canvas, seeded, path, vert, still, operator }; // the painter's tools, shared with pic28.js
   // ---------------- the panel ----------------
   const W = 425, H = 134, PW = 88, PH = 118, BX = 110, BW = 301; let S = 0, plate = null, opId = '';
   const M = V.m = { hp: 1, ghost: 1, hold: 0, sh: 0, shHit: 0, hit: 0, heal: 0, ph: 0, t: 0, ecg: new Float32Array(190), head: 0, acc: 0, bits: [], last: null, lastSh: 0 };
@@ -114,6 +115,7 @@
   const metal = (g, x, y, w, h) => { // a dark milled frame with a bright top edge, bolts and scuffs
     g.fillStyle = vert(g, y, y + h, '#3b3428', '#1b1816', '#0e0d0f', '#241f18'); g.fillRect(x, y, w, h); g.strokeStyle = '#050406'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); g.fillStyle = 'rgba(230,214,164,0.55)'; g.fillRect(x + 1, y + 1, w - 2, 1); g.fillStyle = 'rgba(230,214,164,0.2)'; g.fillRect(x + 1, y + 1, 1, h - 2);
   };
+  V.kit.metal = metal;
   const well = (g, x, y, w, h) => { g.fillStyle = '#040305'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(230,214,164,0.22)'; g.fillRect(x, y + h, w, 1); };
   const buildPlate = s => {
     const [c, g] = canvas(W, H, s), r = seeded(5); if (!g) return null;
@@ -184,6 +186,7 @@
   // ---------------- the commander's bar: the same tank, one cell per Hull gate ----------------
   const B = { g: 1, hold: 0, b: null, last: 1 };
   V.boss = dt => {
+    if (V.bossFace) V.bossFace(dt); // pic28.js
     const el = $('bosstank'), b = G.boss; if (!el || !el.getContext || !b || !el.clientWidth) return; const c = el.getContext('2d'); if (!c) return;
     const w = el.clientWidth, h = el.clientHeight, s = clamp(Math.round(el.getBoundingClientRect().width / w * (window.devicePixelRatio || 1) * 4) / 4, 1, 3), cw = Math.round(w * s), ch = Math.round(h * s); if (el.width !== cw || el.height !== ch) { el.width = cw; el.height = ch; }
     const k = clamp(b.hp / Math.max(1, b.max), 0, 1); if (B.b !== b) { B.b = b; B.g = B.last = k; } if (k < B.last - 0.002) B.hold = 0.3; B.last = k; if ((B.hold -= dt) <= 0) B.g = Math.max(k, B.g - dt * 0.4); if (B.g < k) B.g = k;

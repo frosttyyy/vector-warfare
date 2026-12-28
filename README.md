@@ -170,13 +170,44 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 ### v2.7.0 Update
 
-A new passive tree. This version is not released yet.
+A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game and a test mode. This version is not released yet.
+
+**Live pictures**
+- **Commander portraits:** every commander has a face at the left of its Hull bar. It follows you with its eyes, flinches when hit and cracks as its Hull falls.
+- **Operators:** the living portrait from the vital signs panel is now on the Operator cards, in the Armory and on the results screen. Operators breathe, blink and look toward the pointer, and look hurt after a lost run.
+- **Sectors:** every sector tile shows a scene of its own place, which moves when the sector is selected or pointed at.
+- **Crates, Command Ranks and the Reactor Core:** crates, the six rank tracks and the reactor are drawn as real machines.
+- **Motion setting:** turning off screen and action animations keeps all pictures still.
+
+**Reactor Core (rebuilt)**
+- **Refund:** all Cores spent in the old Core tree are free again the first time you load your save.
+- **Rods:** six rods with 10 ranks each, 1 Core per rank. Output: ×1.13 damage. Casing: +8% Max Hull and +1% damage reduction. Focus: +2% crit chance and +8% crit damage. Breach: +5% damage to commanders. Purge: +1% dodge chance and 0.1% Max Hull repaired per second. Reclaim: +6% Scrap and +3% higher-rarity drops.
+- **Stages:** ranks in rods are fuel. The reactor reaches stage I at 6 fuel, II at 18, III at 36 and IV at 60. Each stage gives ×1.1 damage and +5% Max Hull.
+- **Cells:** stages I, II and IV each open a port for one cell. A cell costs 3 Cores, and taking it out gives them back.
+- **Surge:** ×1.2 damage. Hits deal 35% more for 2 seconds after a dash.
+- **Bastion:** +25% Max Hull and +6% damage reduction. Hits deal 20% more while you are above 80% Hull.
+- **Harvest:** ×1.1 damage, +25% Scrap, +20% XP and +20% higher-rarity drops.
+- **Relic:** +50% Mythic drop weight, and gear never rolls a stat in the lower half of its range.
+- **Vanguard:** weapons start a run 3 levels higher, and you get 1 more free reroll.
+- **Meltdown:** falling below 30% Hull vents the reactor for 1200% ATK and a 1.5 second stun around you. 30 second cooldown.
+- **Overburn:** opens at stage IV. 50 ranks at 2 Cores each, with ×1.02 damage and +2% Max Hull per rank.
+
+**Command Ranks**
+- **Milestones:** every 10th rank in a track pays extra. Firepower: +5% damage. Cadence: +3% fire rate. Lethality: +10% crit damage. Bulwark: +5% Max Hull. Mobility: +5% pickup radius. Fortune: +5% Scrap.
+- **Mobility:** each rank also gives +2% pickup radius, so ranks past the speed limit still count.
+- **Buying:** a second button buys up to the next milestone. Each track shows its total bonus and what comes next.
+
+**Test mode**
+- **Where:** Settings, Controls and data, Save Data. It needs a code that changes with every build.
+- **Own save:** it runs on a copy of your save, so real progress is never touched. Restarting the game leaves test mode.
+- **Tools:** unlock everything, fill supplies, set Account Level and Cores, add gear, turn on invincibility or full charges, and call commanders or skip waves from the pause menu.
 
 **Crossfire (replaces the Atlas)**
 - **Four paths:** direct damage at the top, area damage on the right, damage over time at the bottom, and Hull, shield and speed on the left.
 - **48 nodes, 103 points:** most nodes hold 1 to 3 ranks and every rank costs 1 Perk Point.
 - **Four bridges:** each joins two paths next to each other and opens from either side.
 - **Four corners:** a stronger version of each bridge, with a price. A corner needs the full bridge and 6 points in both paths.
+- **Look:** the tree has no coloured areas behind the paths.
 - **Buying:** click a node for a rank, or click a locked node to buy the way to it. Right click takes a rank back. The panel shows the current rank and the next one.
 - **Refund:** points spent in the old Atlas are free again the first time you load your save.
 - **After-Action Report:** a new Field Logistics node in the Foundry with +6% XP and +4% scrap per rank, 3 ranks. It replaces the XP and scrap nodes of the old Atlas.
@@ -233,7 +264,7 @@ A new passive tree. This version is not released yet.
 **Bridges**
 - **Shatter (Firing Line and Blast Radius):** Crits burst for 18% of the hit in a small area, at 3 ranks.
 - **Contagion (Blast Radius and Slow Burn):** Smouldering and wounded hostiles pass 18% of each tick to 4 others close by, at 3 ranks.
-- **Scorched Earth (Slow Burn and Staying Power):** Moving leaves burning ground for 180% ATK per second. Damage over time restores up to 1.5% Max Hull as shield per second, at 3 ranks.
+- **Slash and Burn (Slow Burn and Staying Power):** Moving leaves burning ground for 180% ATK per second. Damage over time restores up to 1.5% Max Hull as shield per second, at 3 ranks.
 - **Momentum (Staying Power and Firing Line):** While moving, +15% damage per 300 move speed, up to 36%. While shielded, +12% damage, at 3 ranks.
 
 **Corners**

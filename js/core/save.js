@@ -193,6 +193,8 @@
     return d;
   }
 
+  // v2.7.0 test mode (ui/test28.js): while `main` holds the real save, everything is read from and written to a second slot
+  const TEST_KEY = 'vectorwarfare.test.v20'; let main = null;
   const Save = LL.Save = {
     data: null,
     // v2.0.1: storage goes through LL.Platform.storage (localStorage in the browser). load() is synchronous when the backend
@@ -221,7 +223,7 @@
     fresh() { this.blocked = true; this.data = sanitize(null); return this.data; }, // storage failed to load: play on a fresh profile without overwriting what is stored
     save() {
       if (!this.data || this.blocked) return;
-      LL.Platform.storage.set(KEY, JSON.stringify(this.data)).catch(e => { console.warn('save failed', e); if (this.onError) this.onError(e); });
+      LL.Platform.storage.set(main ? TEST_KEY : KEY, JSON.stringify(this.data)).catch(e => { console.warn('save failed', e); if (this.onError) this.onError(e); });
     },
     exportJSON() { return LL.Platform.saveFile('vector-warfare-save.json', JSON.stringify(this.data, null, 2)); },
     importJSON(text) {
@@ -230,6 +232,19 @@
       this.data = sanitize(parsed);
       this.blocked = false; this.save(); // v2.0.7: an import is a deliberate choice, so it also ends the "stored save left untouched" state
     },
+    clean: raw => sanitize(raw),
+    openTest() {
+      if (main) return Promise.resolve();
+      return Promise.resolve(LL.Platform.storage.get(TEST_KEY)).catch(() => null).then(text => {
+        if (main) return;
+        let raw = null; try { raw = JSON.parse(text || 'null'); } catch (e) { raw = null; }
+        this.save(); main = { data: this.data, blocked: this.blocked }; this.blocked = false;
+        if (raw && raw.account) this.data = sanitize(raw); else this.copyToTest();
+        this.save();
+      });
+    },
+    copyToTest() { if (main) this.data = sanitize(JSON.parse(JSON.stringify(main.data))); },
+    closeTest() { if (!main) return; this.save(); this.data = main.data; this.blocked = main.blocked; main = null; },
     reset() { this.data = sanitize(null); this.blocked = false; this.save(); },
     acctXpNeed(lvl) { return Math.round(120 * Math.pow(lvl, 1.35)); },
     // Perk points: 1 per account level (retroactive), minus ranks spent

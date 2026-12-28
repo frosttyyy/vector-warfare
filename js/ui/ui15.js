@@ -1,5 +1,5 @@
-// VECTOR WARFARE v2.0.3 — Skills screen: view switch (Crossfire · Foundry · Command · Cores), the Crossfire web (v2.7.0) with
-// drag-to-pan, wheel zoom and path planning, Reactor Core tree. Loads after ui14.js.
+// VECTOR WARFARE v2.0.3 — Skills screen: view switch (Crossfire · Foundry · Command · Cores), the Crossfire web (v2.7.0; Cores and Command Ranks are in ui28.js) with
+// drag-to-pan, wheel zoom and path planning. Loads after ui14.js.
 (function (LL) {
   const UI = LL.UI, G = LL.G, U = LL.U, I = LL.Icons, A = UI.A, T = LL.T20, Asc = LL.Ascend;
   const S = () => LL.Save.data, esc = U.esc, fmt = U.fmt, play = (n, a) => LL.Audio.play(n, a);
@@ -36,10 +36,8 @@
   };
   function atlasSVG() {
     const hov = UI.atlHov && T.NODES[UI.atlHov], plan = new Set(hov && !T.has(hov.id) ? T.path(hov.id).map(p => p[0]) : []);
-    let wed = '', e = '', n = '', lab = '';
-    for (const s of T.SECT) { // one faint field per path, brighter once it holds points
-      const P = d => { const a = (s.a + d) * Math.PI / 180; return (Math.cos(a) * 452 * 1.2).toFixed(1) + ' ' + (Math.sin(a) * 452 * 0.94).toFixed(1); };
-      wed += '<path class="wed26' + (T.inSect(s.k) ? ' has' : '') + '" style="--sc:' + s.col + '" d="M0 0L' + P(-34) + 'L' + P(-12) + 'L' + P(12) + 'L' + P(34) + 'Z"/>';
+    let e = '', n = '', lab = '';
+    for (const s of T.SECT) { // path names
       const y = s.a === -90 ? -404 : s.a === 90 ? 424 : 0, x = s.a === 0 ? 478 : s.a === 180 ? -478 : 0, w = s.name.split(' ');
       lab += '<text class="as20" style="--sc:' + s.col + '" x="' + x + '" y="' + (x ? -6 : y) + '">' + (x ? '<tspan x="' + x + '">' + esc(w[0]) + '</tspan><tspan x="' + x + '" dy="30">' + esc(w[1]) + '</tspan>' : esc(s.name)) + '</text>';
     }
@@ -57,7 +55,7 @@
         (x.kind === 'corner' ? '<polygon class="in28" points="' + shape(x, r - 6) + '"/>' : '') + svgGlyph(glyphFor(x), x.x, x.y, x.kind === 'node' || x.kind === 'edge' ? 27 : 32) + pip + '</g>';
     }
     const v = UI.atlV;
-    return '<svg class="atl20svg" viewBox="' + [-VW / 2, -VH / 2, VW, VH].join(' ') + '" preserveAspectRatio="xMidYMid meet"><g class="atlcam" transform="translate(' + v.x.toFixed(1) + ' ' + v.y.toFixed(1) + ') scale(' + v.k.toFixed(3) + ')">' + wed + '<g class="ae20">' + e + '</g>' + n + lab + '</g></svg>';
+    return '<svg class="atl20svg" viewBox="' + [-VW / 2, -VH / 2, VW, VH].join(' ') + '" preserveAspectRatio="xMidYMid meet"><g class="atlcam" transform="translate(' + v.x.toFixed(1) + ' ' + v.y.toFixed(1) + ') scale(' + v.k.toFixed(3) + ')">' + '<g class="ae20">' + e + '</g>' + n + lab + '</g></svg>';
   }
   function atlInsp(id) {
     const n = T.NODES[id];
@@ -157,49 +155,6 @@
   A.atlRespec = () => { if (!UI.atlArm) { UI.atlArm = true; play('ui'); UI.showSkills(); return; } UI.atlArm = false; const n = T.respec(); play(n ? 'fuse' : 'deny'); if (n) UI.toast('Crossfire reset, ' + pts(n) + ' refunded'); UI.showSkills(); };
   A.atlZoom = el => { const v = UI.atlV, f = +el.dataset.id || 1, k2 = U.clamp(v.k * f, 0.7, 2.6); v.x *= k2 / v.k; v.y *= k2 / v.k; v.k = k2; play('ui'); UI.showSkills(); };
   A.atlCenter = () => { UI.atlV = { x: 0, y: 0, k: FIT }; play('ui'); UI.showSkills(); };
-
-  // ---------------- Reactor Core tree ----------------
-  const CGLY = { c_amp: 'amp', c_hull: 'a_hull', c_salv: 'a_scrap', c_crit: 'a_crit', c_boss: 'a_boss', c_dodge: 'vector', c_regen: 'regen', c_relic: 'relic', c_start: 'start', c_k_over: 'apex', c_k_bast: 'salvage', c_k_harv: 'a_luck', c_mast: 'a_core' };
-  const cTier = k => { const n = Asc.NODES[k]; return n.key ? 'mythic' : k === 'c_mast' ? 'legendary' : n.row === 0 ? 'legendary' : 'rare'; };
-  const CPOS = k => { const n = Asc.NODES[k]; return [((n.col + 0.5) / 3) * 100, 14 + n.row * 118]; };
-  const pips = (r, max) => max > 10 ? '<span class="sn-pips num">' + r + '/' + max + '</span>' : '<span class="sn-pips">' + Array.from({ length: max }, (_, i) => '<i class="' + (i < r ? 'on' : '') + '"></i>').join('') + '</span>';
-  function coreInsp(k) {
-    const n = Asc.NODES[k]; if (!n) return '<p class="note">Hover a node to inspect it. Click to invest a Core.</p>';
-    const r = Asc.rank(k), mx = r >= n.max, open = Asc.reqMet(k), can = Asc.canBuy(k), c = Asc.cost(k);
-    const why = mx ? 'Maxed' : !open ? 'Locked' : can ? 'Invest · ' + c + ' Core' + (c > 1 ? 's' : '') : 'Needs ' + c + ' free Core' + (c > 1 ? 's' : '');
-    const t = LL.TREE_TIERS[cTier(k)];
-    return '<div class="sinsp asc t-' + cTier(k) + '"><div class="sih"><span class="sn-ic">' + UI.glyph(CGLY[k]) + '</span><div><b>' + esc(n.name) + '</b><span class="stier" style="--tc:' + t.col + '">' + (n.key ? 'CAPSTONE · PICK ONE' : t.name.toUpperCase()) + ' · ' + n.max + ' RANK' + (n.max > 1 ? 'S' : '') + '</span></div><span class="srank num">' + r + '/' + n.max + '</span></div>' +
-      '<p>' + esc(n.desc) + '.</p><div class="sirow"><span>Cost</span><b class="num">' + c + ' Core' + (c > 1 ? 's' : '') + ' per rank</b></div>' + (Asc.reqText(k) ? '<div class="sirow"><span>Needs</span><b>' + esc(Asc.reqText(k)) + '</b></div>' : '') +
-      '<button class="btn small' + (can ? ' primary' : '') + '" data-act="ascNode" data-id="' + k + '"' + (can ? '' : ' disabled') + '>' + esc(why) + '</button></div>';
-  }
-  UI.ascDash = () => {
-    const un = Asc.unlocked(), y = Asc.yieldCores(), d = Asc.data(), sv = S(), stat = UI.h4.stat, H = 14 + 3 * 118 + 98 + 14;
-    const prog = Math.max(Math.min(1, (sv.progress.dungeon.best || 0) / 3), Math.min(1, sv.account.level / 15));
-    let links = '';
-    for (const [k, n] of Object.entries(Asc.NODES)) {
-      const ps = n.req === 'cap' ? Object.keys(Asc.NODES).filter(x => Asc.NODES[x].excl === 'cap') : n.req ? [n.req] : n.excl === 'cap' ? T.CORE_T2.filter(x => Math.abs(Asc.NODES[x].col - n.col) < 0.3) : [];
-      const [x2, y2] = CPOS(k);
-      for (const p of ps) { const [x1, y1] = CPOS(p), lit = Asc.rank(p) > 0 && Asc.rank(k) > 0, op = Asc.rank(p) > 0; links += '<path class="' + (lit ? 'lit my' : op ? 'open' : '') + '" d="M' + (x1 * 10).toFixed(1) + ' ' + (y1 + 98) + 'V' + (y2 - 12) + 'H' + (x2 * 10).toFixed(1) + 'V' + y2 + '"/>'; }
-    }
-    const tiles = Object.keys(Asc.NODES).map(k => {
-      const n = Asc.NODES[k], r = Asc.rank(k), mx = r >= n.max, open = Asc.reqMet(k), can = Asc.canBuy(k), [x, yy] = CPOS(k);
-      return '<button class="snode7 asc t-' + cTier(k) + (n.key ? ' key' : '') + (mx ? ' max' : r ? ' part' : '') + (open ? '' : ' lock') + (can ? ' can' : '') + (UI.coreSel === k ? ' sel' : '') + '" style="left:' + x + '%;top:' + yy + 'px" data-act="ascNode" data-id="' + k + '" data-core="' + k + '"' + (can ? '' : ' aria-disabled="true"') + '>' +
-        '<span class="sn-ic">' + UI.glyph(CGLY[k]) + '</span>' + pips(r, n.max) + '<b class="sn-name">' + esc(n.name) + '</b></button>';
-    }).join('');
-    const note = sv.grants.v20coresNote ? '<div class="tnote"><b>Core tree rebuilt.</b> Every Core you had invested was refunded. Spend them on the new Reactor Core tree.<button class="btn small" data-act="coreNoteOk">Got it</button></div>' : '';
-    return '<section class="ascdash asc17 core20"><div class="asch"><span class="ascore">' + UI.glyph('core') + '</span><div><h3>Reactor Core</h3><small>' + (un ? 'Core Ascension resets Account Level, Scrap, the Foundry tree and the Atlas for Cores. Crates, Keys, Designs, progress, locked items and Legendary or Mythic gear are kept.' : 'Unlocks after clearing Dungeon Depth III or reaching Account Lv.15.') + '</small></div>' +
-      '<div class="ascstats">' + stat('Free Cores', Asc.free(), 'my') + stat('Total', d.cores) + stat('Ascensions', d.count) + stat('Yield', '+' + y, y ? 'ok' : '') + '</div></div>' + note +
-      (un ? '' : '<div class="ascprog"><label class="cap">Unlock progress</label><div class="mtr my"><i style="width:' + Math.round(prog * 100) + '%"></i></div><small class="note">Depth ' + (sv.progress.dungeon.best || 0) + ' / III · Account Lv.' + sv.account.level + ' / 15</small></div>') +
-      '<div class="sk7body"><div class="tscroll"><div class="ttree7 atree7" style="height:' + H + 'px"><svg class="tlinks" viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + links + '</svg>' + tiles + '</div></div>' +
-      '<aside class="sk7side"><label class="cap">Core Inspector</label><div id="coreinsp">' + coreInsp(UI.coreSel) + '</div></aside></div>' +
-      '<div class="ascfoot"><small class="note">1 Core per 5 account levels when you ascend. Reset Cores refunds every Core for free. Only one capstone can be active.</small><button class="btn small" data-act="ascRespec"' + (Asc.spent() ? '' : ' disabled') + '>Reset Cores</button><button class="btn danger" data-act="ascend"' + (un && y > 0 ? '' : ' disabled') + '>' + (UI.ascArm ? 'Confirm Ascension · +' + y + ' Cores' : 'Ascend · +' + y + ' Cores') + '</button></div></section>';
-  };
-  A.ascNode = el => { const k = el.dataset.id; UI.coreSel = k; UI.skFocus = null; if (Asc.buy(k)) play(Asc.NODES[k].key ? 'keystone' : 'perk'); else play('deny'); UI.showSkills(); };
-  A.coreNoteOk = () => { S().grants.v20coresNote = false; LL.Save.save(); play('ui'); UI.showSkills(); };
-  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('mouseover', e => {
-    const el = e.target && e.target.closest && e.target.closest('[data-core]'); if (!el || UI.tab !== 'skills') return;
-    const box = $('coreinsp'); if (box && UI.coreHov !== el.dataset.core) { UI.coreHov = el.dataset.core; box.innerHTML = coreInsp(el.dataset.core); }
-  });
 
   // ---------------- Skills screen: view switch ----------------
   const baseSkills = UI.showSkills;

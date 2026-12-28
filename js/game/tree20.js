@@ -73,7 +73,7 @@
   const BR = [
     ['Shatter', 'b_over', r => 'Crits burst for ' + 6 * r + '% of the hit in a small area'],
     ['Contagion', 'r_casc', r => 'Smouldering and wounded hostiles pass ' + 6 * r + '% of each tick to 4 others close by'],
-    ['Scorched Earth', 'ignite', r => 'Moving leaves burning ground for ' + 60 * r + '% ATK per second. Damage over time restores up to ' + (0.5 * r) + '% Max Hull as shield per second'],
+    ['Slash and Burn', 'ignite', r => 'Moving leaves burning ground for ' + 60 * r + '% ATK per second. Damage over time restores up to ' + (0.5 * r) + '% Max Hull as shield per second'],
     ['Momentum', 'velo', r => 'While moving, +' + 5 * r + '% damage per 300 move speed, up to ' + 12 * r + '%. While shielded, +' + 4 * r + '% damage']
   ];
   const CO = [
@@ -164,54 +164,55 @@
   };
 
   // =====================================================================================================
-  // C. Reactor Core tree (replaces the Core Ascension node set; Cores themselves are unchanged)
+  // C. Reactor Core (replaces the Core Ascension node set; Cores themselves are unchanged)
   // =====================================================================================================
+  // v2.7.0: a reactor instead of a tree. Six rods take Cores as fuel. Fuel raises the stage (T.STAGES), every stage pays a bonus and
+  // the first three stages that carry a slot open one for a cell. Cells are strong, exclusive picks that can be pulled out again.
+  // Past the last stage Overburn takes any Cores that are left. A.NODES keeps the save format: { id: rank }.
   const A = LL.Ascend;
   A.NODES = {
-    c_amp: { name: 'Reactor Amplification', desc: '×1.15 damage per rank (multiplies with itself)', max: 10, cost: 1, row: 0, col: 0 },
-    c_hull: { name: 'Reactor Shielding', desc: '+8% Max Hull and +1% damage reduction per rank', max: 10, cost: 1, row: 0, col: 1 },
-    c_salv: { name: 'Salvage Lattice', desc: '+10% Scrap and +5% higher-rarity drop chance per rank', max: 5, cost: 1, row: 0, col: 2 },
-    c_crit: { name: 'Resonant Barrels', desc: '+3% crit chance and +10% crit damage per rank', max: 5, cost: 1, row: 1, col: -0.25, req: 'c_amp', reqN: 3 },
-    c_boss: { name: 'Overpressure', desc: '+8% damage to commanders and raid bosses per rank', max: 5, cost: 1, row: 1, col: 0.25, req: 'c_amp', reqN: 3 },
-    c_dodge: { name: 'Phase Dampers', desc: '+2% dodge chance per rank', max: 5, cost: 1, row: 1, col: 0.75, req: 'c_hull', reqN: 3 },
-    c_regen: { name: 'Auto-Repair Loop', desc: 'Regenerate 0.2% Max Hull per second per rank', max: 5, cost: 1, row: 1, col: 1.25, req: 'c_hull', reqN: 3 },
-    c_relic: { name: 'Relic Resonance', desc: '+10% Mythic drop weight and +0.1 stat-roll floor per rank', max: 5, cost: 1, row: 1, col: 1.75, req: 'c_salv', reqN: 2 },
-    c_start: { name: 'Forward Deployment', desc: '+1 starting weapon level per rank. Rank 3: +1 free reroll per run', max: 3, cost: 1, row: 1, col: 2.25, req: 'c_salv', reqN: 2 },
-    c_k_over: { name: 'Surge Core', desc: '×1.2 damage. After you dash, hits deal +35% damage for 2s.', max: 1, cost: 4, row: 2, col: 0, key: true, excl: 'cap' },
-    c_k_bast: { name: 'Bastion Core', desc: '+25% Max Hull and +6% damage reduction. Above 80% Hull, hits deal +20% damage.', max: 1, cost: 4, row: 2, col: 1, key: true, excl: 'cap' },
-    c_k_harv: { name: 'Harvest Core', desc: '×1.1 damage, +25% Scrap, +20% XP and +20% higher-rarity drop chance.', max: 1, cost: 4, row: 2, col: 2, key: true, excl: 'cap' },
-    c_mast: { name: 'Core Mastery', desc: '×1.03 damage and +3% Max Hull per rank', max: 20, cost: 2, row: 3, col: 1, req: 'cap' }
+    k_out: { name: 'Output', desc: r => '×' + Math.pow(1.13, r).toFixed(2) + ' damage', max: 10, cost: 1 },
+    k_cas: { name: 'Casing', desc: r => '+' + 8 * r + '% Max Hull, +' + r + '% damage reduction', max: 10, cost: 1 },
+    k_foc: { name: 'Focus', desc: r => '+' + 2 * r + '% crit chance, +' + 8 * r + '% crit damage', max: 10, cost: 1 },
+    k_bre: { name: 'Breach', desc: r => '+' + 5 * r + '% damage to commanders', max: 10, cost: 1 },
+    k_pur: { name: 'Purge', desc: r => '+' + r + '% dodge chance, repairs ' + (0.1 * r).toFixed(1) + '% Max Hull per second', max: 10, cost: 1 },
+    k_rec: { name: 'Reclaim', desc: r => '+' + 6 * r + '% Scrap, +' + 3 * r + '% higher-rarity drops', max: 10, cost: 1 },
+    k_burn: { name: 'Overburn', desc: r => '×' + Math.pow(1.02, r).toFixed(2) + ' damage, +' + 2 * r + '% Max Hull', max: 50, cost: 2 }
   };
-  T.CORE_T2 = ['c_crit', 'c_boss', 'c_dodge', 'c_regen', 'c_relic', 'c_start'];
+  T.RODS = ['k_out', 'k_foc', 'k_bre', 'k_rec', 'k_pur', 'k_cas']; // clockwise from the top right, as they stand in the vessel
+  T.CELL = {
+    k_surge: { name: 'Surge', col: '#ff8a3a', gl: 'apex', desc: '×1.2 damage. Hits deal 35% more for 2 seconds after a dash.' },
+    k_bast: { name: 'Bastion', col: '#8fb4e0', gl: 'd_fort', desc: '+25% Max Hull and +6% damage reduction. Hits deal 20% more while you are above 80% Hull.' },
+    k_harv: { name: 'Harvest', col: '#d6b864', gl: 'a_luck', desc: '×1.1 damage, +25% Scrap, +20% XP and +20% higher-rarity drops.' },
+    k_relic: { name: 'Relic', col: '#b884e0', gl: 'relic', desc: '+50% Mythic drop weight, and gear never rolls a stat in the lower half of its range.' },
+    k_vang: { name: 'Vanguard', col: '#8fbf4a', gl: 'start', desc: 'Weapons start a run 3 levels higher, and you get 1 more free reroll.' },
+    k_melt: { name: 'Meltdown', col: '#e2503a', gl: 'r_feed', desc: 'Falling below 30% Hull vents the reactor: 1200% ATK and a 1.5 second stun around you. 30 second cooldown.' }
+  };
+  for (const k in T.CELL) A.NODES[k] = Object.assign({ max: 1, cost: 3, cell: true }, T.CELL[k]);
+  T.STAGES = [{ at: 6, slot: 1 }, { at: 18, slot: 1 }, { at: 36, slot: 0 }, { at: 60, slot: 1 }]; // each: ×1.1 damage, +5% Max Hull
+  T.coreFuel = () => T.RODS.reduce((a, k) => a + A.rank(k), 0);
+  T.coreStage = () => { const f = T.coreFuel(); return T.STAGES.filter(s => f >= s.at).length; };
+  T.cellSlots = () => T.STAGES.slice(0, T.coreStage()).reduce((a, s) => a + s.slot, 0);
+  T.cellsIn = () => Object.keys(T.CELL).filter(k => A.rank(k) > 0);
   A.cost = k => (A.NODES[k] && A.NODES[k].cost) || 1;
   A.spent = () => Object.entries(A.data().nodes).reduce((a, [k, v]) => a + (A.NODES[k] ? v * A.cost(k) : 0), 0);
   A.free = () => A.data().cores - A.spent();
-  A.capTaken = () => Object.keys(A.NODES).find(k => A.NODES[k].excl === 'cap' && A.rank(k) > 0) || null;
-  A.reqMet = k => {
-    const n = A.NODES[k]; if (!n) return false;
-    if (n.excl === 'cap') { const c = A.capTaken(); if (c && c !== k) return false; return T.CORE_T2.filter(x => A.rank(x) >= Math.min(3, A.NODES[x].max)).length >= 2; }
-    if (n.req === 'cap') return !!A.capTaken();
-    return !n.req || A.rank(n.req) >= (n.reqN || 1);
-  };
-  A.reqText = k => {
-    const n = A.NODES[k]; if (!n) return '';
-    if (n.excl === 'cap') return A.capTaken() && A.capTaken() !== k ? 'Another Core capstone is active · reset Cores to swap' : 'Any two second-tier nodes at rank 3';
-    if (n.req === 'cap') return 'A Core capstone';
-    return n.req ? A.NODES[n.req].name + ' rank ' + (n.reqN || 1) : '';
-  };
+  A.reqMet = k => { const n = A.NODES[k]; return !!n && (n.cell ? T.cellsIn().length < T.cellSlots() : k !== 'k_burn' || T.coreStage() >= T.STAGES.length); };
+  A.reqText = k => { const n = A.NODES[k]; return !n || A.reqMet(k) ? '' : n.cell ? (T.cellSlots() ? 'No free port' : 'Opens at stage I') : 'Opens at stage IV'; };
   A.canBuy = k => { const n = A.NODES[k]; return !!n && A.rank(k) < n.max && A.reqMet(k) && A.free() >= A.cost(k); };
   A.buy = k => { if (!A.canBuy(k)) return false; A.data().nodes[k] = A.rank(k) + 1; LL.Save.save(); return true; };
+  A.pull = k => { if (!T.CELL[k] || !A.rank(k)) return false; delete A.data().nodes[k]; LL.Save.save(); return true; };
   A.respec = () => { A.data().nodes = {}; LL.Save.save(); };
-  A.dmgMul = () => Math.pow(1.15, A.rank('c_amp')) * Math.pow(1.03, A.rank('c_mast')) * (A.rank('c_k_over') ? 1.2 : 1) * (A.rank('c_k_harv') ? 1.1 : 1);
-  A.mythicMul = () => 1 + 0.1 * A.rank('c_relic');
-  A.rollFloor = () => Math.min(0.5, 0.1 * A.rank('c_relic'));
-  A.startLv = () => A.rank('c_start');
+  A.dmgMul = () => Math.pow(1.13, A.rank('k_out')) * Math.pow(1.1, T.coreStage()) * Math.pow(1.02, A.rank('k_burn')) * (A.rank('k_surge') ? 1.2 : 1) * (A.rank('k_harv') ? 1.1 : 1);
+  A.mythicMul = () => A.rank('k_relic') ? 1.5 : 1;
+  A.rollFloor = () => A.rank('k_relic') ? 0.5 : 0;
+  A.startLv = () => A.rank('k_vang') ? 3 : 0;
   T.coreAgg = () => {
     const rk = A.rank, o = {}, f = new Set(), add = (k, v) => { if (v) o[k] = (o[k] || 0) + v; };
-    add('hull', 0.08 * rk('c_hull') + 0.03 * rk('c_mast') + (rk('c_k_bast') ? 0.25 : 0)); add('dr', 0.01 * rk('c_hull') + (rk('c_k_bast') ? 0.06 : 0));
-    add('scrap', 0.1 * rk('c_salv') + (rk('c_k_harv') ? 0.25 : 0)); add('luck', 0.05 * rk('c_salv') + (rk('c_k_harv') ? 0.2 : 0)); add('xp', rk('c_k_harv') ? 0.2 : 0);
-    add('crit', 0.03 * rk('c_crit')); add('critMul', 0.1 * rk('c_crit')); add('boss', 0.08 * rk('c_boss')); add('dodge', 0.02 * rk('c_dodge')); add('regen', 0.002 * rk('c_regen'));
-    if (rk('c_k_over')) f.add('overCore'); if (rk('c_k_bast')) f.add('bastCore'); if (rk('c_start') >= 3) f.add('reroll');
+    add('hull', 0.08 * rk('k_cas') + 0.05 * T.coreStage() + 0.02 * rk('k_burn') + 0.25 * rk('k_bast')); add('dr', 0.01 * rk('k_cas') + 0.06 * rk('k_bast'));
+    add('scrap', 0.06 * rk('k_rec') + 0.25 * rk('k_harv')); add('luck', 0.03 * rk('k_rec') + 0.2 * rk('k_harv')); add('xp', 0.2 * rk('k_harv'));
+    add('crit', 0.02 * rk('k_foc')); add('critMul', 0.08 * rk('k_foc')); add('boss', 0.05 * rk('k_bre')); add('dodge', 0.01 * rk('k_pur')); add('regen', 0.001 * rk('k_pur'));
+    if (rk('k_surge')) f.add('overCore'); if (rk('k_bast')) f.add('bastCore'); if (rk('k_vang')) f.add('reroll'); if (rk('k_melt')) f.add('melt');
     return { o, f };
   };
 
@@ -250,7 +251,7 @@
   if (basePM) L.powerMods = sv => {
     const p = basePM(sv), { o, f } = T.agg(), v = k => o[k] || 0;
     const n = id => T.rank(id), any = (...a) => a.reduce((x, [id, k]) => x + n(id) * k, 0);
-    p.off *= 1 + 0.5 * v('blast') + 0.4 * v('stHit') + 0.3 * v('boss') + 0.3 * v('far') + 0.3 * v('burn') + 0.05 * v('pierce') + (f.has('overCore') ? 0.1 : 0) + (f.has('bastCore') ? 0.08 : 0) +
+    p.off *= 1 + 0.5 * v('blast') + 0.4 * v('stHit') + 0.3 * v('boss') + 0.3 * v('far') + 0.3 * v('burn') + 0.05 * v('pierce') + (f.has('overCore') ? 0.1 : 0) + (f.has('bastCore') ? 0.08 : 0) + (f.has('melt') ? 0.03 : 0) +
       any(['gun_d', 0.05], ['gun_x', 0.08], ['gun_y', 0.12], ['gun_z', 0.15], ['ord_c', 0.03], ['ord_d', 0.05], ['ord_x', 0.12], ['ord_y', 0.08], ['rea_s', 0.18], ['rea_c', 0.06], ['rea_d', 0.03], ['rea_x', 0.15], ['rea_y', 0.06], ['rea_z', 0.08], ['br_gun', 0.05], ['br_ord', 0.05], ['br_rea', 0.04], ['br_arm', 0.07], ['co_gun', 0.12], ['co_ord', 0.12], ['co_rea', 0.06], ['co_arm', 0.15]);
     p.def *= 1 + 0.6 * v('dodge') + 30 * v('regen') + any(['arm_c', 0.05], ['arm_x', 0.03], ['arm_y', 0.12], ['arm_z', 0.12], ['br_rea', 0.03]);
     return p;
@@ -287,6 +288,17 @@
     LL.UI.banner('JUGGERNAUT CHASSIS · LAST STAND', 1.4); play('evolve'); FX.ring(P.x, P.y, '#d9a227', P.r, 240, 0.5, 7);
     return true;
   };
+  // Meltdown cell
+  const baseDP = G.damagePlayer;
+  G.damagePlayer = (...a) => {
+    const res = baseDP(...a), P = G.player, t = G.meta && G.meta.t20, r = R();
+    if (t && t.f.has('melt') && P && P.hp > 0 && P.hp < P.maxHp * 0.3 && !(r.meltT > G.time) && G.state === 'run') {
+      r.meltT = G.time + 30; const p = G.weapons && G.weapons[0], atk = (p ? LL.Weapons.stats(p).dmg : 20) * G.stats.dmg, rad = 420;
+      FX.ring(P.x, P.y, '#ffb45a', P.r, rad, 0.5, 9); FX.explosion(P.x, P.y, rad * 0.6, '#ff7a2a'); G.shake(12); play('evolve');
+      for (const e of G.query(P.x, P.y, rad)) if (!e.dead && U.dist2(P.x, P.y, e.x, e.y) < (rad + e.r) ** 2) { G.hurtEnemy(e, atk * 12, { silent: true, blast: true, w28: true }); if (!e.dead) LL.V20S.apply(e, 'stun', 1.5); }
+    }
+    return res;
+  };
   const baseNew = G.newRun;
   G.newRun = (...a) => { G.t20 = { dashT: 0, saved: false }; return baseNew(...a); };
   const baseUpd = G.update;
@@ -320,7 +332,8 @@
     let ok = valid(m); while (ok.size < Object.keys(m).length) { for (const id of Object.keys(m)) if (!ok.has(id)) delete m[id]; ok = valid(m); }
     d.atlas.n = m;
     const g = d.grants || (d.grants = {});
-    if (!g.v20cores) { g.v20cores = true; if ((d.ascension && d.ascension.cores) > 0) g.v20coresNote = true; d.ascension.nodes = {}; }
+    if (!g.v27cores) { g.v27cores = true; if ((d.ascension && d.ascension.cores) > 0) g.v20coresNote = true; d.ascension.nodes = {}; } // v2.7.0 reactor: every Core is free again
+    { const m = d.ascension.nodes, fuel = T.RODS.reduce((a, k) => a + (m[k] | 0), 0), st = T.STAGES.filter(s => fuel >= s.at), sl = st.reduce((a, s) => a + s.slot, 0); let n = 0; for (const k in T.CELL) if (m[k] && ++n > sl) delete m[k]; if (st.length < T.STAGES.length) delete m.k_burn; }
     // over-spent (account level dropped, e.g. after Core Ascension): refund the web first
     const spentAtlas = Object.values(d.atlas.n).reduce((a, r) => a + r, 0);
     if (LL.Tree && LL.Tree.spentOf && LL.Tree.spentOf(d.skills || {}) + spentAtlas > (d.account ? d.account.level : 1)) d.atlas.n = {};
