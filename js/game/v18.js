@@ -71,7 +71,7 @@
     R.acc += dt; R.age += dt; if (R.acc < 0.5) return;
     const step = R.acc; R.acc = 0;
     const kk = 1 - Math.exp(-step / 3);
-    R.dps += (R.dmgAcc / step - R.dps) * kk; R.hull += (R.hullAcc / step - R.hull) * kk; R.dmgAcc = 0; R.hullAcc = 0;
+    R.dps += (R.dmgAcc / step - R.dps) * kk; R.own = (R.own || 0) + ((R.ownAcc || 0) / step - (R.own || 0)) * kk; R.ownAcc = 0; R.hull += (R.hullAcc / step - R.hull) * kk; R.dmgAcc = 0; R.hullAcc = 0;
     R.inc = (R.inc || 0) + (((R.incAcc || 0) / step) - (R.inc || 0)) * kk; R.incAcc = 0; // Hull + shield you lose per second (after armor)
     R.pw = M.power(G.stats);
     let want = 1;
@@ -114,9 +114,16 @@
   };
   const baseHurt = G.hurtEnemy;
   G.hurtEnemy = (e, dmg, o) => {
-    if (G.v18 && e && !e.dead && dmg > 0 && !e.boss) G.v18.dmgAcc += Math.min(dmg, 3 * e.max); // overkill counts up to 3 full Hulls
+    if (G.v18 && e && !e.dead && dmg > 0 && !e.boss) { const d = Math.min(dmg, 3 * e.max); G.v18.dmgAcc += d; if (!derived) G.v18.ownAcc = (G.v18.ownAcc || 0) + d; } // overkill counts up to 3 full Hulls
     return baseHurt(e, dmg, o);
   };
+  // Effects sized in "seconds of your DPS" (Siege Cores, Detonator, Static, Breach...) read V.dpsRef and deal their hits inside V.fromDps.
+  // Those hits are left out of the reference. Otherwise each one raised the DPS the next one was sized from, and Threat Lock raised Hull to
+  // match, so both grew without limit (v2.7.0.48: 4.7 quadrillion damage on wave 7 with weapons doing under 0.1% of it).
+  let derived = 0;
+  V.derived = () => derived > 0;
+  V.fromDps = (fn, name) => { const p = G.srcName; if (name) G.srcName = name; derived++; try { return fn(); } finally { derived--; G.srcName = p; } }; // name: shown in the damage report
+  V.dpsRef = () => Math.max((G.v18 && G.v18.own) || 0, 40 * (G.stats ? G.stats.dmg : 1) * (1 + G.wave * 0.2));
   // commanders: spawn code overwrites Hull after E.make, so the multiplier is applied once here (^0.9) with attached parts
   const bossScale = e => {
     const a = V.hpA(); if (!e || e.raid || a <= 1 || e.v18b) return;
@@ -287,7 +294,7 @@
     G.eshots.length = 0; G.shells.length = 0; G.mines.length = 0; G.lanes.length = 0; G.beams.length = 0;
     G.purgeHostiles = false; G.state = 'run';
     E.spawnRaidBoss();
-    LL.UI.banner('RAID CYCLE ' + (G.v18.cycle + 1) + ' — ' + (G.boss ? G.boss.name : ''), 2.4); play('siren');
+    LL.UI.banner('RAID CYCLE ' + (G.v18.cycle + 1) + ' — ' + (G.boss ? G.boss.name : ''), 2.4); play('raidHorn');
   };
 
   // =====================================================================================================

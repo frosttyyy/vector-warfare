@@ -90,7 +90,7 @@
       bossId: 'mini', phase: 1, act: null, actT: 0, cool: 2.2, sub: 0, spin: 0, spd: LL.ENEMIES[type].spd * 0.8 + 20, acts: LL.MINI.acts.map(a => [a, 1]), xp: 0 });
     if (e.shield) { e.shield = e.shieldMax = e.shieldMax * 6; }
     FX.ring(e.x, e.y, LL.PAL.rarity.legendary, 10, 120, 0.6, 5);
-    LL.UI.banner('MINI-BOSS — ' + M.name, 1.6); play('charge');
+    LL.UI.banner('MINI-BOSS — ' + M.name, 1.6); play('miniCall');
   };
   E.spawnRaidBoss = () => {
     const def = LL.BOSSES.find(b => b.id === 'crucible'), T = LL.Meta.raidTier();
@@ -109,7 +109,7 @@
     if (def.id === 'juggernaut') E.makePylons(e);
     G.lts.push(e); b.guarded = true; LL.Affix.roll(e, true); // raid lieutenants carry affixes; the Crucible never does
     FX.ring(e.x, e.y, def.color, 10, 200, 0.7, 6); G.shake(8);
-    LL.UI.banner('LIEUTENANT DEPLOYED — ' + def.name, 1.8); play('siren');
+    LL.UI.banner('LIEUTENANT DEPLOYED — ' + def.name, 1.8); play('miniCall');
   };
   const ACTS = { warden: [['ring', 1], ['slam', 1], ['charge', 1]], toll: [['lanes', 1.2], ['mines', 0.8], ['fan', 1]],
     juggernaut: [['salvo', 1.4], ['charge', 0.6], ['fan', 0.8]], carrier: [['drones', 0.8], ['laser', 1.3], ['fan', 0.8]], colossus: [['spiralring', 1.2], ['slamzones', 1], ['ring', 0.6]],
@@ -122,7 +122,7 @@
     if (e.phase === 1 && e.hp < e.max * 0.5) {
       e.phase = 2; e.act = null; e.cool = 0.8; e.spd *= 1.2;
       FX.ring(e.x, e.y, e.color, e.r, 260, 0.6, 7);
-      if (!e.mini && !e.lieutenant) { LL.UI.banner(e.raid ? 'CRUCIBLE — PHASE II' : 'PHASE II', 1.2); play('siren'); G.shake(10); if (!e.raid) G.eshots.length = 0; }
+      if (!e.mini && !e.lieutenant) { LL.UI.banner(e.raid ? 'CRUCIBLE — PHASE II' : 'PHASE II', 1.2); play('phase2'); G.shake(10); if (!e.raid) G.eshots.length = 0; }
     }
     if (!e.act) {
       // reposition between attacks: hold mid range (carrier hovers farther and strafes)
@@ -166,11 +166,11 @@
         if (e.sub === 0) {
           e.sub = 1; const n = e.phase === 2 ? 5 : 3, base = Math.random() * Math.PI;
           for (let i = 0; i < n; i++) { const a = base + i * Math.PI / n, ox = P.x + U.rand(-40, 40), oy = P.y + U.rand(-40, 40); G.lanes.push({ x1: ox - Math.cos(a) * 1400, y1: oy - Math.sin(a) * 1400, x2: ox + Math.cos(a) * 1400, y2: oy + Math.sin(a) * 1400, w: 26, t: 0, T: 1.1 + i * 0.12, src: who(), dmg: e.dmg * 1.1, fired: false }); }
-          play('charge');
+          play('laserUp');
         }
         if (e.actT > 2.2) done(1.0); break;
       case 'mines':
-        if (e.sub === 0) { e.sub = 1; for (let i = 0; i < 7; i++) { const a = i / 7 * U.TAU + Math.random() * 0.4, r = U.rand(130, 280); G.mines.push({ x: U.clamp(P.x + Math.cos(a) * r, 60, G.W - 60), y: U.clamp(P.y + Math.sin(a) * r, 60, G.H - 60), arm: 0.9, life: 9, trig: -1, dmg: e.dmg, src: who() }); } play('shell'); }
+        if (e.sub === 0) { e.sub = 1; for (let i = 0; i < 7; i++) { const a = i / 7 * U.TAU + Math.random() * 0.4, r = U.rand(130, 280); G.mines.push({ x: U.clamp(P.x + Math.cos(a) * r, 60, G.W - 60), y: U.clamp(P.y + Math.sin(a) * r, 60, G.H - 60), arm: 0.9, life: 9, trig: -1, dmg: e.dmg, src: who() }); } play('minelay'); }
         if (e.actT > 1) done(1.2); break;
       case 'fan':
         if (e.sub < 3 && e.actT > e.sub * 0.35) { const a = Math.atan2(dy, dx); for (let i = -3; i <= 3; i++) E.bullet(e.x, e.y, a + i * 0.13, 300, e.dmg * 0.55, 6); e.sub++; play('shell'); }
@@ -188,7 +188,7 @@
         if (e.sub === 0) { e.sub = 1; const alive = G.enemies.filter(o => o.type === 'drone' && !o.dead).length; for (let i = alive; i < (e.phase === 2 ? 5 : 3); i++) { const d2 = E.make('skitterer', e.x, e.y); Object.assign(d2, { type: 'drone', parent: e, orb: i * 2.1, hp: e.max * 0.03, max: e.max * 0.03, r: 12, spd: 0, xp: 0, noLoot: true, attached: true, color: '#c9a24a', heavy: true }); } FX.ring(e.x, e.y, e.color, 20, 140, 0.4, 3); }
         if (e.actT > 0.8) done(1.0); break;
       case 'laser': case 'laser4':
-        if (e.sub === 0) { e.sub = 1; const n = e.act === 'laser4' ? 4 : 2, base = Math.atan2(dy, dx) + Math.PI / 2, spin = (Math.random() < 0.5 ? -1 : 1) * (e.phase === 2 ? 1.0 : 0.75); for (let i = 0; i < n; i++) G.beams.push({ boss: e, ang: base + i * U.TAU / n, spin, len: 1000, w: 16, t: 0, T: 0.9, dur: 3.4, dmg: e.dmg * 0.9 }); play('charge'); }
+        if (e.sub === 0) { e.sub = 1; const n = e.act === 'laser4' ? 4 : 2, base = Math.atan2(dy, dx) + Math.PI / 2, spin = (Math.random() < 0.5 ? -1 : 1) * (e.phase === 2 ? 1.0 : 0.75); for (let i = 0; i < n; i++) G.beams.push({ boss: e, ang: base + i * U.TAU / n, spin, len: 1000, w: 16, t: 0, T: 0.9, dur: 3.4, dmg: e.dmg * 0.9 }); play('laserUp'); }
         if (e.actT > 4.4) done(1.0); break;
       case 'spiralring': case 'cross':
         e.spin += dt * (e.act === 'cross' ? 3.4 : 2.4);
@@ -196,7 +196,7 @@
         if (e.act === 'cross' && e.sub === 1) for (let gx = -2; gx <= 2; gx++) for (let gy = -2; gy <= 2; gy++) if ((gx + gy) % 2 === 0) E.groundBlast(P.x + gx * 240, P.y + gy * 240, 120, 1.7, e.dmg);
         if (e.actT > 3.6) done(1.3); break;
       case 'slamzones':
-        if (e.sub < 3 && e.actT > e.sub * 0.8) { const off = e.sub % 2 ? 130 : 0; for (let gx = -2; gx <= 2; gx++) for (let gy = -2; gy <= 2; gy++) if (Math.random() < 0.55) E.groundBlast(P.x + gx * 260 + off, P.y + gy * 260 + off, 130, 1.5, e.dmg); e.sub++; play('siren'); }
+        if (e.sub < 3 && e.actT > e.sub * 0.8) { const off = e.sub % 2 ? 130 : 0; for (let gx = -2; gx <= 2; gx++) for (let gy = -2; gy <= 2; gy++) if (Math.random() < 0.55) E.groundBlast(P.x + gx * 260 + off, P.y + gy * 260 + off, 130, 1.5, e.dmg); e.sub++; play('barrage'); }
         if (e.actT > 3.6) done(1.1); break;
       default: if (!(E.customAct && E.customAct(e, dt, d, dx, dy, done))) done(1); // v1.4: endgame commander acts
     }
@@ -204,7 +204,7 @@
 
   // ---------- hostile projectiles ----------
   E.bullet = (x, y, a, sp, dmg, r) => { if (G.eshots.length >= 500) return null; const b = { x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, dmg, src: who(), life: 5, deb: G.sector.ice ? ['chilled', 2] : null }; G.eshots.push(b); return b; }; // cryo-sector rounds chill
-  E.shell = (sx, sy, tx, ty, T, r, dmg) => { G.shells.push({ sx, sy, tx: U.clamp(tx, G.B.x0 + 40, G.B.x1 - 40), ty: U.clamp(ty, G.B.y0 + 40, G.B.y1 - 40), t: 0, T, r, dmg, src: who() }); play('shell'); };
+  E.shell = (sx, sy, tx, ty, T, r, dmg) => { G.shells.push({ sx, sy, tx: U.clamp(tx, G.B.x0 + 40, G.B.x1 - 40), ty: U.clamp(ty, G.B.y0 + 40, G.B.y1 - 40), t: 0, T, r, dmg, src: who() }); play('mortarUp'); };
 
   function segDist2(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
@@ -224,7 +224,7 @@
     for (let i = G.shells.length - 1; i >= 0; i--) {
       const s = G.shells[i]; s.t += dt;
       if (s.t >= s.T) {
-        FX.explosion(s.tx, s.ty, s.r, LL.PAL.shell); play('explosion');
+        FX.explosion(s.tx, s.ty, s.r, LL.PAL.shell); play('shellHit');
         if (U.dist2(s.tx, s.ty, P.x, P.y) < (s.r + P.r * 0.5) ** 2) { G.hitBy(s.ground ? 'blast' : 'shell', s.src); G.damagePlayer(s.dmg, s.tx, s.ty, ['corroded', s.ground ? 3 : 4]); } // mortar/boss shells corrode
         G.shells.splice(i, 1);
       }
@@ -234,7 +234,7 @@
       if (m.trig < 0 && m.arm <= 0 && U.dist2(m.x, m.y, P.x, P.y) < 60 * 60) m.trig = 0.35;
       if (m.trig >= 0) m.trig -= dt;
       if ((m.trig < 0 && m.trig > -1 && m.trig !== -1) || m.life <= 0) {
-        FX.explosion(m.x, m.y, 80, LL.PAL.shell); play('explosion');
+        FX.explosion(m.x, m.y, 80, LL.PAL.shell); play('mineHit');
         if (U.dist2(m.x, m.y, P.x, P.y) < 85 * 85) { G.hitBy('mine', m.src); G.damagePlayer(m.dmg, m.x, m.y, m.frost ? ['chilled', 3] : ['jammed', 3]); }
         G.mines.splice(i, 1);
       }
@@ -251,7 +251,7 @@
     for (let i = G.lanes.length - 1; i >= 0; i--) {
       const l = G.lanes[i]; l.t += dt;
       if (!l.fired && l.t >= l.T) {
-        l.fired = true; play('raillance'); G.shake(5);
+        l.fired = true; play('enemyLance'); G.shake(5);
         if (segDist2(P.x, P.y, l.x1, l.y1, l.x2, l.y2) < (l.w + P.r) ** 2) { G.hitBy('lane', l.src); G.damagePlayer(l.dmg, l.x1, l.y1, ['jammed', 3]); }
       }
       if (l.t > l.T + 0.25) G.lanes.splice(i, 1);
@@ -316,7 +316,7 @@
         e.t -= mdt;
         if (e.state === 'aim') {
           if (e.t > 0.4) e.ang = Math.atan2(dy, dx); // locks for the last 0.4s
-          if (e.t <= 0) { const b = E.bullet(e.x + Math.cos(e.ang) * e.r, e.y + Math.sin(e.ang) * e.r, e.ang, 980, e.dmg, 5); if (b) b.rail = true; FX.cone(e.x, e.y, e.ang, 0.3, '#ffcf6a', 8, 1.2); play('raillance'); e.state = 'move'; e.t = U.rand(2, 3); }
+          if (e.t <= 0) { const b = E.bullet(e.x + Math.cos(e.ang) * e.r, e.y + Math.sin(e.ang) * e.r, e.ang, 980, e.dmg, 5); if (b) b.rail = true; FX.cone(e.x, e.y, e.ang, 0.3, '#ffcf6a', 8, 1.2); play('enemyRail'); e.state = 'move'; e.t = U.rand(2, 3); }
         } else {
           e.ang = Math.atan2(dy, dx);
           const want = d > 620 ? 1 : d < 430 ? -0.8 : 0, side = Math.sin(G.time * 0.7 + e.flank * 5) * 0.6;
@@ -345,7 +345,7 @@
         const a = b.ang + e.side * 0.6; e.x = b.x + Math.cos(a) * (b.r + 30); e.y = b.y + Math.sin(a) * (b.r + 30); e.ang = b.ang;
       } else if (e.type === 'stalker') { // telegraphed blink behind the Operator
         e.t -= mdt;
-        if (e.state === 'chase') { e.ang = Math.atan2(dy, dx); e.x += dx / d * e.spd * mdt; e.y += dy / d * e.spd * mdt; if (d < 520 && e.t <= 0) { const a = P.face + Math.PI + U.rand(-0.5, 0.5); e.bx = U.clamp(P.x + Math.cos(a) * 110, G.B.x0 + 60, G.B.x1 - 60); e.by = U.clamp(P.y + Math.sin(a) * 110, G.B.y0 + 60, G.B.y1 - 60); e.state = 'phase'; e.t = 0.75; play('charge'); } }
+        if (e.state === 'chase') { e.ang = Math.atan2(dy, dx); e.x += dx / d * e.spd * mdt; e.y += dy / d * e.spd * mdt; if (d < 520 && e.t <= 0) { const a = P.face + Math.PI + U.rand(-0.5, 0.5); e.bx = U.clamp(P.x + Math.cos(a) * 110, G.B.x0 + 60, G.B.x1 - 60); e.by = U.clamp(P.y + Math.sin(a) * 110, G.B.y0 + 60, G.B.y1 - 60); e.state = 'phase'; e.t = 0.75; play('phaseUp'); } }
         else if (e.state === 'phase') { if (e.t <= 0) { FX.burst(e.x, e.y, e.color, 10, 1); e.x = e.bx; e.y = e.by; FX.ring(e.x, e.y, '#ffcf6a', 4, 60, 0.25, 3); e.state = 'strike'; e.t = 0.35; e.ang = Math.atan2(P.y - e.y, P.x - e.x); } }
         else if (e.state === 'strike') { e.x += Math.cos(e.ang) * 520 * mdt; e.y += Math.sin(e.ang) * 520 * mdt; if (e.t <= 0) { e.state = 'chase'; e.t = U.rand(2.8, 4); } }
       } else if (e.type === 'turret') { // anchored emplacement: directional shield + sweeping plasma fan
@@ -353,7 +353,7 @@
         if (d > 560) { e.x += dx / d * e.spd * mdt; e.y += dy / d * e.spd * mdt; }
         if (e.shield <= 0) { e.shieldDown -= mdt; if (e.shieldDown <= 0) e.shield = e.shieldMax; }
         e.atk -= mdt;
-        if (e.atk <= 0 && d < 760) { e.atk = 2.6; e.sweep = 7; e.sweepT = 0; e.sweepA = e.ang - 0.6; play('charge'); }
+        if (e.atk <= 0 && d < 760) { e.atk = 2.6; e.sweep = 7; e.sweepT = 0; e.sweepA = e.ang - 0.6; play('laserUp'); }
         if (e.sweep > 0) { e.sweepT -= mdt; if (e.sweepT <= 0) { e.sweepT = 0.09; E.bullet(e.x + Math.cos(e.sweepA) * e.r, e.y + Math.sin(e.sweepA) * e.r, e.sweepA, 300, e.dmg, 6); e.sweepA += 0.2; e.sweep--; } }
       } else if (e.type === 'brood') { // carrier: keeps mid range, launches micro-drones at 50% HP and on death
         const want = d > 380 ? 1 : d < 260 ? -0.6 : 0; e.x += dx / d * e.spd * want * mdt; e.y += dy / d * e.spd * want * mdt; e.ang = Math.atan2(dy, dx);
@@ -362,7 +362,7 @@
         const side = Math.sin(G.time * 0.9 + e.flank * 4), want = d > 420 ? 1 : d < 300 ? -0.7 : 0;
         e.x += (dx / d * want - dy / d * side * 0.7) * e.spd * mdt; e.y += (dy / d * want + dx / d * side * 0.7) * e.spd * mdt; e.ang = Math.atan2(dy, dx);
         e.atk -= mdt;
-        if (e.atk <= 0) { e.atk = U.rand(2.6, 3.4); let n = 0; for (const m of G.mines) if (m.frost) n++; if (n < 24) { G.mines.push({ x: e.x, y: e.y, arm: 0.8, life: 10, trig: -1, dmg: e.dmg, frost: true, src: who() }); play('shell'); } }
+        if (e.atk <= 0) { e.atk = U.rand(2.6, 3.4); let n = 0; for (const m of G.mines) if (m.frost) n++; if (n < 24) { G.mines.push({ x: e.x, y: e.y, arm: 0.8, life: 10, trig: -1, dmg: e.dmg, frost: true, src: who() }); play('minelay'); } }
       } else if (e.type === 'microdrone') {
         const a = Math.atan2(dy, dx) + Math.sin(G.time * 6 + e.flank * 9) * 0.5; e.x += Math.cos(a) * e.spd * mdt; e.y += Math.sin(a) * e.spd * mdt; e.ang = a;
       } else if (e.type === 'drone') {

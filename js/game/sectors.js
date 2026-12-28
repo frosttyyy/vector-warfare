@@ -96,7 +96,7 @@
     hz.tick -= dt; const tick = hz.tick <= 0; if (tick) hz.tick = 0.25;
     for (const c of hz.chans) {
       c.t -= dt;
-      if (c.st === 'warn' && c.t <= 0) { c.st = 'flood'; c.t = Q.flood; tellOnce(hz, 'SLAG SURGE'); G.shake(4); play('explosion'); }
+      if (c.st === 'warn' && c.t <= 0) { c.st = 'flood'; c.t = Q.flood; tellOnce(hz, 'SLAG SURGE'); G.shake(4); play('slagBurst'); }
       else if (c.st === 'flood' && c.t <= 0) { c.st = 'idle'; }
       if (c.st !== 'flood') continue;
       const x0 = c.x - c.w / 2, x1 = c.x + c.w / 2;
@@ -302,7 +302,7 @@
         if (e.sub === 0) {
           e.sub = 1; const a = Math.atan2(dy, dx) + Math.PI + U.rand(-0.9, 0.9);
           e.bx = U.clamp(P.x + Math.cos(a) * 280, G.B.x0 + 90, G.B.x1 - 90); e.by = U.clamp(P.y + Math.sin(a) * 280, G.B.y0 + 90, G.B.y1 - 90);
-          G.blinkTel = { x: e.bx, y: e.by, t: 0, T: 0.7, r: e.r }; play('charge');
+          G.blinkTel = { x: e.bx, y: e.by, t: 0, T: 0.7, r: e.r }; play('phaseUp');
         }
         if (e.sub === 1 && e.actT > 0.7) {
           e.sub = 2; const ox = e.x, oy = e.y; S.decoy(e, ox, oy, 6);
@@ -319,7 +319,7 @@
         if (e.sub === 1 && e.actT > 1.8) { e.sub = 2; for (let i = 0; i < 20; i++) E.bullet(e.x, e.y, i / 20 * U.TAU + 0.15, 240, e.dmg * 0.5, 7); play('gravflip'); }
         if (e.actT > 3.4) done(1.1); return true;
       case 'collapse':
-        if (e.sub === 0) { e.sub = 1; const R = [230, 150, 70]; R.forEach((r, k) => { for (let i = 0; i < 8; i++) { const a = i / 8 * U.TAU + k * 0.4; E.groundBlast(P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, 85, 1.0 + k * 0.45, e.dmg); } }); play('siren'); }
+        if (e.sub === 0) { e.sub = 1; const R = [230, 150, 70]; R.forEach((r, k) => { for (let i = 0; i < 8; i++) { const a = i / 8 * U.TAU + k * 0.4; E.groundBlast(P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, 85, 1.0 + k * 0.45, e.dmg); } }); play('barrage'); }
         if (e.actT > 2.4) done(1.0); return true;
       case 'lockdown':
         if (e.sub === 0) { e.sub = 1; e.nullT = G.time + 3; LL.UI.banner('NULL FIELD — INTERRUPT WITH A SKILL (1–4)', 1.8); play('frequp'); }
@@ -379,7 +379,7 @@
       const s = G.shocks[i]; s.t += dt;
       if (s.boss && !s.boss.dead) { s.x = s.boss.x; s.y = s.boss.y; }
       if (s.t >= s.T) {
-        FX.ring(s.x, s.y, '#fff4d6', 20, s.r, 0.35, 10); FX.ring(s.x, s.y, '#e8483a', 20, s.r * 1.1, 0.5, 5); G.shake(12); play('explosion', true);
+        FX.ring(s.x, s.y, '#fff4d6', 20, s.r, 0.35, 10); FX.ring(s.x, s.y, '#e8483a', 20, s.r * 1.1, 0.5, 5); G.shake(12); play('riftBlast', true);
         if (U.dist2(s.x, s.y, P.x, P.y) < (s.r + P.r) ** 2) { G.hitBy('shock', s.boss); G.damagePlayer(s.dmg, s.x, s.y, ['jammed', 2]); }
         for (const e of G.eshots) if (U.dist2(s.x, s.y, e.x, e.y) < s.r * s.r) e.life = 0;
         G.shocks.splice(i, 1);

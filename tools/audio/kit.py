@@ -23,6 +23,12 @@ VOICES = {  # each is one polyphonic Faust voice: freq, gain, gate
       m(r,d,a)=os.osc(freq*r)*a*en.ar(.002,d,gate); process=(m(1,2.6,.6)+m(2.005,1.5,.25)+m(2.99,.9,.14)+m(4.21,.5,.09)+m(5.43,.28,.06))*gain<:_,_;''',
     'pluck': '''import("stdfaust.lib"); freq=hslider("freq",200,20,8000,.01); gain=hslider("gain",.5,0,1,.01); gate=button("gate");
       e=en.adsr(.003,.22,.0,.12,gate); process=(os.sawtooth(freq)+os.square(freq*1.003))*.4:ve.moog_vcf_2bn(.55,min(200+freq+3600*e*gain,9000)):*(e*gain)<:_,_;''',
+    'choir': '''import("stdfaust.lib"); freq=hslider("freq",200,20,8000,.01); gain=hslider("gain",.5,0,1,.01); gate=button("gate");
+      e=en.adsr(.16,.4,.8,.7,gate); vib(k)=1+os.osc(4.6+k*.37)*.0045*en.asr(.7,1,.3,gate); sng(k,d)=os.sawtooth(freq*(1+d)*vib(k));
+      src(a,c)=sng(a,.004)+sng(a+1,-.0052)+sng(c+2,.0011)+no.noise*.05; ah(x)=x<:fi.resonbp(620,5,1)+fi.resonbp(1040,7,.55)+fi.resonbp(2450,9,.2)+fi.resonbp(3300,9,.1)+fi.lowpass(1,240)*.35;
+      process=(src(0,1):ah),(src(2,4):ah):par(i,2,*(e*gain*.32));''',
+    'saw': '''import("stdfaust.lib"); freq=hslider("freq",200,20,8000,.01); gain=hslider("gain",.5,0,1,.01); gate=button("gate");
+      e=en.adsr(.004,.2,.55,.12,gate); fe=en.adsr(.002,.16,.2,.1,gate); v(d)=(os.sawtooth(freq*(1+d))+os.sawtooth(freq*(1-d*1.3))+os.square(freq*.5)*.4)*.35:ve.moog_vcf_2bn(.6,min(240+freq*1.4+4200*fe*gain,9000)):*(e*gain); process=v(.004),v(-.0046);''',
 }
 
 def play(voice, notes, dur, voices=10):

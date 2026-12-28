@@ -79,7 +79,7 @@
         return '<div class="hslot' + (w.evo ? ' evo' : '') + (ready ? ' ready' : '') + (gr ? ' g-' + gr : '') + (w === G.weapons[0] ? ' prim' : '') + '" title="' + esc(d.name) + (w.evo ? ' (evolved)' : '') + '" style="color:' + d.color + '">' + LL.Icons.weapon(w.id, w.evo) + '<span class="hn26">' + esc(shortName(d.name)) + '</span><em>' + (w.evo ? 'EVO' : ready ? 'READY' : 'Lv.' + w.lv) + '</em>' + (gr ? '<i class="hgr ' + gr + '">' + gr.toUpperCase() + '</i>' : '') + '<div class="pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (w.evo || i <= w.lv ? 'on' : '') + '"></i>').join('') + '</div></div>';
       }).join('');
       $('hud-passives').innerHTML = Object.keys(G.passives).map(id => '<div class="hslot" title="' + esc(LL.PASSIVES[id].name) + '" style="color:#c8c6bc">' + LL.Icons.passive(id) + '<em>Lv.' + G.passives[id] + '</em><div class="pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= G.passives[id] ? 'on' : '') + '"></i>').join('') + '</div></div>').join('');
-      $('hud-syn').innerHTML = [...G.syn].map(id => '<span>' + LL.SYNERGIES[id].name + '</span>').join('');
+      const sy = [...G.syn]; $('hud-syn').innerHTML = sy.length ? '<span title="' + esc(sy.map(id => LL.SYNERGIES[id].name).join(', ')) + '"><b class="num">' + sy.length + '</b> ' + (sy.length === 1 ? 'synergy' : 'synergies') + ', newest: ' + LL.SYNERGIES[sy[sy.length - 1]].name + '</span>' : ''; // the full list is on Pause
     }
   };
 
@@ -391,7 +391,7 @@
     else if (k === 'askr') as.keepRollAbove = U.clamp(+el.value || 0, 0, 100);
     LL.Save.save();
     // re-render for live counters except while typing / dragging
-    if (!['askn', 'askr', 'vol', 'volsfx', 'volui', 'shake', 'vfx', 'rscale', 'resw', 'resh'].includes(k)) UI.showSettings();
+    if (!['askn', 'askr', 'vol', 'volsfx', 'volui', 'volmusic', 'volamb', 'shake', 'vfx', 'rscale', 'resw', 'resh'].includes(k)) UI.showSettings();
   }
 
   // ---------- Foundry Skill Tree ----------
@@ -594,7 +594,7 @@
     };
     for (const n of [r, $('topbar'), $('dock'), $('hud')]) n.addEventListener('click', onClick);
     r.addEventListener('change', e => { if (e.target.id === 'importFile') return importFile(e.target); if (e.target.dataset.set) onSetting(e.target); });
-    r.addEventListener('input', e => { const k = e.target.dataset.set; if (k === 'vol' || k === 'volsfx' || k === 'volui' || k === 'volmusic' || k === 'shake' || k === 'vfx' || k === 'askn' || k === 'askr') onSetting(e.target); else if (k === 'uiscale') { const v = $('uisv'); if (v) v.textContent = e.target.value + '%'; } else if (k === 'rscale') { const v = $('rsv'); if (v) v.textContent = e.target.value + '%'; } });
+    r.addEventListener('input', e => { const k = e.target.dataset.set; if (k === 'vol' || k === 'volsfx' || k === 'volui' || k === 'volmusic' || k === 'volamb' || k === 'shake' || k === 'vfx' || k === 'askn' || k === 'askr') onSetting(e.target); else if (k === 'uiscale') { const v = $('uisv'); if (v) v.textContent = e.target.value + '%'; } else if (k === 'rscale') { const v = $('rsv'); if (v) v.textContent = e.target.value + '%'; } });
     UI.applyGfx = () => { LL.FX.glowQ = { low: 0.55, medium: 0.8, high: 1 }[S().settings.glowQ] || 1; $('fps').classList.toggle('hidden', !S().settings.showFps); };
     UI.applyGfx();
   };

@@ -179,7 +179,7 @@
       const w = W22[i], e = w.e; w.t += dt; const stage = Math.floor(w.t / (w.T / 5));
       if (stage > w.n && w.n < 4) { w.n++; const a = w.a + w.n * 2.4, x = e.x + Math.cos(a) * e.r * 0.8, y = e.y + Math.sin(a) * e.r * 0.8; FX.explosion(x, y, 46 * w.k + 14, w.n % 2 ? '#ff8a3d' : hex6(e.color)); FX.burst(x, y, '#3a2c22', 6, 1.3, 0.7, 4); G.shake(5 * w.k); play('breakup'); }
       if (w.t < w.T) continue;
-      W22.splice(i, 1); FX.explosion(e.x, e.y, 160 * w.k, '#ffb04a', true); G.shake(15 * w.k); play('explosion', true);
+      W22.splice(i, 1); FX.explosion(e.x, e.y, 160 * w.k, '#ffb04a', true); G.shake(15 * w.k); play('commanderBlow', true);
       for (const [r0, r1, life, wd, col] of [[20, 420, 0.9, 10, '#fff0c0'], [10, 600, 1.2, 4, '#ff8a3d']]) FX.ring(e.x, e.y, col, r0, r1 * w.k, life, wd);
       e.boss = true; e.heavy = true; D.stampWreck(e); D.stampScorch(e.x, e.y, e.r * 2.6, 0.55);
     }

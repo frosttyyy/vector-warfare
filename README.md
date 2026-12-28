@@ -170,7 +170,7 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 ### v2.7.0 Update
 
-A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, a new score with heavier sound effects and a test mode. This version is not released yet.
+A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
 
 **Live pictures**
 - **Commander portraits:** every commander has a face at the left of its Hull bar. It follows you with its eyes, flinches when hit and cracks as its Hull falls.
@@ -198,13 +198,46 @@ A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live p
 - **Buying:** a second button buys up to the next milestone. Each track shows its total bonus and what comes next.
 
 **Music and sound**
-- **New score:** menus, runs and commanders each have their own recorded music. The run music has four layers (pads, bass, drums and strings) that enter as the fight gets harder.
-- **Sectors:** each sector plays the score in its own key, so darker sectors sound lower and slower.
-- **Heavier effects:** explosions, siege blasts, rail weapons, slug weapons, kills, Hull hits, gravity weapons and clock strikes are now layered recordings with debris, metal and room echo. Most have two or three takes, so they repeat less.
-- **Events:** commander alarms, Overdrive, level-ups, evolutions, crates, Mythic reveals, extraction and death have new sounds.
-- **Volume:** music is easier to hear next to the effects than before. The sliders in Settings work as before.
+- **Four soundtracks:** Iron March (steady and restrained), Night Shift (driving synths), Siege Engine (war drums and brass) and Last Rites (choir, bells and kettledrums). Each one has layers that enter as the fight gets harder. The menus have their own music.
+- **Choosing music:** Settings, Audio has a Soundtrack list. Auto plays Iron March in Sector Ops, Night Shift in Swarm Mode and the Dungeon, Siege Engine for commanders and Last Rites for raids. A chosen track plays in every fight.
+- **Commanders and raids:** the music grows as the commander's Hull falls.
+- **No cymbals:** the cymbals and bright hi-hats are gone, and the snare is darker.
+- **Sound effects (rebuilt):** 243 effects with 624 takes replace the shared sounds. Weapons, evolutions, skills, Siege Cores, hostiles, commander attacks, hazards, objectives and menu actions have their own sounds, with 2 to 6 takes each.
+- **Detail by importance:** a button is one short tick and an early weapon has one or two parts. SS and SSS weapons, commander attacks and big blasts are built from many layers.
+- **Ambience:** each sector has its own background sound with distant events.
+- **Volume:** Settings has Master, Sound effects, Music, UI and Ambience, each with a live level meter.
 - **Fallback:** if a recording cannot be loaded, the game plays the old live sound instead.
-- **Size:** the sound adds about 6 MB to the game folder.
+- **Size:** the sound adds about 16 MB to the game folder.
+
+**Early game and routes**
+- **Hostile Hull:** in Sector Ops and Swarm Mode, Hull now also grows by 22% per wave up to wave 12, 12% up to wave 30 and 5% after that. Before, hostiles fell on contact from about wave 8, even on a new save.
+- **Commanders:** they have 3 times the Hull in these modes, and 6% more for every wave after 5.
+- **Speed:** hostiles in these modes move 8% faster.
+- **Levels:** levels after 8 need more XP, up to 2.5 times as much, so one run no longer fills every upgrade.
+- **Main Road:** loot rises by 15% instead of 25%, and nothing changes on the way.
+- **Breaker Yards:** +45% Scrap. Hostiles have 25% more Hull and the commander 50% more.
+- **Officer Quarter:** 20% more hostiles are Elites, and all hostiles deal 20% more damage.
+- **Supply Depot:** repairs 40% Hull and gives 1 free reroll. Hostiles move 10% faster.
+- **Flank Road:** the commander has 30% less Hull and deals 15% less damage, but 25% more hostiles arrive.
+- **Armored Column:** 50% more hostiles with 30% more Hull, for 30% more XP.
+- **Vault Road:** the commander has 80% more Hull, deals 40% more damage and drops 2 extra items: Epic or better before wave 15, Legendary or better after it.
+
+**Runaway damage (fixed)**
+- **Cause:** effects sized from your DPS, such as Siege Cores and Chain Detonator, counted their own hits. They grew without limit, and Threat Lock raised commander Hull to match until it could not be killed.
+- **Fix:** these effects are now sized from your weapons only.
+- **Damage report:** these effects are listed by name instead of under "Other sources".
+
+**Less clutter**
+- **Damage numbers:** small hits next to a much larger number are not written, and OVERCRIT is written once per area.
+- **Pickups:** pickups that lie close together merge, and nothing is lost.
+- **Synergies:** the list above the weapon slots is now one line with the count and the newest one.
+- **Skill bar:** Kill Lane no longer covers the sixth weapon slot, and long skill names wrap instead of being cut.
+- **Commander name:** it no longer runs into the numbers beside it.
+
+**Performance**
+- **GPU effects:** sparks, flames, smoke and pickups are drawn in batches on the graphics card. It can be turned off in Settings.
+- **Automatic sharpness:** when frames run late, the picture gets less sharp for a while and recovers when there is room. It can be turned off in Settings.
+- **Fast-forward:** 5x speed at 60 FPS now calculates the fight 3 times per frame instead of 5.
 
 **Test mode**
 - **Where:** Settings, Controls and data, Save Data. It needs a code that changes with every build.
@@ -1728,5 +1761,7 @@ Open minor and medium issues in v2.7.0. Critical and major bugs are fixed as the
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
 | Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
+| Performance | At 5x speed with a maxed build and a full field, the frame rate can still drop below 60 FPS. | A steady 60 FPS at every speed. |
+| Balance | The harder early game and routes are checked with a simulated player only. | Verified by playtesting. |
 | Balance | Two SSS weapons, Temporal Energy and the reworked older weapons are checked in simulation only. | Verified by playtesting. |
 | Balance | v2.0 to v2.6 numbers (kill chain upgrades, Overdrive, Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

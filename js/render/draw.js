@@ -5,7 +5,7 @@
   let cv, ctx, dpr = 1, vignette = null;
 
   R.init = () => {
-    cv = document.getElementById('game'); ctx = cv.getContext('2d');
+    cv = document.getElementById('game'); ctx = cv.getContext('2d', { alpha: false }); // opaque: the page behind never has to be blended
     addEventListener('resize', R.resize); R.resize();
   };
   // v1.2: Base Resolution (Native / Snap to standard / Manual) is decoupled from Render Scale (pixel density only) and UI Scale.
@@ -26,6 +26,7 @@
     if (st.nativeCap !== false) { const k = Math.min(1, R.NATIVE_CAP[1] / ph, R.NATIVE_CAP_W / pw); return [Math.max(1, Math.round(pw * k)), Math.max(1, Math.round(ph * k))]; }
     return [pw, ph];
   };
+  R.dyn = 1; R.bufferW = () => cv.width; // dyn: sharpness given up to hold the frame rate (LL.Gov in main.js)
   R.NATIVE_CAP = [1920, 1080]; R.NATIVE_CAP_W = 2560;
   R.rect = { x: 0, y: 0, w: 1, h: 1 };
   // v2.5.3: menus and HUD are laid out for 1600x900 and scale with the window, so a screen that fits there fits everywhere. UI scale multiplies on top
@@ -45,7 +46,7 @@
     document.body.classList.toggle('letterbox', mode !== 'native');
     G.zoom = dh / 1080; G.viewH = 1080; G.viewW = 1080 * dw / dh;
     dpr = bh * rs / 1080; const maxDim = 8192, over = Math.max(G.viewW * dpr / maxDim, G.viewH * dpr / maxDim, Math.sqrt(G.viewW * G.viewH * dpr * dpr / 33e6), 1);
-    dpr /= over; // clamp the backing store to browser canvas limits
+    dpr = dpr / over * R.dyn; // clamp the backing store to browser canvas limits
     cv.width = Math.max(1, Math.round(G.viewW * dpr)); cv.height = Math.max(1, Math.round(G.viewH * dpr));
     R.baseRes = bw + '×' + bh; R.internal = cv.width + '×' + cv.height;
     vignette = null;
@@ -377,8 +378,8 @@
     ctx.globalCompositeOperation = 'lighter';
     for (const p of G.pools) {
       const a = Math.min(1, p.t / 0.5) * Math.min(1, (p.max - p.t) / 0.15 + 0.2);
-      ctx.globalAlpha = 0.55 * a; FX.drawGlow(ctx, p.color, p.x, p.y, p.r * 2.1);
-      ctx.globalAlpha = 0.35 * a; FX.drawGlow(ctx, '#ffd07a', p.x, p.y, p.r * 0.9);
+      ctx.globalAlpha = 0.34 * a; FX.drawGlow(ctx, p.color, p.x, p.y, p.r * 1.6);
+      ctx.globalAlpha = 0.24 * a; FX.drawGlow(ctx, '#ffd07a', p.x, p.y, p.r * 0.9);
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
@@ -402,16 +403,18 @@
     ctx.restore();
   };
   function drawPickups() {
+    const gpu = LL.GL && LL.GL.on; if (gpu) LL.GL.put(ctx, 0); // glows, shards and scrap are in the GPU layer, only gear is drawn here
     ctx.globalCompositeOperation = 'lighter';
-    for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; const T = R.gemTier(g.v); FX.drawGlow(ctx, T.glow, g.x, g.y, T.s * (4.2 + 0.6 * Math.sin(G.time * 5 + g.x))); } // v1.6 tiered orbs
+    if (!gpu) for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; const T = R.gemTier(g.v); FX.drawGlow(ctx, T.glow, g.x, g.y, T.s * (4.2 + 0.6 * Math.sin(G.time * 5 + g.x))); } // v1.6 tiered orbs
     for (const d of G.drops) {
-      const col = d.type === 'gear' ? PAL.rarity[d.item.rarity] : d.type === 'heal' ? PAL.heal : PAL.scrap;
+      if (gpu && d.type !== 'gear') continue; const col = d.type === 'gear' ? PAL.rarity[d.item.rarity] : d.type === 'heal' ? PAL.heal : PAL.scrap;
       FX.drawGlow(ctx, col, d.x, d.y, d.type === 'gear' ? 46 + Math.sin(G.time * 6) * 6 : 20);
       if (d.type === 'gear' && (d.item.rarity === 'legendary' || d.item.rarity === 'mythic')) LL.D253.beam(ctx, col, d.x, d.y, 150);
     }
     ctx.globalCompositeOperation = 'source-over';
-    for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; R.drawGem(g); }
+    if (!gpu) for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; R.drawGem(g); }
     for (const d of G.drops) {
+      if (gpu && d.type !== 'gear') continue;
       if (d.type === 'gear') {
         LL.D253.gear(ctx, d, PAL.rarity[d.item.rarity]);
       } else if (d.type === 'heal') { ctx.fillStyle = '#ffd8c8'; ctx.fillRect(d.x - 6, d.y - 2, 12, 4); ctx.fillRect(d.x - 2, d.y - 6, 4, 12); }
@@ -648,7 +651,7 @@
       if (w.id !== 'repulsor' || !w.evo || !w.auraR) continue;
       if (w.beatFlash > 0) { w.beatFlash -= 1 / 60; const q = w.auraR * 1.05; ctx.drawImage(FX.wave(['#ffd36b', '#c9ddd2', '#8fd6d8'][w.beat || 0]), G.player.x - q, G.player.y - q, q * 2, q * 2); }
       const P = G.player, R = w.auraR;
-      ctx.globalAlpha *= 0.5; FX.drawGlow(ctx, '#ffd36b', P.x, P.y, R * 1.1); ctx.globalAlpha = vfxA();
+      ctx.globalAlpha *= 0.22; FX.drawGlow(ctx, '#ffd36b', P.x, P.y, R * 1.1); ctx.globalAlpha = vfxA();
       ctx.strokeStyle = FX.rgba('#ffd36b', 0.35 + 0.15 * Math.sin(G.time * 20)); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.x, P.y, R, 0, U.TAU); ctx.stroke();
       ctx.strokeStyle = FX.rgba('#fff0c0', 0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(P.x, P.y, R * (0.5 + 0.5 * ((G.time * 3) % 1)), 0, U.TAU); ctx.stroke();
       ctx.strokeStyle = FX.rgba('#ffd36b', 0.3); ctx.lineWidth = 2; ctx.beginPath(); // rotating hex lattice
@@ -670,12 +673,14 @@
     ctx.save(); ctx.translate(ox, oy);
     const sx = Math.max(0, -ox), sy = Math.max(0, -oy), sw = Math.min(G.W - sx, G.viewW), sh = Math.min(G.H - sy, G.viewH);
     if (sw > 0 && sh > 0) ctx.drawImage(floor, sx, sy, sw, sh, sx, sy, sw, sh);
+    if (LL.GL) LL.GL.begin(ox, oy); // v2.7.0 GPU effects layer
     drawZones();
     if (R.drawEndgameUnder) R.drawEndgameUnder(ctx); // v1.4 sector hazards + floor telegraphs
     if (G.dg && G.mode === 'dungeon') LL.Dungeon.drawRoom(ctx);
-    drawPools();
+    if (LL.GL && LL.GL.on) { LL.GL.cap = true; drawPools(); LL.GL.cap = false; } else drawPools();
     if (LL.Weapons.drawUnder) LL.Weapons.drawUnder(ctx); // v1.1 scorch craters
     drawTelegraphs();
+    if (LL.GL && LL.GL.on) LL.GL.render();
     drawPickups();
     FX.drawSmoke(ctx);
     for (const e of G.enemies) if (!e.dead && G.vis(e.x, e.y, e.r + 140)) { if (e.arrT > 0 && R.drawArrive) R.drawArrive(ctx, e, drawEnemy); else drawEnemy(e); }

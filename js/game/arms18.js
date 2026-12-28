@@ -212,7 +212,7 @@
   // =====================================================================================================
   // E. Ultimate runtime
   // =====================================================================================================
-  const dpsRef = () => Math.max((G.v18 && G.v18.dps) || 0, 40 * (G.stats ? G.stats.dmg : 1) * (1 + G.wave * 0.2));
+  const dpsRef = () => LL.V18.dpsRef(), fromDps = (fn, name) => LL.V18.fromDps(fn, name);
   const tough = (x, y, R) => { let best = null, bh = -1; for (const e of G.enemies) { if (e.dead || e.attached || U.dist2(e.x, e.y, x, y) > R * R) continue; const h = e.hp + (e.boss ? 1e18 : 0); if (h > bh) { bh = h; best = e; } } return best; };
   const densest = () => { if (G.boss && !G.boss.dead) return G.boss; let best = null, bn = -1; const L2 = G.enemies.filter(e => !e.dead && !e.attached).slice(0, 80); for (const e of L2) { let n = 0; for (const q of L2) if (U.dist2(e.x, e.y, q.x, q.y) < 300 * 300) n++; if (n > bn) { bn = n; best = e; } } return best; };
   A.ultFire = (u, def, m) => {
@@ -220,8 +220,8 @@
     if (u.ult === 'arc7') {
       const list = G.enemies.filter(e => !e.dead && !e.attached && U.dist2(e.x, e.y, P.x, P.y) < 650 * 650).sort((a, b) => U.dist2(a.x, a.y, P.x, P.y) - U.dist2(b.x, b.y, P.x, P.y)).slice(0, 8);
       let px = P.x, py = P.y;
-      for (const e of list) { FX.arc(px, py, e.x, e.y, def.col, 0.25, 8); px = e.x; py = e.y; G.hurtEnemy(e, ref * 1.2 * m, { kind: 'ult', silent: false }); if (LL.Status) LL.Status.apply(e, 'shock', 3, 1); }
-      if (list.length) { FX.ring(P.x, P.y, def.col, P.r, 180, 0.35, 4); play('tesla'); }
+      for (const e of list) { FX.arc(px, py, e.x, e.y, def.col, 0.25, 8); px = e.x; py = e.y; fromDps(() => G.hurtEnemy(e, ref * 1.2 * m, { kind: 'ult', silent: false }), LL.ULTIMATES[u.ult].name); if (LL.Status) LL.Status.apply(e, 'shock', 3, 1); }
+      if (list.length) { FX.ring(P.x, P.y, def.col, P.r, 180, 0.35, 4); play('ultArc'); }
       return list.length > 0;
     }
     if (u.ult === 'tk5') { const t = densest(); if (!t) return false; G.ult.beacon = { x: t.x, y: t.y, r: 320, t: 6, max: 6, amp: 0.35 * m, col: def.col }; play('target'); return true; }
@@ -234,7 +234,7 @@
     if (u.ult === 'vx100') {
       const e = tough(P.x, P.y, 900); if (!e) return false;
       G.ult.shells.push({ x: e.x, y: e.y, t: 0.55, T: 0.55, r: 170, dmg: ref * 3 * m, lance: true, tgt: e });
-      play('charge'); return true;
+      play('ultBuild'); return true;
     }
     return false;
   };
@@ -250,10 +250,9 @@
       if (s.lance) {
         const e = s.tgt && !s.tgt.dead ? s.tgt : null, x = e ? e.x : s.x, y = e ? e.y : s.y;
         FX.explosion(x, y, s.r, '#e8183a', true); G.shake(6);
-        if (e) { G.hurtEnemy(e, s.dmg + e.max * (e.boss ? 0.015 : 0.04), { kind: 'ult' }); }
-        G.blast(x, y, s.r, s.dmg * 0.3, '#e8183a', true);
-        U2.beacon = { x, y, r: 260, t: 4, max: 4, amp: 0.4, col: '#e8183a' }; play('explosion', true);
-      } else { G.blast(s.x, s.y, s.r, s.dmg, '#ffb04a', true); }
+        fromDps(() => { if (e) G.hurtEnemy(e, s.dmg + e.max * (e.boss ? 0.015 : 0.04), { kind: 'ult' }); G.blast(x, y, s.r, s.dmg * 0.3, '#e8183a', true); }, LL.ULTIMATES[u.ult].name);
+        U2.beacon = { x, y, r: 260, t: 4, max: 4, amp: 0.4, col: '#e8183a' }; play('ultStrike', true);
+      } else fromDps(() => G.blast(s.x, s.y, s.r, s.dmg, '#ffb04a', true), LL.ULTIMATES[u.ult].name);
     }
     if (u.ult === 'hx3') return; // reactive only
     if ((U2.t -= dt) <= 0) U2.t = A.ultFire(u, def, m) ? def.cd : 1;
@@ -269,7 +268,7 @@
     const r = baseDmgP(dmg, fx, fy, deb), P = G.player;
     if (u && u.ult === 'hx3' && U2.hxCd <= 0 && P && P.hp > 0 && P.hp < P.maxHp * 0.4) {
       m = A.ultMag(u); U2.hxCd = 40; U2.hxT = 5; P.shield = Math.max(P.shield || 0, P.maxHp * 0.3 * m);
-      FX.ring(P.x, P.y, '#f2c14e', P.r, 160, 0.5, 6); play('freqbreak'); LL.UI.banner('HARDLINE FRAME ENGAGED', 1.0);
+      FX.ring(P.x, P.y, '#f2c14e', P.r, 160, 0.5, 6); play('hardline'); LL.UI.banner('HARDLINE FRAME ENGAGED', 1.0);
     }
     return r;
   };
@@ -481,18 +480,18 @@
     const ref = dpsRef();
     if (has('smelter')) G.m18smelt = G.time + 3;
     if (has('afterburner')) G.m18burn = G.time + 2;
-    if (has('voidtread')) { G.blast(P.x, P.y, 160 * (G.stats.area || 1), ref * 1, '#d9a227', false); for (const e of G.enemies) if (!e.dead && U.dist2(e.x, e.y, P.x, P.y) < 160 * 160) LL.Status.apply(e, 'rupture', 4, 2); }
-    if (has('breach')) setTimeout0(0.16, () => { G.blast(P.x, P.y, 200 * (G.stats.area || 1), ref * 1.5, LL.PAL.dash, true); for (const e of G.enemies) if (!e.dead && U.dist2(e.x, e.y, P.x, P.y) < 200 * 200) LL.Status.apply(e, 'rupture', 4, 3); });
+    if (has('voidtread')) { fromDps(() => G.blast(P.x, P.y, 160 * (G.stats.area || 1), ref * 1, '#d9a227', false), MD.voidtread.name); for (const e of G.enemies) if (!e.dead && U.dist2(e.x, e.y, P.x, P.y) < 160 * 160) LL.Status.apply(e, 'rupture', 4, 2); }
+    if (has('breach')) setTimeout0(0.16, () => { fromDps(() => G.blast(P.x, P.y, 200 * (G.stats.area || 1), ref * 1.5, LL.PAL.dash, true), MD.breach.name); for (const e of G.enemies) if (!e.dead && U.dist2(e.x, e.y, P.x, P.y) < 200 * 200) LL.Status.apply(e, 'rupture', 4, 3); });
   };
   const q0 = []; function setTimeout0(t, fn) { q0.push({ t, fn }); }
   const baseKill = L.onKill;
   L.onKill = (e, ...a) => {
     baseKill(e, ...a); const P = G.player; if (!P || !e) return;
     if (has('scavenger')) G.heal(P.maxHp * 0.003);
-    if (has('detonator') && Math.random() < 0.15) G.blast(e.x, e.y, 150 * (G.stats.area || 1), dpsRef() * 0.5, '#ff8a3d', false);
+    if (has('detonator') && Math.random() < 0.15) fromDps(() => G.blast(e.x, e.y, 150 * (G.stats.area || 1), dpsRef() * 0.5, '#ff8a3d', false), MD.detonator.name);
   };
   const baseShieldBreak = L.onShieldBreak;
-  L.onShieldBreak = (...a) => { if (baseShieldBreak) baseShieldBreak(...a); const P = G.player; if (has('era') && P && !(G.m18era > G.time)) { G.m18era = G.time + 6; G.blast(P.x, P.y, 260, dpsRef() * 2, LL.PAL.dash, true); } };
+  L.onShieldBreak = (...a) => { if (baseShieldBreak) baseShieldBreak(...a); const P = G.player; if (has('era') && P && !(G.m18era > G.time)) { G.m18era = G.time + 6; fromDps(() => G.blast(P.x, P.y, 260, dpsRef() * 2, LL.PAL.dash, true), MD.era.name); } };
   const baseHurt2 = G.hurtEnemy;
   G.hurtEnemy = (e, dmg, o = {}) => {
     if (e && !e.dead && G.player) {
@@ -514,7 +513,7 @@
     for (let i = q0.length - 1; i >= 0; i--) if ((q0[i].t -= dt) <= 0) { const f = q0[i].fn; q0.splice(i, 1); f(); }
     if (has('static') && (staticT -= dt) <= 0) {
       staticT = 2.5; const P = G.player, ref = dpsRef(); let x = P.x, y = P.y; const hit = new Set();
-      for (let k = 0; k < 3; k++) { let best = null, bd = 520 * 520; for (const e of G.enemies) { if (e.dead || e.attached || hit.has(e)) continue; const d2 = U.dist2(e.x, e.y, x, y); if (d2 < bd) { bd = d2; best = e; } } if (!best) break; hit.add(best); FX.arc(x, y, best.x, best.y, '#f4e27a', 0.16, 7); G.hurtEnemy(best, ref * 0.6, { kind: 'arc', m18: true }); LL.Status.apply(best, 'shock', 2, 1); x = best.x; y = best.y; }
+      for (let k = 0; k < 3; k++) { let best = null, bd = 520 * 520; for (const e of G.enemies) { if (e.dead || e.attached || hit.has(e)) continue; const d2 = U.dist2(e.x, e.y, x, y); if (d2 < bd) { bd = d2; best = e; } } if (!best) break; hit.add(best); FX.arc(x, y, best.x, best.y, '#f4e27a', 0.16, 7); fromDps(() => G.hurtEnemy(best, ref * 0.6, { kind: 'arc', m18: true }), MD.static.name); LL.Status.apply(best, 'shock', 2, 1); x = best.x; y = best.y; }
     }
   };
   const baseNew3 = G.newRun; G.newRun = (...a) => { q0.length = 0; staticT = 2.5; G.m18smelt = G.m18burn = G.m18era = 0; return baseNew3(...a); };

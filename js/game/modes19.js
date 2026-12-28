@@ -26,8 +26,8 @@
     baseUR(dt);
     const R = G.raid; if (!R || R.won || !R.limit || !G.boss || G.boss.dead || G.state !== 'run') return;
     R.left -= dt;
-    if (R.left <= 30 && R.warned < 1) { R.warned = 1; LL.UI.banner('RAID CLOCK — 30 SECONDS', 1.6); play('siren'); }
-    if (R.left <= 10 && R.warned < 2) { R.warned = 2; LL.UI.banner('RAID CLOCK — 10 SECONDS', 1.6); play('siren'); }
+    if (R.left <= 30 && R.warned < 1) { R.warned = 1; LL.UI.banner('RAID CLOCK — 30 SECONDS', 1.6); play('clockWarn'); }
+    if (R.left <= 10 && R.warned < 2) { R.warned = 2; LL.UI.banner('RAID CLOCK — 10 SECONDS', 1.6); play('clockWarn'); }
     if (R.left <= 0) { R.expired = true; LL.UI.banner('RAID CLOCK EXPIRED', 2); const P = G.player; P.hp = 0; P.shield = 0; FX.ring(P.x, P.y, '#ff3a1a', P.r, 400, 0.6, 8); G.endRun('dead'); }
   };
   R19.clock = () => { const R = G.raid; return R && R.limit && !R.won ? Math.max(0, R.left) : null; };

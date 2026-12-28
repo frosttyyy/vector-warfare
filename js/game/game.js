@@ -54,7 +54,7 @@
     LL.UI.showHUD(true);
     if (G.mode === 'dungeon') { /* banner set by Dungeon.start */ }
     else if (G.mode === 'swarm') LL.UI.banner('SWARM MODE — WAVE ' + startWave, 2);
-    else if (G.mode === 'raid') { LL.Enemies.spawnRaidBoss(); LL.UI.banner('RAID — ' + LL.Meta.raidTier().name.toUpperCase(), 2.4); LL.Audio.play('siren'); }
+    else if (G.mode === 'raid') { LL.Enemies.spawnRaidBoss(); LL.UI.banner('RAID — ' + LL.Meta.raidTier().name.toUpperCase(), 2.4); LL.Audio.play('raidHorn'); }
     if (G.mode === 'sector') LL.UI.banner(startWave > 1 ? 'PORTAL DROP — WAVE ' + startWave : 'SECTOR ' + G.sector.num + ' — ' + G.sector.name.toUpperCase(), 2);
   };
 
@@ -237,7 +237,7 @@
     if (P.hp <= 0 && G.mods.has('phoenix') && !G.revived) {
       G.revived = true; P.hp = P.maxHp * 0.5; P.inv = 1.6; G.purgeHostiles = true; // deferred: this can run inside the hostile-projectile loops
       G.blast(P.x, P.y, 950, 400 * G.stats.dmg + G.wave * 40, '#ffb04a', true); FX.ring(P.x, P.y, '#fff0c0', 20, 1100, 0.9, 10);
-      G.hitstop = 0.15; LL.UI.banner('DEAD-MAN RESTART — REVIVED', 1.8); play('evolve'); return;
+      G.hitstop = 0.15; LL.UI.banner('DEAD-MAN RESTART — REVIVED', 1.8); play('revive'); return;
     }
     const ang = fromX === undefined ? undefined : Math.atan2(P.y - fromY, P.x - fromX);
     G.shake(9, ang); play('hurt');
@@ -272,9 +272,9 @@
       while (G.player.xp >= G.xpNeed(G.player.lvl)) { G.player.xp -= G.xpNeed(G.player.lvl); G.player.lvl++; G.pendingLevels++; }
     });
     pullAndCollect(G.drops, dt, d => {
-      if (d.type === 'scrap') { G.run.scrap += Math.round(d.v * LL.Loadout.scrapMul()); play('pickup'); }
-      else if (d.type === 'heal') { G.heal(d.v); LL.Status.pCleanse('Med-Pack'); play('pickup'); FX.ring(G.player.x, G.player.y, LL.PAL.heal, 10, 40, 0.3); }
-      else if (d.type === 'gear') { G.run.gear.push(d.item); play('pickup'); LL.UI.toast(LL.RARITY_NAME[d.item.rarity] + ' gear secured (unbanked)'); }
+      if (d.type === 'scrap') { G.run.scrap += Math.round(d.v * LL.Loadout.scrapMul()); play('scrap'); }
+      else if (d.type === 'heal') { G.heal(d.v); LL.Status.pCleanse('Med-Pack'); play('heal'); FX.ring(G.player.x, G.player.y, LL.PAL.heal, 10, 40, 0.3); }
+      else if (d.type === 'gear') { G.run.gear.push(d.item); play('gear'); LL.UI.toast(LL.RARITY_NAME[d.item.rarity] + ' gear secured (unbanked)'); }
     }, 0.8);
   };
 
@@ -400,7 +400,7 @@
     FX.explosion(e.x, e.y, 160, '#ffb04a', true); G.shake(16); G.hitstop = 0.12;
     for (const [r0, r1, life, w, c] of [[20, 420, 0.9, 10, '#fff0c0'], [40, 300, 0.7, 7, e.color], [10, 600, 1.2, 4, '#ff8a3d']]) FX.ring(e.x, e.y, c, r0, r1, life, w);
     for (let i = 0; i < 6; i++) { const a = i / 6 * U.TAU; FX.explosion(e.x + Math.cos(a) * 90, e.y + Math.sin(a) * 90, 60, e.color); }
-    play('explosion', true);
+    play('bossDown');
     }
     const luck = G.run.mult * (1 + G.wave / 12), minIdx = e.apex ? Math.max(LL.APEX.minRarity, G.wave >= 30 ? 4 : 3) : G.wave >= 10 ? 3 : 2;
     for (let i = 0; i < (e.apex ? LL.APEX.gear : 2); i++) G.drops.push({ type: 'gear', x: e.x + U.rand(-40, 40), y: e.y + U.rand(-40, 40), item: LL.Gear.make(LL.Gear.rollRarity(luck, minIdx)) });
@@ -422,7 +422,7 @@
   };
   // ---------- v0.3.3: mini-bosses, raid ----------
   G.onMiniKilled = e => {
-    FX.explosion(e.x, e.y, 90, e.color, true); FX.ring(e.x, e.y, '#fff0c0', 20, 260, 0.6, 6); G.shake(8); G.hitstop = Math.max(G.hitstop, 0.06); play('explosion', true);
+    FX.explosion(e.x, e.y, 90, e.color, true); FX.ring(e.x, e.y, '#fff0c0', 20, 260, 0.6, 6); G.shake(8); G.hitstop = Math.max(G.hitstop, 0.06); play('miniDown', true);
     const n = Math.round(LL.MINI.scrap * (1 + G.wave / 10));
     for (let i = 0; i < 6; i++) G.drops.push({ type: 'scrap', x: e.x + U.rand(-40, 40), y: e.y + U.rand(-40, 40), v: Math.ceil(n / 6) });
     for (let i = 0; i < 6; i++) G.dropGem(e.x + U.rand(-40, 40), e.y + U.rand(-40, 40), 3 + G.wave * 0.5);
@@ -434,7 +434,7 @@
     G.lts = G.lts.filter(l => l !== e && !l.dead);
     if (!(G.breakup && G.breakup(e, 0.8))) {
     FX.explosion(e.x, e.y, 140, e.color, true); for (const [r0, r1, life, w] of [[20, 380, 0.8, 8], [10, 520, 1.1, 4]]) FX.ring(e.x, e.y, '#fff0c0', r0, r1, life, w);
-    G.shake(12); G.hitstop = 0.08; play('explosion', true);
+    G.shake(12); G.hitstop = 0.08; play('bossDown', true);
     }
     G.raid.ltKills++;
     for (let i = 0; i < 10; i++) G.drops.push({ type: 'scrap', x: e.x + U.rand(-60, 60), y: e.y + U.rand(-60, 60), v: 6 + G.wave });
@@ -448,7 +448,7 @@
     FX.explosion(e.x, e.y, 240, '#ffb04a', true); G.shake(18); G.hitstop = 0.16;
     for (let i = 0; i < 10; i++) { const a = i / 10 * U.TAU; FX.explosion(e.x + Math.cos(a) * 140, e.y + Math.sin(a) * 140, 80, e.color, i % 2 === 0); }
     for (const [r0, r1, life, w] of [[20, 600, 1.1, 12], [40, 420, 0.8, 8], [10, 900, 1.5, 5]]) FX.ring(e.x, e.y, '#fff0c0', r0, r1, life, w);
-    play('explosion', true);
+    play('raidDown', true);
     }
     play('extract');
     for (const d of G.drops) d.mag = true; for (const g of G.gems) g.mag = true;
@@ -461,7 +461,7 @@
     if (R.endT > 0) { R.endT -= dt; if (R.endT <= 0) G.endRun('extract'); return; }
     R.t -= dt;
     const b = G.boss; if (!b || b.dead) return;
-    if (!R.enraged && R.t <= 0) { R.enraged = true; b.enraged = true; b.dmg *= LL.RAID.enrageDmg; LL.UI.banner('ENRAGE — CRUCIBLE OVERHEATING', 2); play('siren'); FX.ring(b.x, b.y, '#ff3a1a', b.r, 600, 0.8, 8); G.shake(10); }
+    if (!R.enraged && R.t <= 0) { R.enraged = true; b.enraged = true; b.dmg *= LL.RAID.enrageDmg; LL.UI.banner('ENRAGE — CRUCIBLE OVERHEATING', 2); play('enrage'); FX.ring(b.x, b.y, '#ff3a1a', b.r, 600, 0.8, 8); G.shake(10); }
     const th = LL.RAID.lieutenants[R.ltNext];
     if (th !== undefined && b.hp <= b.max * th) { R.ltNext++; LL.Enemies.spawnLieutenant(); }
   };

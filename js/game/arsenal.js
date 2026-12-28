@@ -42,7 +42,7 @@
       FX.ring(m.x, m.y, '#fff0c0', 10, m.r * 1.35, 0.45, 7); FX.smoke(m.x, m.y, 6, '#2a2420', m.r * 0.35);
       scorch(m.x, m.y, m.r * 0.72, m.burn, 4 * G.stats.dur, 'scorch');
       G.craters.push({ x: m.x, y: m.y, r: m.r * 0.62, t: 9, max: 9, seed: Math.random() * 99 }); cap('craters', 40);
-      heavyHit(m.kind === 'orb' ? 7 : 10, m.kind === 'orb' ? 0 : 0.035); play('siege');
+      heavyHit(m.kind === 'orb' ? 7 : 10, m.kind === 'orb' ? 0 : 0.035); play(m.kind === 'orb' ? 'orbShell' : 'mortarHit');
     }
   }
   function updateArty(dt) {
@@ -65,7 +65,7 @@
       lob({ kind: 'bw', x, y, t: -i * 0.15, T: U.clamp(d / s.speed, 0.35, 0.8), r: 130 * big, dmg: 2.2 * A, atk: A, evo: w.evo,
         vR: (w.evo ? s.r : 165) * big, vT: (w.evo ? 3.4 : 2.8) * G.stats.dur, tickDmg: 0.35 * A, arc: 140 });
     }
-    FX.cone(P.x, P.y, ang, 0.5, '#4f93ea', 8, 1.2); FX.smoke(P.x, P.y, 2, '#3a332c', 10); G.shake(3, ang + Math.PI); play('hammer');
+    FX.cone(P.x, P.y, ang, 0.5, '#4f93ea', 8, 1.2); FX.smoke(P.x, P.y, 2, '#3a332c', 10); G.shake(3, ang + Math.PI); play('voidShot');
   };
   function updateVortex(dt) {
     const P = G.player; let inside = false;
@@ -97,8 +97,8 @@
           const dmg = 2.2 * v.atk + Math.min(v.acc, 30 * v.atk);
           hurtIn(v.x, v.y, v.r * 1.1, dmg, { kind: 'evo', blast: true, status: ['grav', 3, 2] });
           FX.ring(v.x, v.y, '#fff0c0', v.r * 1.3, 6, 0.3, 8); FX.ring(v.x, v.y, '#8cc0ff', 10, v.r * 1.6, 0.7, 10); FX.explosion(v.x, v.y, v.r, '#8cc0ff', true); FX.spark4(v.x, v.y, '#ffffff', v.r * 1.5);
-          heavyHit(16, 0.08); play('collapse');
-        } else { hurtIn(v.x, v.y, v.r * 0.6, 0.6 * v.atk, { kind: null, blast: true }); FX.ring(v.x, v.y, v.col, v.r, 4, 0.25, 4); FX.burst(v.x, v.y, '#fff0c0', 14, 1.4, 0.35, 2); play('implode'); }
+          heavyHit(16, 0.08); play('abyssCol');
+        } else { hurtIn(v.x, v.y, v.r * 0.6, 0.6 * v.atk, { kind: null, blast: true }); FX.ring(v.x, v.y, v.col, v.r, 4, 0.25, 4); FX.burst(v.x, v.y, '#fff0c0', 14, 1.4, 0.35, 2); play('voidPop'); }
       }
     }
     G.pImmune = inside ? 0.15 : Math.max(0, G.pImmune - dt);
@@ -161,7 +161,7 @@
       w.saws[i] = { x, y, a, r: sr };
       for (const e of G.query(x, y, sr + 30)) {
         if (e.dead || U.dist2(x, y, e.x, e.y) > (sr + e.r) ** 2 || (w.hits.get(e) || 0) > G.time) continue;
-        w.hits.set(e, G.time + 0.25); strike(e, 0.6 * A, { kind: 'evo', status: ['shock', 2] }); FX.burst(x, y, '#d8f4f6', 3, 0.5, 0.2, 1.4); play('saw');
+        w.hits.set(e, G.time + 0.25); strike(e, 0.6 * A, { kind: 'evo', status: ['shock', 2] }); FX.burst(x, y, '#d8f4f6', 3, 0.5, 0.2, 1.4); play('valkCut');
       }
     }
     if (Math.random() < dt) w.hits.forEach((_, e) => { if (e.dead) w.hits.delete(e); });
@@ -256,7 +256,7 @@
     if (e.svS && e.svV && Math.abs(e.svS - e.svV) < 1 && G.time - Math.min(e.svS, e.svV) < 1.2 && G.sovEvo) {
       e.svS = 0; e.svV = 0; const R = 200 * G.stats.area;
       G.blast(e.x, e.y, R, 2 * A * (1 + 0.06 * (ssE() + ssV())), '#ff4d6d', true, ['scorch', 2, 1]);
-      FX.ring(e.x, e.y, '#fff1b8', 8, R * 1.3, 0.4, 7); heavyHit(8, 0.03); play('collapse');
+      FX.ring(e.x, e.y, '#fff1b8', 8, R * 1.3, 0.4, 7); heavyHit(8, 0.03); play('omegaHit');
     }
   }
   Wp.custom.sovereign = (w, dt) => {
@@ -280,7 +280,7 @@
           for (const e of G.query(t.x, t.y, L / 2)) if (!e.dead && segD2(e.x, e.y, x1, y1, x2, y2) < (e.r + 22) ** 2) strike(e, 3 * A * (1 + 0.06 * (E + V)), { kind: 'evo' });
           G.slashes.push({ x1, y1, x2, y2, t: 0.35, max: 0.35, w: 16, col: off > 0 ? '#fff1b8' : '#ff4d6d' });
         }
-        heavyHit(10, 0.05); play('collapse');
+        heavyHit(10, 0.05); play('solarFlare');
       }
       FX.burst(w.solar.x, w.solar.y, '#fff1b8', 6, 0.8, 0.25, 1.6); play('solar');
     }
@@ -320,7 +320,7 @@
       const n = Wp.nearest(cx, cy, k ? 240 : 300, hit); if (!n) break;
       hit.add(n); FX.arc(cx, cy, n.x, n.y, '#fff1b8', 0.16, 8); strike(n, sp.chainDmg, { kind: 'evo', status: ['shock', sp.V3 ? 3 : 2] }); if (sp.E3) LL.Status.apply(n, 'rupture', 4, 2); cx = n.x; cy = n.y;
     }
-    if (hit.size) play('zap');
+    if (hit.size) play('starArc');
   }
   function updateSpheres(dt) {
     for (let i = G.spheres.length - 1; i >= 0; i--) {
@@ -330,7 +330,7 @@
         if ((sp.chainT -= dt) <= 0) { sp.chainT = 0.3; sphereChain(sp); } // v1.6: 0.5s -> 0.3s
         let impact = sp.life <= 0 || sp.x < G.B.x0 + 40 || sp.y < G.B.y0 + 40 || sp.x > G.B.x1 - 40 || sp.y > G.B.y1 - 40;
         for (const e of G.query(sp.x, sp.y, sp.r + 40)) if (!e.dead && U.dist2(sp.x, sp.y, e.x, e.y) < (sp.r + e.r) ** 2) { strike(e, sp.dmg, { kind: 'evo', blast: true }); impact = true; break; }
-        if (impact) { sp.state = 'collapse'; sp.ct = 0; play('implode'); FX.ring(sp.x, sp.y, '#ff4d6d', sp.implR, 10, 0.55, 5); }
+        if (impact) { sp.state = 'collapse'; sp.ct = 0; play('starFall'); FX.ring(sp.x, sp.y, '#ff4d6d', sp.implR, 10, 0.55, 5); }
       } else {
         sp.ct += dt;
         // v1.2: thermobaric charge-up only (no gravity pull; Blackwell is the sole singularity source)
@@ -341,7 +341,7 @@
           for (let k = 0; k < 6; k++) { const a = Math.random() * TAU; FX.arc(sp.x, sp.y, sp.x + Math.cos(a) * sp.implR, sp.y + Math.sin(a) * sp.implR, '#fff1b8', 0.2, 8); }
           if (sp.evo) scorch(sp.x, sp.y, sp.implR * 0.6, 0.6 * sp.A, 3.2 * G.stats.dur, 'thermo', '#ff4d6d');
           G.craters.push({ x: sp.x, y: sp.y, r: sp.implR * 0.55, t: 9, max: 9, seed: Math.random() * 99, hex: '#ff4d6d' }); cap('craters', 40);
-          heavyHit(14, 0.07); play('collapse');
+          heavyHit(14, 0.07); play('starCol');
         }
       }
     }

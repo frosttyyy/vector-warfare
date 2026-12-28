@@ -1,16 +1,21 @@
-// VECTOR WARFARE v2.7.0 — rendered sound (LL.Snd). Music stems and heavy one-shots made with tools/audio, stored as scripts in
-// js/audio/data/ and loaded on demand. Wraps LL.Audio.play and LL.Music.tick: whatever is not loaded, or cannot be decoded, still
-// plays through the live synth in audio.js and music22.js. Loads after music22.js.
+// VECTOR WARFARE v2.7.0 — rendered sound (LL.Snd). Soundtracks, ambience and every effect are made with tools/audio, stored as scripts in
+// js/audio/data/ and loaded on demand. Wraps LL.Audio.play and LL.Music.tick: whatever is not loaded, or cannot be decoded, still plays
+// through the live synth in audio.js and music22.js. Loads after music22.js; data/cues.js (gaps and volumes) loads right after it.
 (function (LL) {
   const A = LL.Audio, M = LL.Music, U = LL.U, Snd = LL.Snd = {}, st = () => LL.Save.data.settings;
   const raw = {}, state = {}; // group: undefined, 'load', 'ready' or 'fail'
   const buf = {}; // group -> name -> AudioBuffer
+  const now = () => A.ctx.currentTime;
+  let G = {}; // LL.G loads after this file; set on every play and tick
 
   // ---------------- loading ----------------
-  Snd.add = (group, name, text) => { const s = atob(text), n = s.length, a = new Uint8Array(n); for (let i = 0; i < n; i++) a[i] = s.charCodeAt(i); (raw[group] || (raw[group] = {}))[name] = a.buffer; };
-  const decode = data => new Promise((ok, no) => { const p = A.ctx.decodeAudioData(data.slice(0), ok, no); if (p && p.catch) p.catch(no); });
+  Snd.add = (group, name, text) => { (raw[group] || (raw[group] = {}))[name] = text; };
+  const bytes = text => { const s = atob(text), n = s.length, a = new Uint8Array(n); for (let i = 0; i < n; i++) a[i] = s.charCodeAt(i); return a.buffer; };
+  let dec = null; // decoding at 32 kHz keeps everything these sounds contain and takes a third less memory
+  const decode = text => new Promise((ok, no) => { if (!dec) { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; dec = O ? new O(1, 1, 32000) : A.ctx; } const p = dec.decodeAudioData(bytes(text), ok, no); if (p && p.catch) p.catch(no); });
   const fail = g => err => { state[g] = 'fail'; delete buf[g]; console.warn('sound group ' + g + ' not available, using the synth', err || ''); };
-  const unpack = g => Promise.all(Object.keys(raw[g] || {}).map(k => decode(raw[g][k]).then(b => [k, b]))).then(all => { if (!all.length) throw new Error('empty'); buf[g] = Object.fromEntries(all); state[g] = 'ready'; }).catch(fail(g));
+  const LAZY = { sfx: true, amb: true }; // hundreds of clips: decoded one by one, the first time each is needed
+  const unpack = g => { const all = raw[g] || {}, names = Object.keys(all); if (!names.length) return fail(g)('empty'); if (LAZY[g]) { buf[g] = {}; state[g] = 'ready'; return; } return Promise.all(names.map(k => decode(all[k]).then(b => [k, b]))).then(l => { buf[g] = Object.fromEntries(l); state[g] = 'ready'; }).catch(fail(g)); };
   Snd.need = g => {
     if (state[g] || !A.ctx) return;
     if (typeof document === 'undefined' || !document.head) { state[g] = 'fail'; return; }
@@ -19,72 +24,127 @@
   };
   Snd.free = g => { if (state[g] === 'ready') { delete buf[g]; state[g] = undefined; } }; // decoded audio is large; the packed copy stays
   Snd.state = g => state[g];
+  const KEEP = 190, wait = {}; // decoded effects kept at once; the ones unused for longest go first
+  Snd.clip = (g, name, then) => {
+    const b = buf[g] && buf[g][name]; if (b) { b.used = now(); return then(b); } if (!raw[g] || !raw[g][name]) return;
+    const id = g + '/' + name; if (wait[id]) { wait[id].push(then); return; } wait[id] = [then];
+    decode(raw[g][name]).then(x => {
+      const l = wait[id]; delete wait[id]; if (!buf[g]) return; x.used = now(); buf[g][name] = x;
+      if (g === 'sfx') { const k = Object.keys(buf.sfx); if (k.length > KEEP) k.sort((p, q) => buf.sfx[p].used - buf.sfx[q].used).slice(0, 30).forEach(n => { delete buf.sfx[n]; }); }
+      for (const f of l) f(x);
+    }).catch(() => { delete wait[id]; delete raw[g][name]; });
+  };
+
+  // ---------------- which recording a cue plays ----------------
+  Snd.CUE = {}; // name: [shortest gap, volume of take 0, take 1, ...], from data/cues.js
+  const lim = (a, lo, hi) => U.clamp(Math.round(+a || 0), lo, hi);
+  // blasts carry the weapon that set them off: [frame, evolution]. null: that weapon has its own impact sound
+  const BLAST = { seeker: ['hornetHit', 'hellHit'], magspike: ['nailHit', 'nailHit'], ionbeacon: null, tri: null, singularity: null, voidcore: null, mortar: null, chrono: null, sovereign: null, cataclysm: null, nullmeridian: null, escapement: null, razor: ['flakburst', 'flakburst'] };
+  const NAME = {
+    explosion: big => { const w = G.tpCtx, b = w ? BLAST[w.id] : undefined; return b === null ? '' : b ? b[w.evo ? 1 : 0] : big ? 'bigBlast' : 'explosion'; },
+    maelstrom: k => 'maelstrom' + lim(k, 0, 2), ballista: k => 'ballista' + (k ? 1 : 0), chain26: s => 'chain' + lim(s, 1, 4), overcrit: n => 'overcrit' + lim(n, 1, 3), reveal: r => 'reveal' + lim(r, 0, 4), land: r => 'reveal' + lim(r, 0, 4)
+  };
+  const SAME = { hydra: 'battery', hellstorm: 'battery', implode: 'voidPop', collapse: 'bigBlast', railstorm: 'skRail', siege: 'mortarHit', thermal: 'sunSet', magspike: 'warhead', needle: 'warhead', ion: 'prism', solstice: 'helios', upgrade: 'node' };
+  // what the live synth plays for the newer names while the recordings are missing
+  const SYNTH = { needlePin: 'railstorm', shieldPop: 'shatter', droneZap: 'zap', droneNova: 'storm', sinkhole: 'implode', whiteout: 'freeze', horizonCol: 'collapse', warBlast: 'siege', battery: 'hydra', sunSet: 'thermal', sunBreak: 'collapse', ripcord: 'railstorm', triBeacon: 'lock', slug: 'hammer', satchel: 'siege', grind: 'saw',
+    voidShot: 'hammer', abyssCol: 'collapse', voidPop: 'implode', valkCut: 'saw', omegaHit: 'collapse', solarFlare: 'collapse', starArc: 'zap', starFall: 'implode', starCol: 'collapse', orbShell: 'siege', mortarHit: 'siege', sunrod: 'rod', nullLance: 'voidlance', nullWell: 'implode', nullMark: 'lock', nullCol: 'collapse',
+    skRail: 'railstorm', skBurst: 'hellfire', skPrism: 'prism', skStorm: 'storm', skGrav: 'gravitize', skSaw: 'saw', skFrost: 'freeze', skSalvo: 'hydra', skRing: 'bastionA', ultArc: 'tesla', ultBuild: 'charge', ultStrike: 'collapse', hardline: 'freqbreak', cascade: 'collapse', vulcanHot: 'overload', cookoff: 'thermal', tacBuff: 'overload', revive: 'evolve',
+    raidHorn: 'siren', heal: 'pickup', gear: 'pickup', scrap: 'pickup', miniDown: 'explosion', bossDown: 'collapse', raidDown: 'collapse', commanderBlow: 'collapse', enrage: 'siren', miniCall: 'charge', phase2: 'siren', laserUp: 'charge', minelay: 'shell', barrage: 'siren', mortarUp: 'shell', shellHit: 'explosion', mineHit: 'explosion', enemyLance: 'raillance', enemyRail: 'raillance', phaseUp: 'charge', steps: 'charge',
+    clockWarn: 'siren', slagBurst: 'explosion', riftBlast: 'collapse', bossNova: 'collapse', tankFire: 'explosion', tankFrost: 'shatter', tankShock: 'storm', click: 'ui', modeswitch: 'ui' };
+  const PITCH = { xp: n => 0.6 * Math.pow(2, Math.min(n || 0, 24) / 12), relay: k => Math.pow(2, k || 0), tick: k => 1 + 0.6 * (k || 0) };
+  const EVEN = new Set('xp relay chain1 chain2 chain3 chain4 levelup evolve revive extract objective objdone bounty23 keystone tierup node perk target siren raidHorn phase2 enrage death clockWarn marked23 weekly24 route25 timenoon timehour timeblast timefull reveal1 reveal2 reveal3 reveal4 gear heal fuse forge ready23'.split(' ')); // tuned: only a hair of drift
+  Snd.cue = (name, arg) => { const n = NAME[name] ? NAME[name](arg) : name; return Snd.CUE[n] ? n : SAME[n] || n; };
 
   // ---------------- one-shots ----------------
-  // s: takes, v: volume, gap: shortest time between two, keep: also play the synth cue, p: pitch, when: only for some arguments
-  const boom = ['boom0', 'boom1', 'boom2'], blast = ['blast0', 'blast1'], rail = ['rail0', 'rail1'], shot = ['shot0', 'shot1'], clank = ['clank0', 'clank1'], toll = ['toll0', 'toll1'];
-  const CUE = Snd.CUE = {
-    explosion: { s: boom, v: 0.4, gap: 0.06, big: { s: blast, v: 0.8, gap: 0.12 } }, hellfire: { s: boom, v: 0.42, gap: 0.1, p: 0.92 }, flakburst: { s: boom, v: 0.3, gap: 0.08, p: 1.3 }, detonate: { s: boom, v: 0.26, gap: 0.07, p: 1.45 },
-    m84det: { s: boom, v: 0.42, gap: 0.08, p: 1.12 }, hammer: { s: boom, v: 0.45, gap: 0.1, p: 0.82 }, rod: { s: boom, v: 0.4, gap: 0.08, p: 0.9 }, breakup: { s: boom, v: 0.34, gap: 0.08, p: 1.05 }, wallbreak: { s: boom, v: 0.38, gap: 0.1, p: 0.96 },
-    bomblet: { s: boom, v: 0.16, gap: 0.09, p: 1.6 }, siege: { s: blast, v: 0.76, gap: 0.12, p: 1.05 }, collapse: { s: blast, v: 0.76, gap: 0.12, p: 0.92 }, land22: { s: blast, v: 0.8, gap: 0.4 }, phaseshift: { s: blast, v: 0.5, gap: 0.3, p: 0.85, keep: true },
-    kill: { s: ['kill0', 'kill1', 'kill2'], v: 0.1, gap: 0.035 }, hurt: { s: ['hurt0', 'hurt1'], v: 0.3, gap: 0.12 }, wallhit: { s: clank, v: 0.07, gap: 0.07 }, plate23: { s: clank, v: 0.3, gap: 0.3, p: 0.7 }, socket: { s: clank, v: 0.2, gap: 0.08 }, equip: { s: clank, v: 0.2, gap: 0.1, p: 0.86 },
-    scatter: { s: shot, v: 0.15, gap: 0.08 }, concuss: { s: shot, v: 0.18, gap: 0.1, p: 0.8 }, raillance: { s: rail, v: 0.17, gap: 0.08 }, railstorm: { s: rail, v: 0.16, gap: 0.08, p: 1.12 }, ballista: { s: rail, v: 0.19, gap: 0.09, p: 0.9 }, lane23: { s: rail, v: 0.4, gap: 0.2, p: 0.8 },
-    blackwell: { s: ['grav'], v: 0.25, gap: 0.12 }, gravitize: { s: ['grav'], v: 0.22, gap: 0.2, p: 0.85 }, cataclysm: { s: ['grav'], v: 0.26, gap: 0.15, p: 0.75, keep: true },
-    timeblast: { s: toll, v: 0.28, gap: 0.1, p: 1.3 }, timenoon: { s: toll, v: 0.42, gap: 0.16 }, timehour: { s: toll, v: 0.44, gap: 0.12, p: 0.8, keep: true }, timebreak: { s: blast, v: 0.45, gap: 0.4, p: 1.15, keep: true },
-    siren: { s: ['siren'], v: 0.34, gap: 1.5, even: true }, od26: { s: ['drive'], v: 0.24, gap: 0.5 }, death: { s: ['death'], v: 0.5, gap: 1, even: true }, extract: { s: ['win'], v: 0.27, gap: 1, even: true }, evolve: { s: ['evolve'], v: 0.38, gap: 0.3, even: true }, forge: { s: ['evolve'], v: 0.38, gap: 0.3, p: 0.84, even: true },
-    levelup: { s: ['level'], v: 0.24, gap: 0.12, even: true }, crate: { s: ['crate'], v: 0.32, gap: 0.08 }, crateopen: { s: ['crate'], v: 0.2, gap: 0.08, p: 1.25 }, land: { s: ['reveal'], v: 0.42, gap: 0.2, even: true, when: a => a >= 3 }
-  };
-  const last = {}, live = {}; // live: running copies per take list, so a crowded field stays readable
-  const shoot = (name, c) => {
-    const t = A.ctx.currentTime; if (last[name] !== undefined && t - last[name] < c.gap) return; last[name] = t;
-    const key = c.s[0], n = live[key] || 0; if (n >= 6) return;
-    let i = Math.floor(Math.random() * c.s.length); if (c.s.length > 1 && i === c.li) i = (i + 1) % c.s.length; c.li = i;
-    const src = A.ctx.createBufferSource(), g = A.ctx.createGain(); src.buffer = buf.sfx[c.s[i]];
-    src.playbackRate.value = (c.p || 1) * (c.even ? 1 : 1 + (Math.random() - 0.5) * 0.16); g.gain.value = c.v * (c.even ? 1 : 0.88 + Math.random() * 0.24) / (1 + n * 0.22);
-    src.connect(g); g.connect(A.bus[A.busOf(name)]); live[key] = n + 1; src.onended = () => { live[key]--; g.disconnect(); }; src.start();
+  const last = {}, live = {}, prev = {}; let voices = 0;
+  const MAXV = 34; // past this, quiet effects are left out so the loud ones stay clear
+  const shoot = (name, src, arg) => {
+    const c = Snd.CUE[name], t = now(); if (last[name] !== undefined && t - last[name] < c[0]) return; last[name] = t;
+    const n = live[name] || 0, takes = c.length - 1; if (n >= 5) return;
+    let i = Math.floor(Math.random() * takes); if (takes > 1 && i === prev[name]) i = (i + 1) % takes; prev[name] = i;
+    const vol = c[1 + i]; if (voices >= MAXV && vol < 0.12) return;
+    const bus = A.bus[A.busOf(src)];
+    Snd.clip('sfx', name + '.' + i, b => {
+      if (now() - t > 0.14) return; // first use took too long to unpack: silence beats a late sound
+      const s = A.ctx.createBufferSource(), g = A.ctx.createGain(), even = EVEN.has(name); s.buffer = b;
+      s.playbackRate.value = (PITCH[name] ? PITCH[name](arg) : 1) * (1 + (Math.random() - 0.5) * (even ? 0.012 : 0.1)); g.gain.value = vol * (even ? 1 : 0.88 + Math.random() * 0.24) / (1 + n * 0.25);
+      s.connect(g); g.connect(bus); live[name] = (live[name] || 0) + 1; voices++; s.onended = () => { live[name]--; voices--; g.disconnect(); }; s.start();
+    });
   };
   const basePlay = A.play;
   A.play = (name, arg) => {
-    let c = CUE[name]; if (!c || state.sfx !== 'ready' || !A.ctx || (c.when && !c.when(arg))) return basePlay(name, arg);
-    if (c.big && arg) { c = c.big; name += '+'; } if (A.ctx.state !== 'running') return;
-    shoot(name, c); if (c.keep) basePlay(name, arg);
+    if (!A.ctx) return; G = LL.G; const n = Snd.cue(name, arg); if (!n) return;
+    if (state.sfx !== 'ready' || !Snd.CUE[n]) return basePlay(SYNTH[name] || name, arg);
+    if (A.ctx.state === 'running') shoot(n, name, arg);
   };
-  const baseBus = A.busOf; A.busOf = name => baseBus(name.replace('+', ''));
+  // the weapons you carry are unpacked before their first shot
+  const OWN = { pulse: 'gauss needlePin ripcord helios', scatter: 'scatter slug hellfire flakburst satchel', tri: 'tri triBeacon prism raillance', orbit: 'orbit droneZap pylon tesla droneNova', singularity: 'singularity sinkhole horizon gravitize horizonCol', arcwelder: 'arcweld storm', razor: 'disc saw grind', cryo: 'cryo freeze shatter frostburn whiteout', magspike: 'warhead detonate nailHit battery warBlast', ionbeacon: 'rodfall rod sunrod sunSet sunBreak', seeker: 'missile hornetHit battery hellHit', repulsor: 'bastionA bastionB overload', voidcore: 'voidShot blackwell voidPop abyssCol', glaive: 'maelstrom0 maelstrom1 maelstrom2 valkCut', chrono: 'ballista0 ballista1 concuss m84det omegaHit', mortar: 'hammer mortarHit orbital orbShell', sovereign: 'solar voidlance solarFlare', cataclysm: 'cataclysm starArc starFall starCol', nullmeridian: 'nullLance nullWell nullMark nullCol tear', escapement: 'timecast timetick timetock timeblast timenoon timemin timesec timehour timeraise timefull timebreak' };
+  const BASIC = 'hit crit kill hurt dash xp scrap pickup gear explosion bigBlast shell charge tele levelup wallhit chain1 siren';
+  const warm = {}; let run = null;
+  const warmUp = list => { for (const n of list.split(' ')) { if (warm[n] || !Snd.CUE[n]) continue; warm[n] = 1; for (let i = 0; i < Snd.CUE[n].length - 1; i++) Snd.clip('sfx', n + '.' + i, () => {}); } };
+  Snd.prepare = () => { if (state.sfx !== 'ready') return; if (run !== G.run) { run = G.run; for (const k in warm) delete warm[k]; } warmUp(BASIC); if (G.state === 'run') for (const w of G.weapons) if (OWN[w.id]) warmUp(OWN[w.id]); };
 
-  // ---------------- music ----------------
-  const PAD = 0.1, LEN = { menu: 80 / 3, field: 38.4, boss: 32 }, BARS = { menu: 8, field: 16, boss: 16 };
+  // ---------------- ambience ----------------
+  const PLACE = { foundry: ['works', 'farCreak'], cryo: ['ice', 'farIce'], reactor: ['core', 'farZap'], drydock: ['dock', 'farCreak'], munitions: ['magma', 'farHiss'], blacksite: ['void', 'farZap'], shipbreak: ['dock', 'farCreak'], deepbore: ['magma', 'farBoom'], zeropoint: ['void', 'farZap'], hollowline: ['front', 'farBoom'] };
+  let bed = null, far = 0;
+  Snd.ambience = () => {
+    const s = st(), on = !s.muted && s.volAmb > 0 && s.volume > 0, id = G.sector ? G.sector.id : LL.Save.data.progress.sector, home = G.state === 'menu' || G.state === 'results';
+    const [name, event] = home || G.mode === 'dungeon' ? ['hall', 'farCreak'] : PLACE[id] || PLACE.foundry, want = on ? name : null, t = now();
+    if ((bed && bed.name) !== want && !(bed && bed.wait)) {
+      if (bed && bed.src) { const o = bed; o.g.gain.setTargetAtTime(0, t, 0.6); o.src.stop(t + 3); setTimeout(() => { o.g.disconnect(); if (buf.amb && (!bed || bed.name !== o.name)) delete buf.amb[o.name]; }, 3300); }
+      bed = null; if (want) { const b = bed = { name: want, wait: true }; Snd.clip('amb', want, x => { b.wait = false; if (bed !== b) return; const q = b.src = A.ctx.createBufferSource(), g = b.g = A.ctx.createGain(); q.buffer = x; q.loop = true; q.loopStart = 0.1; q.loopEnd = 14.1; g.gain.value = 0; g.gain.setTargetAtTime(home ? 0.5 : 0.8, now(), 1.2); q.connect(g); g.connect(A.bus.amb); q.start(0, 0.1 + Math.random() * 12); }); }
+      far = t + 5 + Math.random() * 8;
+    }
+    if (want && t > far && state.sfx === 'ready' && Snd.CUE[event]) { // something happening a long way off
+      far = t + 7 + Math.random() * 14; const c = Snd.CUE[event], i = Math.floor(Math.random() * (c.length - 1));
+      Snd.clip('sfx', event + '.' + i, b => { const q = A.ctx.createBufferSource(), g = A.ctx.createGain(), p = A.ctx.createStereoPanner ? A.ctx.createStereoPanner() : null; q.buffer = b; q.playbackRate.value = 0.85 + Math.random() * 0.3; g.gain.value = c[1 + i] * (home ? 0.5 : 0.9); q.connect(g); if (p) { p.pan.value = Math.random() * 1.6 - 0.8; g.connect(p); p.connect(A.bus.amb); } else g.connect(A.bus.amb); q.onended = () => { g.disconnect(); if (p) p.disconnect(); }; q.start(); });
+    }
+  };
+
+  // ---------------- soundtracks ----------------
+  const PAD = 0.1, TRACK = Snd.TRACK = { // len: loop in seconds, bars in the loop
+    menu: { len: 80 / 3, bars: 8 },
+    march: { name: 'Iron March', len: 38.4, bars: 16, note: 'Steady and restrained. Sector Ops.' },
+    pulse: { name: 'Night Shift', len: 64 * 60 / 116, bars: 16, note: 'Driving synths. Swarm and Dungeon.' },
+    siege: { name: 'Siege Engine', len: 32, bars: 16, note: 'War drums and brass. Commanders.' },
+    choir: { name: 'Last Rites', len: 64 * 60 / 88, bars: 16, note: 'Choir, bells and kettledrums. Raids.' }
+  };
   const up = (x, a, b) => { const t = U.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   Snd.LAYER = { // volume of each layer for a fight intensity of 0 to 1 (M.read)
     menu: { pad: () => 1, keys: () => 0.9 },
     field: { pad: i => 1 - 0.3 * i, bass: i => 0.95 * up(i, 0.15, 0.3), drums: i => 0.9 * up(i, 0.26, 0.5), lead: i => 0.85 * up(i, 0.5, 0.72) },
-    boss: { pad: () => 0.85, bass: () => 0.95, drums: () => 0.95, lead: i => 0.9 * up(i, 0.82, 0.93) }
+    boss: { pad: () => 0.95, bass: () => 0.95, drums: () => 1, lead: i => 0.95 * up(i, 0.74, 0.88) } // the melody arrives when a commander is hurt
   };
+  // Auto: a track for each kind of fight. A chosen soundtrack plays in every fight and still builds with it.
+  Snd.pick = mode => { if (mode === 'menu') return 'menu'; const s = st().score; if (TRACK[s] && s !== 'menu') return s; const raid = G.mode === 'raid' || G.boss && G.boss.raid; return mode === 'boss' ? raid ? 'choir' : 'siege' : raid ? 'choir' : G.mode === 'swarm' || G.mode === 'dungeon' ? 'pulse' : 'march'; };
   let cur = null;
-  const stop = (p, time) => { const t = A.ctx.currentTime; p.out.gain.cancelScheduledValues(t); p.out.gain.setTargetAtTime(0, t, time / 4); for (const k in p.src) p.src[k].stop(t + time); setTimeout(() => p.out.disconnect(), time * 1000 + 200); };
-  const start = mode => {
-    const c = A.ctx, t = c.currentTime + 0.03, p = { mode, src: {}, gain: {}, out: c.createGain() }, id = LL.G.sector ? LL.G.sector.id : LL.Save.data.progress.sector;
-    const rate = mode === 'menu' ? 1 : Math.pow(2, U.clamp(((M.KEY[id] || [38])[0] - 38), -3, 3) / 12), from = PAD + LEN[mode] / BARS[mode] * 4 * Math.floor(Math.random() * BARS[mode] / 4); // sectors keep their own key; darker ones run lower and slower
-    p.sector = id; p.out.gain.value = 0; p.out.gain.setTargetAtTime(0.55, t, mode === 'boss' ? 0.12 : 0.6); p.out.connect(A.bus.music);
+  const stop = (p, time) => { const t = now(); p.out.gain.cancelScheduledValues(t); p.out.gain.setTargetAtTime(0, t, time / 4); for (const k in p.src) p.src[k].stop(t + time); setTimeout(() => p.out.disconnect(), time * 1000 + 200); };
+  const start = (track, mode) => {
+    const c = A.ctx, t = c.currentTime + 0.03, p = { track, src: {}, gain: {}, out: c.createGain() }, T = TRACK[track], id = G.sector ? G.sector.id : LL.Save.data.progress.sector;
+    const rate = track === 'march' ? Math.pow(2, U.clamp(((M.KEY[id] || [38])[0] - 38), -3, 3) / 12) : 1, from = PAD + (mode === 'boss' ? 0 : T.len / T.bars * 4 * Math.floor(Math.random() * T.bars / 4)); // sectors keep their own key on the march; a commander always opens on the first bar
+    p.sector = id; p.out.gain.value = 0; p.out.gain.setTargetAtTime(0.55, t, mode === 'boss' ? 0.08 : 0.6); p.out.connect(A.bus.music);
     for (const k in Snd.LAYER[mode]) {
-      const s = p.src[k] = c.createBufferSource(), g = p.gain[k] = c.createGain(); s.buffer = buf[mode][mode + '_' + k]; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LEN[mode]; s.playbackRate.value = rate;
+      const s = p.src[k] = c.createBufferSource(), g = p.gain[k] = c.createGain(); s.buffer = buf[track][track + '_' + k]; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + T.len; s.playbackRate.value = rate;
       g.gain.value = Snd.LAYER[mode][k](M.i); s.connect(g); g.connect(p.out); s.start(t, from);
     }
     return p;
   };
   Snd.now = () => cur;
-  const baseTick = M.tick;
+  const baseTick = M.tick; let sec = 0;
   M.tick = () => {
     if (!A.ctx || A.ctx.state !== 'running' || !A.bus || !LL.Save.data) return;
-    Snd.need('sfx');
+    G = LL.G;     Snd.need('sfx'); Snd.need('amb'); const t = now(); if (t > sec) { sec = t + 0.5; Snd.prepare(); if (state.amb === 'ready') Snd.ambience(); }
     const s = st(); if (s.muted || !(s.volMusic > 0) || !(s.volume > 0)) { if (cur) { stop(cur, 0.2); cur = null; } M.next = 0; return; }
-    const [mode, want] = M.read(), G = LL.G; Snd.need(mode); if (mode === 'field') Snd.need('boss');
-    if (state[mode] === 'fail') { if (cur) { stop(cur, 1); cur = null; } return baseTick(); }
-    if (state[mode] !== 'ready') return; // a short silence while the first score loads
-    const t = A.ctx.currentTime, dt = U.clamp(t - M.t, 0, 0.2); M.t = t; M.want = want; M.mode = mode; M.i += (want - M.i) * Math.min(1, dt * (want > M.i ? 0.7 : 0.28));
-    const sector = LL.G.sector ? LL.G.sector.id : LL.Save.data.progress.sector;
-    if (!cur || cur.mode !== mode || (mode !== 'menu' && cur.sector !== sector)) {
-      if (cur) stop(cur, mode === 'boss' ? 0.9 : 2.4); cur = start(mode);
-      if (mode === 'field') Snd.free('menu'); if (mode === 'menu') { Snd.free('field'); Snd.free('boss'); }
+    let [mode, want] = M.read(); const track = Snd.pick(mode), next = mode === 'field' ? Snd.pick('boss') : null; Snd.need(track);
+    if (mode === 'boss' && G.boss && !G.boss.dead) want = Math.max(want, 0.74 + 0.26 * (1 - Math.max(0, G.boss.hp) / G.boss.max)); // the closer to the end, the bigger the score
+    if (state[track] === 'fail') { if (cur) { stop(cur, 1); cur = null; } return baseTick(); }
+    if (state[track] !== 'ready') return; // a short silence while a score loads
+    if (next && next !== track) Snd.need(next);
+    const dt = U.clamp(t - M.t, 0, 0.2); M.t = t; M.want = want; M.mode = mode; M.i += (want - M.i) * Math.min(1, dt * (want > M.i ? 0.7 : 0.28));
+    const sector = G.sector ? G.sector.id : LL.Save.data.progress.sector;
+    if (!cur || cur.track !== track || (mode !== 'menu' && cur.sector !== sector)) {
+      if (cur) stop(cur, mode === 'boss' ? 0.7 : 2.4); if (mode === 'boss') M.i = Math.max(M.i, 0.6); cur = start(track, mode);
+      for (const k in TRACK) if (k !== track && k !== next && k !== Snd.pick('field') || k === 'menu' && track !== 'menu') Snd.free(k);
     }
     const held = G.state !== 'run' && mode !== 'menu', low = !held && G.player && mode !== 'menu' && G.player.hp < G.player.maxHp * 0.3, lp = held ? 620 : low ? 1100 : 16000;
     if (lp !== M.lp) { M.lp = lp; A.musicLp.frequency.setTargetAtTime(lp, t, 0.25); }

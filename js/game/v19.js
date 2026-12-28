@@ -195,7 +195,7 @@
     const basePM = L.powerMods;
     L.powerMods = sv => { const p = basePM(sv), u = A.ultItem(sv); if (u && u.ult === 'vx100') { const ev = V.taEV(u); p.off *= 1.12 * (1 + 0.05 * ((ev.e | 0) + (ev.v | 0))); p.def *= 1.08; } return p; };
     // runtime (replaces A.ultUpdate so the lance reads its own numbers; other modules unchanged)
-    const dpsRef = () => Math.max((G.v18 && G.v18.dps) || 0, 40 * (G.stats ? G.stats.dmg : 1) * (1 + G.wave * 0.2));
+    const dpsRef = () => LL.V18.dpsRef(), fromDps = (fn, name) => LL.V18.fromDps(fn, name);
     const tough = (x, y, R, skip) => { let best = null, bh = -1; for (const e of G.enemies) { if (e.dead || e.attached || e === skip || U.dist2(e.x, e.y, x, y) > R * R) continue; const h = e.hp + (e.boss ? 1e18 : 0); if (h > bh) { bh = h; best = e; } } return best; };
     const baseFire = A.ultFire;
     A.ultFire = (u, def, m) => {
@@ -205,7 +205,7 @@
       const shell = (tg, k, delay) => G.ult.shells.push({ x: tg.x, y: tg.y, t: delay, T: delay, r: T.r, dmg: ref * T.dps * m * k, lance: true, ta: true, tgt: tg, amp, mark, k });
       shell(e, 1, 0.55);
       if ((ev.e | 0) >= 5) { const e2 = tough(e.x, e.y, 700, e), e3 = e2 && tough(e.x, e.y, 700, e2); if (e2) shell(e2, 0.5, 0.7); if (e3) shell(e3, 0.5, 0.85); }
-      play('charge'); return true;
+      play('ultBuild'); return true;
     };
     A.ultUpdate = dt => {
       const u = A.ultItem(), U2 = G.ult; if (!u || !U2 || !G.player) return;
@@ -221,10 +221,10 @@
           (U2.hits || (U2.hits = [])).push({ x, y, t: 0.5, max: 0.5, k: s.k || 1 }); FX.explosion(x, y, s.r, '#e8183a', true); G.shake(6);
           G.craters.push({ x, y, r: s.r * 0.62, t: 7, max: 7, seed: Math.random() * 99, hex: '#e8183a' }); if (G.craters.length > 40) G.craters.shift();
           const hf = s.ta ? T.hull * (s.k || 1) : 0.04, hb = s.ta ? T.hullBoss * (s.k || 1) : 0.015;
-          if (e) { G.hurtEnemy(e, s.dmg + e.max * (e.boss ? hb : hf), { kind: 'ult' }); if (s.mark && !e.dead && LL.Status) { LL.Status.apply(e, 'unmade', 4, 5); LL.Status.apply(e, 'severed', 4, 1); } }
-          G.blast(x, y, s.r, s.dmg * 0.3, '#e8183a', true);
-          U2.beacon = { x, y, r: 280, t: 4, max: 4, amp: s.amp || 0.4, col: '#e8183a' }; play('explosion', true);
-        } else G.blast(s.x, s.y, s.r, s.dmg, '#ffb04a', true);
+          if (e) { fromDps(() => G.hurtEnemy(e, s.dmg + e.max * (e.boss ? hb : hf), { kind: 'ult' }), LL.ULTIMATES[u.ult].name); if (s.mark && !e.dead && LL.Status) { LL.Status.apply(e, 'unmade', 4, 5); LL.Status.apply(e, 'severed', 4, 1); } }
+          fromDps(() => G.blast(x, y, s.r, s.dmg * 0.3, '#e8183a', true), LL.ULTIMATES[u.ult].name);
+          U2.beacon = { x, y, r: 280, t: 4, max: 4, amp: s.amp || 0.4, col: '#e8183a' }; play('ultStrike', true);
+        } else fromDps(() => G.blast(s.x, s.y, s.r, s.dmg, '#ffb04a', true), LL.ULTIMATES[u.ult].name);
       }
       if (u.ult === 'hx3') return;
       const cd = u.ult === 'vx100' ? V.taCd(u) : def.cd;
@@ -235,7 +235,7 @@
   // Crown Guard 6-pc: Uplink salvo of 6 seekers from the SS Primary
   V.uplinkSalvo = () => {
     const P = G.player; if (!P || !LL.Weapons.mkShot) return;
-    for (let i = 0; i < 6; i++) { const a = (P.face || 0) + (i - 2.5) * 0.4 + Math.PI, s = LL.Weapons.mkShot(P.x, P.y, a, 420, 0.4 * (G.v18 && G.v18.dps ? Math.max(40 * G.stats.dmg, G.v18.dps * 0.15) : 40 * G.stats.dmg), 2.2, 3.2, 0, '#ff4d6d', 'missile', G.rollCrit()); s.blastR = 70 * (G.stats.area || 1); s.boomCol = '#ff4d6d'; G.shots.push(s); }
+    for (let i = 0; i < 6; i++) { const a = (P.face || 0) + (i - 2.5) * 0.4 + Math.PI, s = LL.Weapons.mkShot(P.x, P.y, a, 420, 0.4 * Math.max(40 * G.stats.dmg, ((G.v18 && G.v18.own) || 0) * 0.15), 2.2, 3.2, 0, '#ff4d6d', 'missile', G.rollCrit()); s.blastR = 70 * (G.stats.area || 1); s.boomCol = '#ff4d6d'; G.shots.push(s); }
     FX.ring(P.x, P.y, '#ff4d6d', P.r, 160, 0.4, 5); play('hydra');
   };
 
@@ -311,7 +311,7 @@
         R.cord = 0; const n = Math.max(1, G.sentries.length);
         for (const s of G.sentries.splice(0)) V15.sapDetonate(s, V.SAP.casc, V.SAP.cascR);
         for (let i = 0; i < Math.min(V.sapMax(), n); i++) { const a = i / Math.max(1, n) * U.TAU, s = sentry(P); s.x += Math.cos(a) * 60; s.y += Math.sin(a) * 60; G.sentries.push(s); }
-        FX.ring(P.x, P.y, '#ffd36b', P.r, 260, 0.5, 8); G.shake(8); LL.UI.banner('DEMOLITION CASCADE', 1.0); play('explosion', true); return;
+        FX.ring(P.x, P.y, '#ffd36b', P.r, 260, 0.5, 8); G.shake(8); LL.UI.banner('DEMOLITION CASCADE', 1.0); play('cascade', true); return;
       }
       if (G.sentries.length >= V.sapMax()) V15.sapDetonate(G.sentries.shift());
       G.sentries.push(sentry(P)); play('sentry'); FX.ring(P.x, P.y, '#a3b86c', 6, 60, 0.3, 3);

@@ -62,8 +62,8 @@
 /* ---- commander ---- */
 #hud.b26 #bossbar{border:0;background:none;padding:0;box-shadow:none;transform:translateX(-50%)}
 #hud.b26 .bbhead{padding:0;gap:14px;justify-content:center;align-items:baseline}#hud.b26 .bbcrest{display:none}
-#hud.b26 #boss-name{font:600 44px/.9 var(--head);letter-spacing:.05em;color:#f8f4ea;text-transform:uppercase;text-shadow:0 2px 8px #000}
-#hud.b26 #boss-pct{font:600 20px/1 var(--ovh);color:#ff8a92}#hud.b26 #boss-ttk{font:600 15px/1 var(--ovt);letter-spacing:0;color:#d8d2c4;background:none;border:0;padding:0}
+#hud.b26 #boss-name{white-space:nowrap;font:600 32px/.95 var(--head);letter-spacing:.05em;color:#f8f4ea;text-transform:uppercase;text-shadow:0 2px 8px #000}
+#hud.b26 #boss-pct{font:600 20px/1 var(--ovh);color:#ff8a92}#hud.b26 #boss-ttk{white-space:nowrap;font:600 15px/1 var(--ovt);letter-spacing:0;color:#d8d2c4;background:none;border:0;padding:0}
 #hud.b26 #raid-clock{font:600 20px/1 var(--ovh);background:none;border:0;padding:0}
 #hud.b26 #boss-dmg{margin:0 0 6px;gap:22px;justify-content:center;font:600 15px/1 var(--ovt)}#hud.b26 #boss-dmg i{font:500 14px/1 var(--ovt);letter-spacing:0;color:#a39d90;text-transform:lowercase}#hud.b26 #boss-dmg i::first-letter{text-transform:uppercase}#hud.b26 #boss-dmg b{font:600 15px/1 var(--ovt);color:#f4f1e8;letter-spacing:0}
 #hud.b26 #bossbar .track{height:30px;box-shadow:none;border:0;background:none;clip-path:none}#hud.b26 #bosstank{position:absolute;inset:0;width:100%;height:100%}
@@ -100,7 +100,8 @@
 #hud.b26 #hud-bm .sk>i{inset:0;background:conic-gradient(#050405d9 var(--cd,0%),transparent 0)}
 #hud.b26 #hud-bm .sk>em{left:0;right:0;top:50%;bottom:auto;transform:translateY(-50%);width:auto;text-align:center;font:600 27px/1 var(--ovh);color:#fff;text-shadow:0 1px 4px #000}
 #hud.b26 #hud-bm .sk>span,#hud.b26 #hud-bm #q23~#skillbar .sk span{position:absolute;left:50%;top:100%;bottom:auto;transform:translateX(-50%);margin-top:5px;font:600 13px/1 var(--ovt);color:#f4f1e8;white-space:nowrap;max-width:none}
-#hud.b26 #skillbar .sk span{max-width:76px!important;overflow:hidden;text-overflow:ellipsis}
+#hud.b26 #hud-bm:has(#skillbar .sk){left:calc(50% + 62px)}#hud.b26 #hud-bm:has(#skillbar .sk) .sk{margin-bottom:31px!important}
+#hud.b26 #hud-bm #skillbar .sk>span{width:68px;max-width:68px!important;white-space:normal!important;text-align:center;line-height:1.05!important;overflow:visible}#hud.b26 #hud-bm:has(#skillbar .sk) #q23.sk>span,#hud.b26 #hud-bm:has(#skillbar .sk) #q23>span{width:92px;white-space:normal;text-align:center;line-height:1.05}
 #od26{position:relative;width:523px;height:71px;padding:0 18px;display:block;text-align:left;cursor:pointer;color:#f4f1e8;pointer-events:auto}
 #hud.b26:has(#skillbar .sk) #od26{width:380px}
 #od26 #od-l{position:absolute;left:18px;top:11px;font:600 18px/1.1 var(--ovh);color:#d3b25f}#od26 #od-v{position:absolute;right:18px;top:12px;font:600 16px/1.1 var(--ovt)}
@@ -146,3 +147,6 @@ body.nomotion #kc26 #kc-n{transform:none}
 body:not(.nomotion) #tm27.ready{animation:tm27 1.6s ease-in-out infinite}@keyframes tm27{50%{box-shadow:0 0 42px #ffd84a99}}#hud.b26 #tm27.sw{border-color:#fff6d0;background:#ffd84a}#hud.b26 #tm27.sw :is(#tm-r,#tm-n,#tm-t){color:#1a1206}
 @media(prefers-reduced-motion:reduce){#tm27.ready{animation:none!important}}
 #hud.b26 #bossbar{margin-top:-20px}#hud.b26 #bossbar:not(.hidden)~#banner{top:31%}
+#hud:not(.hidden)~#toast{bottom:158px}
+/* skill names need up to three lines, so the key hint makes room for them */
+#hud.b26:has(#skillbar .sk) #hud-hint{display:none}

@@ -86,7 +86,7 @@
   const lightFuse = (c, t) => { if (c.gone || c.fuse > 0) return; c.fuse = t || F.FUSE; play('tankfuse'); };
   const detonate = c => {
     const T = F.TANK[c.k], P = G.player; c.gone = true;
-    FX.explosion(c.x, c.y, T.r, T.col, true); play(T.status === 'freeze' ? 'shatter' : 'explosion', true); if (T.status === 'shock') play('storm'); G.shake(6);
+    FX.explosion(c.x, c.y, T.r, T.col, true); play(T.status === 'freeze' ? 'tankFrost' : T.status === 'shock' ? 'tankShock' : 'tankFire'); G.shake(6);
     for (const e of G.query(c.x, c.y, T.r + 60)) {
       if (e.dead || e.attached || U.dist2(c.x, c.y, e.x, e.y) > (T.r + e.r) ** 2) continue;
       if (!e.boss) { e.hp -= e.max * T.hull * (e.elite ? 0.6 : 1); e.flash = 0.08; } // commanders keep the status, not the Hull loss

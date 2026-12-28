@@ -74,7 +74,7 @@
           }
           G.hitstop = Math.max(G.hitstop, 0.04); G.shake(9);
         } else G.shake(4);
-        play('implode');
+        play('sinkhole');
         G.wells.splice(i, 1);
       }
     }

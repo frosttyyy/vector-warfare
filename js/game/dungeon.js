@@ -82,7 +82,7 @@
     G.eshots.length = 0; G.shells.length = 0; G.mines.length = 0; G.lanes.length = 0; G.beams.length = 0;
     for (const g of G.gems) { g.x = P.x; g.y = P.y; } for (const d of G.drops) { d.x = P.x; d.y = P.y; } // leftover loot follows you
     dg.doorCd = 0.6; D.rescale();
-    if (!r.cleared) { dg.state = 'sealed'; dg.t = 0.8; dg.waves = 0; r.phase = 'arm'; play('charge'); LL.UI.banner(D.TYPES[r.type].n.toUpperCase() + ' — BLAST DOORS SEALED', 1.4); }
+    if (!r.cleared) { dg.state = 'sealed'; dg.t = 0.8; dg.waves = 0; r.phase = 'arm'; play('plate23'); LL.UI.banner(D.TYPES[r.type].n.toUpperCase() + ' — BLAST DOORS SEALED', 1.4); }
     else dg.state = 'clear';
     if (r.type === 'shrine' && !r.used && r.phase !== 'ambush') { dg.state = 'clear'; r.cleared = true; }
   };
@@ -127,7 +127,7 @@
       r.trapK = Math.max(0.8, 1.5 - G.dg.depth * 0.1);
       if ((r.trapN = (r.trapN || 0) + 1) % 2) for (let i = 0; i < 5; i++) LL.Enemies.groundBlast(P.x + U.rand(-220, 220), P.y + U.rand(-220, 220), 90, 1.2, 14 * G.dg.dmgMul * (1 + 0.07 * G.wave));
       else { const horiz = Math.random() < 0.5, o = horiz ? U.rand(B.y0 + 120, B.y1 - 120) : U.rand(B.x0 + 120, B.x1 - 120);
-        G.lanes.push(horiz ? { x1: B.x0, y1: o, x2: B.x1, y2: o, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false } : { x1: o, y1: B.y0, x2: o, y2: B.y1, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false }); play('charge'); }
+        G.lanes.push(horiz ? { x1: B.x0, y1: o, x2: B.x1, y2: o, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false } : { x1: o, y1: B.y0, x2: o, y2: B.y1, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false }); play('laserUp'); }
     }
   }
   D.update = dt => {
@@ -187,7 +187,7 @@
   };
   function architectAI(e, dt, d, dx, dy) {
     const P = G.player;
-    if (e.phase === 1 && e.hp < e.max * 0.5) { e.phase = 2; LL.UI.banner('ARCHITECT — CORE BREACH', 1.4); play('siren'); FX.ring(e.x, e.y, e.color, e.r, 300, 0.6, 7); G.shake(10); }
+    if (e.phase === 1 && e.hp < e.max * 0.5) { e.phase = 2; LL.UI.banner('ARCHITECT — CORE BREACH', 1.4); play('phase2'); FX.ring(e.x, e.y, e.color, e.r, 300, 0.6, 7); G.shake(10); }
     e.ang = Math.atan2(dy, dx);
     // drift slowly toward sanctum centre between attacks
     if (e.st === 'idle') { e.x += (CX - e.x) * dt * 0.6; e.y += (CY - 120 - e.y) * dt * 0.6; }
@@ -200,13 +200,13 @@
       if (useRing) { // expanding danger ring with an inner safe-zone
         const a = Math.random() * U.TAU, r = U.rand(150, 300);
         G.dg.ring = { x: e.x, y: e.y, sx: U.clamp(P.x + Math.cos(a) * r, G.B.x0 + 140, G.B.x1 - 140), sy: U.clamp(P.y + Math.sin(a) * r, G.B.y0 + 140, G.B.y1 - 140), sr: 70, t: 0, T: 1.5, dmg: e.dmg * 2.2 };
-        e.st = 'ring'; e.stT = 1.6; play('charge'); LL.UI.banner('GET TO THE SAFE ZONE', 1.2);
+        e.st = 'ring'; e.stT = 1.6; play('phaseUp'); LL.UI.banner('GET TO THE SAFE ZONE', 1.2);
       } else { // twin sightlines sweeping 180°
         // v1.0 fairness: each sightline sweeps 150° (not 180°), leaving two marked 30° safe wedges; dashing through a beam is also safe
         const dur = e.phase === 2 ? 1.8 : 2.2, sweep = Math.PI * 150 / 180, dir = Math.random() < 0.5 ? -1 : 1, base = Math.atan2(dy, dx) + Math.PI / 2, spin = dir * sweep / dur;
         e.safe = [0, Math.PI].map(o => [base + o + dir * sweep, base + o + dir * Math.PI]);
         for (const o of [0, Math.PI]) G.beams.push({ boss: e, ang: base + o, spin, len: 1400, w: 15, t: 0, T: 1.8, dur: e.phase === 2 ? 1.8 : 2.2, dmg: e.dmg * 1.1, fill: true });
-        e.st = 'sweep'; e.stT = 1.8 + (e.phase === 2 ? 1.8 : 2.2); play('charge');
+        e.st = 'sweep'; e.stT = 1.8 + (e.phase === 2 ? 1.8 : 2.2); play('laserUp');
       }
       return;
     }

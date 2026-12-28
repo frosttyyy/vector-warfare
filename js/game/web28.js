@@ -37,7 +37,7 @@
     }
     return baseDot(e, d, kind);
   };
-  const feed = (e, d) => { if (!(d > 0) || e.dead) return; const o = e.w28 || (e.w28 = { p: 0, t: 0, n: Math.random() * N.tick, f: 0, ft: 0 }), T = N.dotT * Math.min(2, (G.stats.dur || 1)); o.p += d; o.t = T; o.key = (G.tpCtx && G.tpCtx.id) || o.key; St.apply(e, 'sear', T); };
+  const feed = (e, d) => { if (!(d > 0) || e.dead) return; const o = e.w28 || (e.w28 = { p: 0, t: 0, n: Math.random() * N.tick, f: 0, ft: 0 }), T = N.dotT * Math.min(2, (G.stats.dur || 1)); o.p += d; o.t = T; o.key = LL.UI.dmgKey ? LL.UI.dmgKey() : o.key; St.apply(e, 'sear', T); };
   function tick(e, t) {
     const o = e.w28, k = Math.min(1, N.tick / Math.max(N.tick, o.t)); let d = o.p * k; o.p -= d; o.t -= N.tick; if (o.t <= 0.01) { o.p = 0; o.t = 0; }
     const crit = t.rea_x && G.rollCrit(); if (crit) d *= N.fever;
@@ -74,7 +74,7 @@
     return real;
   };
   const baseBlast = G.blast;
-  G.blast = (x, y, r, dmg, color, big, status) => { const t = w(), res = baseBlast(x, y, r, dmg, color, big, status), S = R(); if (t && t.ord_x && dmg > 0 && !depth && S.after.length < 24) S.after.push({ x, y, r, d: dmg * N.afterK, c: color, t: N.afterT, w: G.tpCtx }); return res; };
+  G.blast = (x, y, r, dmg, color, big, status) => { const t = w(), res = baseBlast(x, y, r, dmg, color, big, status), S = R(); if (t && t.ord_x && dmg > 0 && !depth && S.after.length < 24) S.after.push({ x, y, r, d: dmg * N.afterK, c: color, t: N.afterT, w: G.tpCtx, der: LL.V18.derived() }); return res; };
   const baseKill = G.killEnemy;
   G.killEnemy = (e, ...a) => {
     const t = w(), was = e.dead, res = baseKill(e, ...a); if (!t || was || !e.dead) return res;
@@ -100,7 +100,7 @@
   G.update = dt => {
     baseUpd(dt); const t = w(), P = G.player; if (!t || !P) return; const S = R(); S.n = Math.min(N.procs, S.n + dt * 150);
     const sp = Math.hypot(P.vx || 0, P.vy || 0); S.moving = sp > 60 || P.dashT > 0; S.still = S.moving ? 0 : S.still + dt;
-    for (let i = S.after.length - 1; i >= 0; i--) { const q = S.after[i]; if ((q.t -= dt) > 0) continue; S.after.splice(i, 1); const c = G.tpCtx; G.tpCtx = q.w; FX.explosion(q.x, q.y, q.r * 0.75, q.c); near(q.x, q.y, q.r, e => proc(e, q.d, { blast: true })); G.tpCtx = c; }
+    for (let i = S.after.length - 1; i >= 0; i--) { const q = S.after[i]; if ((q.t -= dt) > 0) continue; S.after.splice(i, 1); const c = G.tpCtx; G.tpCtx = q.w; FX.explosion(q.x, q.y, q.r * 0.75, q.c); const go = () => near(q.x, q.y, q.r, e => proc(e, q.d, { blast: true })); if (q.der) LL.V18.fromDps(go); else go(); G.tpCtx = c; }
     if (t.rea_s || t.rea_c) for (const e of G.enemies) { const o = e.w28; if (e.dead || !o || o.p <= 0) continue; if ((o.n -= dt) <= 0) { o.n += N.tick; tick(e, t); } }
     if (t.br_rea) {
       const wide = t.co_rea ? 1.6 : 1, r = N.trailR * wide, last = N.trailT * (t.co_rea ? 2 : 1);

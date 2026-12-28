@@ -148,11 +148,11 @@
   L.onKill = e => {
     const ld = G.ld, P = G.player; if (!ld) return;
     const v = L.cv('trauma'); if (v) G.heal(P.maxHp * 0.004 * v);
-    if (op() === 'vulcan' && ++ld.kills % 15 === 0) { ld.od = 3.5; FX.ring(P.x, P.y, '#f2a33a', P.r, 120, 0.3, 5); play('overload'); }
+    if (op() === 'vulcan' && ++ld.kills % 15 === 0) { ld.od = 3.5; FX.ring(P.x, P.y, '#f2a33a', P.r, 120, 0.3, 5); play('vulcanHot'); }
     if (perk('thruster', 'sig')) { ld.streak = Math.min(15, ld.streak + 1); ld.streakT = 2; }
     if (perk('gauntlets', 'tac') && ++ld.fuel % 10 === 0) { // Fuel-Air Detonation
       const R = 240 * G.stats.area; FX.ring(e.x, e.y, '#ffb04a', 10, R, 0.5, 8);
-      G.blast(e.x, e.y, R, 60 * G.stats.dmg + G.wave * 5, '#ff8a3d', true, ['scorch', 3, 1.2]); G.shake(8); play('thermal');
+      G.blast(e.x, e.y, R, 60 * G.stats.dmg + G.wave * 5, '#ff8a3d', true, ['scorch', 3, 1.2]); G.shake(8); play('cookoff');
     }
   };
   L.onGem = () => {
@@ -188,7 +188,7 @@
     if (op() === 'bulwark') { // 160px armor-shredding shockwave
       const R = 160 * G.stats.area; FX.ring(P.x, P.y, '#c9a24a', P.r, R, 0.3, 6); G.shake(4);
       for (const e of G.query(P.x, P.y, R)) if (!e.dead && U.dist2(P.x, P.y, e.x, e.y) < (R + e.r) ** 2) { e.shredT = G.time + 4; const a = Math.atan2(e.y - P.y, e.x - P.x); G.hurtEnemy(e, 30 * G.stats.dmg + G.wave * 3, { silent: true, blast: true, kx: Math.cos(a) * 320, ky: Math.sin(a) * 320 }); }
-      play('bastionA');
+      play('repulse');
     }
   };
   L.dmgTakenMul = deb => (deb && uq('seraphim') ? 0.75 : 1);
@@ -201,7 +201,7 @@
   // returns true if death was prevented
   L.onLethal = () => {
     const P = G.player, ld = G.ld;
-    if (ld && ld.defib) { ld.defib = false; P.hp = P.maxHp * 0.4; P.inv = 1.5; LL.UI.banner('EMERGENCY DEFIBRILLATOR', 1.4); play('evolve'); FX.ring(P.x, P.y, '#e8603e', P.r, 220, 0.5, 7); return true; }
+    if (ld && ld.defib) { ld.defib = false; P.hp = P.maxHp * 0.4; P.inv = 1.5; LL.UI.banner('EMERGENCY DEFIBRILLATOR', 1.4); play('revive'); FX.ring(P.x, P.y, '#e8603e', P.r, 220, 0.5, 7); return true; }
     return false;
   };
   L.healOverflow = over => { // Plating Signature: overheal -> ablative shield (cap 30% Max Hull)
@@ -215,7 +215,7 @@
     if (ld.shard && (ld.shardT -= dt) <= 0) { ld.shard--; ld.shardT = 0.6; }
     if (ld.streak && (ld.streakT -= dt) <= 0) ld.streak = 0;
     if (ld.kv && (ld.kvT -= dt) <= 0) { ld.kv--; ld.kvT = 1; }
-    if (perk('core', 'tac')) { if (ld.df > 0) ld.df -= dt; else if ((ld.dfT -= dt) <= 0) { ld.dfT = 12; ld.df = 3; FX.ring(P.x, P.y, '#f2c14e', P.r, 90, 0.3, 4); play('overload'); } }
+    if (perk('core', 'tac')) { if (ld.df > 0) ld.df -= dt; else if ((ld.dfT -= dt) <= 0) { ld.dfT = 12; ld.df = 3; FX.ring(P.x, P.y, '#f2c14e', P.r, 90, 0.3, 4); play('tacBuff'); } }
     G.stats.move = (G.stats.moveBase || G.stats.move) * (1 + (ld.streak ? 0.03 * amp('thruster') * ld.streak : 0));
     if (op() === 'spectre' && P.hp > 0) { // continuous regeneration; overflow charges a 25% shield
       const r = P.maxHp * 0.035 * dt;

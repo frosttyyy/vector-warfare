@@ -12,7 +12,7 @@
   // ---------------- colours and names of damage sources ----------------
   const FIX = { skill: ['Active skills', '#b49ae0', 'amp'], sentry: ['Sentries', '#8fd6d8', 'drone'], dot: ['Damage over time', '#dc942e', 'status'] };
   const src = k => {
-    if (FIX[k]) return { n: FIX[k][0], c: FIX[k][1], i: UI.glyph(FIX[k][2]) }; if (!k.startsWith('w:')) return { n: 'Other sources', c: '#8b8593', i: UI.glyph('status') };
+    if (FIX[k]) return { n: FIX[k][0], c: FIX[k][1], i: UI.glyph(FIX[k][2]) }; if (k.startsWith('x:')) return { n: k.slice(2), c: '#e0705a', i: UI.glyph('amp') }; if (!k.startsWith('w:')) return { n: 'Other effects', c: '#8b8593', i: UI.glyph('status') };
     const id = k.slice(2), w = (G.weapons || []).find(x => x.id === id), d = (w ? G.weaponDef(w) : LL.WEAPONS[id]) || {}; return { n: d.name || id, c: d.color || '#c9a45c', i: I.weapon(id, w && w.evo) };
   };
   const rows = () => [...UI.dmgLog().entries()].filter(([, m]) => m.d > 0).sort((a, b) => b[1].d - a[1].d);
