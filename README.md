@@ -212,7 +212,7 @@ A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live p
 - **Operator:** dashing, blocking and taking damage are armor, cloth and breath sounds.
 - **Detail by importance:** a button is one short tick and an early weapon has one or two parts. SS and SSS weapons, commander attacks and big blasts are built from many layers.
 - **Ambience:** each sector has its own background sound with distant events.
-- **Mix:** the music is louder. Basic attacks and hits are quieter, crowded fights ease off, and in raids the music leads while effects step back.
+- **Mix:** the music leads and effects sit under it. Basic attacks are quietest, crowded fights ease off further, and effects drop again against commanders and in raids. Major commander attacks stay at full strength.
 - **Volume:** Settings has Master, Sound effects, Music, Menu music, UI and Ambience, each with a live level meter.
 - **Fallback:** if a recording cannot be loaded, the game plays the old live sound instead.
 - **Size:** the sound adds about 28 MB to the game folder.

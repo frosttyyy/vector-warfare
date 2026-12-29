@@ -61,13 +61,16 @@
   const MAXV = 34; // past this, quiet effects are left out so the loud ones stay clear
   // the mix: basic attacks and hits sit low, a crowded fight eases off, and in a raid the effects step back behind the music
   const LOW = {}; for (const n of 'gauss needlePin ripcord helios scatter slug hellfire flakburst tri triBeacon prism raillance orbit droneZap pylon tesla singularity sinkhole gravitize arcweld storm disc saw grind cryo freeze shatter frostburn warhead nailHit battery rodfall rod sunrod missile hornetHit hellHit bastionA bastionB zap hit crit kill wallhit block'.split(' ')) LOW[n] = 0.55; for (const n of ['explosion', 'bigBlast']) LOW[n] = 0.7;
+  const SSS = new Set('nullLance nullWell nullMark nullCol tear timecast timetick timetock timesec timemin timeraise timehour timeblast timenoon timefull timebreak'.split(' ')), MAJOR = new Set('siren raidHorn phase2 enrage bossNova barrage commanderBlow miniDown bossDown raidDown laserUp enemyLance steps ultArc ultStrike ultBuild cascade hardline'.split(' '));
   const raid = () => G.mode === 'raid' || !!(G.boss && G.boss.raid && !G.boss.dead);
+  // Frost's levels: [effects, extra cut once 20 sounds play at once] for waves and commanders; in a raid SSS weapons and major attacks stand out
+  const level = name => { const crowd = Math.min(1, voices / 20), big = MAJOR.has(name); if (raid()) return 0.6 * (big ? 1.1 : SSS.has(name) ? 1.05 : 1); if (G.boss && !G.boss.dead) return big ? 1 : 0.75 * (1 - 0.35 * crowd); return 0.85 * (1 - 0.25 * crowd); };
   const shoot = (name, src, arg) => {
     const c = Snd.CUE[name], t = now(); if (last[name] !== undefined && t - last[name] < c[0]) return; last[name] = t;
     const n = live[name] || 0, takes = c.length - 1; if (n >= 5) return;
     let i = Math.floor(Math.random() * takes); if (takes > 1 && i === prev[name]) i = (i + 1) % takes; prev[name] = i;
     const vol = c[1 + i]; if (voices >= MAXV && vol < 0.12) return;
-    const to = A.busOf(src), bus = A.bus[to], mix = to === 'sfx' ? (LOW[name] || 1) * (raid() ? 0.6 : 1) / (1 + voices * 0.012) : 1;
+    const to = A.busOf(src), bus = A.bus[to], mix = to === 'sfx' ? (LOW[name] || 1) * level(name) / (1 + voices * 0.012) : 1;
     Snd.clip('sfx', name + '.' + i, b => {
       if (now() - t > 0.14) return; // first use took too long to unpack: silence beats a late sound
       const s = A.ctx.createBufferSource(), g = A.ctx.createGain(), even = EVEN.has(name); s.buffer = b;
@@ -126,7 +129,7 @@
   const start = (track, mode) => {
     const c = A.ctx, t = c.currentTime + 0.03, p = { track, src: {}, gain: {}, out: c.createGain() }, T = TRACK[track], id = G.sector ? G.sector.id : LL.Save.data.progress.sector;
     const rate = track === 'march' || track === 'pulse' ? Math.pow(2, U.clamp(((M.KEY[id] || [38])[0] - 38), -3, 3) / 12) : 1, from = PAD + (mode === 'boss' || T.intro ? 0 : T.len / T.bars * 4 * Math.floor(Math.random() * T.bars / 4)); // sectors keep their own key in the wave music; a commander always opens on the first bar
-    p.sector = id; p.out.gain.value = 0; p.out.gain.setTargetAtTime(mode === 'menu' ? 0.55 : raid() ? 1.3 : 0.85, t, mode === 'boss' ? 0.08 : 0.6); p.out.connect(mode === 'menu' ? A.bus.menu : A.bus.music);
+    p.sector = id; p.out.gain.value = 0; p.out.gain.setTargetAtTime(mode === 'menu' ? 0.55 : raid() ? 1.105 : 0.85, t, mode === 'boss' ? 0.08 : 0.6); p.out.connect(mode === 'menu' ? A.bus.menu : A.bus.music);
     for (const k in Snd.LAYER[mode]) {
       const s = p.src[k] = c.createBufferSource(), g = p.gain[k] = c.createGain(); s.buffer = buf[track][track + '_' + k]; s.loop = true; s.loopStart = PAD + (T.intro || 0); s.loopEnd = s.loopStart + T.len; s.playbackRate.value = rate;
       g.gain.value = Snd.LAYER[mode][k](M.i); s.connect(g); g.connect(p.out); s.start(t, from);

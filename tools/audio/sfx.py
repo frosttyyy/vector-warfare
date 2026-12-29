@@ -71,9 +71,13 @@ def SWORD(d, f0, f1, at=.42, steel=.35):  # a blade cutting air: a quick narrow 
     n = int(d * SR); x = noise(d + .1); f, t, z = stft(x, SR, nperseg=512, noverlap=384); u = np.clip(t / d, 0, 1); c = np.where(u < at, np.log2(f0) + (np.log2(f1) - np.log2(f0)) * (u / at) ** 2, np.log2(f1) - 1.3 * (u - at) / (1 - at)); o = np.log2(np.maximum(f, 20))[:, None]
     z = z * (np.exp(-((o - c) ** 2) / (2 * .27 ** 2)) + .45 * np.exp(-((o - c + 1.1) ** 2) / (2 * .3 ** 2)) + .22 * steel * np.exp(-((o - c - .9) ** 2) / (2 * .16 ** 2))); y = istft(z, SR, nperseg=512, noverlap=384)[1][:n]; v = T(d)[:len(y)] / d
     e = np.where(v < at, np.exp(-((v - at) / (.42 * at)) ** 2), np.exp(-(v - at) / (.3 * (1 - at)))) * np.minimum(1, (1 - v) / .08); y = y * e; return y / (np.abs(y).max() + 1e-9)
-def TCK(p=1., deep=1.):  # a clock tick as everyone knows it: a tiny catch, then a dry snap, ringing for a moment in a wooden case
-    d = .13; t = T(d); r = lambda f, tau, a: a * np.sin(2 * np.pi * f * p * t) * np.exp(-t / tau); snap = lambda g: g * hp(noise(d), 2200) * dec(d, .0009, .0001)
-    k = snap(1.6) + r(3350, .0035, .8) + r(2240, .005, .8) + r(4720, .002, .4); return mix(d, (k, 0, .3), (k + snap(.6), .021, 1), (r(890, .011, .9) + r(1330, .007, .5) + deep * r(420, .014, .45), .021, .7))
+def TCK(p=1., deep=1.):  # a clock tick: a tiny catch, then a dry snap in a case. Dense short noise only: a few fading sines below 1.5 kHz sound like water drops
+    d = .11; t = T(d); fs = R.uniform(1700, 7200, 26) * p
+    plate = sum(np.sin(2 * np.pi * f * t + R.uniform(0, 6.28)) * np.exp(-t / R.uniform(.0012, .0034)) for f in fs) / 6; snap = hp(noise(d), 1800) * dec(d, .0011, .0001); case = bp(noise(d), 520 * p, 1700 * p) * dec(d, .0055, .0004)
+    k = 1.3 * snap + plate; return mix(d, (k, 0, .25), (k, .019, 1), (case, .019, 1.1 * deep))
+def SWISH(d, at=.42, lo=700, hi=5200):  # a thin blade: wide, even air with one clean pass. A narrow band wobbles, and that reads as bubbling
+    n = int(d * SR); u = np.arange(n) / n; e = np.where(u < at, np.exp(-((u - at) / (.42 * at)) ** 2), np.exp(-(u - at) / (.2 * (1 - at)))) * np.minimum(1, (1 - u) / .1); w = np.clip(e, 0, 1) ** 1.6
+    return bp(noise(d), lo * .6, hi * .35, 1) * e * (1 - .6 * w) * 1.1 + bp(noise(d), lo * 1.8, hi, 1) * e * w * 1.3
 def TAPE(d, f): t = T(d); q = 2 * np.pi * np.cumsum(f * np.maximum(0, 1 - t / d) ** 1.4) / SR; return lp(np.tanh(2 * (np.sin(q) + .6 * np.sin(1.5 * q) + .5 * np.sin(2.01 * q))), 1300) * np.minimum(1, t / .02) * np.minimum(1, (d - t) / .1)  # a chord on a tape that is being stopped
 def SLASH(d, p=1., z=1.):  # a sword stroke: heavy air underneath, a fast hiss that snaps past, and a short scrape of steel
     n = int(d * SR); at = .4 * d; t = T(d); sh = np.where(t < at, np.exp(-((t - at) / (.2 * d)) ** 2), np.exp(-(t - at) / (.13 * d))); u = SWORD(d, 420 * p / z, 2300 * p / z ** .5, .4, 0); air = lp(noise(d), 480 / z ** .5) * sh * .9
@@ -167,10 +171,10 @@ cue('nullWell', HVY - 1, .12, 2, .85, .33, lambda p, v: mix(1.9, (S(1.7, 88 * p,
 cue('nullMark', MID, .2, 2, .5, .18, lambda p, v: mix(.9, (THUD(.6, 50 * p, 1.7), 0, 1), (THUD(.6, 44 * p, 2), .2, .9), (ROLL(.7, .2, 260), .02, .7)))
 cue('nullCol', BIG + .5, .12, 2, .9, .35, lambda p, v: mix(3.5, (W(.4, 60, 2400, .9, 'rise'), 0, .6), (XP(3, 3.4 * p, .5, 1.6), .39, 1), (THUD(1.4, 34, 3.2), .39, .9), *[(BR(2.4, hz(n), .7, 900, .03), .4, .13) for n in (26, 38, 45)], (DB(2.4, 50), .55, .6)))
 cue('tear', HVY, .2, 3, .75, .3, lambda p, v: mix(1.7, (W(.42, 90, 700 * p, .7, 'rise'), 0, .7), (FC(1, 3200 * p, 160, .12, .16, .004), .36, 1), (THUD(1, 42, 2.4), .36, .9), (S(1.2, 150 * p, 29, .12, .4), .36, .7), (W(1.2, 700, 90, .5, 'fall'), .4, .5)))
-cue('timecast', L + 1, .12, 3, .45, .16, lambda p, v: mix(.75, (W(.34, 180 * p, 900 * p, .5, 'rise'), 0, .5), (THUD(.4, 66 * p, 1.2), .33, .8), (TCK(p * .85, 1.4), .33, 1)))  # the zone opens and its clock starts
-cue('timetick', L - 1, .12, 3, .3, .1, lambda p, v: TCK(1 + (p - 1) * .3))
-cue('timetock', L - 1, .12, 3, .3, .1, lambda p, v: TCK(.76 * (1 + (p - 1) * .3), 1.6))
-cue('timesec', L + 1, .1, 3, .35, .12, lambda p, v: SLASH(.26, 1.25 * p, .7))
+cue('timecast', L + 1, .12, 3, .45, .16, lambda p, v: mix(.75, (bp(noise(.33), 200, 1500, 1) * np.linspace(0, 1, int(.33 * SR)) ** 2.5, 0, .5), (THUD(.4, 66 * p, 1.2), .32, .7), (TCK(.9, 1.3), .32, 1)))  # the zone opens and its clock starts
+cue('timetick', L - 1, .12, 3, .25, .07, lambda p, v: TCK(1.05 + (p - 1) * .2, .8))
+cue('timetock', L - 1, .12, 3, .25, .07, lambda p, v: TCK(.74 + (p - 1) * .2, 1.5))
+cue('timesec', L + 1, .1, 3, .3, .1, lambda p, v: SWISH(.24, .4, 750 * p, 5600 * p))
 cue('timemin', MID + 1, .08, 3, .45, .16, lambda p, v: mix(.6, (SLASH(.46, .9 * p, 1.5), 0, 1), (THUD(.3, 70 * p), .2, .35)))
 cue('timeraise', MID, .2, 2, .5, .18, lambda p, v: mix(.85, (lp(noise(.75), 300) * np.linspace(0, 1, int(.75 * SR)) ** 2, 0, .8), (S(.75, 48 * p, 96 * p, .4, 2, .3), 0, .4), *[(TCK(.6 + .05 * i, 2), .75 * (1 - (1 - i / 7) ** 1.0), .5 + .06 * i) for i in range(7)]))  # wound up tooth by tooth
 cue('timehour', BIG + 1.5, .12, 2, .85, .3, lambda p, v: mix(2.8, (SWORD(.2, 160, 600, .8, 0), 0, .4), (THUD(1.6, 36 * p, 3.6), .15, 1.3), (XP(2.2, 2.4 * p, .35, 1.4), .153, .75), (DB(1.8, 34), .28, .7)))
