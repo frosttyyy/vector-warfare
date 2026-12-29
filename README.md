@@ -208,7 +208,7 @@ A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live p
 - **No cymbals:** the cymbals and bright hi-hats are gone, and the snare is darker.
 - **Sound effects (rebuilt):** 243 effects with 624 takes replace the shared sounds. Weapons, evolutions, skills, Siege Cores, hostiles, commander attacks, hazards, objectives and menu actions have their own sounds, with 2 to 6 takes each.
 - **Gunfire and blasts:** starting weapons fire real gunshots and cannons that match their look and name. An explosion is one deep blast with a smooth rumble, without ringing, sparkling or shaking parts.
-- **Borrowed Time and Null Meridian:** zones tick like a real clock, the hands strike like swords, and the hour hand is wound up before its slam. A mode switch hits at once and then time runs down like a stopped tape. The Reality Tear is a deep rip without crackle.
+- **Borrowed Time and Null Meridian:** zones tick like a real clock, the hands strike like swords, and the hour hand is wound up, swings and slams. A zone opens on a low clock strike. A mode switch hits at once and then time runs down like a stopped tape. The Reality Tear is a deep rip without crackle.
 - **Operator:** dashing, blocking and taking damage are armor, cloth and breath sounds.
 - **Detail by importance:** a button is one short tick and an early weapon has one or two parts. SS and SSS weapons, commander attacks and big blasts are built from many layers.
 - **Ambience:** each sector has its own background sound with distant events.

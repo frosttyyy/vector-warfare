@@ -166,7 +166,7 @@
       if (e && u.cd <= 0 && Math.hypot(e.x - at.x, e.y - at.y) < L * 0.94 + e.r) { u.st = 'wind'; u.t = 0; u.cd = Math.max(u.cd, -N.every * pc * 0.6) + N.every * pc; u.a0 = face; if (u.k === 'h') play('timeraise'); }
     } else if (u.st === 'wind') {
       if (e) u.a0 = face; turnTo(u.k === 'h' ? u.a0 : u.a0 - u.side * (H.span / 2 + 0.25), 22 / Math.sqrt(pc)); u.lift = u.k === 'h' ? ease(Math.min(1, u.t / wind)) : 0;
-      if (u.t >= wind) { u.st = 'act'; u.t = 0; u.hit = new Set(); if (u.k !== 'h') { u.a0 = u.a; u.da = u.side * (H.span + 0.25); play(u.k === 's' ? 'timesec' : 'timemin'); if (u.k === 'm') G.shake(2, u.a); } }
+      if (u.t >= wind) { u.st = 'act'; u.t = 0; u.hit = new Set(); if (u.k !== 'h') { u.a0 = u.a; u.da = u.side * (H.span + 0.25); play(u.k === 's' ? 'timesec' : 'timemin'); if (u.k === 'm') G.shake(2, u.a); } else play('timefall'); }
     } else if (u.st === 'act') {
       if (u.k === 'h') { u.lift = Math.max(0, 1 - (u.t / (act * 0.16)) ** 2); u.a = u.a0; if (!u.down && u.t >= act * 0.16) { u.down = true; slam(u, at, A, L, ar); } }
       else { const k = ease(Math.min(1, u.t / act)), a1 = u.a0 + u.da * k; swipe(u, at, u.a, a1 - u.a, L, A); u.a = a1; }
