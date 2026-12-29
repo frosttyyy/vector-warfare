@@ -98,7 +98,7 @@ If it runs slowly, close other tabs, turn on hardware acceleration, and lower **
 | Toggle Auto-Draft | G | R3 |
 | Cycle game speed (1x to 5x) | F | L3 |
 | Tactical map (Dungeon Expedition) | M | Y |
-| Foundry Atlas map | Tab to focus, arrow keys to move, Enter or Space to take a node | D-pad to move, A to take a node |
+| Crossfire and Foundry trees | Tab to focus, arrow keys to move, Enter or Space to take a node, right click to take back a rank in the Foundry | D-pad to move, A to take a node |
 
 Every key in the table except the arrow keys, Esc, F11, R and the draft digits can be changed in **Settings**, **Controls**. In menus, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls. Page Up, Page Down and the mouse wheel turn the pages of a long list.
 
@@ -170,7 +170,25 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 ### v2.7.0 Update
 
-A new passive tree, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
+A new passive tree, a redesigned Foundry, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
+
+**Foundry (redesigned skill tree)**
+- **New screen:** the tree runs from left to right. Central Ignition feeds three lines: Ballistics (guns and critical hits), Reactor (status and cooldowns) and Hull (Hull, shield and salvage). Each line has six steps: Groundwork, Upgrades, Doctrine, Keystone, Mastery and Capstone.
+- **Machines:** each line has a picture of its machine. It starts as a blueprint, and every step you invest in adds a finished part.
+- **Doctrines change the keystone:** Sustained Fire makes the Apex salvo come every 7th volley instead of every 10th. Heavy Calibre raises salvo hits from +40% to +75% damage. Overcharge gives +10% damage to hostiles with 2 or more statuses. Precision Reactor raises the Zero-Point refund from 0.06 s to 0.1 s. Fortress raises the overcharge shield cap from 25% to 40% of Max Hull. Interceptor makes each dash charge the shield by 4% of Max Hull.
+- **Free swaps:** changing to the other Doctrine of a line costs nothing. You only pay for nodes that are still missing on the way to it.
+- **Take back:** right click takes back a rank, as long as no other node needs it. The panel on the right has a button for it.
+- **Buy the way:** clicking a locked node buys every node on the way to it if you have the points. The way lights up when you point at it.
+- **Clearer links:** links now run only between neighbouring steps. If a node in your save lost its link, its points are free again.
+- **Names:** Doctrines no longer carry a prefix, and the Hull keystone is now Salvage Protocol.
+- **Unchanged:** all 51 nodes, their ranks, their costs and their other effects.
+
+**Menu layouts**
+- **Larger text and controls:** Codex, Settings, Record contracts and Command Ranks use the space they have.
+- **Armory:** the item panel fits without paging, the inventory keeps a steady grid of 8 tiles per row, Tech-Part sockets line up, and the Talisman and Class pages fill their height.
+- **Fuller pages:** paged lists fill every row before they start a new page, and a heading no longer sits alone at the foot of a page.
+- **Empty lists:** Run history, Proving Ground and Tech-Parts say what is missing and how to get it.
+- **Fixed:** a list on the Loadout pages showed on every page and pushed text under the page buttons.
 
 **Live pictures**
 - **Commander portraits:** every commander has a face at the left of its Hull bar. It follows you with its eyes, flinches when hit and cracks as its Hull falls.
@@ -1773,6 +1791,7 @@ Open minor and medium issues in v2.7.0. Critical and major bugs are fixed as the
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
 | Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
 | Performance | At 5x speed with a maxed build and a full field, the frame rate can still drop below 60 FPS. | A steady 60 FPS at every speed. |
+| Balance | The Foundry Doctrine bonuses are checked in tests only, and displayed Power does not count them. | Verified by playtesting, and counted in Power. |
 | Balance | The harder early game and routes are checked with a simulated player only. | Verified by playtesting. |
 | Balance | Two SSS weapons, Temporal Energy and the reworked older weapons are checked in simulation only. | Verified by playtesting. |
 | Balance | v2.0 to v2.6 numbers (kill chain upgrades, Overdrive, Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

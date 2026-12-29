@@ -26,6 +26,8 @@
   // ---------- transient ----------
   let bannerT = null, toastT = null;
   UI.banner = (text, dur = 1.4) => { const b = $('banner'); b.textContent = text; b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), dur * 1000); };
+  // an empty list says what will be here and where to get it: icon, title, one sentence, optional button
+  UI.empty = (icon, title, text, more, cls) => '<div class="mt29' + (cls ? ' ' + cls : '') + '">' + LL.Icons.svg(icon) + '<b>' + title + '</b><p>' + text + '</p>' + (more || '') + '</div>';
   UI.toast = text => { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); };
   UI.showHUD = on => { $('hud').classList.toggle('hidden', !on); if (!on) UI.bossBar(false); };
   UI.bossBar = on => $('bossbar').classList.toggle('hidden', !on);

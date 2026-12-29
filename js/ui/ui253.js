@@ -87,7 +87,7 @@
   function flow(list, col, pin, key, lim, z) {
     const R = rc(list); if (!R.height) return false;
     const tail = col && col !== list && last(col) ? Math.max(0, rc(last(col)).bottom - R.bottom) : 0, box = list.closest('.cap26'), end = Math.min(lim - tail, box ? rc(box).bottom - parseFloat(getComputedStyle(box).paddingBottom) * z : 1e9); if (R.bottom <= end + 2) return false;
-    const it = []; const put = (el, host) => { const r = rc(el); if (r.height) it.push({ el, host, top: r.top, bottom: r.bottom, cap: !host && el.matches(CAP) }); };
+    const it = []; const put = (el, host) => { const r = rc(el); if (r.height) it.push({ el, host, top: r.top, bottom: r.bottom, cap: !host && el.matches(CAP) || el.matches('.mlh21') }); };
     if (isGrid(list) && getComputedStyle(list).flexDirection !== 'column' || list.matches('.grid,.tpclist,.lgrid,.dsectors')) for (const c of list.children) put(c, null);
     else for (const c of list.children) {
       if (!shown(c) || pin && c.matches(pin)) continue; const tb = c.tagName === 'TABLE' ? [...c.rows].slice(1) : null;
@@ -95,7 +95,8 @@
     }
     const rows = []; for (const i of it) { const r = rows[rows.length - 1]; if (r && r.host === i.host && i.top < r.bottom - 2) { r.els.push(i.el); r.bottom = Math.max(r.bottom, i.bottom); } else rows.push({ els: [i.el], host: i.host, top: i.top, bottom: i.bottom, cap: i.cap }); }
     if (rows.length < 2) return false;
-    const room = end - rows[0].top - 46 * z, pages = []; let cur = [], start = rows[0].top;
+    if (list.matches('.a3,.fcol') && rows[rows.length - 1].bottom <= end - 10 * z) return false; // the column is only as tall as its neighbour, its own content fits
+    const room = end - rows[0].top - (list.matches('.a3,.fcol') ? 56 : 46) * z, pages = []; let cur = [], start = rows[0].top;
     for (const r of rows) { if (cur.some(x => !x.cap) && r.bottom - start > room) { const keep = []; while (cur.length > 1 && cur[cur.length - 1].cap) keep.unshift(cur.pop()); pages.push(cur); cur = keep; start = (keep[0] || r).top; } cur.push(r); } pages.push(cur); if (pages.length < 2) return false;
     const p = PG[key] = Math.min(PG[key] || 0, pages.length - 1), on = new Set(pages[p].flatMap(r => r.els)), hosts = new Set(pages[p].map(r => r.host));
     for (const r of rows) { for (const e of r.els) e.classList.toggle('pg253', !on.has(e)); if (r.host) r.host.classList.toggle('pg253', !hosts.has(r.host)); }
@@ -121,6 +122,7 @@
   function fit() {
     const scr = root.firstElementChild, f = scr && scr.classList.contains('screen') && q('.frame', scr); if (!f || busy) return; busy = true;
     try {
+      scr.style.overflowY = 'hidden'; // a scroll bar during the measuring would make the page narrower and change the number of columns
       f.style.zoom = f.style.maxWidth = f.style.width = f.style.minHeight = ''; for (const b of qa('.pgr253')) b.remove(); for (const e of qa('.pg253')) e.classList.remove('pg253'); for (const e of qa('[data-p253]')) { delete e.dataset.p253; e.style.minHeight = ''; }
       const first = !f.dataset.a253; arrange(scr, f); if (first && UI.arr26) UI.arr26(scr, f); scr.classList.add('fit253'); const anim = scr.getAnimations ? [scr, f].flatMap(e => e.getAnimations()) : [], z = parseFloat(getComputedStyle(root).zoom) || 1; for (const a of anim) try { a.finish(); } catch (e) { /* endless */ }
       const cs = getComputedStyle(scr), fs = getComputedStyle(f), S = rc(scr); scr.scrollTop = 0;
@@ -134,11 +136,17 @@
       const roomH = S.height - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * z, w = rc(f).width / z; let k = 1; // a scaled frame gets wider inside, so its text needs fewer lines: settle in up to three steps
       for (let i = 0; i < 3; i++) { const over = rc(f).height / roomH; if (over <= 1.003 && (k === 1 || over > 0.985)) break; const n = Math.min(1, Math.max(0.74, k / over - 0.003)); if (i === 2 && over <= 1.003) break; k = n; f.style.zoom = k; f.style.width = f.style.maxWidth = w / k + 'px'; if (scr.classList.contains('docked')) f.style.minHeight = 700 + 'px'; }
       if (k < 1) f.style.minHeight = scr.classList.contains('docked') ? 738 / k + 'px' : '';
+      // a page with a lot of empty space below it gets larger instead, header and tabs excepted
+      for (const e of qa('[data-up29]', f)) { e.style.zoom = ''; delete e.dataset.up29; }
+      if (k === 1 && scr.classList.contains('docked') && !q('.pgr253', f) && !f.matches('.sk7,.dep3')) {
+        const kids = [...f.children].slice(1).filter(e => shown(e) && !e.matches('.sub253,.atabs,.arm3') && getComputedStyle(e).position !== 'absolute'), low = () => Math.max(...kids.map(e => rc(e).bottom)), room = S.bottom - parseFloat(cs.paddingBottom) * z - 4;
+        if (kids.length) for (const u of [1.3, 1.24, 1.18, 1.12, 1.06]) { for (const e of kids) { e.style.zoom = u; e.dataset.up29 = u; } if (low() <= room && !kids.some(e => e.scrollWidth > e.clientWidth + 2)) break; for (const e of kids) { e.style.zoom = ''; delete e.dataset.up29; } }
+      }
       scr.classList.toggle('fits', rc(f).height <= S.height + 2);
-    } finally { busy = false; if (obs) obs.takeRecords(); }
+    } finally { scr.style.overflowY = ''; busy = false; if (obs) obs.takeRecords(); }
   }
   UI.fit = fit;
-  obs = new MutationObserver(rs => { if (rs.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !(r.target.closest && r.target.closest('#atinsp,#skinsp,#coreinsp,.roul,.reveal'))))) fit(); });
+  obs = new MutationObserver(rs => { if (rs.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !(r.target.closest && r.target.closest('#atinsp,#skinsp,#fdinsp,#coreinsp,.roul,.reveal'))))) fit(); });
   obs.observe(root, { childList: true, subtree: true });
   let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(fit); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
