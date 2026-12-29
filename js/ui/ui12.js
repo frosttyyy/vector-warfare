@@ -58,23 +58,7 @@
   }
 
   // ---------------- Operator Specialization ----------------
-  function specHTML() {
-    const cur = M.operator().id, op = LL.OPERATORS[UI.specOp] ? UI.specOp : cur, tree = B.SPEC[op] || B.SPEC.baseline, pg = B.opProg(op), free = B.free(op), spent = B.spent(op);
-    const chips = Object.values(LL.OPERATORS).map(o => '<button class="chipb opc19' + (o.id === op ? ' on' : '') + '" data-act="specOp" data-id="' + o.id + '" style="--oc:' + o.color + '">' + UI.opIcon(o.id) + '<span>' + esc(o.name) + '</span><i>' + B.opLevel(o.id) + '</i></button>').join('');
-    const TIER = { 1: 'I', 2: 'II', 3: 'III', 4: 'CAPSTONE' };
-    const rows = [1, 2, 3, 4].map(rw => {
-      const R = B.ROW[rw], open = spent >= R.req;
-      const cells = tree.nodes.filter(n => n.row === rw).map(n => {
-        const r = B.rank(op, n.id), c = B.canRank(op, n.id), lit = r > 0, pips = R.max > 1 ? '<span class="pips19">' + Array.from({ length: R.max }, (_, i) => '<i' + (i < r ? ' class="on"' : '') + '></i>').join('') + '</span>' : '';
-        return '<button class="sn19 t' + rw + (lit ? ' lit' : '') + (c.ok ? ' can' : '') + (r >= R.max ? ' max' : '') + '" data-act="specRank" data-id="' + op + ':' + n.id + '"' + (c.ok ? '' : ' aria-disabled="true"') + ' title="' + esc(c.ok ? 'Rank up · ' + R.cost + ' pt' : c.why) + '"><b>' + esc(n.n) + '</b><small>' + esc(n.d) + (R.max > 1 ? ' per rank' : '') + '</small>' + pips + '<i class="sc19">' + R.cost + '</i></button>';
-      }).join('');
-      return '<div class="srow19' + (open ? '' : ' shut') + '"><div class="sr19h"><b>' + TIER[rw] + '</b><small>' + (R.req ? R.req + ' pts' : 'open') + '</small></div><div class="srn19 n' + tree.nodes.filter(n => n.row === rw).length + '">' + cells + '</div></div>';
-    }).join('');
-    return '<section class="bcol19 spec19" style="--oc:' + LL.OPERATORS[op].color + '"><label class="cap">Operator Specialization</label><div class="opchips19">' + chips + '</div>' +
-      '<div class="sh19">' + UI.opIcon(op) + '<div><b>' + esc(LL.OPERATORS[op].name) + ' · ' + esc(tree.name) + '</b><small class="note">Lv.' + pg.l + ' / ' + B.OP_MAX + (pg.need ? ' · ' + fmt(pg.x) + ' / ' + fmt(pg.need) + ' XP' : ' · max') + (op === cur ? ' · deployed' : '') + '</small><div class="mtr sx"><i style="width:' + (pg.need ? pg.x / pg.need * 100 : 100) + '%"></i></div></div>' +
-      '<div class="spts19"><b class="num">' + free + '</b><small>points</small></div><button class="btn small" data-act="specRespec" data-id="' + op + '"' + (spent ? '' : ' disabled') + ' title="Free: refunds every point in this tree">Respec</button></div>' +
-      '<div class="stree19">' + rows + '</div><p class="note">Operator XP = account XP earned while deploying that operator. End-game runs pay more (raid tier and cycles, Swarm past wave 15, Dungeon depth, pushes; up to ×6).</p></section>';
-  }
+  const specHTML = () => UI.specHTML(); // trees29.js
 
   // ---------------- Slot Mastery + presets ----------------
   function sideHTML() {
@@ -115,7 +99,6 @@
     artDis: el => { const u = el.dataset.id; if (UI.artDisArm !== u) { UI.artDisArm = u; play('ui'); re(); return; } const y = B.dismantle(u); UI.artDisArm = null; if (y) { play('fuse'); UI.toast('+' + y + ' Fragments'); } else play('deny'); re(); },
     artAsm: () => { const a = B.assemble(); if (a) { UI.artSel = a.u; play('forge'); UI.toast('Assembled: ' + LL.RARITY_NAME[a.r] + ' ' + B.ARTS[a.id].name); } else play('deny'); re(); },
     specOp: el => { UI.specOp = el.dataset.id; play('ui'); re(); },
-    specRank: el => { const [op, id] = el.dataset.id.split(':'); if (B.rankUp(op, id)) play(B.node(op, id).row >= 3 ? 'keystone' : 'upgrade'); else { play('deny'); const c = B.canRank(op, id); if (c.why) UI.toast(c.why); } re(); },
     specRespec: el => { B.respec(el.dataset.id); play('fuse'); re(); },
     presetSave: el => { B.savePreset(+el.dataset.id); play('perk'); UI.toast('Build saved to slot ' + (+el.dataset.id + 1)); re(); },
     presetLoad: el => { const r = B.loadPreset(+el.dataset.id); play(r.ok ? 'equip' : 'deny'); if (r.ok) UI.toast(r.missing ? 'Build loaded · ' + r.missing + ' piece' + (r.missing > 1 ? 's' : '') + ' no longer owned' : 'Build loaded'); re(); },

@@ -61,26 +61,24 @@
     const n = T.NODES[id];
     if (!n || n.kind === 'hub') return '<p class="note">Four paths start at the centre. Click a node to add a rank, or a locked node to buy the way to it. Right click takes a rank back.</p><p class="note">A bridge opens from either path beside it. The corner behind a bridge needs the full bridge and 6 points in both paths.</p>';
     const k = T.rank(n.id), path = k ? [] : T.path(n.id), cost = k ? 1 : T.pathCost(path), free = T.free(), miss = T.missing(n.id), max = k >= n.max;
-    const now = k ? '<p>' + esc(T.desc(n, k)) + '.</p>' : '', next = max ? '' : (k ? '<div class="nx28"><span>Next rank</span>' : '') + '<p>' + esc(T.desc(n, k + 1)) + '.</p>' + (k ? '</div>' : '');
-    const why = max ? 'Full' : miss.length ? 'Needs 6 points in ' + miss.join(' and ') : cost > free ? 'Needs ' + pts(cost) : k || cost === 1 ? 'Add rank' : 'Take path, ' + pts(cost), ok = !max && !miss.length && cost <= free;
-    return '<div class="sinsp ai20" style="--sc:' + sectCol(n) + '"><div class="sih"><span class="sn-ic">' + UI.glyph(glyphFor(n)) + '</span><div><b>' + esc(n.name) + '</b><span class="stier" style="--tc:' + sectCol(n) + '">' + KIND[n.kind] + ', ' + esc(place(n)) + '</span></div><span class="srank num">' + k + '/' + n.max + '</span></div>' +
-      '<div class="tx28">' + now + next + '</div>' + (!k && path.length > 1 ? '<div class="sirow"><span>Path</span><b class="num">' + path.length + ' nodes, ' + pts(cost) + '</b></div>' : '') +
-      '<div class="bt28"><button class="btn small' + (ok ? ' primary' : '') + '" data-act="atlNode" data-id="' + n.id + '"' + (ok ? '' : ' disabled') + '>' + why + '</button>' +
-      (k ? '<button class="btn small" data-act="atlRefund" data-id="' + n.id + '"' + (T.canRefund(n.id) ? '' : ' disabled title="Other nodes depend on it"') + '>Take back</button>' : '') + '</div></div>';
+    const why = max ? 'Full' : miss.length ? 'Needs 6 points in ' + miss.join(' and ') : cost > free ? 'Needs ' + pts(cost) : k || cost === 1 ? 'Add rank, 1 point' : 'Take the way, ' + pts(cost), ok = !max && !miss.length && cost <= free;
+    const pair = n.kind === 'corner' ? T.NODES[id.replace('co_', 'br_')] : n.kind === 'bridge' ? T.NODES[id.replace('br_', 'co_')] : null, from = !k && !T.reach(id) ? n.adj.filter(q => q !== 'hub' && T.NODES[q].kind !== 'corner').map(q => T.NODES[q].name).join(' or ') : '';
+    const more = [pair && (n.kind === 'corner' ? ['Changes ' + pair.name, 'Needs the full bridge and 6 points in both paths', 'fm' + (k ? '' : ' off')] : ['With ' + pair.name, T.desc(pair, 1), 'fm' + (T.has(pair.id) ? '' : ' off')]), from && n.kind !== 'corner' ? ['Opens from', from, 'nx'] : null].filter(Boolean);
+    return '<div class="insp29" style="--lc:' + sectCol(n) + '">' + UI.F29.panel({ id, gl: glyphFor(n), name: n.name, kind: KIND[n.kind] + ', ' + place(n), col: 'color-mix(in srgb,' + sectCol(n) + ' 75%,#fff)', r: k, max: n.max, now: k ? T.desc(n, k) : '', next: max ? '' : T.desc(n, k + 1), ok, why, act: 'atlNode', backAct: 'atlRefund', back: T.canRefund(id), more }) + '</div>';
   }
   function atlTotals() {
     const o = {}, m = []; for (const id of Object.keys(T.d().n)) { const n = T.NODES[id]; if (!n) continue; for (const k in n.fx) o[k] = (o[k] || 0) + n.fx[k] * T.rank(id); if (n.kind === 'cap' || n.kind === 'corner' || n.kind === 'bridge') m.push('<span class="at20 key" style="--sc:' + sectCol(n) + '">' + esc(n.name) + (n.max > 1 ? ' ' + LL.rank(T.rank(id)) : '') + '</span>'); }
     const keys = Object.keys(o).filter(k => Math.abs(o[k]) > 1e-6);
     return keys.length || m.length ? m.join('') + keys.map(k => '<span class="at20">' + esc(T.fxText({ [k]: o[k] })) + '</span>').join('') : '<span class="at20 off">Nothing taken yet</span>';
   }
-  const branches = () => '<div class="abh26"><label class="cap">Perk Points</label><b class="num">' + T.free() + ' free, ' + T.spent() + ' here</b></div>' + T.SECT.map(s => '<button class="ab26" style="--sc:' + s.col + '" data-act="atlSee" data-id="' + s.k + '_s">' + UI.glyph(T.NODES[s.k + '_s'].gl) + '<span><b>' + esc(s.name) + '</b><small>' + esc(s.sub) + '</small></span><em class="num">' + T.inSect(s.k) + '</em></button>').join('') +
+  const branches = () => '<div class="abh26"><label class="cap">Perk Points</label><b class="num">' + T.free() + ' free, ' + T.spent() + ' here</b></div>' + T.SECT.map(s => '<button class="ab26" style="--sc:' + s.col + '" data-act="atlSee" data-id="' + s.k + '_s">' + LL.Pic.html('path:' + s.k, 'abp29') + '<span><b>' + esc(s.name) + '</b><small>' + esc(s.sub) + '</small></span><em class="num">' + T.inSect(s.k) + '</em></button>').join('') +
     '<div class="abr28"><label class="cap">Bridges</label>' + T.SECT.map(s => { const n = T.NODES['br_' + s.k], k = T.rank(n.id); return '<button data-act="atlSee" data-id="' + n.id + '" style="--sc:' + sectCol(n) + '"' + (k ? ' class="on"' : '') + '><b>' + esc(n.name) + '</b><em class="num">' + k + '/3</em></button>'; }).join('') + '</div>';
   A.atlSee = el => { UI.atlSel = el.dataset.id; play('ui'); UI.showSkills(); };
   UI.atlasHTML = () => {
     const g = S().grants; if (g && g.v27webNote) { UI.atlNote = true; delete g.v27webNote; LL.Save.save(); } // shown for this session only
     return '<div class="atlw20"><div class="atbr26">' + branches() + '</div><div class="atlmap20" id="atlmap"><div class="atlbar20"><button class="btn small" data-act="atlZoom" data-id="1.25" aria-label="Zoom in">+</button><button class="btn small" data-act="atlZoom" data-id="0.8" aria-label="Zoom out">−</button><button class="btn small" data-act="atlCenter">Center</button></div>' + atlasSVG() + '</div>' +
       '<aside class="sk7side atlside20">' + (UI.atlNote ? '<p class="nt28">Crossfire replaces the old Atlas. Every point you spent there is free again.</p>' : '') + '<div id="atinsp">' + atlInsp(UI.atlSel || UI.atlHov) + '</div>' +
-      '<label class="cap" style="margin-top:14px">In effect</label><div class="att20">' + atlTotals() + '</div>' +
+      '<label class="cap" style="margin-top:14px">Running now</label><div class="att20">' + atlTotals() + '</div>' +
       '<button class="btn small danger" data-act="atlRespec"' + (T.count() ? '' : ' disabled') + ' style="margin-top:14px">' + (UI.atlArm ? 'Confirm: refund ' + pts(T.spent()) : 'Reset Crossfire') + '</button></aside></div>';
   };
 

@@ -28,7 +28,7 @@
     { k: 'gun', name: 'Firing Line', sub: 'Direct damage', col: '#dc4a52', a: -90 },
     { k: 'ord', name: 'Blast Radius', sub: 'Area damage', col: '#e08a3c', a: 0 },
     { k: 'rea', name: 'Slow Burn', sub: 'Damage over time', col: '#8fbf4a', a: 90 },
-    { k: 'arm', name: 'Staying Power', sub: 'Hull, shield and speed', col: '#8fb4e0', a: 180 }
+    { k: 'arm', name: 'Staying Power', sub: 'Hull, shield, speed', col: '#8fb4e0', a: 180 }
   ];
   // Node rows: slot, name, ranks, stats per rank, glyph, text of its mechanic for r ranks.
   // Slots: s start, a/b inner pair, c/d outer pair (left, right as seen from the centre), x/y/z capstones, e/f edge.

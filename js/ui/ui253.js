@@ -146,7 +146,7 @@
     } finally { scr.style.overflowY = ''; busy = false; if (obs) obs.takeRecords(); }
   }
   UI.fit = fit;
-  obs = new MutationObserver(rs => { if (rs.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !(r.target.closest && r.target.closest('#atinsp,#skinsp,#fdinsp,#coreinsp,.roul,.reveal'))))) fit(); });
+  obs = new MutationObserver(rs => { if (rs.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !(r.target.closest && r.target.closest('#atinsp,#skinsp,#fdinsp,#spinsp,#coreinsp,.roul,.reveal'))))) fit(); });
   obs.observe(root, { childList: true, subtree: true });
   let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(fit); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

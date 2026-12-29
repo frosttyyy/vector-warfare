@@ -170,7 +170,7 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 ### v2.7.0 Update
 
-A new passive tree, a redesigned Foundry, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
+A new passive tree, a redesigned Foundry, redesigned Operator Specializations, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
 
 **Foundry (redesigned skill tree)**
 - **New screen:** the tree runs from left to right. Central Ignition feeds three lines: Ballistics (guns and critical hits), Reactor (status and cooldowns) and Hull (Hull, shield and salvage). Each line has six steps: Groundwork, Upgrades, Doctrine, Keystone, Mastery and Capstone.
@@ -182,6 +182,23 @@ A new passive tree, a redesigned Foundry, a rebuilt Reactor Core, milestones for
 - **Clearer links:** links now run only between neighbouring steps. If a node in your save lost its link, its points are free again.
 - **Names:** Doctrines no longer carry a prefix, and the Hull keystone is now Salvage Protocol.
 - **Unchanged:** all 51 nodes, their ranks, their costs and their other effects.
+
+**Operator Specializations (redesigned)**
+- **New screen:** each class tree runs from left to right in four steps: Drills, Courses, Method and Capstone. A bar between the steps lights up when enough points are in the tree.
+- **Machines:** every class has a machine that is built as you invest: a service rifle, a long rifle, a rotary cannon, a tower shield, a phase blade and a Breach Sentry.
+- **Methods change the capstone:** each Method now also strengthens the capstone beside it while you hold both.
+- **Rifleman:** Combined Arms gives Standard Issue another +5% damage and +5% fire rate. Field Logistics raises Field Adaptation from +4% to +6% damage per weapon.
+- **Deadeye:** Relay Shot raises Ricochet Doctrine from 35% to 50% of the hit. Fault Finder raises the Killshot Protocol execute from 30% to 40% Hull.
+- **Vulcan:** Fast Feed raises the Sustained Burn Heat floor from 60 to 75. Thermal Bloom makes the Slag Vent blast reach 30% further.
+- **Bulwark:** Anchor Line raises Iron Retort from +12% to +16% damage per Retort. Shock Ram raises Siegebreaker from +6% to +9% damage to commanders per Vengeance stack.
+- **Spectre:** Slipstream raises Echo Strike from 6 to 8 lances. Predator Window raises the Ghost Step dash cooldown cut from 0.3 s to 0.5 s.
+- **Sapper:** Fourth Emplacement gives Overmind Grid another +20% sentry damage. Breaching Doctrine gives Shaped Charge another +25% detonation and Cascade damage.
+- **Free swaps and take back:** changing to the other capstone costs nothing, and right click takes back a rank as long as later steps do not need the points.
+- **Unchanged:** all nodes, ranks, costs, point gates and saved points.
+
+**Crossfire**
+- **Machines:** each of the four paths has its own machine beside the web: a twin autocannon, a siege mortar, an incinerator and a jump pack. They are built as you invest.
+- **Detail panel:** it now matches the Foundry. It shows what a node does now, its next rank, what opens it, and how a corner changes its bridge.
 
 **Menu layouts**
 - **Larger text and controls:** Codex, Settings, Record contracts and Command Ranks use the space they have.
@@ -1791,7 +1808,7 @@ Open minor and medium issues in v2.7.0. Critical and major bugs are fixed as the
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
 | Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
 | Performance | At 5x speed with a maxed build and a full field, the frame rate can still drop below 60 FPS. | A steady 60 FPS at every speed. |
-| Balance | The Foundry Doctrine bonuses are checked in tests only, and displayed Power does not count them. | Verified by playtesting, and counted in Power. |
+| Balance | The Foundry Doctrine and Specialization Method bonuses are checked in tests only, and displayed Power counts only a part of them. | Verified by playtesting, and counted in Power. |
 | Balance | The harder early game and routes are checked with a simulated player only. | Verified by playtesting. |
 | Balance | Two SSS weapons, Temporal Energy and the reworked older weapons are checked in simulation only. | Verified by playtesting. |
 | Balance | v2.0 to v2.6 numbers (kill chain upgrades, Overdrive, Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

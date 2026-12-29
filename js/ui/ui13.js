@@ -98,18 +98,18 @@
     const arts = Object.entries(B.ARTS).map(([id, a]) => card(a.col, I.svg(a.icon), a.name, 'Artifact · ' + (a.minR === 2 ? 'Legendary+' : 'Rare+'), a.txt(1) + '.',
       [['Class', OPN(a.cls) + ': ' + a.clsT], ['Weapon', WN(a.wep) + ': ' + a.wepT]])).join('');
     const ranks = Object.entries(B.ART_RM).map(([r, m]) => [RN(r), '×' + m + ' · Lv.' + B.ART_MAX[r]]);
-    const rowT = [1, 2, 3, 4].map(n => { const w = B.ROW[n]; return [['', 'Row I', 'Row II', 'Row III', 'Capstone'][n], w.max + ' rank' + (w.max > 1 ? 's' : '') + ' × ' + w.cost + ' pt' + (w.req ? ' · ' + w.req + ' pts in tree' : '')]; });
+    const rowT = [1, 2, 3, 4].map(n => { const w = B.ROW[n]; return [['', 'Drills', 'Courses', 'Method', 'Capstone'][n], w.max + ' rank' + (w.max > 1 ? 's' : '') + ' × ' + w.cost + ' pt' + (w.req ? ' · ' + w.req + ' pts in tree' : '')]; });
     const specs = Object.entries(B.SPEC).map(([op, sp]) => {
       const o = LL.OPERATORS[op] || {}, col = o.color || 'var(--amber)', caps = sp.nodes.filter(n => n.row === 4);
       return '<div class="ccard sm" style="--bc:' + col + '"><div class="cch"><span class="ccic" style="color:' + col + '">' + (UI.opIcon ? UI.opIcon(op) : '') + '</span><div><b>' + esc(sp.name) + '</b><small class="cls">' + esc(OPN(op)) + ' · Specialization</small></div></div>' +
-        cx.kt(caps.map(n => [n.n, n.d])) + '</div>';
+        cx.kt(caps.map(n => [n.n, n.d + '. With ' + B.node(op, B.formOf(n.id)).n + ': ' + B.FORM[B.formOf(n.id)][2]])) + '</div>';
     }).join('');
     const mile = Object.entries(B.SM_MILE).map(([sl, m]) => card('var(--line2)', I.slot ? I.slot(sl) : '', (LL.SLOT_NAME[sl] || sl), 'Slot Mastery', 'Milestones add ' + m[2] + ' at Lv.10 and Lv.20.'));
     return cx.sec('Artifacts', 'One equipped. Each has a scaling passive plus one class and one weapon synergy (LIVE when you deploy that class or Primary). Level with Fragments and Scrap; dismantle or Assemble from Fragments.') +
       '<div class="cgrid sm">' + card('var(--amber)', I.svg('frag19'), 'Artifact strength', 'Rarity · level · Resonance', 'Strength = rarity factor × (1 + 8% per level) × Resonance (+0.5% per Specialization level of the deployed operator, max +50%). Rarities run Rare to Mythic; no new rarity.', ranks) +
       card('var(--amber)', I.svg('frag19'), 'Fragments and drops', 'End-game runs', 'Raid cycles, Dungeon depth III+, Swarm wave 25+ and Extreme+ commanders can drop artifacts. Every end-game run pays Fragments; deaths pay half.', [['Assemble', B.ASSEMBLE + ' Fragments']]) + '</div>' +
       '<div class="cgrid sm">' + arts + '</div>' +
-      cx.sec('Operator Specializations', 'One tree per class, fed by Operator XP (the account XP you earn while that class is deployed). Level ' + B.OP_MAX + ' max, one point per level, so a full tree is out of reach and builds choose. One capstone per tree. Respec is free.') +
+      cx.sec('Operator Specializations', 'One tree per class, fed by Operator XP (the account XP you earn while that class is deployed). Level ' + B.OP_MAX + ' max, one point per level, so a full tree is out of reach and builds choose. A Method (step III) strengthens the capstone beside it. One capstone at a time, and swapping is free.') +
       '<div class="cgrid sm">' + card('var(--amber)', UI.glyph('status'), 'Tree layout', 'All classes', 'Rows unlock by points spent in that tree.', rowT) + '</div>' +
       '<div class="cgrid sm">' + specs + '</div>' +
       cx.sec('Slot Mastery', 'Salvaging, auto-salvage and fusion inputs feed the slot they came from. Each level adds 1.5% to the stat values of every item in that slot (max Lv.' + (B.SM_MAX || 25) + ').') +

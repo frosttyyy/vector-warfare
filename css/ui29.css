@@ -36,7 +36,7 @@
 .fn29:focus-visible{outline:none}.fn29:focus-visible .fi29{outline:2px solid #fff3cf;outline-offset:2px}
 .fn29.doc .fi29{box-shadow:inset 0 0 0 3px #0b0a0e,inset 0 0 0 4px var(--tc)}
 .fn29.key .fi29{border-width:3px;transform:scale(1.13)}.fn29.key{gap:11px}
-.lt29 .fn29.t-mythic{grid-row:1/4!important;align-self:center;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;text-align:center;padding:6px 0}.lt29 .fn29.t-mythic .fi29{width:80px;height:80px;border-width:3px}.fn29.t-mythic .fi29 .ic{width:52px;height:52px}.fn29.t-mythic .ft29{justify-items:center}.fn29.t-mythic .ft29 b{font-size:16px}
+.lt29:not(.four) .fn29.t-mythic{grid-row:1/4!important;}.lt29 .fn29.t-mythic{align-self:center;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;text-align:center;padding:6px 0}.lt29 .fn29.t-mythic .fi29{width:80px;height:80px;border-width:3px}.fn29.t-mythic .fi29 .ic{width:52px;height:52px}.fn29.t-mythic .ft29{justify-items:center}.fn29.t-mythic .ft29 b{font-size:16px}
 .fn29.ig{grid-template-columns:1fr;justify-items:center;text-align:center;margin:0;background:none}.fn29.ig .fi29{width:78px;height:78px;border-width:3px}.fn29.ig .ic{width:50px;height:50px}.fn29.ig .ft29{justify-items:center}.fn29.ig .ft29 b{font-size:16px}
 .fn29.ig.in .fi29{background:radial-gradient(circle,#fff0c0,#e0862a 46%,#4a1e08);color:#2a1204;box-shadow:0 0 34px #e0862a55}
 
@@ -104,3 +104,27 @@
 .tpsock .tpsh>.ic{margin:0}.tpsock .tpsh>b{margin-right:auto}
 .tpsock{padding:7px 14px}.tphero{padding-top:9px;padding-bottom:9px}.tpauto{margin:8px 0}
 #screens .pg253.pg253{display:none!important}
+
+/* ---------- The Foundry look for the other trees (trees29.js) ---------- */
+/* detail panel */
+.insp29 .fh29{margin-bottom:12px}.insp29 .fh29 .fi29{background:linear-gradient(160deg,color-mix(in srgb,var(--lc,#e0a83c) 55%,#1a1418),#0c0a0f 80%);--tc:color-mix(in srgb,var(--lc,#c9a45c) 60%,#f3dc9c)}
+#atinsp>p{margin:0 0 12px;font:500 16px/1.4 var(--font);color:#d4cec4}
+/* Crossfire: a machine per path */
+.ab26{position:relative;display:flex!important;justify-content:space-between;align-items:flex-end!important;height:104px;box-sizing:border-box;padding:10px 12px!important;overflow:hidden;background:#0b0a0e!important;border-color:var(--ln0)!important}
+.abp29{position:absolute;inset:0;width:100%;height:100%}.ab26::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#08070af2 24%,#08070aa6 52%,transparent 74%)}
+.ab26>span,.ab26>em{position:relative;z-index:1}.ab26 b{font:600 25px/1 var(--head)!important;letter-spacing:.03em;text-transform:uppercase;color:#fbf6e8}.ab26 small{font-size:14px!important;color:#c4bdb2!important;margin-top:4px}.ab26 em{align-self:flex-start;font:500 26px/1 var(--head)!important;text-shadow:0 0 6px #000,0 0 2px #000}
+.ab26:hover,.ab26:focus-visible{border-color:#e6d6a4!important}
+.abr28{grid-template-columns:1fr 1fr}.abr28 .cap{grid-column:1/-1}.abr28 button{padding:8px 9px;gap:6px;min-height:46px}.abr28 button b{font-size:13.5px;text-align:left}.abr28 button em{font-size:13.5px}
+/* Operator Specializations: four steps from left to right */
+.sp29{display:flex;flex-direction:column}
+.sph29{display:flex;align-items:center;gap:16px;margin-bottom:12px}.sph29 .cap{margin:0;flex:1}.sph29 span{font:500 15px/1 var(--font);color:#b8b0a4}.sph29 span b{font:500 26px/1 var(--head);color:#f0c25a;margin-right:3px}.sph29 .btn{margin:0}
+.spt29{display:grid;grid-template-columns:236px minmax(0,1fr);height:204px;border:1px solid var(--ln0);background:linear-gradient(90deg,#17131b,#0b0a0e 60%)}
+.spt29 .lh29 b{font-size:25px;white-space:nowrap;grid-column:1/-1}
+#spinsp{position:relative;padding:14px 16px;min-width:0}#spinsp>p{margin:0 0 10px;font:500 16px/1.4 var(--font);color:#d4cec4}
+#spinsp .fh29{grid-template-columns:46px minmax(0,1fr) auto;gap:10px;margin-bottom:8px}#spinsp .fh29 .fi29{width:46px;height:46px}#spinsp .fh29 .ic{width:30px;height:30px}#spinsp .fh29 b{font-size:22px}
+#spinsp .fl0{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#spinsp .fx29{padding:7px 0 0}#spinsp .fx29.fm{padding-left:10px}#spinsp .fx29 p{font-size:14.5px;line-height:1.25;margin-top:4px}
+#spinsp .fb29{position:absolute;left:16px;right:16px;bottom:12px;margin:0}#spinsp .fb29 .btn{padding:8px}
+.fs29.four{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;height:24px}.fs29.four span{padding-left:9%}.fs29.four span.shut{color:#85807c}.fs29.four small{margin-left:8px;font:500 13px/1 var(--font);color:#c9a45c}
+.lt29.four{flex:1;min-height:210px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr))}
+.lt29.four .fn29{margin:2px 15px 2px 9%;background:none}.lt29.four .fn29.t-mythic{grid-row:auto;align-self:stretch;grid-template-columns:58px minmax(0,1fr);justify-items:start;text-align:left;gap:9px}.lt29.four .fn29.t-mythic .fi29{width:58px;height:58px}.lt29.four .fn29.t-mythic .ic{width:36px;height:36px}.lt29.four .fn29.t-mythic .ft29{justify-items:start}.lt29.four .fn29.t-mythic .ft29 b{font-size:15px}
+

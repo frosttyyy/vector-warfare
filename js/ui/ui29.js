@@ -66,6 +66,11 @@
   };
 
   // ---------------- input ----------------
+  // moves the focus to the nearest node in a direction
+  const step = (n, d, all) => {
+    const c = r => [r.x + r.width / 2, r.y + r.height / 2], [x, y] = c(n.getBoundingClientRect()); let b = null, bs = 1e9;
+    for (const o of all) { if (o === n) continue; const [ox, oy] = c(o.getBoundingClientRect()), a = (ox - x) * d[0] + (oy - y) * d[1], s = Math.abs((ox - x) * d[1]) + Math.abs((oy - y) * d[0]); if (a > 8 && a + s * 2 < bs) { bs = a + s * 2; b = o; } } if (b) b.focus({ preventScroll: true });
+  };
   A.rank = el => {
     const id = el.dataset.id, n = T.node(id); if (!n) return; UI.fdSel = id; const s = state(n);
     if (s.mx) play('ui'); else if (T.take(id)) { play(n.key || n.tier === 'mythic' ? 'keystone' : n.doc ? 'tierup' : 'node'); if (n.key || n.tier === 'mythic') UI.banner(n.name.toUpperCase(), 1.2); } else { play('deny'); UI.toast(s.why); }
@@ -80,8 +85,7 @@
     document.addEventListener('focusin', e => { const n = near(e); if (n && n.matches(':focus-visible')) see(n.dataset.fd); });
     document.addEventListener('contextmenu', e => { const n = near(e); if (n) { e.preventDefault(); A.fdBack(n); } });
     document.addEventListener('keydown', e => { // arrows walk the lines
-      const n = near(e), d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!n || !d) return; e.preventDefault(); const c = r => [r.x + r.width / 2, r.y + r.height / 2], [x, y] = c(n.getBoundingClientRect()); let b = null, bs = 1e9;
-      for (const o of qa('.fdy29 [data-fd]')) { if (o === n) continue; const [ox, oy] = c(o.getBoundingClientRect()), a = (ox - x) * d[0] + (oy - y) * d[1], s = Math.abs((ox - x) * d[1]) + Math.abs((oy - y) * d[0]); if (a > 8 && a + s * 2 < bs) { bs = a + s * 2; b = o; } } if (b) b.focus({ preventScroll: true });
+      const n = near(e), d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!n || !d) return; e.preventDefault(); step(n, d, qa('.fdy29 [data-fd]'));
     });
   }
 
@@ -100,7 +104,7 @@
       ...two(5, [[70, 12], [58, 15], [54, 26], [59, 38], [70, 42]], 1.1), [5, [[58, 25], [82, 25], [79, 30], [61, 30]], 0.2], ...two(6, [[24, 34], [40, 32], [42, 38], [22, 41], [8, 54], [7, 48]], 1.35), ...two(6, box(13, 100, 21, 13, 3), 1)]
   };
   const memo = {};
-  const shell = (id, mask, s) => { const k = id + mask + '@' + s; if (memo[k]) return memo[k]; const [cv, g] = canvas(140, 120, s); if (!g) return null; const r = seeded(31 + id.length), col = LL.TREE_BRANCHES[KEYS.indexOf(id)].col, base = mix('#4a4852', col, 0.16);
+  const shell = (id, mask, s, tint) => { const k = id + mask + '@' + s; if (memo[k]) return memo[k]; const [cv, g] = canvas(140, 120, s); if (!g) return null; const r = seeded(31 + id.length), col = tint || LL.TREE_BRANCHES[KEYS.indexOf(id)].col, base = mix('#4a4852', col, 0.16);
     for (const [st, p, sh] of PARTS[id]) {
       path(g, p);
       if (!(mask >> st & 1)) { g.setLineDash([2.4, 2.2]); g.strokeStyle = FX.rgba(mix(col, '#ffffff', 0.3), 0.62); g.lineWidth = 0.8; g.stroke(); g.setLineDash([]); continue; }
@@ -128,4 +132,5 @@
     if (!q && mask) for (let i = 0; i < 7; i++) { const v = (t * (0.18 + i * 0.03) + i * 0.29) % 1; c.fillStyle = FX.rgba(mix(col, '#ffffff', 0.5), Math.sin(v * Math.PI) * 0.75); c.fillRect(10 + (i * 41) % 124 + Math.sin(t + i) * 3, 116 - v * 96, 1.4, 1.4); } // embers
     c.restore();
   };
+  UI.F29 = { step, pips, pts, PARTS, shell, box, ngon, mir, two }; // for the other trees, see trees29.js
 })(window.LL);
