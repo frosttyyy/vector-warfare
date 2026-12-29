@@ -387,6 +387,7 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Window:** Settings > Display > Window has Fullscreen (`settings.fullscreen`, stored on desktop only) and F11 toggles it. Settings > Save Data shows the app version and Quit. Browser shortcuts (F5, Ctrl+R) and the browser context menu are off. A second launch focuses the open window.
 - **Security:** strict CSP in `tauri.conf.json`; `style-src` keeps `'unsafe-inline'` and is excluded from Tauri's CSP rewriting, because an injected nonce would disable the inline `style` attributes the UI uses. The window may only listen to events, close, set fullscreen and read the version. New host calls need a command or a permission in `capabilities/default.json`.
 - **Workflow:** every push to `main` or a `v*` branch builds the installer and runs `scripts/smoke.ps1` on Windows (install, launch with a v19 save, check that the v20 save appears, close). If the version has no release yet, it then publishes one (§7 Delivery).
+- **Download names (Frost, 2026-12-29):** the build download is `Vector-Warfare-<full version>` and holds only `Vector-Warfare-Setup-<full version>.exe`, read from `js/core/version.js`. The check's screenshot is uploaded only when the check fails.
 - **Save schema:** stays 20. New field: `settings.fullscreen`.
 ### 22.9 Known unfixed issues (v2.0, minor / medium)
 | Area | Issue | Expected | Cause | Fix |
