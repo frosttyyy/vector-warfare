@@ -143,7 +143,6 @@
     }
     return best;
   };
-  const walls = (P, u) => { const F = LL.F22, C = G.f22 && G.f22.cover; if (!F || !F.pushOut || !C) return; const o = { x: P.x + u.x, y: P.y + u.y, r: 16 }; for (const c of C) if (c.t === 'wall' && !c.gone) F.pushOut(o, 16, c); u.x = o.x - P.x; u.y = o.y - P.y; };
   function drive(u, all, P, w, A, ar, dt, q) { // dt = real time, q = time sped up by fire rate
     const N = T.N, H = N.hand[u.k], pc = N.pace[u.k], L = u.L = H.L * ar, wind = N.wind * pc, act = N.act * pc, rest = N.rest * pc, quick = Math.min(2.5, q / (dt || 1)), vmax = N.fly / Math.sqrt(pc) * Math.max(1, quick);
     u.cd -= q; if (u.tgt && u.tgt.dead) u.tgt = null;
@@ -157,7 +156,7 @@
     for (const o of all) if (o !== u) { const dx = u.x - o.x, dy = u.y - o.y, d = Math.hypot(dx, dy) || 1; if (d < 90) { gx += dx / d * (90 - d); gy += dy / d * (90 - d); } }
     const gl = Math.hypot(gx, gy), lim = H.leash; if (gl > lim) { gx *= lim / gl; gy *= lim / gl; }
     const root = u.k === 'h' && (u.st === 'act' || u.st === 'rest'); // the hour hand is stuck in the ground while it is down
-    { const dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy) || 1, v = root ? 0 : Math.min(vmax, d * 9 / Math.sqrt(pc)) * (u.st === 'act' ? 0.55 : 1), k = Math.min(1, dt * 14 / Math.sqrt(pc)); u.vx += (dx / d * v - u.vx) * k; u.vy += (dy / d * v - u.vy) * k; u.x += u.vx * dt; u.y += u.vy * dt; const m = Math.hypot(u.x, u.y); if (m > lim) { u.x *= lim / m; u.y *= lim / m; } walls(P, u); }
+    { const dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy) || 1, v = root ? 0 : Math.min(vmax, d * 9 / Math.sqrt(pc)) * (u.st === 'act' ? 0.55 : 1), k = Math.min(1, dt * 14 / Math.sqrt(pc)); u.vx += (dx / d * v - u.vx) * k; u.vy += (dy / d * v - u.vy) * k; u.x += u.vx * dt; u.y += u.vy * dt; const m = Math.hypot(u.x, u.y); if (m > lim) { u.x *= lim / m; u.y *= lim / m; } }
     const at = { x: P.x + u.x, y: P.y + u.y }, turnTo = (a, v) => { u.a += near(u.a, a) * Math.min(1, dt * v); };
     u.t += q;
     if (u.st === 'seek') {
@@ -166,7 +165,7 @@
       if (e && u.cd <= 0 && Math.hypot(e.x - at.x, e.y - at.y) < L * 0.94 + e.r) { u.st = 'wind'; u.t = 0; u.cd = Math.max(u.cd, -N.every * pc * 0.6) + N.every * pc; u.a0 = face; if (u.k === 'h') play('timeraise'); }
     } else if (u.st === 'wind') {
       if (e) u.a0 = face; turnTo(u.k === 'h' ? u.a0 : u.a0 - u.side * (H.span / 2 + 0.25), 22 / Math.sqrt(pc)); u.lift = u.k === 'h' ? ease(Math.min(1, u.t / wind)) : 0;
-      if (u.t >= wind) { u.st = 'act'; u.t = 0; u.hit = new Set(); if (u.k !== 'h') { u.a0 = u.a; u.da = u.side * (H.span + 0.25); play(u.k === 's' ? 'timesec' : 'timemin'); if (u.k === 'm') G.shake(2, u.a); } }
+      if (u.t >= wind) { u.st = 'act'; u.t = 0; u.hit = new Set(); if (u.k !== 'h') { u.a0 = u.a; u.da = u.side * (H.span + 0.25); play(u.k === 's' ? 'timesec' : 'timemin'); if (u.k === 'm') G.shake(2, u.a); } else play('timefall'); }
     } else if (u.st === 'act') {
       if (u.k === 'h') { u.lift = Math.max(0, 1 - (u.t / (act * 0.16)) ** 2); u.a = u.a0; if (!u.down && u.t >= act * 0.16) { u.down = true; slam(u, at, A, L, ar); } }
       else { const k = ease(Math.min(1, u.t / act)), a1 = u.a0 + u.da * k; swipe(u, at, u.a, a1 - u.a, L, A); u.a = a1; }

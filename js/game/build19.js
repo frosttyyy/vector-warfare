@@ -217,8 +217,8 @@
     if (K.area && st.area !== undefined) st.area *= 1 + k('area');
     if (K.oc) st.ocChance = (st.ocChance || 0) + k('oc');
     if (K.ocd) st.ocDmg = (st.ocDmg || 0) + k('ocd');
-    if (K.adapt && live) { st.dmg *= 1 + 0.04 * (G.weapons ? G.weapons.length : 1); const ev = G.weapons ? G.weapons.filter(w => w.evo).length : 0; if (ev) st.armor = Math.min(0.85, 1 - (1 - st.armor) * (1 - 0.02 * ev)); }
-    else if (K.adapt) st.dmg *= 1.04;
+    if (K.adapt && live) { st.dmg *= 1 + (0.04 + k('adaptX')) * (G.weapons ? G.weapons.length : 1); const ev = G.weapons ? G.weapons.filter(w => w.evo).length : 0; if (ev) st.armor = Math.min(0.85, 1 - (1 - st.armor) * (1 - 0.02 * ev)); }
+    else if (K.adapt) st.dmg *= 1.04 + k('adaptX');
     const a = B.eqArt(), d = a && B.ARTS[a.id];
     if (d) d.apply(st, B.artMag(a, live), live ? (G.player ? G.player.lvl : 1) : 1);
     return st;
@@ -262,9 +262,9 @@
     if (K('far') && P && U.dist2(P.x, P.y, e.x, e.y) > 144400) m *= 1 + K('far');
     if (o.blast) m *= 1 + K('blast');
     const op = G.op && G.op.id;
-    if (op === 'bulwark' && G.ld && G.ld.kv) { m *= 1 + K('veng') * G.ld.kv; if (K('siege') && e.boss) m *= 1 + 0.06 * G.ld.kv; }
+    if (op === 'bulwark' && G.ld && G.ld.kv) { m *= 1 + K('veng') * G.ld.kv; if (K('siege') && e.boss) m *= 1 + (0.06 + K('siegeX')) * G.ld.kv; }
     if (op === 'spectre' && G.phaseT > G.time) m *= 1 + K('phase');
-    if (r.ret) m *= 1 + 0.12 * r.ret;
+    if (r.ret) m *= 1 + (0.12 + K('retX')) * r.ret;
     const a = B.eqArt();
     if (a) {
       const am = B.artMag(a, true);
@@ -275,7 +275,7 @@
     B.curBoss = !!e.boss;
     let res;
     try { res = baseHurt(e, dmg * m, o); } finally { B.curBoss = false; }
-    if (K('killshot') && o.overcrit >= 3 && !e.dead && !e.boss && e.hp < e.max * 0.3) G.killEnemy(e);
+    if (K('killshot') && o.overcrit >= 3 && !e.dead && !e.boss && e.hp < e.max * (0.3 + K('killX'))) G.killEnemy(e);
     if (K('rico') && o.crit && !o.rico && G.time - (r.ricoT || 0) > 0.05) {
       r.ricoT = G.time; const n = LL.Weapons.nearest(e.x, e.y, 320, new Set([e]));
       if (n) { G.hurtEnemy(n, dmg * m * K('rico'), { rico: true, silent: true }); if (G.fxBudget > 0) { G.fxBudget--; FX.ring(n.x, n.y, '#e8d9a8', 3, n.r + 14, 0.15, 2); } }
@@ -286,7 +286,7 @@
   L.onKill = (e, ...rest) => {
     const res = baseKill(e, ...rest), r = R(), a = B.eqArt(), P = G.player;
     if (a && a.id === 'cyclic') { r.feed = Math.min(30 + K('feedCap'), (r.feed || 0) + 1); r.feedT = G.time; }
-    if (K('ghost') && G.op && G.op.id === 'spectre' && G.phaseT > G.time && P) P.dashCd = Math.max(0, P.dashCd - 0.3);
+    if (K('ghost') && G.op && G.op.id === 'spectre' && G.phaseT > G.time && P) P.dashCd = Math.max(0, P.dashCd - 0.3 - K('ghostX'));
     return res;
   };
   const baseDP = G.damagePlayer;
@@ -306,7 +306,8 @@
     if (G.op && G.op.id === 'spectre' && K('phaseT') && G.phaseT > G.time) G.phaseT += K('phaseT');
     if (K('echo') && P && V && V.hitRef) {
       const ref = V.hitRef() * 2;
-      for (let i = 0; i < 6; i++) { const ang = (P.face || 0) + (i - 2.5) * 0.22, s = LL.Weapons.mkShot(P.x, P.y, ang, 1500, ref, 0.55, 4.5, 99, '#e8d9a8', 'lance', G.rollCrit()); G.shots.push(s); }
+      const lances = 6 + K('echoX');
+      for (let i = 0; i < lances; i++) { const ang = (P.face || 0) + (i - (lances - 1) / 2) * 0.22, s = LL.Weapons.mkShot(P.x, P.y, ang, 1500, ref, 0.55, 4.5, 99, '#e8d9a8', 'lance', G.rollCrit()); G.shots.push(s); }
       FX.ring(P.x, P.y, '#e8d9a8', P.r, 110, 0.25, 3);
     }
     return res;
@@ -322,7 +323,7 @@
   // Slag Vent (VULCAN capstone): called from v19.js when Heat vents
   if (V) V.onVent = () => {
     if (!K('slag') || !V.hitRef) return;
-    const P = G.player, Rr = 280 * (G.stats.area || 1);
+    const P = G.player, Rr = 280 * (1 + K('slagX')) * (G.stats.area || 1);
     G.blast(P.x, P.y, Rr, V.hitRef() * 25, '#ff7a2a', true);
     for (const e of G.query(P.x, P.y, Rr)) if (!e.dead && LL.Status) LL.Status.apply(e, 'rupture', 5, 3);
     FX.ring(P.x, P.y, '#ff7a2a', P.r, Rr, 0.5, 8); G.shake(6);
@@ -353,7 +354,7 @@
     if (!ext) out.frag = Math.floor(out.frag / 2);
     return out;
   };
-  const opXpOf = a => { let t = a.xp || 0; for (let l = 1; l < (a.level || 1); l++) t += LL.Save.acctXpNeed(l); return t; };
+  const opXpOf = a => LL.Save.xpTotal(a);
   const baseEnd = G.endRun;
   G.endRun = (...args) => {
     const kind = args[0], sv = S(), op = opId(), lv0 = B.opLevel(op), before = opXpOf(sv.account), mul = B.xpMul();

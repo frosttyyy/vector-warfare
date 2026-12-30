@@ -115,16 +115,16 @@
   // C. Settings: Controls
   // =====================================================================================================
   const GROUPS = [['Movement', ['up', 'left', 'down', 'right', 'dash']], ['Combat', ['ability', 'overdrive', 'mode', 'sk1', 'sk2', 'sk3', 'sk4']], ['Run', ['pause', 'codex', 'map', 'speed', 'draft']]];
-  const PADROWS = [['Left stick', 'Move'], ['Right stick', 'Aim'], ['RT', 'Fire (Full Manual)'], ['A or RB', 'Dash'], ['X or LB', 'Class ability'], ['B or LT', 'Overdrive'], ['D-pad', 'Skills 1 to 4: up, right, down, left'], ['Start', 'Pause'], ['Back', 'Codex'], ['Y', 'Dungeon map, or weapon mode when Temporal Energy is full'], ['L3', 'Game speed'], ['R3', 'Auto-draft']];
-  const PADMENU = [['D-pad or left stick', 'Move the highlight, change sliders'], ['A', 'Select'], ['B', 'Back'], ['LB and RB', 'Main tabs'], ['LT and RT', 'Tabs inside a screen'], ['Right stick', 'Scroll']];
+  const PADROWS = [['Left stick', 'Move'], ['Right stick', 'Aim'], ['RT', 'Fire (Full Manual)'], ['A or RB', 'Dash'], ['X or LB', 'Class ability'], ['B or LT', 'Overdrive'], ['D-pad', 'Skills 1 to 4: up, right, down, left'], ['Start', 'Pause'], ['Back', 'Codex'], ['Y', 'Dungeon map, weapon mode at full Temporal Energy'], ['L3', 'Game speed'], ['R3', 'Auto-draft']];
+  const PADMENU = [['D-pad, stick', 'Move the highlight, change sliders'], ['A', 'Select'], ['B', 'Back'], ['LB and RB', 'Main tabs'], ['LT and RT', 'Tabs inside a screen'], ['Right stick', 'Scroll']];
   const rows = l => l.map(([k, t]) => '<div class="pr24"><kbd>' + esc(k) + '</kbd><span>' + esc(t) + '</span></div>').join('');
   UI.binding = null;
   UI.controlsHTML = st => {
     const b = In.binds(), changed = Object.keys(In.ACTIONS).some(a => b[a] !== In.ACTIONS[a][1]);
-    return '<section class="spanel"><div class="sph"><b>Keyboard</b><small>Select a key, then press the new one. A key that is already in use swaps places.</small></div><div class="kb24">' +
+    return '<section class="spanel"><div class="sph"><b>Keyboard</b><small>Select a key, press the new one. Used keys swap.</small></div><div class="kb24">' +
       GROUPS.map(([n, l]) => '<div><h4>' + n + '</h4>' + l.map(a => '<div class="kr24"><span>' + esc(In.ACTIONS[a][2]) + '</span><button class="kc24' + (b[a] !== In.ACTIONS[a][1] ? ' own' : '') + (UI.binding === a ? ' live' : '') + '" data-act="bindKey" data-id="' + a + '">' + (UI.binding === a ? 'Press a key' : esc(UI.keyText(b[a]))) + '</button></div>').join('') + '</div>').join('') +
       '</div><div class="row spread" style="margin-top:12px"><span class="note">The arrow keys always move, Esc always opens the pause menu, and 1 to 6 always pick draft cards.</span><button class="btn small" data-act="bindReset"' + (changed ? '' : ' disabled') + '>Reset keys</button></div></section>' +
-      '<section class="spanel"><div class="sph"><b>Controller</b><small>' + (In.pad.on ? 'Connected' : 'Not connected. Plug one in and press any button.') + '</small></div><div class="pt24"><div><h4>In a run</h4>' + rows(PADROWS) + '</div><div><h4>In menus</h4>' + rows(PADMENU) + '</div></div>' +
+      '<section class="spanel"><div class="sph"><b>Controller</b><small>' + (In.pad.on ? 'Connected' : 'Not connected. Plug one in and press any button.') + '</small></div><div class="pt24"><div><h4>In a run</h4>' + rows(PADROWS.slice(0, 6)) + '</div><div><h4>&nbsp;</h4>' + rows(PADROWS.slice(6)) + '</div><div><h4>In menus</h4>' + rows(PADMENU) + '</div></div>' +
       '<div class="srow2"><div class="srl"><b>Stick dead zone</b><small>Raise it if you drift while the stick is at rest.</small></div><input type="range" min="5" max="50" step="1" data-set="deadzone" value="' + Math.round(st.deadzone * 100) + '"><b class="num sval">' + Math.round(st.deadzone * 100) + '%</b></div>' +
       tgl('rumble', st.rumble, 'Vibration', 'Short pulses when you lose Hull and when a commander falls.') + '</section>';
   };

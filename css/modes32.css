@@ -1,0 +1,9 @@
+/* v3.0.0 match strips (js/ui/modes32.js) */
+#hud.b26 #md32{position:absolute;right:25px;top:158px;width:553px}#md32:empty,#md32.hidden{display:none}
+.or26.md32{height:54px;padding-left:20px;border-width:1px;border-color:#a87c1c;background:linear-gradient(90deg,#241c0cf0,#0c0a0bf0 62%)}.or26.md32 u{left:20px}
+.or26.md32.low{border-color:#e07a3a}.or26.md32.done{border-color:#7fa35a}.or26.md32.done em{color:#a9d07a}
+.md32.rush{display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px;align-items:center;height:60px;padding:0 10px 0 16px;border:1px solid #a87c1c;background:linear-gradient(90deg,#241c0cf0,#0c0a0bf0 62%)}
+.md32.rush>b{font:600 18px/1 var(--ovh);color:#ffd23f;padding-right:6px}.md32.rush>div{display:grid;grid-template-columns:48px 1fr;gap:7px;align-items:center;min-width:0}
+.md32.rush canvas{position:static;width:48px;height:48px;border:1px solid var(--c);background:#0a090b}.md32.rush p{margin:0;min-width:0}
+.md32.rush i{display:block;font:500 12px/1.2 var(--ovt);color:var(--c);white-space:nowrap}.md32.rush span{display:block;font:600 14px/1.15 var(--ovh);color:#f4efe2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud.b26 #md32.rush32{top:240px}

@@ -445,7 +445,7 @@
     // momentum ring (Overrun 4-pc)
     if (setN('overrun') >= 4 && ld.mom) {
       ctx.strokeStyle = ld.momReady ? 'rgba(255,170,120,0.95)' : 'rgba(212,88,58,0.75)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(P.x, P.y, P.r + 14, -Math.PI / 2, -Math.PI / 2 + U.TAU * ld.mom / 20); ctx.stroke();
+      ctx.beginPath(); ctx.arc(P.x, P.y, P.r + 14, -Math.PI / 2, -Math.PI / 2 + U.TAU * Math.min(1, ld.mom / 20)); ctx.stroke();
     }
     // SAPPER sentries
     if (G.sentries) for (const s of G.sentries) {

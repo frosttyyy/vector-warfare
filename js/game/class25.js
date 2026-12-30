@@ -153,13 +153,14 @@
   // D. Routes (Sector Ops and Swarm Mode). After a commander the way on is a choice of three; it holds until the next commander falls.
   // =====================================================================================================
   C.ROUTES = {
-    main: { n: 'Main Road', txt: 'Nothing changes on the way to the next commander.', loot: 1.25, risk: 0 },
-    salvage: { n: 'Breaker Yards', txt: '+60% Scrap until the next commander falls. It has 30% more Hull.', loot: 1.25, risk: 1, scrap: 0.6, bossHp: 1.3 },
-    officers: { n: 'Officer Quarter', txt: '15% more hostiles are Elites. The loot multiplier rises further.', loot: 1.45, risk: 2, elite: 0.15 },
-    depot: { n: 'Supply Depot', txt: 'Repair 50% Hull and gain 2 free rerolls. The loot multiplier rises less.', loot: 1.1, risk: 0, heal: 0.5, rr: 2 },
-    flank: { n: 'Flank Road', txt: 'The next commander has 35% less Hull and deals 15% less damage. The loot multiplier rises less.', loot: 1.1, risk: 0, bossHp: 0.65, bossDmg: 0.85 },
-    column: { n: 'Armored Column', txt: '40% more hostiles arrive, and you gain 40% more XP.', loot: 1.25, risk: 1, spawn: 1.4, xp: 1.4 },
-    vault: { n: 'Vault Road', txt: 'The next commander has 25% more Hull, deals 20% more damage and drops 2 extra items, Legendary or better.', loot: 1.25, risk: 2, bossHp: 1.25, bossDmg: 1.2, items: 2 }
+    // v2.7.0.48: every road that pays more also costs more on the way, not only at the commander. hp, dmg, spd, spawn and elite act on all hostiles.
+    main: { n: 'Main Road', txt: 'Nothing changes on the way to the next commander.', loot: 1.15, risk: 0 },
+    salvage: { n: 'Breaker Yards', txt: '+45% Scrap until the next commander falls. Hostiles have 25% more Hull and the commander 50% more.', loot: 1.2, risk: 1, scrap: 0.45, hp: 1.25, bossHp: 1.5 },
+    officers: { n: 'Officer Quarter', txt: '20% more hostiles are Elites, and all hostiles deal 20% more damage. The loot multiplier rises further.', loot: 1.4, risk: 2, elite: 0.2, dmg: 1.2 },
+    depot: { n: 'Supply Depot', txt: 'Repair 40% Hull and gain 1 free reroll. Hostiles move 10% faster. The loot multiplier rises less.', loot: 1.05, risk: 0, heal: 0.4, rr: 1, spd: 1.1 },
+    flank: { n: 'Flank Road', txt: 'The next commander has 30% less Hull and deals 15% less damage, but 25% more hostiles arrive. The loot multiplier rises less.', loot: 1.05, risk: 0, bossHp: 0.7, bossDmg: 0.85, spawn: 1.25 },
+    column: { n: 'Armored Column', txt: '50% more hostiles arrive with 30% more Hull. You gain 30% more XP.', loot: 1.2, risk: 1, spawn: 1.5, hp: 1.3, xp: 1.3 },
+    vault: { n: 'Vault Road', txt: 'The next commander has 80% more Hull, deals 40% more damage and drops 2 extra items: Epic or better before wave 15, Legendary or better after it.', loot: 1.25, risk: 2, bossHp: 1.8, bossDmg: 1.4, items: 2 }
   };
   C.canRoute = () => !!(G.c25 && !G.dg && !G.rush && !G.lab && (G.mode === 'sector' || G.mode === 'swarm'));
   C.offer = () => { // rolled once per stop, so reopening the screen shows the same roads
@@ -171,7 +172,7 @@
   const setDiff = () => { // difficulty of this run = terms + road, always from the untouched copy
     const R = G.c25, r = route() || {}, o = {}; if (!R.diff0) return; const d = R.diff0;
     const sp = (has('d_crowd') ? 1.3 : 1) * (r.spawn || 1), el = (has('d_elite') ? 0.1 : 0) + (r.elite || 0);
-    if (has('d_fast')) o.spd = d.spd * 1.2; if (sp !== 1) o.spawn = d.spawn * sp; if (el) o.elite = (d.elite || 0) + el; G.diff = Object.assign({}, d, o);
+    const fs = (has('d_fast') ? 1.2 : 1) * (r.spd || 1); if (fs !== 1) o.spd = d.spd * fs; if (r.hp) o.hp = d.hp * r.hp; if (r.dmg) o.dmg = (d.dmg || 1) * r.dmg; if (sp !== 1) o.spawn = d.spawn * sp; if (el) o.elite = (d.elite || 0) + el; G.diff = Object.assign({}, d, o);
   };
   const endRoute = () => { const R = G.c25, r = route(); if (!r) return; if (r.scrap) { const n = Math.round(Math.max(0, G.run.scrap - R.s0) * r.scrap); G.run.scrap += n; } R.last = R.route; R.route = null; setDiff(); if (G.stats) G.recalc(); };
   C.take = k => { // called by the Extract screen: pushes on, then puts the road in force
@@ -207,7 +208,7 @@
   const baseLethal = L.onLethal;
   L.onLethal = () => {
     if (baseLethal()) return true; const R = G.c25, P = G.player; if (!has('b_life') || R.life || !P) return false;
-    R.life = true; P.hp = P.maxHp * 0.4; P.inv = 2; LL.UI.banner('SPARE FRAME', 1.4); play('evolve'); LL.FX.ring(P.x, P.y, '#f0cf82', P.r, 240, 0.5, 7); return true;
+    R.life = true; P.hp = P.maxHp * 0.4; P.inv = 2; LL.UI.banner('SPARE FRAME', 1.4); play('revive'); LL.FX.ring(P.x, P.y, '#f0cf82', P.r, 240, 0.5, 7); return true;
   };
   // Commander Hull and damage: terms and the current road, once per commander. Dungeon Sanctums build on the value written here.
   const tune = () => {
@@ -217,7 +218,7 @@
   for (const n of ['spawnBoss', 'spawnRaidBoss']) { const f = E[n]; E[n] = (...a) => { const r = f(...a); tune(); return r; }; }
   const drop = (e, min) => G.drops.push({ type: 'gear', x: e.x + U.rand(-50, 50), y: e.y + U.rand(-50, 50), item: LL.Gear.make(LL.Gear.rollRarity(G.run.mult, min)), mag: true });
   const baseKill = G.onBossKilled;
-  G.onBossKilled = e => { const r = baseKill(e), rt = route(); if (has('b_gear')) drop(e, 2); if (rt && rt.items) for (let i = 0; i < rt.items; i++) drop(e, 3); endRoute(); return r; };
+  G.onBossKilled = e => { const r = baseKill(e), rt = route(); if (has('b_gear')) drop(e, 2); if (rt && rt.items) for (let i = 0; i < rt.items; i++) drop(e, G.wave < 15 ? 2 : 3); endRoute(); return r; };
   const baseRaidK = G.onRaidBossKilled; if (baseRaidK) G.onRaidBossKilled = e => { const r = baseRaidK(e); if (has('b_gear')) drop(e, 2); return r; };
   const baseEnd = G.endRun;
   G.endRun = (...a) => { const R = G.c25; if (R && !R.ended && G.run) { R.ended = true; if (!G.lab) { endRoute(); G.run.scrap = Math.round(G.run.scrap * (has('b_scrap') ? 1.4 : 1) * (has('t_blood') ? 1.5 : 1)); } R.rank0 = C.rank(opId()); R.op = opId(); } const r = baseEnd(...a); return r; };

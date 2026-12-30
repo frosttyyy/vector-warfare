@@ -1,13 +1,13 @@
-// VECTOR WARFARE v2.0.3 — Foundry Atlas (passive web around the Foundry tree), stronger capstones, Reactor Core tree
-// (replaces the Core Ascension node set). LL.T20. Loads after arms20.js.
-// Atlas: 6 sectors × (3 lanes × 7 rings + 1 keystone) = 132 nodes. A node can be taken when it touches the hub or a taken node.
-// Atlas nodes spend Perk Points (1 per account level), the same pool as the Foundry tree. Save field d.atlas = { n: { id: 1 } }.
+// VECTOR WARFARE v2.7.0 — Crossfire, the passive web (LL.T20), with the stronger Foundry capstones and the Reactor Core tree of v2.0.3.
+// Crossfire replaces the 132-node Foundry Atlas: 4 paths on the compass points, 4 bridges between them, 4 corners, 48 nodes with 1 to 3
+// ranks. Combat effects of the web are in web28.js. Every rank costs one Perk Point (1 per account level), the pool it shares with the
+// Foundry tree. Save field d.atlas = { n: { id: rank } }. Loads after arms20.js.
 (function (LL) {
   const T = LL.T20 = {}, G = LL.G, U = LL.U, M = LL.Meta, L = LL.Loadout, St = LL.Status, FX = LL.FX;
   const S = () => LL.Save.data, play = (n, a) => LL.Audio.play(n, a);
 
   // =====================================================================================================
-  // A. Atlas data
+  // A. Web data
   // =====================================================================================================
   // stat keys: dmg (more damage), rate (more fire rate), crit, critMul, hull (more Max Hull), dr, move, dash, dodge, area, dur,
   // cdr, blast, burn (damage-over-time damage), stHit (damage to targets carrying a status), boss, far, oc, ocd, regen (% Max Hull/s),
@@ -20,82 +20,127 @@
     blast: [0.05, v => '+' + pc(v) + ' explosion damage'], burn: [0.05, v => '+' + pc(v) + ' damage over time'], stHit: [0.03, v => '+' + pc(v) + ' damage to targets with a status'],
     boss: [0.04, v => '+' + pc(v) + ' damage to commanders'], far: [0.04, v => '+' + pc(v) + ' damage to targets beyond 300px'],
     oc: [0.02, v => '+' + pc(v) + ' Overcrit chance'], ocd: [0.06, v => '+' + pc(v) + ' Overcrit damage'], regen: [0.001, v => 'Regenerate ' + pc(v) + ' Max Hull per second'],
-    xp: [0.03, v => '+' + pc(v) + ' XP'], scrap: [0.04, v => '+' + pc(v) + ' Scrap'], luck: [0.025, v => '+' + pc(v) + ' higher-rarity drop chance'], pickup: [0.06, v => '+' + pc(v) + ' pickup radius']
+    xp: [0.03, v => '+' + pc(v) + ' XP'], scrap: [0.04, v => '+' + pc(v) + ' Scrap'], luck: [0.025, v => '+' + pc(v) + ' higher-rarity drop chance'], pickup: [0.06, v => '+' + pc(v) + ' pickup radius'], pierce: [1, v => '+' + v + ' pierce']
   };
   function pc(v) { const x = Math.round(v * 1000) / 10; return x + '%'; }
+  // Paths: k (key), name, col, a (compass angle), what it is for. Order matters: bridge i joins path i and path i + 1.
   T.SECT = [
-    { k: 'gun', name: 'Gunnery', col: '#dc4a52', small: ['dmg', 'crit', 'critMul', 'rate'],
-      not: [['Deadeye Drill', { crit: 0.05, critMul: 0.2 }], ['Killing Zone', { far: 0.15, dmg: 0.03 }], ['Sustained Barrage', { rate: 0.08, dmg: 0.04 }], ['Armour-Piercing Rounds', { boss: 0.12, oc: 0.04 }]],
-      key: ['Fire Superiority', 'Overcrit converts from crit chance 50% faster. +25% crit damage. −10% fire rate.', { critMul: 0.25, rate: -0.1 }, 'fireSup'] },
-    { k: 'ord', name: 'Ordnance', col: '#e07a3c', small: ['blast', 'area', 'dmg'],
-      not: [['Shaped Charges', { blast: 0.2 }], ['Wide Dispersal', { area: 0.12 }], ['Shrapnel Packing', { blast: 0.05 }, 'Explosions Shred (+3% damage taken per stack, up to 10).', 'shrap'], ['Demolition Crews', { blast: 0.1, area: 0.06, dmg: 0.04 }]],
-      key: ['Saturation Doctrine', 'Explosions deal +40% damage and cover +20% area. Other hits deal −10% damage.', { area: 0.2 }, 'satur'] },
-    { k: 'mob', name: 'Mobility', col: '#62b46c', small: ['move', 'dash', 'dodge', 'dmg'],
-      not: [['Slipstream', { move: 0.12, dash: 0.1 }], ['Evasive Drill', { dodge: 0.05 }], ['Hit and Run', { move: 0.045 }, 'After you dash, hits deal +20% damage for 1.5s.', 'hitRun'], ['Runner\'s High', { pickup: 0.25, move: 0.06, dodge: 0.02 }]],
-      key: ['Ghost Protocol', '+8% dodge chance. After you dash or dodge, hits deal +30% damage for 1.5s. −15% Max Hull.', { dodge: 0.08, hull: -0.15 }, 'ghost'] },
-    { k: 'arm', name: 'Armour', col: '#8fb4e0', small: ['hull', 'dr', 'regen'],
-      not: [['Reactive Plating', { dr: 0.04, hull: 0.05 }], ['Deep Reserves', { hull: 0.15 }], ['Counter-Fire', { dr: 0.02 }, 'After you take a hit, hits deal +25% damage for 2s.', 'counter'], ['Field Repairs', { regen: 0.004, hull: 0.04 }]],
-      key: ['Bastion Hull', '+30% Max Hull, +8% damage reduction. A single hit takes at most 20% of your Max Hull. −8% move speed.', { hull: 0.3, dr: 0.08, move: -0.08 }, 'bastion'] },
-    { k: 'rea', name: 'Reactor', col: '#e0a53c', small: ['burn', 'dur', 'cdr', 'stHit'],
-      not: [['Thermal Feed', { burn: 0.2, stHit: 0.05 }], ['Overclock', { cdr: 0.05, rate: 0.04 }], ['Cryogenic Lattice', { dur: 0.05 }, 'Hits on Chilled or Frozen targets deal +15% damage.', 'cryo'], ['Chain Reaction', { dur: 0.15, stHit: 0.08 }]],
-      key: ['Cascade Reactor', 'Statuses you inflict last 50% longer. Targets take +5% damage per different status on them, up to +25%. −10% area.', { area: -0.1 }, 'cascade'] },
-    { k: 'log', name: 'Logistics', col: '#a67ee0', small: ['xp', 'scrap', 'luck', 'pickup'],
-      not: [['Requisitions', { scrap: 0.15 }], ['Field Promotions', { xp: 0.12 }], ['Supply Lines', { luck: 0.1, pickup: 0.2 }], ['Battlefield Salvage', { scrap: 0.08, xp: 0.06, luck: 0.05 }]],
-      key: ['Quartermaster General', '+30% Scrap, +20% XP, +15% higher-rarity drop chance and 1 free reroll per run.', { scrap: 0.3, xp: 0.2, luck: 0.15 }, 'qm'] }
+    { k: 'gun', name: 'Firing Line', sub: 'Direct damage', col: '#dc4a52', a: -90 },
+    { k: 'ord', name: 'Blast Radius', sub: 'Area damage', col: '#e08a3c', a: 0 },
+    { k: 'rea', name: 'Slow Burn', sub: 'Damage over time', col: '#8fbf4a', a: 90 },
+    { k: 'arm', name: 'Staying Power', sub: 'Hull, shield, speed', col: '#8fb4e0', a: 180 }
   ];
-  const LANES = ['l', 'm', 'r'], RINGS = 7, NOT_AT = { m3: 0, l5: 1, r5: 2, m7: 3 };
-  T.NODES = { hub: { id: 'hub', kind: 'hub', name: 'Foundry Atlas', desc: 'Your starting point. Every Atlas path begins here.', cost: 0, x: 0, y: 0, adj: [] } };
+  // Node rows: slot, name, ranks, stats per rank, glyph, text of its mechanic for r ranks.
+  // Slots: s start, a/b inner pair, c/d outer pair (left, right as seen from the centre), x/y/z capstones, e/f edge.
+  const P1 = {
+    gun: [
+      ['s', 'First Round', 1, { dmg: 0.1 }, 'b_hard'],
+      ['a', 'Steady Aim', 3, { crit: 0.04 }, 'b_cal'], ['b', 'Quick Hands', 3, { rate: 0.05 }, 'multi'],
+      ['c', 'Hollow Points', 3, { critMul: 0.15 }, 'lethal'], ['d', 'Follow-Up', 3, null, 'shred', r => 'Each hit on the same hostile adds ' + 2 * r + '% damage to the next one, up to 3 times'],
+      ['x', 'Between the Eyes', 1, null, 'b_exec', () => 'Crits deal 40% more damage to hostiles above 80% Hull'],
+      ['y', 'Lucky Eight', 1, null, 'apex', () => 'Every 8th hit deals double damage'],
+      ['z', 'Red Mist', 1, null, 'h_adr', () => 'Each kill gives +2% fire rate for 5 seconds, up to 30%'],
+      ['e', 'Headhunter', 3, { boss: 0.08 }, 'a_boss'], ['f', 'Long Reach', 3, { far: 0.08 }, 'b_range']
+    ],
+    ord: [
+      ['s', 'Wide Berth', 1, { area: 0.1 }, 'radius'],
+      ['a', 'Packed Charge', 3, { blast: 0.08 }, 'd_heavy'], ['b', 'Through and Through', 2, { pierce: 1 }, 'b_pen'],
+      ['c', 'Ricochet', 3, null, 'r_link', r => 8 * r + '% chance for a hit to jump to a nearby hostile for 40% damage'], ['d', 'Crowd Work', 3, null, 'drone', r => '+' + 2 * r + '% damage for each other hostile close to the target, up to 6'],
+      ['x', 'Aftershock', 1, null, 'r_casc', () => 'Explosions go off again after 0.4 seconds for 35% damage'],
+      ['y', 'Domino', 1, null, 'b_over', () => 'Killed hostiles explode for 30% of the killing hit'],
+      ['z', 'Overbuilt', 1, { area: 0.3, rate: -0.08 }, 'd_over'],
+      ['e', 'Shaped Charge', 3, { blast: 0.1 }, 'velo'], ['f', 'Blast Doors', 3, { area: 0.06 }, 'd_prec']
+    ],
+    rea: [
+      ['s', 'Pilot Light', 1, null, 'ignite', () => 'Hits set hostiles smouldering for 20% of the damage dealt, over 3 seconds'],
+      ['a', 'Fuel Mix', 3, { burn: 0.1 }, 'potency'], ['b', 'Long Fuse', 3, { dur: 0.1 }, 'zpf'],
+      ['c', 'Open Wounds', 3, null, 'h_last', r => 8 * r + '% chance for a hit to open a wound: 80% of the damage dealt again, over 3 seconds'], ['d', 'Kindling', 3, null, 'r_amp', r => 'Damage over time is ' + 4 * r + '% stronger for each different status on the hostile'],
+      ['x', 'Fever Pitch', 1, null, 'r_coil', () => 'Damage over time can crit, for double damage'],
+      ['y', 'Incubation', 1, null, 'm_rea', () => 'When a hostile dies, the damage over time left on it moves to the 3 nearest hostiles'],
+      ['z', 'Terminal', 1, null, 'r_feed', () => 'Damage over time is 60% stronger on hostiles below 35% Hull'],
+      ['e', 'Slow Poison', 3, { stHit: 0.05 }, 'r_cap'], ['f', 'Hot Coals', 3, { burn: 0.12 }, 'r_myth']
+    ],
+    arm: [
+      ['s', 'Thick Skin', 1, { hull: 0.1 }, 'h_frame'],
+      ['a', 'Laminate', 3, { hull: 0.05, dr: 0.01 }, 'plate'], ['b', 'Light Feet', 3, { move: 0.05 }, 'vector'],
+      ['c', 'Spare Shield', 3, null, 'h_kin', r => 'After 4 seconds without a hit, a shield charges up to ' + 8 * r + '% of Max Hull'], ['d', 'Side Step', 3, { dodge: 0.02, dash: 0.04 }, 'd_intc'],
+      ['x', 'Shatterglass', 1, null, 'd_fort', () => 'When your shield breaks it explodes for 600% ATK around you. 3 second cooldown'],
+      ['y', 'Second Wind', 1, null, 'h_med', () => 'Dropping below 35% Hull repairs 25% of it over 3 seconds. 25 second cooldown'],
+      ['z', 'Never Stop', 1, null, 'h_refl', () => 'You take 15% less damage while moving'],
+      ['e', 'Deep Reserves', 3, { hull: 0.06 }, 'm_hul'], ['f', 'Overtime', 3, { regen: 0.002 }, 'regen']
+    ]
+  };
+  const BR = [
+    ['Shatter', 'b_over', r => 'Crits burst for ' + 6 * r + '% of the hit in a small area'],
+    ['Contagion', 'r_casc', r => 'Smouldering and wounded hostiles pass ' + 6 * r + '% of each tick to 4 others close by'],
+    ['Slash and Burn', 'ignite', r => 'Moving leaves burning ground for ' + 60 * r + '% ATK per second. Damage over time restores up to ' + (0.5 * r) + '% Max Hull as shield per second'],
+    ['Momentum', 'velo', r => 'While moving, +' + 5 * r + '% damage per 300 move speed, up to ' + 12 * r + '%. While shielded, +' + 4 * r + '% damage']
+  ];
+  const CO = [
+    ['Glass Storm', 'b_myth', { hull: -0.15 }, 'Shatter bursts are 60% wider, 50% stronger, and also hit the first target'],
+    ['Epidemic', 'r_myth', { dmg: -0.1 }, 'Contagion reaches twice as far, and infected hostiles take 20% more damage'],
+    ['Walking Fire', 'zpf', { hull: -0.1 }, 'Burning ground is 60% wider, lasts twice as long and slows hostiles by 30%'],
+    ['Full Tilt', 'h_myth', null, 'Momentum counts twice while you move. After 1 second of standing still you take 25% more damage']
+  ];
+  T.NODES = { hub: { id: 'hub', kind: 'hub', name: 'Crossfire', max: 1, need: 0, x: 0, y: 0, adj: [], gl: 'core' } };
   T.EDGES = [];
-  const edge = (a, b) => { T.NODES[a].adj.push(b); T.NODES[b].adj.push(a); T.EDGES.push([a, b]); };
-  const rad = r => 90 + r * 82;
-  T.SECT.forEach((s, si) => {
-    const a0 = -Math.PI / 2 + si * Math.PI / 3;
-    for (let r = 1; r <= RINGS; r++) LANES.forEach((ln, li) => {
-      const id = 'at_' + s.k + '_' + ln + r, ang = a0 + (li - 1) * (0.29 - r * 0.012), R = rad(r), slot = ln + r;
-      const n = { id, sect: s.k, si, ring: r, lane: ln, x: Math.cos(ang) * R, y: Math.sin(ang) * R, adj: [] };
-      if (slot in NOT_AT) { const nt = s.not[NOT_AT[slot]]; Object.assign(n, { kind: 'notable', name: nt[0], fx: nt[1], txt: nt[2] || '', flag: nt[3] || null, cost: 2 }); }
-      else { const k = s.small[(r + li) % s.small.length]; Object.assign(n, { kind: 'small', name: s.name + ' ' + (T.STAT[k] ? k : ''), fx: { [k]: T.STAT[k][0] }, cost: 1 }); }
-      T.NODES[id] = n;
-    });
-    const kid = 'at_' + s.k + '_k', R = rad(RINGS + 1) + 14;
-    T.NODES[kid] = { id: kid, sect: s.k, si, ring: RINGS + 1, kind: 'key', name: s.key[0], txt: s.key[1], fx: s.key[2], flag: s.key[3], cost: 4, x: Math.cos(a0) * R, y: Math.sin(a0) * R, adj: [] };
-    const id = (ln, r) => 'at_' + s.k + '_' + ln + r;
-    edge('hub', id('m', 1)); edge(id('m', 1), id('l', 1)); edge(id('m', 1), id('r', 1));
-    for (let r = 1; r < RINGS; r++) for (const ln of LANES) edge(id(ln, r), id(ln, r + 1));
-    edge(id('l', 4), id('m', 4)); edge(id('m', 4), id('r', 4));
-    for (const ln of LANES) edge(id(ln, RINGS), kid);
+  const link = (a, b) => { T.NODES[a].adj.push(b); T.NODES[b].adj.push(a); T.EDGES.push([a, b]); };
+  const at = (deg, r) => { const a = deg * Math.PI / 180; return { x: Math.cos(a) * r * 1.2, y: Math.sin(a) * r * 0.94 }; }; // the map is wider than tall
+  const SLOT = { s: [0, 92, 'start', 0], a: [-23, 168, 'node', 1], b: [23, 168, 'node', 1], c: [-20, 250, 'node', 2], d: [20, 250, 'node', 2], x: [-24, 328, 'cap', 3], y: [0, 316, 'cap', 3], z: [24, 328, 'cap', 3], e: [-10.5, 398, 'edge', 1], f: [10.5, 398, 'edge', 1] };
+  T.SECT.forEach((p, i) => {
+    for (const [k, name, max, fx, gl, txt] of P1[p.k]) { const [da, r, kind, need] = SLOT[k]; T.NODES[p.k + '_' + k] = Object.assign({ id: p.k + '_' + k, sect: p.k, kind, name, max, fx: fx || {}, gl, txt, need, adj: [] }, at(p.a + da, r)); }
+    const n = k => p.k + '_' + k; link('hub', n('s'));
+    for (const [a, b] of ['sa', 'sb', 'ac', 'bd', 'cx', 'cy', 'dy', 'dz', 'xe', 'ye', 'yf', 'zf']) link(n(a), n(b));
   });
-  T.SECT.forEach((s, si) => { const nx = T.SECT[(si + 1) % 6]; for (const r of [3, 6]) edge('at_' + s.k + '_r' + r, 'at_' + nx.k + '_l' + r); });
-  // small-node names: grounded labels per stat
-  const SN = { dmg: 'Hardened Rounds', rate: 'Feed Ramp', crit: 'Spotter Link', critMul: 'Hollow Points', hull: 'Frame Plating', dr: 'Spall Liner', move: 'Servo Tuning', dash: 'Thruster Bleed', dodge: 'Juke Drill',
-    area: 'Wide Charge', dur: 'Sustain Coil', cdr: 'Coolant Cycle', blast: 'Det Cord', burn: 'Thermite Mix', stHit: 'Exploit Weakness', boss: 'Commander Hunter', far: 'Long Barrel', oc: 'Overpressure', ocd: 'Overpressure Feed',
-    regen: 'Patch Kit', xp: 'After-Action Report', scrap: 'Salvage Crew', luck: 'Supply Contact', pickup: 'Recovery Net' };
-  for (const n of Object.values(T.NODES)) if (n.kind === 'small') n.name = SN[Object.keys(n.fx)[0]] || n.name;
-  T.fxText = fx => Object.entries(fx || {}).map(([k, v]) => T.STAT[k] ? (v < 0 ? T.STAT[k][1](-v).replace(/^[+-]/, '−') : T.STAT[k][1](v)) : '').filter(Boolean).join(', ');
-  T.desc = n => n.kind === 'key' ? n.txt : [T.fxText(n.fx), n.txt].filter(Boolean).join('. ');
+  T.SECT.forEach((p, i) => { // bridges on the diagonals, and the corner behind each
+    const q = T.SECT[(i + 1) % 4], id = 'br_' + p.k, co = 'co_' + p.k, pair = [p.k, q.k], [bn, bg, bt] = BR[i], [cn, cg, cf, ct] = CO[i];
+    T.NODES[id] = Object.assign({ id, pair, kind: 'bridge', name: bn, max: 3, fx: {}, gl: bg, txt: bt, need: 2, adj: [] }, at(p.a + 45, 262));
+    T.NODES[co] = Object.assign({ id: co, pair, kind: 'corner', name: cn, max: 1, fx: cf || {}, gl: cg, txt: () => ct, need: 3, both: 6, adj: [] }, at(p.a + 45, 372));
+    link(p.k + '_d', id); link(q.k + '_c', id); link(id, co);
+  });
+  T.fxText = (fx, r = 1) => Object.entries(fx || {}).map(([k, v]) => T.STAT[k] ? (v < 0 ? T.STAT[k][1](-v * r).replace(/^[+-]/, '−') : T.STAT[k][1](v * r)) : '').filter(Boolean).join(', ');
+  T.desc = (n, r = 1) => [n.txt ? n.txt(r) : '', T.fxText(n.fx, r)].filter(Boolean).join('. ');
 
   // =====================================================================================================
-  // B. Allocation (adjacency from the hub), refunds keep the web connected
+  // B. Allocation: a node opens once a linked node holds enough ranks (n.need, or all it has). Corners also ask for points in both
+  // paths. Removing a rank is allowed as long as everything else stays open.
   // =====================================================================================================
   T.d = () => { const d = S(); if (!d.atlas || typeof d.atlas !== 'object') d.atlas = { n: {} }; if (!d.atlas.n || typeof d.atlas.n !== 'object') d.atlas.n = {}; return d.atlas; };
-  T.has = id => id === 'hub' || !!T.d().n[id];
-  T.spent = () => Object.keys(T.d().n).reduce((a, id) => a + (T.NODES[id] ? T.NODES[id].cost : 0), 0);
-  T.inSect = k => Object.keys(T.d().n).filter(id => T.NODES[id] && T.NODES[id].sect === k).length;
+  const need = (n, from) => Math.min(n.need, T.NODES[from].max);
+  const inPath = (m, k) => Object.keys(m).reduce((a, id) => a + (T.NODES[id] && T.NODES[id].sect === k ? m[id] : 0), 0);
+  const bothOk = (m, n) => !n.both || n.pair.every(k => inPath(m, k) >= n.both);
+  const opens = (m, id, ok) => { const n = T.NODES[id]; return n.adj.some(a => a === 'hub' || ((m[a] || 0) > 0 && m[a] >= need(n, a) && (!ok || ok.has(a)))) && bothOk(m, n); };
+  const valid = m => { // the ids that can be reached from the hub with these ranks
+    const ok = new Set(); let grew = true; while (grew) { grew = false; for (const id of Object.keys(m)) if (!ok.has(id) && opens(m, id, ok)) { ok.add(id); grew = true; } }
+    return ok;
+  };
+  T.rank = id => id === 'hub' ? 1 : T.d().n[id] | 0;
+  T.has = id => T.rank(id) > 0;
+  T.spent = () => Object.keys(T.d().n).reduce((a, id) => a + (T.NODES[id] ? T.d().n[id] | 0 : 0), 0);
+  T.inSect = k => inPath(T.d().n, k);
+  T.total = Object.values(T.NODES).reduce((a, n) => a + (n.kind === 'hub' ? 0 : n.max), 0);
   T.count = () => Object.keys(T.d().n).length;
   T.free = () => LL.Save.perkTotal() - LL.Save.perkSpent();
-  T.reach = id => !T.has(id) && T.NODES[id].adj.some(T.has);
-  T.canTake = id => { const n = T.NODES[id]; return !!n && id !== 'hub' && T.reach(id) && T.free() >= n.cost; };
-  T.take = id => { if (!T.canTake(id)) return false; T.d().n[id] = 1; LL.Save.save(); return true; };
-  const connected = set => { const seen = new Set(['hub']), q = ['hub']; while (q.length) { const c = q.pop(); for (const o of T.NODES[c].adj) if (set.has(o) && !seen.has(o)) { seen.add(o); q.push(o); } } return seen; };
-  T.canRefund = id => { if (!T.d().n[id]) return false; const set = new Set(Object.keys(T.d().n)); set.delete(id); return connected(set).size - 1 === set.size; };
-  T.refund = id => { if (!T.canRefund(id)) return false; delete T.d().n[id]; LL.Save.save(); return true; };
-  T.respec = () => { const n = T.count(); T.d().n = {}; LL.Save.save(); return n; };
-  T.path = id => { // shortest unallocated path from the taken web to id (for the "plan" preview)
+  T.reach = id => id !== 'hub' && !!T.NODES[id] && opens(T.d().n, id);
+  T.canTake = id => { const n = T.NODES[id]; return !!n && id !== 'hub' && T.rank(id) < n.max && T.reach(id) && T.free() >= 1; };
+  T.take = id => { if (!T.canTake(id)) return false; T.d().n[id] = T.rank(id) + 1; LL.Save.save(); return true; };
+  T.canRefund = id => { if (id === 'hub' || !T.has(id)) return false; const m = Object.assign({}, T.d().n); if (--m[id] <= 0) delete m[id]; const ok = valid(m); return Object.keys(m).every(k => ok.has(k)); };
+  T.refund = id => { if (!T.canRefund(id)) return false; const m = T.d().n; if (--m[id] <= 0) delete m[id]; LL.Save.save(); return true; };
+  T.respec = () => { const n = T.spent(); T.d().n = {}; LL.Save.save(); return n; };
+  // the cheapest way to the first rank of a closed node: a list of [id, ranks to add] in order. Corners can still ask for more (T.missing).
+  T.path = id => {
     if (!T.NODES[id] || T.has(id)) return [];
-    const prev = { [id]: null }, q = [id];
-    while (q.length) { const c = q.shift(); if (T.has(c)) { const out = []; let x = prev[c]; while (x) { out.push(x); x = prev[x]; } return out; } for (const o of T.NODES[c].adj) if (!(o in prev)) { prev[o] = c; q.push(o); } }
-    return [];
+    const m = T.d().n, dist = { hub: 0 }, prev = {}, done = new Set(); for (const k of Object.keys(m)) dist[k] = 0;
+    for (;;) {
+      let c = null; for (const k in dist) if (!done.has(k) && (c === null || dist[k] < dist[c])) c = k; if (c === null || c === id) break; done.add(c);
+      for (const o of T.NODES[c].adj) { if (o === 'hub' || done.has(o) || T.has(o)) continue; const up = c === 'hub' ? 0 : Math.max(0, need(T.NODES[o], c) - Math.max(1, m[c] | 0)), d = dist[c] + up + 1; if (dist[o] === undefined || d < dist[o]) { dist[o] = d; prev[o] = [c, up]; } }
+    }
+    const out = []; let x = id, add = 1; while (prev[x]) { const [c, up] = prev[x]; out.unshift([x, add]); x = c; add = T.has(c) || c === 'hub' ? up : up + 1; } if (x !== 'hub' && add > 0 && T.has(x)) out.unshift([x, add]);
+    return out;
   };
+  T.pathCost = p => p.reduce((a, [, r]) => a + r, 0);
+  T.missing = id => { const n = T.NODES[id]; return n && n.both ? n.pair.filter(k => T.inSect(k) < n.both).map(k => T.SECT.find(s => s.k === k).name) : []; };
+  T.takePath = id => { const p = T.path(id); if (!p.length || T.pathCost(p) > T.free()) return false; const m = Object.assign({}, T.d().n); for (const [k, r] of p) m[k] = (m[k] | 0) + r; if (valid(m).size !== Object.keys(m).length) return false; T.d().n = m; LL.Save.save(); return true; };
   const basePS = LL.Save.perkSpent;
   LL.Save.perkSpent = () => basePS() + T.spent();
   if (LL.Ascend) { const baseAsc = LL.Ascend.ascend; LL.Ascend.ascend = (...a) => { const got = baseAsc(...a); if (got) { T.d().n = {}; LL.Save.save(); } return got; }; }
@@ -103,7 +148,8 @@
   // aggregated effects of the taken web
   T.agg = () => {
     const o = {}, f = new Set();
-    for (const id of Object.keys(T.d().n)) { const n = T.NODES[id]; if (!n) continue; for (const k in n.fx) o[k] = (o[k] || 0) + n.fx[k]; if (n.flag) f.add(n.flag); }
+    const w = {}; // ranks of the web, read by web28.js
+    for (const id of Object.keys(T.d().n)) { const n = T.NODES[id], r = T.rank(id); if (!n || !r) continue; w[id] = r; for (const k in n.fx) o[k] = (o[k] || 0) + n.fx[k] * r; }
     // Foundry capstone upgrades (v2.0.3): applied here so every effect sits in one place
     const r = id => LL.Save.rank(id);
     if (r('b_myth')) { o.dmg = (o.dmg || 0) + 0.15; o.critMul = (o.critMul || 0) + 0.25; o.oc = (o.oc || 0) + 0.1; }
@@ -112,59 +158,61 @@
     if (r('apex')) o.rate = (o.rate || 0) + 0.06;
     if (r('zpf')) o.dur = (o.dur || 0) + 0.1;
     if (r('salvage')) o.hull = (o.hull || 0) + 0.06;
+    if (r('logxp')) { o.xp = (o.xp || 0) + 0.06 * r('logxp'); o.scrap = (o.scrap || 0) + 0.04 * r('logxp'); }
     const C = T.coreAgg(); for (const k in C.o) o[k] = (o[k] || 0) + C.o[k]; for (const x of C.f) f.add(x);
-    return { o, f };
+    return { o, f, w };
   };
 
   // =====================================================================================================
-  // C. Reactor Core tree (replaces the Core Ascension node set; Cores themselves are unchanged)
+  // C. Reactor Core (replaces the Core Ascension node set; Cores themselves are unchanged)
   // =====================================================================================================
+  // v2.7.0: a reactor instead of a tree. Six rods take Cores as fuel. Fuel raises the stage (T.STAGES), every stage pays a bonus and
+  // the first three stages that carry a slot open one for a cell. Cells are strong, exclusive picks that can be pulled out again.
+  // Past the last stage Overburn takes any Cores that are left. A.NODES keeps the save format: { id: rank }.
   const A = LL.Ascend;
   A.NODES = {
-    c_amp: { name: 'Reactor Amplification', desc: '×1.15 damage per rank (multiplies with itself)', max: 10, cost: 1, row: 0, col: 0 },
-    c_hull: { name: 'Reactor Shielding', desc: '+8% Max Hull and +1% damage reduction per rank', max: 10, cost: 1, row: 0, col: 1 },
-    c_salv: { name: 'Salvage Lattice', desc: '+10% Scrap and +5% higher-rarity drop chance per rank', max: 5, cost: 1, row: 0, col: 2 },
-    c_crit: { name: 'Resonant Barrels', desc: '+3% crit chance and +10% crit damage per rank', max: 5, cost: 1, row: 1, col: -0.25, req: 'c_amp', reqN: 3 },
-    c_boss: { name: 'Overpressure', desc: '+8% damage to commanders and raid bosses per rank', max: 5, cost: 1, row: 1, col: 0.25, req: 'c_amp', reqN: 3 },
-    c_dodge: { name: 'Phase Dampers', desc: '+2% dodge chance per rank', max: 5, cost: 1, row: 1, col: 0.75, req: 'c_hull', reqN: 3 },
-    c_regen: { name: 'Auto-Repair Loop', desc: 'Regenerate 0.2% Max Hull per second per rank', max: 5, cost: 1, row: 1, col: 1.25, req: 'c_hull', reqN: 3 },
-    c_relic: { name: 'Relic Resonance', desc: '+10% Mythic drop weight and +0.1 stat-roll floor per rank', max: 5, cost: 1, row: 1, col: 1.75, req: 'c_salv', reqN: 2 },
-    c_start: { name: 'Forward Deployment', desc: '+1 starting weapon level per rank. Rank 3: +1 free reroll per run', max: 3, cost: 1, row: 1, col: 2.25, req: 'c_salv', reqN: 2 },
-    c_k_over: { name: 'Surge Core', desc: '×1.2 damage. After you dash, hits deal +35% damage for 2s.', max: 1, cost: 4, row: 2, col: 0, key: true, excl: 'cap' },
-    c_k_bast: { name: 'Bastion Core', desc: '+25% Max Hull and +6% damage reduction. Above 80% Hull, hits deal +20% damage.', max: 1, cost: 4, row: 2, col: 1, key: true, excl: 'cap' },
-    c_k_harv: { name: 'Harvest Core', desc: '×1.1 damage, +25% Scrap, +20% XP and +20% higher-rarity drop chance.', max: 1, cost: 4, row: 2, col: 2, key: true, excl: 'cap' },
-    c_mast: { name: 'Core Mastery', desc: '×1.03 damage and +3% Max Hull per rank', max: 20, cost: 2, row: 3, col: 1, req: 'cap' }
+    k_out: { name: 'Output', desc: r => '×' + Math.pow(1.13, r).toFixed(2) + ' damage', max: 10, cost: 1 },
+    k_cas: { name: 'Casing', desc: r => '+' + 8 * r + '% Max Hull, +' + r + '% damage reduction', max: 10, cost: 1 },
+    k_foc: { name: 'Focus', desc: r => '+' + 2 * r + '% crit chance, +' + 8 * r + '% crit damage', max: 10, cost: 1 },
+    k_bre: { name: 'Breach', desc: r => '+' + 5 * r + '% damage to commanders', max: 10, cost: 1 },
+    k_pur: { name: 'Purge', desc: r => '+' + r + '% dodge chance, repairs ' + (0.1 * r).toFixed(1) + '% Max Hull per second', max: 10, cost: 1 },
+    k_rec: { name: 'Reclaim', desc: r => '+' + 6 * r + '% Scrap, +' + 3 * r + '% higher-rarity drops', max: 10, cost: 1 },
+    k_burn: { name: 'Overburn', desc: r => '×' + Math.pow(1.02, r).toFixed(2) + ' damage, +' + 2 * r + '% Max Hull', max: 50, cost: 2 }
   };
-  T.CORE_T2 = ['c_crit', 'c_boss', 'c_dodge', 'c_regen', 'c_relic', 'c_start'];
+  T.RODS = ['k_out', 'k_foc', 'k_bre', 'k_rec', 'k_pur', 'k_cas']; // clockwise from the top right, as they stand in the vessel
+  T.CELL = {
+    k_surge: { name: 'Surge', col: '#ff8a3a', gl: 'apex', desc: '×1.2 damage. Hits deal 35% more for 2 seconds after a dash.' },
+    k_bast: { name: 'Bastion', col: '#8fb4e0', gl: 'd_fort', desc: '+25% Max Hull and +6% damage reduction. Hits deal 20% more while you are above 80% Hull.' },
+    k_harv: { name: 'Harvest', col: '#d6b864', gl: 'a_luck', desc: '×1.1 damage, +25% Scrap, +20% XP and +20% higher-rarity drops.' },
+    k_relic: { name: 'Relic', col: '#b884e0', gl: 'relic', desc: '+50% Mythic drop weight, and gear never rolls a stat in the lower half of its range.' },
+    k_vang: { name: 'Vanguard', col: '#8fbf4a', gl: 'start', desc: 'Weapons start a run 3 levels higher, and you get 1 more free reroll.' },
+    k_melt: { name: 'Meltdown', col: '#e2503a', gl: 'r_feed', desc: 'Falling below 30% Hull vents the reactor: 1200% ATK and a 1.5 second stun around you. 30 second cooldown.' }
+  };
+  for (const k in T.CELL) A.NODES[k] = Object.assign({ max: 1, cost: 3, cell: true }, T.CELL[k]);
+  T.STAGES = [{ at: 6, slot: 1 }, { at: 18, slot: 1 }, { at: 36, slot: 0 }, { at: 60, slot: 1 }]; // each: ×1.1 damage, +5% Max Hull
+  T.coreFuel = () => T.RODS.reduce((a, k) => a + A.rank(k), 0);
+  T.coreStage = () => { const f = T.coreFuel(); return T.STAGES.filter(s => f >= s.at).length; };
+  T.cellSlots = () => T.STAGES.slice(0, T.coreStage()).reduce((a, s) => a + s.slot, 0);
+  T.cellsIn = () => Object.keys(T.CELL).filter(k => A.rank(k) > 0);
   A.cost = k => (A.NODES[k] && A.NODES[k].cost) || 1;
   A.spent = () => Object.entries(A.data().nodes).reduce((a, [k, v]) => a + (A.NODES[k] ? v * A.cost(k) : 0), 0);
   A.free = () => A.data().cores - A.spent();
-  A.capTaken = () => Object.keys(A.NODES).find(k => A.NODES[k].excl === 'cap' && A.rank(k) > 0) || null;
-  A.reqMet = k => {
-    const n = A.NODES[k]; if (!n) return false;
-    if (n.excl === 'cap') { const c = A.capTaken(); if (c && c !== k) return false; return T.CORE_T2.filter(x => A.rank(x) >= Math.min(3, A.NODES[x].max)).length >= 2; }
-    if (n.req === 'cap') return !!A.capTaken();
-    return !n.req || A.rank(n.req) >= (n.reqN || 1);
-  };
-  A.reqText = k => {
-    const n = A.NODES[k]; if (!n) return '';
-    if (n.excl === 'cap') return A.capTaken() && A.capTaken() !== k ? 'Another Core capstone is active · reset Cores to swap' : 'Any two second-tier nodes at rank 3';
-    if (n.req === 'cap') return 'A Core capstone';
-    return n.req ? A.NODES[n.req].name + ' rank ' + (n.reqN || 1) : '';
-  };
+  A.reqMet = k => { const n = A.NODES[k]; return !!n && (n.cell ? T.cellsIn().length < T.cellSlots() : k !== 'k_burn' || T.coreStage() >= T.STAGES.length); };
+  A.reqText = k => { const n = A.NODES[k]; return !n || A.reqMet(k) ? '' : n.cell ? (T.cellSlots() ? 'No free port' : 'Opens at stage I') : 'Opens at stage IV'; };
   A.canBuy = k => { const n = A.NODES[k]; return !!n && A.rank(k) < n.max && A.reqMet(k) && A.free() >= A.cost(k); };
   A.buy = k => { if (!A.canBuy(k)) return false; A.data().nodes[k] = A.rank(k) + 1; LL.Save.save(); return true; };
+  A.pull = k => { if (!T.CELL[k] || !A.rank(k)) return false; delete A.data().nodes[k]; LL.Save.save(); return true; };
   A.respec = () => { A.data().nodes = {}; LL.Save.save(); };
-  A.dmgMul = () => Math.pow(1.15, A.rank('c_amp')) * Math.pow(1.03, A.rank('c_mast')) * (A.rank('c_k_over') ? 1.2 : 1) * (A.rank('c_k_harv') ? 1.1 : 1);
-  A.mythicMul = () => 1 + 0.1 * A.rank('c_relic');
-  A.rollFloor = () => Math.min(0.5, 0.1 * A.rank('c_relic'));
-  A.startLv = () => A.rank('c_start');
+  A.dmgMul = () => Math.pow(1.13, A.rank('k_out')) * Math.pow(1.1, T.coreStage()) * Math.pow(1.02, A.rank('k_burn')) * (A.rank('k_surge') ? 1.2 : 1) * (A.rank('k_harv') ? 1.1 : 1);
+  A.mythicMul = () => A.rank('k_relic') ? 1.5 : 1;
+  A.rollFloor = () => A.rank('k_relic') ? 0.5 : 0;
+  A.startLv = () => A.rank('k_vang') ? 3 : 0;
   T.coreAgg = () => {
     const rk = A.rank, o = {}, f = new Set(), add = (k, v) => { if (v) o[k] = (o[k] || 0) + v; };
-    add('hull', 0.08 * rk('c_hull') + 0.03 * rk('c_mast') + (rk('c_k_bast') ? 0.25 : 0)); add('dr', 0.01 * rk('c_hull') + (rk('c_k_bast') ? 0.06 : 0));
-    add('scrap', 0.1 * rk('c_salv') + (rk('c_k_harv') ? 0.25 : 0)); add('luck', 0.05 * rk('c_salv') + (rk('c_k_harv') ? 0.2 : 0)); add('xp', rk('c_k_harv') ? 0.2 : 0);
-    add('crit', 0.03 * rk('c_crit')); add('critMul', 0.1 * rk('c_crit')); add('boss', 0.08 * rk('c_boss')); add('dodge', 0.02 * rk('c_dodge')); add('regen', 0.002 * rk('c_regen'));
-    if (rk('c_k_over')) f.add('overCore'); if (rk('c_k_bast')) f.add('bastCore'); if (rk('c_start') >= 3) f.add('reroll');
+    add('hull', 0.08 * rk('k_cas') + 0.05 * T.coreStage() + 0.02 * rk('k_burn') + 0.25 * rk('k_bast')); add('dr', 0.01 * rk('k_cas') + 0.06 * rk('k_bast'));
+    add('scrap', 0.06 * rk('k_rec') + 0.25 * rk('k_harv')); add('luck', 0.03 * rk('k_rec') + 0.2 * rk('k_harv')); add('xp', 0.2 * rk('k_harv'));
+    add('crit', 0.02 * rk('k_foc')); add('critMul', 0.08 * rk('k_foc')); add('boss', 0.05 * rk('k_bre')); add('dodge', 0.01 * rk('k_pur')); add('regen', 0.001 * rk('k_pur'));
+    if (rk('k_surge')) f.add('overCore'); if (rk('k_bast')) f.add('bastCore'); if (rk('k_vang')) f.add('reroll'); if (rk('k_melt')) f.add('melt');
     return { o, f };
   };
 
@@ -173,14 +221,14 @@
   // =====================================================================================================
   const baseBonus = M.bonus;
   M.bonus = () => {
-    const b = baseBonus(), { o, f } = T.agg(), v = k => o[k] || 0;
+    const b = baseBonus(), { o, f, w } = T.agg(), v = k => o[k] || 0;
     b.dmgMul = (b.dmgMul || 1) * (1 + v('dmg'));
     b.crit += v('crit'); b.critMul += v('critMul');
     b.hpMul *= Math.max(0.1, 1 + v('hull')); b.armor += v('dr');
     b.move += v('move'); b.dashcd += v('dash'); b.pickup += v('pickup'); b.cdr = (b.cdr || 0) + v('cdr');
     b.scrapMul *= 1 + v('scrap'); b.luck *= 1 + v('luck');
-    b.freeRerolls += (f.has('qm') ? 1 : 0) + (f.has('reroll') ? 1 : 0);
-    b.t20 = { o, f };
+    b.freeRerolls += (f.has('reroll') ? 1 : 0);
+    b.t20 = { o, f, w };
     return b;
   };
   const baseRecalc = G.recalc;
@@ -188,31 +236,31 @@
     baseRecalc(initial);
     const t = G.meta && G.meta.t20; if (!t || !G.stats) return;
     const v = k => t.o[k] || 0, st = G.stats;
-    st.rate *= Math.max(0.1, 1 + v('rate')); st.area *= Math.max(0.1, 1 + v('area')); st.dur *= 1 + v('dur') + (t.f.has('cascade') ? 0.5 : 0);
-    st.xpMul *= 1 + v('xp'); st.burnMul = (st.burnMul || 1) * (1 + v('burn'));
+    st.rate *= Math.max(0.1, 1 + v('rate')); st.area *= Math.max(0.1, 1 + v('area')); st.dur *= 1 + v('dur');
+    st.xpMul *= 1 + v('xp'); st.bonusPierce = (st.bonusPierce || 0) + v('pierce'); // damage over time: web28.js
     st.ocChance = (st.ocChance || 0) + v('oc'); st.ocDmg = (st.ocDmg || 0) + v('ocd');
-    if (t.f.has('fireSup')) st.ocConv = (st.ocConv || 1) * 1.5;
     G.b20 = Object.assign(G.b20 || {}, { dodge: v('dodge') });
   };
   const basePre = M.preRunStats;
   M.preRunStats = () => {
     const st = basePre(), { o, f } = T.agg(), v = k => o[k] || 0;
     st.rate *= Math.max(0.1, 1 + v('rate')); st.ocChance = (st.ocChance || 0) + v('oc'); st.ocDmg = (st.ocDmg || 0) + v('ocd');
-    if (f.has('fireSup')) st.ocConv = (st.ocConv || 1) * 1.5;
     return st;
   };
   const basePM = L.powerMods;
   if (basePM) L.powerMods = sv => {
     const p = basePM(sv), { o, f } = T.agg(), v = k => o[k] || 0;
-    p.off *= 1 + 0.5 * v('blast') + 0.4 * v('stHit') + 0.3 * v('boss') + 0.3 * v('far') + 0.3 * v('burn') + (f.has('satur') ? 0.15 : 0) + (f.has('ghost') ? 0.12 : 0) + (f.has('counter') || f.has('hitRun') ? 0.06 : 0) + (f.has('cascade') ? 0.12 : 0) + (f.has('overCore') ? 0.1 : 0) + (f.has('bastCore') ? 0.08 : 0) + (f.has('cryo') ? 0.05 : 0);
-    p.def *= 1 + 0.6 * v('dodge') + 30 * v('regen') + (f.has('bastion') ? 0.25 : 0);
+    const n = id => T.rank(id), any = (...a) => a.reduce((x, [id, k]) => x + n(id) * k, 0);
+    p.off *= 1 + 0.5 * v('blast') + 0.4 * v('stHit') + 0.3 * v('boss') + 0.3 * v('far') + 0.3 * v('burn') + 0.05 * v('pierce') + (f.has('overCore') ? 0.1 : 0) + (f.has('bastCore') ? 0.08 : 0) + (f.has('melt') ? 0.03 : 0) +
+      any(['gun_d', 0.05], ['gun_x', 0.08], ['gun_y', 0.12], ['gun_z', 0.15], ['ord_c', 0.03], ['ord_d', 0.05], ['ord_x', 0.12], ['ord_y', 0.08], ['rea_s', 0.18], ['rea_c', 0.06], ['rea_d', 0.03], ['rea_x', 0.15], ['rea_y', 0.06], ['rea_z', 0.08], ['br_gun', 0.05], ['br_ord', 0.05], ['br_rea', 0.04], ['br_arm', 0.07], ['co_gun', 0.12], ['co_ord', 0.12], ['co_rea', 0.06], ['co_arm', 0.15]);
+    p.def *= 1 + 0.6 * v('dodge') + 30 * v('regen') + any(['arm_c', 0.05], ['arm_x', 0.03], ['arm_y', 0.12], ['arm_z', 0.12], ['br_rea', 0.03]);
     return p;
   };
 
   // =====================================================================================================
   // E. Combat hooks
   // =====================================================================================================
-  const R = () => G.t20 || (G.t20 = { dashT: 0, hitT: 0, dodges: 0, ghostT: 0, saved: false });
+  const R = () => G.t20 || (G.t20 = { dashT: 0, saved: false });
   const baseHurt = G.hurtEnemy;
   G.hurtEnemy = (e, dmg, o) => {
     o = o || {};
@@ -220,35 +268,16 @@
     if (!t || !e || e.dead || G.state !== 'run') return baseHurt(e, dmg, o);
     const v = k => t.o[k] || 0, f = t.f, P = G.player, r = R();
     let m = 1;
-    if (o.blast) m *= 1 + v('blast') + (f.has('satur') ? 0.4 : 0); else if (f.has('satur')) m *= 0.9;
+    if (o.blast) m *= 1 + v('blast');
     if (e.boss) m *= 1 + v('boss');
     if (v('far') && P && U.dist2(P.x, P.y, e.x, e.y) > 90000) m *= 1 + v('far');
-    if (v('stHit') || f.has('cascade') || f.has('cryo')) {
-      const n = L.statusCount(e);
-      if (n > 0) m *= 1 + v('stHit');
-      if (f.has('cascade')) m *= 1 + 0.05 * Math.min(5, n);
-      if (f.has('cryo') && (e.chillT > 0 || e.frozenT > 0)) m *= 1.15;
-    }
-    if (f.has('hitRun') && r.dashT > G.time) m *= 1.2;
-    if (f.has('ghost') && r.ghostT > G.time) m *= 1.3;
-    if (f.has('counter') && r.hitT > G.time) m *= 1.25;
+    if (v('stHit') && L.statusCount(e) > 0) m *= 1 + v('stHit');
     if (f.has('overCore') && r.dashT + 0.5 > G.time) m *= 1.35;
     if (f.has('bastCore') && P && P.hp > P.maxHp * 0.8) m *= 1.2;
-    const res = baseHurt(e, dmg * m, o);
-    if (f.has('shrap') && o.blast && !e.dead && LL.V20S) LL.V20S.apply(e, 'shredded', 4, 1);
-    return res;
+    return baseHurt(e, dmg * m, o);
   };
   const baseDash = L.onDash;
-  L.onDash = (...a) => { const res = baseDash ? baseDash(...a) : undefined; const t = G.meta && G.meta.t20; if (t && G.state === 'run') { const r = R(); r.dashT = G.time + 1.5; if (t.f.has('ghost')) r.ghostT = G.time + 1.5; } return res; };
-  const baseDP = G.damagePlayer;
-  G.damagePlayer = (dmg, fx, fy, deb) => {
-    const t = G.meta && G.meta.t20, P = G.player;
-    if (t && P && G.state === 'run' && dmg > 0 && !(P.inv > 0 || P.dashT > 0)) {
-      if (t.f.has('bastion')) dmg = Math.min(dmg, P.maxHp * 0.2 / Math.max(0.15, 1 - (G.stats.armor || 0)));
-      if (t.f.has('counter')) R().hitT = G.time + 2;
-    }
-    return baseDP(dmg, fx, fy, deb);
-  };
+  L.onDash = (...a) => { const res = baseDash ? baseDash(...a) : undefined; const t = G.meta && G.meta.t20; if (t && G.state === 'run') R().dashT = G.time + 1.5; return res; };
   // Juggernaut Chassis (Hull Mythic): once per run, a lethal hit leaves you at 30% Hull with 2s of invulnerability
   const baseLethal = L.onLethal;
   L.onLethal = () => {
@@ -259,17 +288,25 @@
     LL.UI.banner('JUGGERNAUT CHASSIS · LAST STAND', 1.4); play('evolve'); FX.ring(P.x, P.y, '#d9a227', P.r, 240, 0.5, 7);
     return true;
   };
-  const baseApply = St.apply;
-  St.apply = (e, kind, dur, n) => { const t = G.meta && G.meta.t20; return baseApply(e, kind, t && t.f.has('cascade') && G.state === 'run' ? dur * 1.5 : dur, n); };
+  // Meltdown cell
+  const baseDP = G.damagePlayer;
+  G.damagePlayer = (...a) => {
+    const res = baseDP(...a), P = G.player, t = G.meta && G.meta.t20, r = R();
+    if (t && t.f.has('melt') && P && P.hp > 0 && P.hp < P.maxHp * 0.3 && !(r.meltT > G.time) && G.state === 'run') {
+      r.meltT = G.time + 30; const p = G.weapons && G.weapons[0], atk = (p ? LL.Weapons.stats(p).dmg : 20) * G.stats.dmg, rad = 420;
+      FX.ring(P.x, P.y, '#ffb45a', P.r, rad, 0.5, 9); FX.explosion(P.x, P.y, rad * 0.6, '#ff7a2a'); G.shake(12); play('evolve');
+      for (const e of G.query(P.x, P.y, rad)) if (!e.dead && U.dist2(P.x, P.y, e.x, e.y) < (rad + e.r) ** 2) { G.hurtEnemy(e, atk * 12, { silent: true, blast: true, w28: true }); if (!e.dead) LL.V20S.apply(e, 'stun', 1.5); }
+    }
+    return res;
+  };
   const baseNew = G.newRun;
-  G.newRun = (...a) => { G.t20 = { dashT: 0, hitT: 0, dodges: 0, ghostT: 0, saved: false }; return baseNew(...a); };
+  G.newRun = (...a) => { G.t20 = { dashT: 0, saved: false }; return baseNew(...a); };
   const baseUpd = G.update;
   G.update = dt => {
     baseUpd(dt);
     const t = G.meta && G.meta.t20, P = G.player; if (!t || G.state !== 'run' || !P) return;
     const reg = t.o.regen || 0;
     if (reg > 0 && P.hp > 0 && P.hp < P.maxHp && !St.pHas('corroded')) P.hp = Math.min(P.maxHp, P.hp + P.maxHp * reg * dt);
-    if (t.f.has('ghost') && G.v20) { const r = R(); if (G.v20.dodges > r.dodges) { r.dodges = G.v20.dodges; r.ghostT = G.time + 1.5; } }
   };
 
   // Foundry capstone text (effects in T.agg)
@@ -289,12 +326,16 @@
   // =====================================================================================================
   T.sanitize = d => {
     if (!d.atlas || typeof d.atlas !== 'object' || Array.isArray(d.atlas)) d.atlas = { n: {} };
-    const n = d.atlas.n && typeof d.atlas.n === 'object' ? d.atlas.n : {}, set = new Set(Object.keys(n).filter(id => T.NODES[id] && id !== 'hub' && n[id]));
-    const keep = connected(set); d.atlas.n = {}; for (const id of set) if (keep.has(id)) d.atlas.n[id] = 1;
+    const old = d.atlas.n && typeof d.atlas.n === 'object' ? d.atlas.n : {}, m = {}, g0 = d.grants || (d.grants = {});
+    if (!g0.v27web) { g0.v27web = true; if (Object.keys(old).some(id => id.startsWith('at_'))) g0.v27webNote = true; } // v2.7.0: the Foundry Atlas is gone, its points are free again
+    for (const id of Object.keys(old)) { const n = T.NODES[id], r = Math.floor(+old[id]); if (n && id !== 'hub' && r > 0) m[id] = Math.min(n.max, r); }
+    let ok = valid(m); while (ok.size < Object.keys(m).length) { for (const id of Object.keys(m)) if (!ok.has(id)) delete m[id]; ok = valid(m); }
+    d.atlas.n = m;
     const g = d.grants || (d.grants = {});
-    if (!g.v20cores) { g.v20cores = true; if ((d.ascension && d.ascension.cores) > 0) g.v20coresNote = true; d.ascension.nodes = {}; }
-    // over-spent (account level dropped, e.g. after Core Ascension): refund the Atlas first
-    const spentAtlas = Object.keys(d.atlas.n).reduce((a, id) => a + T.NODES[id].cost, 0);
-    if (LL.Tree && LL.Tree.spentOf && LL.Tree.spentOf(d.skills || {}) + spentAtlas > (d.account ? d.account.level : 1)) d.atlas.n = {};
+    if (!g.v27cores) { g.v27cores = true; if ((d.ascension && d.ascension.cores) > 0) g.v20coresNote = true; d.ascension.nodes = {}; } // v2.7.0 reactor: every Core is free again
+    { const m = d.ascension.nodes, fuel = T.RODS.reduce((a, k) => a + (m[k] | 0), 0), st = T.STAGES.filter(s => fuel >= s.at), sl = st.reduce((a, s) => a + s.slot, 0); let n = 0; for (const k in T.CELL) if (m[k] && ++n > sl) delete m[k]; if (st.length < T.STAGES.length) delete m.k_burn; }
+    // over-spent (account level dropped, e.g. after Core Ascension): refund the web first
+    const spentAtlas = Object.values(d.atlas.n).reduce((a, r) => a + r, 0);
+    if (LL.Tree && LL.Tree.spentOf && LL.Tree.spentOf(d.skills || {}) + spentAtlas > (d.account ? LL.Save.LV.points(d.account) : 1)) d.atlas.n = {};
   };
 })(window.LL);

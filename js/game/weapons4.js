@@ -114,7 +114,7 @@
     if (w.waveT > 0) return;
     w.waveT = s.waveCd;
     const R = s.waveR * G.stats.area;
-    FX.ring(P.x, P.y, '#f2f7f0', P.r, R, 0.45, 6); FX.ring(P.x, P.y, '#c9ddd2', P.r, R * 0.8, 0.35, 3); play('freeze');
+    FX.ring(P.x, P.y, '#f2f7f0', P.r, R, 0.45, 6); FX.ring(P.x, P.y, '#c9ddd2', P.r, R * 0.8, 0.35, 3); play('whiteout');
     for (const e of G.query(P.x, P.y, R)) {
       if (e.dead || U.dist2(P.x, P.y, e.x, e.y) > (R + e.r) ** 2) continue;
       if (e.frozenT > 0) { G.hurtEnemy(e, s.shardDmg * 3 * G.stats.dmg, { kind: 'cryo' }); if (!e.dead) e.frozenT = 0; FX.burst(e.x, e.y, '#f2f7f0', 10, 1.2); }
@@ -160,7 +160,7 @@
         for (const [r1, life, w, c] of [[R * 0.4, 0.3, 10, '#fff0c0'], [R * 1.4, 0.55, 7, wl.color], [R * 2.2, 0.9, 4, '#ffd07a'], [R * 3, 1.2, 2, '#fff0c0']]) FX.ring(wl.x, wl.y, c, 8, r1, life, w);
         FX.burst(wl.x, wl.y, '#fff0c0', 50, 2.8, 0.7, 2.4); FX.burst(wl.x, wl.y, wl.color, 40, 1.8, 0.9, 3);
         if (LL.Save.data.settings.damageNumbers) FX.num(wl.x, wl.y - 30, dmg, 'evo', null);
-        G.hitstop = Math.max(G.hitstop, 0.08); G.shake(14); play('collapse');
+        G.hitstop = Math.max(G.hitstop, 0.08); G.shake(14); play('horizonCol');
         G.wells.splice(i, 1);
       }
     }
@@ -195,11 +195,11 @@
     const sg = Wp.mkShot(P.x, P.y, ang, sp * 0.55, s.siegeDmg * G.stats.dmg, range / (sp * 0.55) * 1.6, 8, 0, '#ff7a2a', 'missile', G.rollCrit());
     sg.siege = true; sg.blastR = s.siegeR * G.stats.area; sg.evo = true; sg.boomCol = '#ff7a2a'; sg.blastSt = ['scorch', 3, 1.5];
     sg.onBoom = b => { // splits into 2 secondary seekers
-      FX.ring(b.x, b.y, '#fff0c0', 10, b.blastR * 1.6, 0.6, 7); G.shake(8); play('siege');
+      FX.ring(b.x, b.y, '#fff0c0', 10, b.blastR * 1.6, 0.6, 7); G.shake(8); play('warBlast');
       for (const sgn of [-1, 1]) { const c = Wp.mkShot(b.x, b.y, Math.random() * U.TAU, 420, b.dmg * 0.4, 1.8, 4, 0, '#ffcf6a', 'missile', false); c.blastR = 60 * G.stats.area; c.evo = true; G.shots.push(c); }
     };
     G.shots.push(sg);
-    FX.cone(P.x, P.y, ang + Math.PI, 0.9, '#5a4a3a', 8, 0.7); FX.smoke(P.x, P.y, 3, '#3a332c', 10); G.shake(3, ang + Math.PI); play('hydra');
+    FX.cone(P.x, P.y, ang + Math.PI, 0.9, '#5a4a3a', 8, 0.7); FX.smoke(P.x, P.y, 3, '#3a332c', 10); G.shake(3, ang + Math.PI); play('battery');
   };
 
   // ---------------- Lightning Rod (converging beams) / Solstice (tracking supernova) ----------------
@@ -224,7 +224,7 @@
         if (b.t >= b.life) { // thermal blast
           const R = 60 + 22 * b.n;
           G.blast(b.x, b.y, R * G.stats.area, b.dmg * 1.4 * b.n, '#ffb347', b.n >= 3, ['scorch', 3, 1]);
-          FX.ring(b.x, b.y, '#fff0c0', 8, R * 1.6, 0.4, 5); scorchPool(b.x, b.y, R * 0.6, b.dmg * 0.5, 2); play('thermal');
+          FX.ring(b.x, b.y, '#fff0c0', 8, R * 1.6, 0.4, 5); scorchPool(b.x, b.y, R * 0.6, b.dmg * 0.5, 2); play('sunSet');
           G.ions.splice(i, 1);
         }
       } else {
@@ -238,7 +238,7 @@
             G.blast(b.x, b.y, b.r * 1.6, b.dmg * 1.6, '#ffe08a', true, ['scorch', 4, 1.5]);
             for (const [r1, life, w, c] of [[b.r * 0.5, 0.25, 12, '#fff6dc'], [b.r * 2.2, 0.6, 8, '#ffe08a'], [b.r * 3.4, 1.0, 3, '#ff7a2a']]) FX.ring(b.x, b.y, c, 6, r1, life, w);
             for (let k = 0; k < 8; k++) { const a = k / 8 * U.TAU; scorchPool(b.x + Math.cos(a) * b.r, b.y + Math.sin(a) * b.r, 44, b.dmg * 0.4, 2.8); }
-            G.shake(12); G.hitstop = Math.max(G.hitstop, 0.06); play('collapse');
+            G.shake(12); G.hitstop = Math.max(G.hitstop, 0.06); play('sunBreak');
           }
           if (b.tick <= 0) { b.tick = 0.15; hurtIn(b.x, b.y, b.r, b.dmg * 0.1, { silent: true, kind: 'evo' }); }
           if (b.t > b.conv + b.strikeT) G.ions.splice(i, 1);

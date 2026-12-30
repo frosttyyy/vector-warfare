@@ -55,7 +55,7 @@
     cool: '+5% weapon cooldown recovery', radius: '+7% area and +5% effect duration', potency: '+15% burn and bleed damage, +8% status duration', drone: '+12% damage from Drone and Field weapons',
     plate: '+15 max Hull, +1.5% damage reduction', regen: '+0.8 shield per second, up to 10% of max Hull', vector: '+6% move speed, −7% dash cooldown', magnet: '+15% pickup radius, +4% XP',
     m_bal: '+4% damage, +1.5% crit chance', m_rea: '+5% area, +6% status duration', m_hul: '+5% max Hull, +0.4 shield per second',
-    scrap: '+10% scrap yield', luck: '+8% higher-rarity drop chance', reroll: '−4 reroll cost; rank 3: +1 free reroll', start: 'Start runs +1 level (bonus draft)'
+    scrap: '+10% scrap yield', luck: '+8% higher-rarity drop chance', reroll: '−4 reroll cost; rank 3: +1 free reroll', start: 'Start runs +1 level (bonus draft)', logxp: '+6% XP, +4% scrap yield'
   };
   const MAXES = { common: 3, rare: 2, legendary: 1, mythic: 1 };
   const out = [byId.ignite];
@@ -68,7 +68,7 @@
     if (tier === 'mythic') n.myth = true;
     out.push(n);
   }
-  for (const id of ['reroll', 'scrap', 'luck', 'start']) { const n = byId[id]; Object.assign(n, { tier: 'common', max: 3, cost: 1, per: true, desc: DESC[id] }); out.push(n); }
+  for (const id of ['reroll', 'scrap', 'luck', 'start', 'logxp']) { const n = byId[id]; Object.assign(n, { tier: 'common', max: 3, cost: 1, per: true, desc: DESC[id] }); out.push(n); }
   LL.SKILLS.length = 0; LL.SKILLS.push(...out);
   LL.TREE_GRID = { cols: 9, rows: 7 };
 

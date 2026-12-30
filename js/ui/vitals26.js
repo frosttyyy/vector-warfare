@@ -107,6 +107,7 @@
     return (art[key] = { body, head, vis, col });
   };
 
+  V.kit = { mix, canvas, seeded, path, vert, still, operator }; // the painter's tools, shared with pic28.js
   // ---------------- the panel ----------------
   const W = 425, H = 134, PW = 88, PH = 118, BX = 110, BW = 301; let S = 0, plate = null, opId = '';
   const M = V.m = { hp: 1, ghost: 1, hold: 0, sh: 0, shHit: 0, hit: 0, heal: 0, ph: 0, t: 0, ecg: new Float32Array(190), head: 0, acc: 0, bits: [], last: null, lastSh: 0 };
@@ -114,6 +115,7 @@
   const metal = (g, x, y, w, h) => { // a dark milled frame with a bright top edge, bolts and scuffs
     g.fillStyle = vert(g, y, y + h, '#3b3428', '#1b1816', '#0e0d0f', '#241f18'); g.fillRect(x, y, w, h); g.strokeStyle = '#050406'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); g.fillStyle = 'rgba(230,214,164,0.55)'; g.fillRect(x + 1, y + 1, w - 2, 1); g.fillStyle = 'rgba(230,214,164,0.2)'; g.fillRect(x + 1, y + 1, 1, h - 2);
   };
+  V.kit.metal = metal;
   const well = (g, x, y, w, h) => { g.fillStyle = '#040305'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(230,214,164,0.22)'; g.fillRect(x, y + h, w, 1); };
   const buildPlate = s => {
     const [c, g] = canvas(W, H, s), r = seeded(5); if (!g) return null;
@@ -133,7 +135,8 @@
 
   V.panel = dt => {
     const el = $('vit26'), P = G.player; if (!el || !el.getContext || !P) return; const c = el.getContext('2d'); if (!c) return;
-    const z = (el.getBoundingClientRect().width || W) / W * (window.devicePixelRatio || 1), s = clamp(Math.round(z * 4) / 4, 1, 3); if (s !== S) { S = s; el.width = W * s; el.height = H * s; plate = buildPlate(s); }
+    if (!(M.look > 0) || M.vw !== innerWidth) { M.look = 20; M.vw = innerWidth; M.z = (el.getBoundingClientRect().width || W) / W; } M.look--; // reading a size makes the browser lay the page out again, so not on every frame
+    const z = M.z * (window.devicePixelRatio || 1), s = clamp(Math.round(z * 4) / 4, 1, 3); if (s !== S) { S = s; el.width = W * s; el.height = H * s; plate = buildPlate(s); }
     const op = G.op || LL.OPERATORS.deadeye, k = clamp(P.hp / Math.max(1, P.maxHp), 0, 1), quiet = still(); dt = Math.min(dt, 0.1); const idle = G.state !== 'run'; M.t += dt; const t = quiet ? 0 : M.t;
     // state: a hit holds the damage trail for a moment, then it drains
     if (M.last === null || op.id !== opId) { M.last = k; M.ghost = k; opId = op.id; }
@@ -184,8 +187,10 @@
   // ---------------- the commander's bar: the same tank, one cell per Hull gate ----------------
   const B = { g: 1, hold: 0, b: null, last: 1 };
   V.boss = dt => {
-    const el = $('bosstank'), b = G.boss; if (!el || !el.getContext || !b || !el.clientWidth) return; const c = el.getContext('2d'); if (!c) return;
-    const w = el.clientWidth, h = el.clientHeight, s = clamp(Math.round(el.getBoundingClientRect().width / w * (window.devicePixelRatio || 1) * 4) / 4, 1, 3), cw = Math.round(w * s), ch = Math.round(h * s); if (el.width !== cw || el.height !== ch) { el.width = cw; el.height = ch; }
+    if (V.bossFace) V.bossFace(dt); // pic28.js
+    const el = $('bosstank'), b = G.boss; if (!el || !el.getContext || !b) return; const c = el.getContext('2d'); if (!c) return;
+    if (!(B.look > 0) || B.vw !== innerWidth || B.b !== b) { B.look = 20; B.vw = innerWidth; B.w = el.clientWidth; B.h = el.clientHeight; B.z = B.w ? el.getBoundingClientRect().width / B.w : 1; } B.look--; if (!B.w) { B.look = 0; return; }
+    const w = B.w, h = B.h, s = clamp(Math.round(B.z * (window.devicePixelRatio || 1) * 4) / 4, 1, 3), cw = Math.round(w * s), ch = Math.round(h * s); if (el.width !== cw || el.height !== ch) { el.width = cw; el.height = ch; }
     const k = clamp(b.hp / Math.max(1, b.max), 0, 1); if (B.b !== b) { B.b = b; B.g = B.last = k; } if (k < B.last - 0.002) B.hold = 0.3; B.last = k; if ((B.hold -= dt) <= 0) B.g = Math.max(k, B.g - dt * 0.4); if (B.g < k) B.g = k;
     c.setTransform(s, 0, 0, s, 0, 0); metal(c, 0, 0, w, h); c.fillStyle = '#040305'; c.fillRect(4, 4, w - 8, h - 8);
     V.tank(c, { x: 5, y: 5, w: w - 10, h: h - 10, k, ghost: B.g, t: still() ? 0 : M.t, n: 4, gap: 5, kind: 'hull', s });

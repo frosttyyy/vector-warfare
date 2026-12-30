@@ -67,12 +67,12 @@
       FX.cone(mx, my, ang, 0.35, col, 3, 0.8); FX.ring(mx, my, col, 2, 14, 0.1, 2); play('gauss');
       if ((w.vol = (w.vol || 0) + 1) % 4 === 0) { // v1.1: every 4th volley a piercing gauss spike (240%)
         const sp = st.speed * 1.35 * G.stats.projSpd, sk = mkShot(mx, my, ang, sp, st.dmg * 2.4 * G.stats.dmg, range * 1.2 / sp, 5, 3 + G.stats.bonusPierce, '#a9c1f0', 'rail', G.rollCrit());
-        sk.src = 'pulse'; sk.evo = true; G.shots.push(sk); FX.ring(mx, my, '#a9c1f0', 4, 34, 0.16, 3); G.shake(1.5, ang + Math.PI); play('railstorm');
+        sk.src = 'pulse'; sk.evo = true; G.shots.push(sk); FX.ring(mx, my, '#a9c1f0', 4, 34, 0.16, 3); G.shake(1.5, ang + Math.PI); play('needlePin');
       }
     } else if (key === 'helios') { // Ragnarok Rail-Storm: twin piercing rail lances
       const nx = -Math.sin(ang), ny = Math.cos(ang);
       for (let i = 0; i < st.n; i++) { const o = (i - (st.n - 1) / 2) * 12; spawnShot(w, st, ang, range, 1, nx * o, ny * o); }
-      FX.cone(mx, my, ang, 0.2, col, 8, 1.8); FX.ring(mx, my, '#e8483a', 4, 30, 0.16, 3); G.shake(2.5, ang + Math.PI); play('railstorm');
+      FX.cone(mx, my, ang, 0.2, col, 8, 1.8); FX.ring(mx, my, '#e8483a', 4, 30, 0.16, 3); G.shake(2.5, ang + Math.PI); play('helios');
     } else if (key === 'hellfire') { // House Fire: shells airburst at range into a ring of incendiary shrapnel
       for (let i = 0; i < st.n; i++) { const a = ang + (i - (st.n - 1) / 2) * 0.22, sh = mkShot(mx, my, a, st.speed * G.stats.projSpd, st.dmg * 2 * G.stats.dmg, range * 0.8 / (st.speed * G.stats.projSpd), 6, 0, col, 'flakshell', G.rollCrit()); sh.evo = true; sh.src = key; sh.onEnd = Wp.airburst; G.shots.push(sh); }
       FX.cone(mx, my, ang, 0.6, col, 12, 1.4); FX.smoke(mx, my, 3, '#3a332c', 10); G.shake(3.5, ang + Math.PI); play('hellfire');
@@ -135,12 +135,12 @@
       const s = S[i]; G.tpCtx = s.tp || null;
       s.px = s.x; s.py = s.y;
       if (s.trk) { // light tracking (Tri-Burst)
-        if (!s.tgt || s.tgt.dead || (s.rt = (s.rt || 0) - dt) <= 0) { s.rt = 0.15; s.tgt = Wp.nearest(s.x, s.y, 300); }
+        if ((s.rt = (s.rt || 0) - dt) <= 0 || (s.tgt && s.tgt.dead)) { s.rt = 0.15; s.tgt = Wp.nearest(s.x, s.y, 300); }
         if (s.tgt) { const sp = Math.hypot(s.vx, s.vy); let a = Math.atan2(s.vy, s.vx); a += U.clamp(U.angDiff(a, Math.atan2(s.tgt.y - s.y, s.tgt.x - s.x)), -3.5 * dt, 3.5 * dt); s.vx = Math.cos(a) * sp; s.vy = Math.sin(a) * sp; }
       }
       if (s.kind === 'missile' || s.kind === 'mini' || s.kind === 'needle') {
         // retarget through the spatial grid at most every 0.12s (was a full enemy scan per shot per frame)
-        if (!s.tgt || s.tgt.dead || (s.rt = (s.rt || 0) - dt) <= 0) { s.rt = 0.12; s.tgt = Wp.nearest(s.x, s.y, 520); }
+        if ((s.rt = (s.rt || 0) - dt) <= 0 || (s.tgt && s.tgt.dead)) { s.rt = 0.12; s.tgt = Wp.nearest(s.x, s.y, 520); }
         const t = s.tgt;
         const sp = Math.hypot(s.vx, s.vy) + dt * 500;
         let a = Math.atan2(s.vy, s.vx);
@@ -183,7 +183,7 @@
         if (Math.abs(U.angDiff(e.ang, a)) < 1.15) {
           e.shield -= s.dmg * (s.kind === 'slug' ? 2.5 : 1); e.shieldFlash = 0.1;
           FX.burst(s.x, s.y, LL.PAL.shield, 4, 0.5, 0.25, 1.6); play('block');
-          if (e.shield <= 0) { e.shield = 0; e.shieldDown = 5; FX.ring(e.x, e.y, LL.PAL.shield, e.r, e.r * 2.6, 0.4, 4); G.shake(3); LL.Audio.play('explosion'); }
+          if (e.shield <= 0) { e.shield = 0; e.shieldDown = 5; FX.ring(e.x, e.y, LL.PAL.shield, e.r, e.r * 2.6, 0.4, 4); G.shake(3); LL.Audio.play('shieldPop'); }
           if (s.kind === 'slug') { s.hits.add(e); continue; }
           s.life = 0; s.pooled = true; return;
         }
@@ -239,14 +239,14 @@
       if (evo) {
         for (let j = G.eshots.length - 1; j >= 0; j--) {
           const b = G.eshots[j];
-          if (U.dist2(ox, oy, b.x, b.y) < st.zapR * st.zapR) { FX.arc(ox, oy, b.x, b.y, st.color, 0.1, 4); FX.burst(b.x, b.y, st.color, 4, 0.4); G.eshots[j] = G.eshots[G.eshots.length - 1]; G.eshots.pop(); play('zap'); }
+          if (U.dist2(ox, oy, b.x, b.y) < st.zapR * st.zapR) { FX.arc(ox, oy, b.x, b.y, st.color, 0.1, 4); FX.burst(b.x, b.y, st.color, 4, 0.4); G.eshots[j] = G.eshots[G.eshots.length - 1]; G.eshots.pop(); play('droneZap'); }
         }
       }
     }
     if (evo) {
       w.novaT = (w.novaT || 3) - dt;
       if (w.novaT <= 0) { // capacitor nova: periodic ring discharge
-        w.novaT = 3; FX.ring(P.x, P.y, st.color, R * 0.5, R * 1.9, 0.4, 6); G.shake(3); play('storm');
+        w.novaT = 3; FX.ring(P.x, P.y, st.color, R * 0.5, R * 1.9, 0.4, 6); G.shake(3); play('droneNova');
         for (const e of G.query(P.x, P.y, R * 1.9)) if (!e.dead && U.dist2(P.x, P.y, e.x, e.y) < (R * 1.9) ** 2) { G.hurtEnemy(e, st.arcDmg * G.stats.dmg * G.stats.zap, { silent: true, kind: 'evo' }); e.stunT = Math.max(e.stunT || 0, 0.3); }
       }
       w.arcT -= dt * G.fireRateMul();
@@ -256,7 +256,7 @@
         if (t) {
           let o = w.orbs[0], bd = Infinity;
           for (const q of w.orbs) { const d = U.dist2(q.x, q.y, t.x, t.y); if (d < bd) { bd = d; o = q; } }
-          FX.arc(o.x, o.y, t.x, t.y, st.color, 0.15); play('zap');
+          FX.arc(o.x, o.y, t.x, t.y, st.color, 0.15); play('droneZap');
           G.hurtEnemy(t, st.arcDmg * G.stats.dmg, { silent: true });
         }
       }

@@ -70,3 +70,13 @@ body:has(.sc26) #toast.toast,body:has(.sc26) #toast#toast{top:22px!important;rig
 #screens .full26 :is(h3,.cap,label.cap,label.cap *){font:600 20px/1.1 var(--full)!important;color:#d6b45c}
 #screens .full26 .btn{font-family:var(--full)}#screens .full26 :is(.btn,.xc).main26,#screens .full26 .main26 b{font:600 32px/1 var(--head);letter-spacing:.06em!important;text-transform:uppercase!important;padding:14px 22px 10px}#screens .full26 .main26 small{font:600 14px/1.2 'IBM Plex Sans',sans-serif;margin-top:4px;letter-spacing:0}
 .full26 .set21{border:1.2px solid var(--ln0);background:linear-gradient(180deg,#141119f2,#070609f2)}
+
+/* v2.7.0: the HUD shows how many synergies are active, Pause lists them */
+.sy28{margin:8px 0 0;font:500 13px/1.35 var(--ovt);color:#cbb98a}.sy28 b{color:#d9b45a;font-weight:600;margin-right:6px}
+
+/* volume controls: live level under each slider */
+.vu28{display:block;height:4px;margin-top:6px;background:#2a2630;overflow:hidden}.vu28 b{display:block;height:100%;background:linear-gradient(90deg,#a9822f,#d3b25f 70%,#e8404f);transform:scaleX(0);transform-origin:0 0}
+.score28{grid-template-columns:1fr!important}
+.srow2>.vu28{grid-column:2;margin-top:-4px;align-self:start}
+/* ON labels of the draft rules: dark on gold like every other lit button */
+.screen .btn.tiny.on{color:#14100a!important;text-shadow:none}

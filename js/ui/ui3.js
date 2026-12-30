@@ -95,10 +95,8 @@
       mode('snap', 'Snap to Standard', 'Closest standard: ' + snap.join('×') + ', letterboxed to fit') + mode('custom', 'Manual Custom', 'Your own width × height, letterboxed to fit') + '</div>' +
       (st.resMode === 'custom' ? '<div class="opt resin"><input type="number" id="resW" min="640" max="7680" value="' + st.resW + '"><span>×</span><input type="number" id="resH" min="360" max="4320" value="' + st.resH + '"><button class="btn small primary" data-act="applyRes">Apply</button></div>' : '') +
       '<div class="note std">Standard list: ' + R.STD_RES.map(r => r.join('×')).join(' · ') + '</div>' +
-      '<div class="opt">Render scale <input type="range" min="25" max="400" step="25" data-set="rscale" value="' + Math.round(st.renderScale * 100) + '"> <b id="rsv">' + Math.round(st.renderScale * 100) + '%</b> <span class="note" id="rsi">base ' + base.join('×') + ' · internal ' + (R.internal || '') + '</span></div>' +
-      '<div class="note" style="margin:-4px 0 8px">Pixel density only, on top of the base resolution. World zoom and HUD layout never change.</div>' +
-      '<div class="opt">UI scale <input type="range" min="75" max="150" step="5" data-set="uiscale" value="' + Math.round(st.uiScale * 100) + '"> <b id="uisv">' + Math.round(st.uiScale * 100) + '%</b></div>' +
-      '<div class="note" style="margin:-4px 0 8px">Menus and HUD only. Applies when you release the slider.</div>';
+      '<div class="srow2"><div class="srl"><b>Render scale</b><small id="rsi">Drawn at ' + (R.internal || base.join('×')) + ', shown at ' + base.join('×') + '</small></div><input type="range" min="25" max="400" step="25" data-set="rscale" value="' + Math.round(st.renderScale * 100) + '"><b class="num sval" id="rsv">' + Math.round(st.renderScale * 100) + '%</b></div>' +
+      '<div class="srow2"><div class="srl"><b>UI scale</b><small>Menus and HUD, applies on release</small></div><input type="range" min="75" max="150" step="5" data-set="uiscale" value="' + Math.round(st.uiScale * 100) + '"><b class="num sval" id="uisv">' + Math.round(st.uiScale * 100) + '%</b></div>';
   };
   UI.autoDraftHTML = st => {
     const D = LL.Drafts, n = st.autoPri.length;
@@ -108,13 +106,15 @@
     const wopts = '<option value="">None</option>' + Object.values(LL.WEAPONS).filter(w => !w.sgrade && !w.retired).map(w => '<option value="' + w.id + '"' + (st.prefW === w.id ? ' selected' : '') + '>' + esc(w.name) + '</option>').join('');
     const popts = '<option value="">None</option>' + Object.values(LL.PASSIVES).map(p => '<option value="' + p.id + '"' + (st.prefP === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
     return '<label class="opt"><input type="checkbox" data-set="autodraftall"' + (st.autoDraft ? ' checked' : '') + '> <b>Universal Auto-Draft</b> (all modes, toggle in-run with G or the HUD button)</label>' +
+      '<label class="opt"><input type="checkbox" data-set="autosmart"' + (st.autoSmart !== false ? ' checked' : '') + '> <b>Smart picks</b> (strong weapons first, then whatever complements them)</label>' +
       '<div class="apri">' + rows + '</div><div class="opt tags">Preferred weapon <select data-set="prefw">' + wopts + '</select> Preferred module <select data-set="prefp">' + popts + '</select></div>' +
-      '<div class="note" style="margin:-2px 0 8px">Highest enabled rule wins. If every card belongs to a disabled rule, the draft opens for a manual pick.</div>';
+      '<div class="note" style="margin:-2px 0 8px">' + (st.autoSmart !== false ? 'Smart picks compare every card for your build. The order above only settles close calls.' : 'Highest enabled rule wins.') + ' If every card belongs to a disabled rule, the draft opens for a manual pick.</div>';
   };
   UI.onSetting2 = (k, el, st) => {
     if (k === 'resmode') { st.resMode = el.value; LL.Render.resize(); return true; }
     if (k === 'uiscale') { st.uiScale = U.clamp(Math.round(el.value / 5) * 5 / 100, 0.75, 1.5); LL.Render.resize(); return true; }
     if (k === 'autodraftall') { st.autoDraft = el.checked; return true; }
+    if (k === 'autosmart') { st.autoSmart = el.checked; UI.showSettings(); return true; }
     if (k === 'prefw') { st.prefW = el.value || null; return true; }
     if (k === 'prefp') { st.prefP = el.value || null; return true; }
     return false;

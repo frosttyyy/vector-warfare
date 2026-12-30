@@ -21,7 +21,7 @@
       weights: W8({ skitterer: 0.9, rammer: 1.5, hulk: 1.2, aegis: 1.3, sniper: 1.1, hopper: 0.8, medic: 0.9, stalker: 1, turret: 1.4, brood: 1.1, sapper: 1.2 }),
       bosses: ['maulwerk', 'valiant', 'halberd', 'maulwerk'], loot: { cores: [4, 5], gearMin: 4, mythic: 1, parts: 2 },
       desc: 'Hull-cutting gantries over a scrapped carrier. Cutter crews, plated rams and siege crawlers.', hazardName: 'Gantry Rails',
-      hazardTxt: 'Mag-rail lanes still run under the gantry and shove everything on the deck sideways when they pulse.' },
+      hazardTxt: '' },
     { id: 'deepbore', name: 'Deep-Bore Magma Tap', num: '08', tier: 8, rec: 1600000, hp: 1800, dmg: 2.9, reward: 10, eliteChance: 0.27, unlock: 'shipbreak', hazard: 'slag',
       floor: { base: '#160f0c', plate: [42, 29, 22], mark: '#6a3a1c', accent: '#ff8a2a' },
       weights: W8({ skitterer: 1.3, rammer: 1.2, hulk: 1.6, aegis: 1, sniper: 0.7, hopper: 1.6, medic: 1.1, stalker: 0.8, turret: 0.9, brood: 1.6, sapper: 1.4 }),
@@ -153,7 +153,7 @@
   const phaseCheck = e => {
     if (e.phase === 1 && e.hp <= e.max * 0.5 + 1) {
       e.phase = 2; e.cool = 1.2; e.guardT = Math.max(e.guardT || 0, G.time + 1.2);
-      FX.ring(e.x, e.y, e.color, e.r, 320, 0.6, 8); G.shake(10); play('siren');
+      FX.ring(e.x, e.y, e.color, e.r, 320, 0.6, 8); G.shake(10); play('phase2');
       if (!e.lieutenant) LL.UI.banner(e.name.split('"')[1] ? e.name.split('"')[1] + ' — PHASE II' : 'PHASE II', 1.4);
       if (G.tele18) G.tele18.length = 0;
     }
@@ -182,15 +182,15 @@
         e.cool = 2.6 * cad(e);
       } else if (k === 'quake') { // two expanding rings, each with two marked 26° gaps
         for (let i = 0; i < 2; i++) { const g0 = Math.random() * TAU; C.tele({ k: 'wave', x: e.x, y: e.y, r: e.r, spd: 360, w: 46, T: 0.8 + i * 0.9, dmg: e.dmg, owner: e, col: '#ffb04a', gaps: [[g0, 0.23], [g0 + Math.PI, 0.23]], max: 1500 }); }
-        play('siren'); e.cool = 3.0 * cad(e);
+        play('barrage'); e.cool = 3.0 * cad(e);
       } else if (k === 'carpet') { // 5×5 grid of 200px cells around you; three marked cells stay safe
         const cells = []; for (let gx = -2; gx <= 2; gx++) for (let gy = -2; gy <= 2; gy++) cells.push([P.x + gx * 200, P.y + gy * 200]);
         const safe = new Set(U.shuffle(cells.map((_, i) => i).filter(i => i !== 12)).slice(0, 3));
         cells.forEach(([x, y], i) => { if (safe.has(i)) C.tele({ k: 'circle', x, y, r: 92, T: 1.5, dmg: 0, owner: e, col: '#9fe06b', safe: true }); else C.tele({ k: 'circle', x, y, r: 104, T: 1.5, dmg: e.dmg * 1.2, owner: e, col: '#ff6a3a' }); });
-        play('charge'); LL.UI.banner('MORTAR CARPET — FIND A SAFE CELL', 1.2); e.cool = 3.0 * cad(e);
+        play('barrage'); LL.UI.banner('MORTAR CARPET — FIND A SAFE CELL', 1.2); e.cool = 3.0 * cad(e);
       } else { // charge: lane telegraph, then a lunge along exactly that lane
         e.act = 'charge'; e.actT = 0; e.cHit = false; e.cA = Math.atan2(P.y - e.y, P.x - e.x); e.state = 'aim';
-        C.tele({ k: 'line', x: e.x, y: e.y, a: e.cA, len: 520, w: e.r * 2, T: 1.0, dmg: 0, owner: e, col: '#ffb04a' }); play('charge');
+        C.tele({ k: 'line', x: e.x, y: e.y, a: e.cA, len: 520, w: e.r * 2, T: 1.0, dmg: 0, owner: e, col: '#ffb04a' }); play('steps');
       }
     },
     halberd(e, dt, d, dx, dy) {
@@ -205,14 +205,14 @@
       } else if (k === 'sweep') { // beam sweeps a 120° wedge; the wedge and direction are painted for 1.2s first
         const dir = Math.random() < 0.5 ? -1 : 1, base = Math.atan2(P.y - e.y, P.x - e.x) - dir * Math.PI / 3, arc = TAU / 3, dur = 2.2;
         G.beams.push({ boss: e, ang: base, spin: dir * arc / dur, len: 1300, w: 20, t: 0, T: 1.2, dur, dmg: e.dmg * 0.9, sweep: arc, dir });
-        play('charge'); e.cool = 3.8 * cad(e);
+        play('laserUp'); e.cool = 3.8 * cad(e);
       } else if (k === 'cross') { // + then × centred on you, 0.5s apart
         for (let j = 0; j < 2; j++) setTimeoutGame(j * 0.5, () => { if (e.dead) return; for (let i = 0; i < 4; i++) { const a = (j ? Math.PI / 4 : 0) + i * Math.PI / 2; C.tele({ k: 'line', x: P.x, y: P.y, a, len: 900, w: 46, T: 1.05, dmg: e.dmg, owner: e, col: '#ff4d3a' }); } play('charge'); });
         e.cool = 2.6 * cad(e);
       } else { // orbital drops along your heading
         const hx = P.vx || Math.cos(P.face || 0) * 200, hy = P.vy || Math.sin(P.face || 0) * 200, h = Math.hypot(hx, hy) || 1;
         for (let i = 0; i < 6; i++) C.tele({ k: 'circle', x: U.clamp(P.x + hx / h * i * 150, G.B.x0 + 60, G.B.x1 - 60), y: U.clamp(P.y + hy / h * i * 150, G.B.y0 + 60, G.B.y1 - 60), r: 115, T: 1.1 + i * 0.18, dmg: e.dmg * 1.2, owner: e, col: '#ff4d3a', big: true });
-        play('siren'); e.cool = 2.8 * cad(e);
+        play('barrage'); e.cool = 2.8 * cad(e);
       }
     },
     motherlode(e, dt, d, dx, dy) {
@@ -229,8 +229,8 @@
         for (let i = 0; i < n; i++) C.tele({ k: 'missile', x: e.x, y: e.y, a: Math.atan2(P.y - e.y, P.x - e.x) + (i - (n - 1) / 2) * 0.35, spd: 250, turn: 1.5, life: 5.5, T: 0.5 + i * 0.12, dmg: e.dmg * 0.9, owner: e, col: '#ffb04a' });
         play('lock'); e.cool = 3.0 * cad(e);
       } else if (k === 'nova') { // full-power nova around the hull; the edge is marked, step outside it
-        C.tele({ k: 'circle', x: e.x, y: e.y, r: 430, T: 1.6, dmg: e.dmg * 1.8, owner: e, col: '#c9a24a', big: true, snd: 'collapse' });
-        play('charge'); LL.UI.banner('NOVA — CLEAR THE RING', 1.0); e.cool = 2.8 * cad(e);
+        C.tele({ k: 'circle', x: e.x, y: e.y, r: 430, T: 1.6, dmg: e.dmg * 1.8, owner: e, col: '#c9a24a', big: true, snd: 'bossNova' });
+        play('phaseUp'); LL.UI.banner('NOVA — CLEAR THE RING', 1.0); e.cool = 2.8 * cad(e);
       } else { // two bullet walls rolling toward you, one 150px gap each
         for (let j = 0; j < 2; j++) setTimeoutGame(j * 0.9, () => {
           if (e.dead) return; const a = Math.atan2(P.y - e.y, P.x - e.x), nx = -Math.sin(a), ny = Math.cos(a), gap = U.rand(-300, 300);

@@ -44,8 +44,9 @@
   const screen = kind => {
     const [title, text, alt, altSub] = FIRST[kind];
     UI.afterImport = ok => { if (ok) leave(); else screen(kind); };
-    show('<div class="frame mid modal3"><h2>' + title + '</h2><p class="lead18">' + text + '</p><div class="xchoice"><button class="xc safe" data-act="import"><b>Import save</b><small>Pick the file named vector-warfare-save.json.</small></button>' +
-      '<button class="xc" data-act="firstSkip"><b>' + alt + '</b><small>' + altSub + '</small></button></div><input type="file" id="importFile" accept=".json,application/json" class="hidden"></div>');
+    show('<div class="frame mid"><div class="fh33"><b>VECTOR WARFARE</b><span>' + LL.FULL_VERSION + '</span></div><div class="fb33"><h2>' + title + '</h2><p class="lead18">' + text + '</p><div class="xchoice"><button class="xc safe" data-act="import">' + UI.curIcon('designs') + '<b>Import save</b><small>Pick the file named vector-warfare-save.json.</small></button>' +
+      '<button class="xc" data-act="firstSkip">' + UI.curIcon('level') + '<b>' + alt + '</b><small>' + altSub + '</small></button></div><input type="file" id="importFile" accept=".json,application/json" class="hidden"></div></div>', 'first33');
+    q('#screens .screen').classList.remove('docked'); // the menu bars are hidden here, so the page takes the whole window
     for (const id of ['topbar', 'dock']) document.getElementById(id).classList.add('hidden');
   };
   const leave = () => { UI.afterImport = null; UI.showMenu(); };

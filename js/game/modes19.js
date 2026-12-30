@@ -4,8 +4,8 @@
 // B. Raid Tiers VI–X.
 // C. Boss Rush (settings.mode 'rush'): back-to-back commanders with no minions; every 3rd is an Apex, every 5th a raid boss
 //    (raid tier from Deploy). +levels per kill, more XP. Extract / continue after every raid boss.
-// D. Sector 10 Hollowline Front (mega map): 3200² field (×1.78 area), 50% more hostiles (cap 360), slag channels AND mag-rail
-//    lanes (both hit hostiles and the Operator), loot ×18. Takes two Deploy map slots plus an explainer slot.
+// D. Sector 10 Hollowline Front (mega map): 3200² field (×1.78 area), 50% more hostiles (cap 360), two hazard events at once
+//    lanes until v3.0.0, a creeping barrage since (hazard32.js), loot ×18. Takes two Deploy map slots plus an explainer slot.
 (function (LL) {
   const R19 = LL.M19 = {}, G = LL.G, U = LL.U, E = LL.Enemies, M = LL.Meta, FX = LL.FX;
   const S = () => LL.Save.data, play = (n, a) => LL.Audio.play(n, a);
@@ -26,8 +26,8 @@
     baseUR(dt);
     const R = G.raid; if (!R || R.won || !R.limit || !G.boss || G.boss.dead || G.state !== 'run') return;
     R.left -= dt;
-    if (R.left <= 30 && R.warned < 1) { R.warned = 1; LL.UI.banner('RAID CLOCK — 30 SECONDS', 1.6); play('siren'); }
-    if (R.left <= 10 && R.warned < 2) { R.warned = 2; LL.UI.banner('RAID CLOCK — 10 SECONDS', 1.6); play('siren'); }
+    if (R.left <= 30 && R.warned < 1) { R.warned = 1; LL.UI.banner('RAID CLOCK — 30 SECONDS', 1.6); play('clockWarn'); }
+    if (R.left <= 10 && R.warned < 2) { R.warned = 2; LL.UI.banner('RAID CLOCK — 10 SECONDS', 1.6); play('clockWarn'); }
     if (R.left <= 0) { R.expired = true; LL.UI.banner('RAID CLOCK EXPIRED', 2); const P = G.player; P.hp = 0; P.shield = 0; FX.ring(P.x, P.y, '#ff3a1a', P.r, 400, 0.6, 8); G.endRun('dead'); }
   };
   R19.clock = () => { const R = G.raid; return R && R.limit && !R.won ? Math.max(0, R.left) : null; };
@@ -51,7 +51,7 @@
     floor: { base: '#100d0b', plate: [36, 30, 24], mark: '#5e2a18', accent: '#ffb04a' },
     weights: Object.assign({}, zp.weights), bosses: ['maulwerk', 'halberd', 'motherlode', 'nullarch', 'vulcan9'], loot: { cores: [8, 10], gearMin: 4, mythic: 2, parts: 4 },
     desc: 'A collapsed front line twice the size of any sector: more room, more hostiles, more loot, and the ground fights everyone.',
-    hazardName: 'Slag + Mag-Rail', hazardTxt: 'Slag channels flood and mag-rail lanes pulse at the same time. Both hit hostiles and the Operator.'
+    hazardName: '', hazardTxt: '' // set by hazard32.js
   });
   R19.isMega = () => !!(G.sector && G.sector.mega && G.mode !== 'dungeon');
   const megaPick = () => { const sc = LL.sector(S().progress.sector); return !!(sc && sc.mega) && S().settings.mode !== 'dungeon'; };
@@ -75,10 +75,6 @@
       const lv = M.portalLevels(R19.RUSH.start);
       if (lv > 0) { if (st.autoDraftPortal) { LL.Drafts.autoDraft(lv); G.recalc(); G.player.hp = G.stats.maxHp; } else { G.pendingLevels += lv; G.briefLeft = lv; } }
       LL.UI.banner('BOSS RUSH', 2);
-    }
-    if (R19.isMega() && LL.Sectors && LL.Sectors.hazardOn() && LL.V14) {
-      const Rr = LL.V14.rail;
-      G.hz2 = { kind: 'rail', lanes: Rr.lanes.map((f, i) => ({ y: G.H * f, h: Rr.h, st: 'idle', t: 4 + i * 1.8, dir: i % 2 ? -1 : 1 })), told: false };
     }
     return r;
   };

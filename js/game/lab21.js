@@ -43,7 +43,7 @@
   L.SLOTS = ['field', 'ops', 'command'];
   L.SLOT_NAME = { field: 'Field', ops: 'Operations', command: 'Command' };
   L.PAY = { field: { scrap: 1, keys: 2, solar: 1, voidc: 1 }, ops: { scrap: 2, keys: 4, solar: 3, voidc: 3 }, command: { scrap: 4, keys: 6, solar: 6, voidc: 6, solaris: 1 } };
-  const lvl = () => S().account.level || 1;
+  const lvl = () => LL.Save.lvlSum() || 1;
   const bestRaid = () => { const c = S().progress.raid.cleared; let n = -1; for (let i = 0; i < LL.RAID_TIERS.length; i++) if (c[i]) n = i; return n; };
   const opName = id => (LL.OPERATORS[id] || {}).name || id;
   // t = text(goal, x), g = goal(), x = optional parameter, add(f, x) = progress a run adds, single = must happen inside one run
@@ -256,12 +256,12 @@
     ['arts', 'Artifacts', 'Primary, supports and their Links', d => { if (d.arts) { d.arts.eq = null; d.arts.eq2 = [null, null]; } }],
     ['tech', 'Tech-Parts', 'Socketed weapon mods', d => { if (d.techparts) { d.techparts.sockets = {}; } }],
     ['tree', 'Foundry tree', 'Perk Points in the Skill Tree', d => { d.skills = {}; }],
-    ['atlas', 'Foundry Atlas', 'Perk Points in the Atlas web', d => { if (d.atlas) d.atlas.n = {}; }],
+    ['atlas', 'Crossfire', 'Perk Points in the Crossfire web', d => { if (d.atlas) d.atlas.n = {}; }],
     ['cores', 'Reactor Core', 'Ascension Cores spent', d => { d.ascension.nodes = {}; }],
     ['cmd', 'Command Ranks', 'Permanent ranks from run XP', d => { if (d.account.cmd) d.account.cmd.ranks = {}; }],
     ['spec', 'Specialization', 'Points in this Operator class tree', d => { if (d.spec && d.spec.n) d.spec.n = {}; }],
     ['mast', 'Slot Mastery', 'Levels from salvage and fusion', d => { d.smast = {}; }],
-    ['level', 'Account level', '+1% damage per level', d => { d.account.level = 1; }]
+    ['level', 'Account level', '+1% damage per level and Paragon level', d => { d.account.level = 1; d.account.pg = 0; }]
   ];
   L.power = () => {
     const P = () => M.power(M.preRunStats()), full = P();

@@ -98,7 +98,7 @@ If it runs slowly, close other tabs, turn on hardware acceleration, and lower **
 | Toggle Auto-Draft | G | R3 |
 | Cycle game speed (1x to 5x) | F | L3 |
 | Tactical map (Dungeon Expedition) | M | Y |
-| Foundry Atlas map | Tab to focus, arrow keys to move, Enter or Space to take a node | D-pad to move, A to take a node |
+| Crossfire and Foundry trees | Tab to focus, arrow keys to move, Enter or Space to take a node, right click to take back a rank in the Foundry | D-pad to move, A to take a node |
 
 Every key in the table except the arrow keys, Esc, F11, R and the draft digits can be changed in **Settings**, **Controls**. In menus, B goes back, LB and RB change the main tab, LT and RT change tabs inside a screen, and the right stick scrolls. Page Up, Page Down and the mouse wheel turn the pages of a long list.
 
@@ -110,6 +110,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
+| v3.0.0 and v2.7.0 (in progress, not released) | `v2.7.0-skill-web` | [vector-warfare-v2.7.0-skill-web.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.7.0-skill-web.zip) |
 | v2.6.2 (in progress, not released) | `v2.6.2-sss-rework` | [vector-warfare-v2.6.2-sss-rework.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.2-sss-rework.zip) |
 | v2.6.1 (in progress, not released) | `v2.6.1-polish` | [vector-warfare-v2.6.1-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.1-polish.zip) |
 | v2.6.0 (newest release) | `v2.6.0-blackout` | [vector-warfare-v2.6.0-blackout.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.0-blackout.zip) |
@@ -142,13 +143,15 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 - **Windows app:** `src-tauri/` wraps the unchanged game with Tauri 2. With Node.js and Rust installed, run `npm ci` and then `npm run app:dev` to start it or `npm run app:build` to make the installer. Every push builds and tests the installer, and a new version number publishes it as a release.
 - **Stack:** HTML5 Canvas 2D and classic `<script>` files that share one `window.LL` namespace. The game has no build step, no module system and no external dependency. The script order in `index.html` matters.
-- **Layout:** `js/core/` (data, save, input), `js/game/` (simulation, weapons, enemies, modes, progression), `js/render/` (drawing and effects), `js/audio/` (procedural Web Audio) and `js/ui/` (menus, HUD, Codex), plus `css/style.css`.
+- **Layout:** `js/core/` (data, save, input), `js/game/` (simulation, weapons, enemies, modes, progression), `js/render/` (drawing and effects), `js/audio/` (live Web Audio and the recorded sound in `data/`, made with `tools/audio/`) and `js/ui/` (menus, HUD, Codex), plus `css/style.css`.
 - **Rules:** `AGENTS.md` documents the architecture, save schema, design rules and the full technical notes for every version. Read it before changing anything.
 
 ## Changelog
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v3.0.0](#v300-update)
+- [v2.7.0](#v270-update)
 - [v2.6.2](#v262-update)
 - [v2.6.1](#v261-update)
 - [v2.6.0](#v260-update)
@@ -165,6 +168,337 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v3.0.0 Update
+
+A new battlefield and a polish pass over the other modes: every sector has its own hazard, cover no longer gets in the way, Boss Raid and the Dungeon have their own arenas, and Swarm Mode and Boss Rush show what is coming. Not released yet.
+
+**Operators**
+- **Order of strength:** Vulcan is the strongest damage Operator, Deadeye is second, the best at critical hits and level with Vulcan late in the game. Nothing was made weaker.
+- **Vulcan:** +60% critical damage (was +35%), up to +75% more from full Heat (was +45%), and +17% damage per Overcrit tier at full Heat. Critical hits push the cooldown of every weapon forward by up to 0.1s, and the hit limit of commanders is up to 80% higher.
+- **Deadeye:** +23% critical chance, 2.4× critical damage, +15% Overcrit chance, and critical hits fire three splinters.
+- **Rifleman, Bulwark, Spectre and Sapper:** 5% to 25% more damage, so their other strengths cost less.
+- **Unlocks:** new saves start with the Rifleman. Bulwark opens at Account Level 4 or for 400 Scrap, Spectre at 10 or 1,500, Sapper at 18 or 4,000, Deadeye at 26 or 9,000, and Vulcan at 35 or 18,000. An Operator you already had stays open, also after a Core Ascension.
+- **Fast forward:** the Operator walks, turns and recoils at a normal pace at 2x to 5x speed. Hits, dashes and gauges still follow the game speed.
+
+**Drafts**
+- **Smart picks:** auto-draft compares every card. It takes a strong weapon first, then weapons, modules and synergies that complement it, and keeps slots free for the modules your evolutions need.
+- **Your order still counts:** the priority list settles close calls. Turn Smart picks off in Settings, Drafts to go back to the plain list.
+
+**Cover**
+- **Blast screens:** the heavy bulkheads are gone. A blast screen is a thin mesh between two posts that stops hostile rounds. You, hostiles and your own rounds pass through it, so nothing blocks a run at 5x speed.
+- **Fewer objects:** each map has three screens, three tanks and four crates, and the Hollowline Front has six, five and seven.
+- **Tanks:** they still burst when shot, but no longer hurt you and are not solid.
+- **Crates:** walk over a crate to open it.
+- **Rammers:** a Rammer that charges into a screen is still stunned.
+
+**Sector hazards**
+- **One event at a time:** a sector runs one hazard event at once, the Hollowline Front two. Events are aimed at the crowd and never start on top of you.
+- **No pushing:** no hazard moves you. Mag-rail currents still carry off hostiles and rounds, and the slippery ground in Cryo-Refinery is gone.
+- **Game speed:** warnings and pauses get longer at higher speeds, so a warning at 5x still leaves time to react.
+- **Useful to you:** hazards take a share of the Hull of every hostile they hit. Elites lose half as much, commanders only get the status.
+- **Foundry Bay 07, Ladle Pour:** a crane ladle tips over the crowd and leaves a pool of molten iron.
+- **Cryo-Refinery, Frost Vents:** three floor vents burst with coolant and freeze hostiles.
+- **Reactor Core, Coil Discharge:** two coils rise and discharge into each other.
+- **Orbital Drydock, Mag-Rail Currents:** one lane pulses at a time.
+- **Munitions & Plasma Foundry, Slag Surges:** one channel floods at a time.
+- **Shipbreaker Gantry, Gantry Cutter:** a plasma cutter sweeps one marked strip of deck.
+- **Deep-Bore Magma Tap, Magma Vein:** a vein cracks open and erupts point by point.
+- **Zero-Point Relay, Relay Collapse:** a relay node drags hostiles together and collapses.
+- **Hollowline Front, Creeping Barrage:** two rows of shells walk across the front.
+- **All field modes:** the new hazards also run in Swarm Mode, Boss Raid and Boss Rush, less often while a commander is alive.
+- **Codex:** Battlefield has a new Sector hazards section with a moving picture of each new hazard.
+
+**Boss Raid**
+- **Smelter pit:** the raid is fought over a round pit with six molten channels. They fill as the Crucible loses Hull and glow red when it is enraged.
+
+**Swarm Mode**
+- **Incoming wave:** arrows close in on the ring where the wave lands, with a countdown.
+- **Wave strip:** hostiles left, a progress bar and the par time.
+- **Clean sweep:** clear a wave within its par time for half of its Scrap again.
+
+**Boss Rush**
+- **Next three:** a strip shows the portrait, type and name of the next three bosses.
+
+**Dungeon Expedition**
+- **Rooms:** all nine room types have their own floor, such as weapon racks and a vault seal, laser emitters, a broken cage, market stalls and the Sanctum furnace. Combat rooms come in three versions.
+- **Door signs:** each open door names the room behind it and marks cleared rooms.
+- **Tactical map:** it opens beside the Hull panel instead of underneath it, takes the place of the minimap, and lists only the room types on this floor, now with Elite Dens, Requisition Caches and Black Markets.
+
+**Interface**
+- **Settings:** the title and tabs share one bar that keeps its size and place on every tab. Panels follow the look of the top bar, stand in two columns that end on one line, and every slider and switch lines up.
+- **First launch:** the page for bringing a save over is centred and fills the window, without a strip of the menu above it.
+- **Level icons:** the Account Level has a service plate that gains a chevron at levels 25, 50 and 75, and Paragon has a winged star. Both appear in the top bar and on the results.
+- **Results:** the last row of Lost gear is no longer cut off.
+- **Titles and tabs:** they keep their size on every tab of the other menus too, and the Proving Ground columns end on one line.
+- **Commander bar:** it keeps its full width above 1080p, appears in the right place at once, and long names no longer slip under the portrait.
+- **Banners:** the Dungeon and Swarm Mode banners fit on one line.
+
+### v2.7.0 Update
+
+A new passive tree, a redesigned Foundry, redesigned Operator Specializations, Paragon levels, a rebuilt Forge, a livelier Deploy screen, a redesigned Codex, Operator tab and Crates, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
+
+**Codex**
+- **Layout:** sections are listed on the left, every entry is a picture tile in the middle, and the chosen entry opens large on the right. Nothing scrolls or splits into pages any more. It works the same from Pause.
+- **Pictures:** weapons, evolutions, gear, artifacts, sets, Tech-Parts, sectors, commanders and Operators use the same art as the rest of the game. Hostiles are drawn by the fight itself, so they look exactly as they do in a run.
+- **New scenes:** hostile squads in formation, cover and tanks, field objectives, each telegraph with its warning and strike, and every status shown on a hostile or on your Operator.
+- **Tier List:** weapons are tiles with their tier letter. Measured DPS and your run numbers are in the entry, and sorting works as before.
+- **Corrected icons:** entries without their own icon no longer show a stopwatch, because the clock look belongs to Borrowed Time.
+
+**Deploy: Operator tab**
+- **Portrait row:** all six Operators are shown side by side. One click deploys an unlocked Operator. A locked one opens its details with the price and the level that unlocks it.
+- **Details:** a large portrait, the four profile bars, the Specialization level with a button to its tree, and the class bonus, Active Trait and Signature next to each other.
+- **Abilities in motion:** each class ability is shown as a small live scene.
+
+**Crates**
+- **Shelf:** the four crates stand side by side with their price, and the chosen one opens its lid.
+- **What is inside:** each crate shows examples of its contents, the share of weapons, gear and charms per pull, the odds by rarity and the guarantee counters.
+- **Opening:** Open x1, Open x10, Auto-Open and the rule that stops it are in one place.
+- **S-Grade Wishlist:** the four weapons are shown with their art.
+- **Corrected text:** the S-Grade guarantee is described as 120 pulls everywhere. Some lines still said 90.
+
+**Tactical Sets with the new equipment**
+- **Seven pieces:** every Tactical Set now has a signature weapon and a signature artifact next to its five gear pieces, the way Meridian Triad mixes equipment. The weapon counts as Primary or Secondary, the artifact as Primary or support.
+- **When they count:** the weapon and artifact join once you wear two gear pieces of the set.
+- **New bonuses:** each set has a new bonus at 6 pieces, which also makes its signature weapon deal +60% damage, and a new effect at 7. The bonuses at 2 and 4 pieces are unchanged.
+- **Brimstone:** Hammerfall and Short Fuse. At 7, a Firestorm drops 10 shells around you every 12s.
+- **Sable:** Ballista and Cold Eye. At 7, a dash marks the 5 toughest hostiles for a certain crit.
+- **Live Wire:** Stray Current and Fault Finder. At 7, lightning hits everything near you that carries a status, every 8s.
+- **Ironclad:** Stand Clear and Watertight. At 7, each shield renewal sends out a stunning shockwave that grows with your Max Hull.
+- **Overrun:** Doorkicker and Hungry Belt. At 6, Momentum stacks up to 35. At 7, the nova fires 24 more rounds and gives the Dash back.
+- **Hive:** Hornet Nest and Metronome. At 6, four escort drones instead of two. At 7, each drone launches 4 missiles every 10s.
+- **Permafrost:** Cold Snap and Shed Skin. At 7, a Cold Front freezes everything near you every 12s.
+- **Sets screen:** all seven pieces are shown as large tiles, and the suit holds its signature weapon.
+
+**Gear & Loadout**
+- **Weapon preview:** your Primary and Secondary are shown as large pictures with their fitted Tech-Parts.
+- **Inspector:** the selected weapon or gear piece is shown as a picture above its stats.
+
+**Sets, artifacts, Tech-Parts and level-up cards**
+- **Pictures:** all 20 weapons, every set piece, Mythic Unique, SS-Grade piece, artifact, Tech-Part and Support Module now have their own detailed picture.
+- **Tactical Sets:** each set shows its full suit of gear. Pieces you wear are lit, pieces you own are dimmer, and missing pieces are dark outlines. All seven sets stay in view at the top.
+- **Set pieces:** you can now equip a set piece or a Unique right from this screen.
+- **Mythic Uniques and Command Sets:** all nine Uniques fit on one page, and both Command Sets show which pieces count and which are missing.
+- **Artifact rack:** your three equipped artifacts stand on a rack, with a cable that lights up when a Link is active. The selected artifact gets a large picture with its level, effect and next level.
+- **Slot Mastery and presets:** each slot shows the gear you wear in it, with its level and both milestones on one bar.
+- **Tech-Parts:** the weapon lies on a bench with its three sockets on it, and fitted parts sit on the weapon. Equal parts share one tile with a count.
+- **Level-up cards:** each card shows the weapon or module, one short line, the numbers that change from now to next, and what it evolves into. The full text is in the hover pop-up. Upgrades that you can take once have moving scenes.
+
+**Account levels and Paragon**
+- **Level cap:** Account Level ends at 100. After that your XP fills Paragon levels, which have no end and cost far more: Paragon 1 needs 75,000 XP, Paragon 10 about 242,000 and Paragon 50 about 1.64 million.
+- **More points:** every Account Level gives 2 Perk Points instead of 1, and every Paragon level gives 3. Points for the levels you already have are added at once.
+- **Paragon rewards:** each level also gives +1% damage, 2 Keys and 10 Designs. Every 5th one gives 1 Reset Core and 1 Solaris Core.
+- **Dedication stays:** Core Ascension resets Account Level but never your Paragon level.
+- **Old saves:** levels above 100 become Paragon levels, together with the Reset Cores they would have paid.
+- **Display:** the top bar shows your Paragon level once you reach level 100, and the results screen lists what each new one paid.
+
+**Icons for everything you own**
+- **New icons:** Power, Scrap, Keys, Designs, Divine Cores, Void Cores and Solaris Cores each have their own detailed icon.
+- **Where:** the top bar, the Forge, upgrade buttons, crate prices, contracts, milestones and the results screen.
+
+**Inventory**
+- **Scrolling items:** the item grid scrolls and no longer has pages. Nothing around it moves, and it keeps its place when you select or equip an item.
+- **Fusion bench:** Fusion now shows the chosen pieces in sockets with the result and its price below. Click a socket to take a piece out.
+
+**Forge (redesigned)**
+- **The furnace:** the recipe is a working picture. Your cores hang over the furnace, their channels fill as far as your supply reaches, and the piece waits over the anvil. Forging lights the whole hall.
+- **One layout for all three views:** Weapons, Equipment and Celestial show their pieces in one row with one detail panel below. It lists what is missing.
+- **Core supply and upgrade nodes:** these share the right side. Pick any SS or SSS piece to see both of its tracks with the price of every rank.
+
+**Deploy**
+- **A view per mode:** a gunship over the city, a closing swarm, a bunker corridor, the raid boss, a line of commanders and the weekly orders.
+- **Sector view:** the chosen sector fills a wide, moving picture with its description, best wave and loot.
+- **Effects:** embers rise on the difficulty plates and grow with the difficulty, a charge runs along the open insertion waves, and the launch plate has hazard rails and a passing light.
+
+**Foundry (redesigned skill tree)**
+- **New screen:** the tree runs from left to right. Central Ignition feeds three lines: Ballistics (guns and critical hits), Reactor (status and cooldowns) and Hull (Hull, shield and salvage). Each line has six steps: Groundwork, Upgrades, Doctrine, Keystone, Mastery and Capstone.
+- **Machines:** each line has a picture of its machine. It starts as a blueprint, and every step you invest in adds a finished part.
+- **Doctrines change the keystone:** Sustained Fire makes the Apex salvo come every 7th volley instead of every 10th. Heavy Calibre raises salvo hits from +40% to +75% damage. Overcharge gives +10% damage to hostiles with 2 or more statuses. Precision Reactor raises the Zero-Point refund from 0.06 s to 0.1 s. Fortress raises the overcharge shield cap from 25% to 40% of Max Hull. Interceptor makes each dash charge the shield by 4% of Max Hull.
+- **Free swaps:** changing to the other Doctrine of a line costs nothing. You only pay for nodes that are still missing on the way to it.
+- **Take back:** right click takes back a rank, as long as no other node needs it. The panel on the right has a button for it.
+- **Buy the way:** clicking a locked node buys every node on the way to it if you have the points. The way lights up when you point at it.
+- **Clearer links:** links now run only between neighbouring steps. If a node in your save lost its link, its points are free again.
+- **Names:** Doctrines no longer carry a prefix, and the Hull keystone is now Salvage Protocol.
+- **Unchanged:** all 51 nodes, their ranks, their costs and their other effects.
+
+**Operator Specializations (redesigned)**
+- **New screen:** each class tree runs from left to right in four steps: Drills, Courses, Method and Capstone. A bar between the steps lights up when enough points are in the tree.
+- **Machines:** every class has a machine that is built as you invest: a service rifle, a long rifle, a rotary cannon, a tower shield, a phase blade and a Breach Sentry.
+- **Methods change the capstone:** each Method now also strengthens the capstone beside it while you hold both.
+- **Rifleman:** Combined Arms gives Standard Issue another +5% damage and +5% fire rate. Field Logistics raises Field Adaptation from +4% to +6% damage per weapon.
+- **Deadeye:** Relay Shot raises Ricochet Doctrine from 35% to 50% of the hit. Fault Finder raises the Killshot Protocol execute from 30% to 40% Hull.
+- **Vulcan:** Fast Feed raises the Sustained Burn Heat floor from 60 to 75. Thermal Bloom makes the Slag Vent blast reach 30% further.
+- **Bulwark:** Anchor Line raises Iron Retort from +12% to +16% damage per Retort. Shock Ram raises Siegebreaker from +6% to +9% damage to commanders per Vengeance stack.
+- **Spectre:** Slipstream raises Echo Strike from 6 to 8 lances. Predator Window raises the Ghost Step dash cooldown cut from 0.3 s to 0.5 s.
+- **Sapper:** Fourth Emplacement gives Overmind Grid another +20% sentry damage. Breaching Doctrine gives Shaped Charge another +25% detonation and Cascade damage.
+- **Free swaps and take back:** changing to the other capstone costs nothing, and right click takes back a rank as long as later steps do not need the points.
+- **Unchanged:** all nodes, ranks, costs, point gates and saved points.
+
+**Crossfire**
+- **Machines:** each of the four paths has its own machine beside the web: a twin autocannon, a siege mortar, an incinerator and a jump pack. They are built as you invest.
+- **Detail panel:** it now matches the Foundry. It shows what a node does now, its next rank, what opens it, and how a corner changes its bridge.
+
+**Menu layouts**
+- **Larger text and controls:** Codex, Settings, Record contracts and Command Ranks use the space they have.
+- **Armory:** the item panel fits without paging, the inventory keeps a steady grid of 8 tiles per row, Tech-Part sockets line up, and the Talisman and Class pages fill their height.
+- **Fuller pages:** paged lists fill every row before they start a new page, and a heading no longer sits alone at the foot of a page.
+- **Empty lists:** Run history, Proving Ground and Tech-Parts say what is missing and how to get it.
+- **Fixed:** a list on the Loadout pages showed on every page and pushed text under the page buttons.
+
+**Live pictures**
+- **Commander portraits:** every commander has a face at the left of its Hull bar. It follows you with its eyes, flinches when hit and cracks as its Hull falls.
+- **Operators:** the living portrait from the vital signs panel is now on the Operator cards, in the Armory and on the results screen. Operators breathe, blink and look toward the pointer, and look hurt after a lost run.
+- **Sectors:** every sector tile shows a scene of its own place, which moves when the sector is selected or pointed at.
+- **Crates, Command Ranks and the Reactor Core:** crates, the six rank tracks and the reactor are drawn as real machines.
+- **Motion setting:** turning off screen and action animations keeps all pictures still.
+
+**Reactor Core (rebuilt)**
+- **Refund:** all Cores spent in the old Core tree are free again the first time you load your save.
+- **Rods:** six rods with 10 ranks each, 1 Core per rank. Output: ×1.13 damage. Casing: +8% Max Hull and +1% damage reduction. Focus: +2% crit chance and +8% crit damage. Breach: +5% damage to commanders. Purge: +1% dodge chance and 0.1% Max Hull repaired per second. Reclaim: +6% Scrap and +3% higher-rarity drops.
+- **Stages:** ranks in rods are fuel. The reactor reaches stage I at 6 fuel, II at 18, III at 36 and IV at 60. Each stage gives ×1.1 damage and +5% Max Hull.
+- **Cells:** stages I, II and IV each open a port for one cell. A cell costs 3 Cores, and taking it out gives them back.
+- **Surge:** ×1.2 damage. Hits deal 35% more for 2 seconds after a dash.
+- **Bastion:** +25% Max Hull and +6% damage reduction. Hits deal 20% more while you are above 80% Hull.
+- **Harvest:** ×1.1 damage, +25% Scrap, +20% XP and +20% higher-rarity drops.
+- **Relic:** +50% Mythic drop weight, and gear never rolls a stat in the lower half of its range.
+- **Vanguard:** weapons start a run 3 levels higher, and you get 1 more free reroll.
+- **Meltdown:** falling below 30% Hull vents the reactor for 1200% ATK and a 1.5 second stun around you. 30 second cooldown.
+- **Overburn:** opens at stage IV. 50 ranks at 2 Cores each, with ×1.02 damage and +2% Max Hull per rank.
+
+**Command Ranks**
+- **Milestones:** every 10th rank in a track pays extra. Firepower: +5% damage. Cadence: +3% fire rate. Lethality: +10% crit damage. Bulwark: +5% Max Hull. Mobility: +5% pickup radius. Fortune: +5% Scrap.
+- **Mobility:** each rank also gives +2% pickup radius, so ranks past the speed limit still count.
+- **Buying:** a second button buys up to the next milestone. Each track shows its total bonus and what comes next.
+
+**Music and sound**
+- **Menu music:** a slower, calmer version of Iron March over a soft heartbeat, with bells from the older menu music.
+- **Night Shift (regular waves):** darker and slower at 90 beats per minute, with lower synths and without the bright chords. It alternates between a full drive, a stripped stretch and a dark turn.
+- **Siege Engine (commanders):** 97 seconds instead of 32. The slow opening plays once and never returns. After it come full weight, a hollow half-speed stretch, a climb that starts heavy and gathers speed, a second peak with its own tune and a way down that lands on the first peak. Low strings and a heavy bass riff drive the fast parts, and the end slows down into the loop.
+- **Last Rites (raids):** 144 seconds instead of 44. A slow hymn on low strings, a climb that speeds up, a beat of silence, then one heavy drop. After it the track goes quiet, rises into a full-speed charge, turns solemn and thins out into the loop.
+- **Raid boss pressure:** the raid music plays up to 4% faster as the boss loses Hull.
+- **Choosing music:** Settings, Audio has a Soundtrack list. Auto plays Night Shift for waves, Siege Engine for commanders and Last Rites for raids. A chosen track plays in every fight. The faster Iron March can still be chosen.
+- **Layers:** each track adds instruments as the fight gets harder, and the commander and raid music grows as the commander's Hull falls.
+- **No cymbals:** the cymbals and bright hi-hats are gone, and the snare is darker.
+- **Sound effects (rebuilt):** 243 effects with 624 takes replace the shared sounds. Weapons, evolutions, skills, Siege Cores, hostiles, commander attacks, hazards, objectives and menu actions have their own sounds, with 2 to 6 takes each.
+- **Gunfire and blasts:** starting weapons fire real gunshots and cannons that match their look and name. An explosion is one deep blast with a smooth rumble, without ringing, sparkling or shaking parts.
+- **Borrowed Time and Null Meridian:** zones tick like a real clock, the hands strike like swords, and the hour hand is wound up, swings and slams. A zone opens on a low clock strike. A mode switch hits at once and then time runs down like a stopped tape. The Reality Tear is a deep rip without crackle.
+- **Operator:** dashing, blocking and taking damage are armor, cloth and breath sounds.
+- **Detail by importance:** a button is one short tick and an early weapon has one or two parts. SS and SSS weapons, commander attacks and big blasts are built from many layers.
+- **Ambience:** each sector has its own background sound with distant events.
+- **Mix:** the music leads and effects sit under it. Basic attacks are quietest, crowded fights ease off further, and effects drop again against commanders and in raids. Major commander attacks stay at full strength.
+- **Volume:** Settings has Master, Sound effects, Music, Menu music, UI and Ambience, each with a live level meter.
+- **Fallback:** if a recording cannot be loaded, the game plays the old live sound instead.
+- **Size:** the sound adds about 28 MB to the game folder.
+
+**Early game and routes**
+- **Hostile Hull:** in Sector Ops and Swarm Mode, Hull now also grows by 22% per wave up to wave 12, 12% up to wave 30 and 5% after that. Before, hostiles fell on contact from about wave 8, even on a new save.
+- **Commanders:** they have 3 times the Hull in these modes, and 6% more for every wave after 5.
+- **Speed:** hostiles in these modes move 8% faster.
+- **Levels:** levels after 8 need more XP, up to 2.5 times as much, so one run no longer fills every upgrade.
+- **Main Road:** loot rises by 15% instead of 25%, and nothing changes on the way.
+- **Breaker Yards:** +45% Scrap. Hostiles have 25% more Hull and the commander 50% more.
+- **Officer Quarter:** 20% more hostiles are Elites, and all hostiles deal 20% more damage.
+- **Supply Depot:** repairs 40% Hull and gives 1 free reroll. Hostiles move 10% faster.
+- **Flank Road:** the commander has 30% less Hull and deals 15% less damage, but 25% more hostiles arrive.
+- **Armored Column:** 50% more hostiles with 30% more Hull, for 30% more XP.
+- **Vault Road:** the commander has 80% more Hull, deals 40% more damage and drops 2 extra items: Epic or better before wave 15, Legendary or better after it.
+
+**Runaway damage (fixed)**
+- **Cause:** effects sized from your DPS, such as Siege Cores and Chain Detonator, counted their own hits. They grew without limit, and Threat Lock raised commander Hull to match until it could not be killed.
+- **Fix:** these effects are now sized from your weapons only.
+- **Damage report:** these effects are listed by name instead of under "Other sources".
+
+**Less clutter**
+- **Damage numbers:** small hits next to a much larger number are not written, and OVERCRIT is written once per area.
+- **Pickups:** pickups that lie close together merge, and nothing is lost.
+- **Synergies:** the list above the weapon slots is now one line with the count and the newest one.
+- **Skill bar:** Kill Lane no longer covers the sixth weapon slot, and long skill names wrap instead of being cut.
+- **Commander name:** it no longer runs into the numbers beside it.
+
+**Performance**
+- **GPU effects:** sparks, flames, smoke and pickups are drawn in batches on the graphics card. It can be turned off in Settings.
+- **Automatic sharpness:** when frames run late, the picture gets less sharp for a while and recovers when there is room. It can be turned off in Settings.
+- **Target search:** shots without a target looked for one in every step instead of a few times per second. This and a faster search table cut the calculation of a maxed fight by about 30%.
+- **Labels and Hull panel:** countdown labels are drawn once and reused, and the Hull panel no longer makes the browser lay out the page on every frame.
+- **FPS line:** it now shows how many milliseconds the fight and the drawing take per frame, and sits under the weapon slots.
+- **Fast-forward:** 5x speed at 60 FPS now calculates the fight 3 times per frame instead of 5.
+
+**Test mode**
+- **Where:** Settings, Controls and data, Save Data. It needs a code that changes with every build.
+- **Own save:** it runs on a copy of your save, so real progress is never touched. Restarting the game leaves test mode.
+- **Tools:** unlock everything, fill supplies, set Account Level and Cores, add gear, turn on invincibility or full charges, and call commanders or skip waves from the pause menu.
+
+**Crossfire (replaces the Atlas)**
+- **Four paths:** direct damage at the top, area damage on the right, damage over time at the bottom, and Hull, shield and speed on the left.
+- **48 nodes, 103 points:** most nodes hold 1 to 3 ranks and every rank costs 1 Perk Point.
+- **Four bridges:** each joins two paths next to each other and opens from either side.
+- **Four corners:** a stronger version of each bridge, with a price. A corner needs the full bridge and 6 points in both paths.
+- **Look:** the tree has no coloured areas behind the paths.
+- **Buying:** click a node for a rank, or click a locked node to buy the way to it. Right click takes a rank back. The panel shows the current rank and the next one.
+- **Refund:** points spent in the old Atlas are free again the first time you load your save.
+- **After-Action Report:** a new Field Logistics node in the Foundry with +6% XP and +4% scrap per rank, 3 ranks. It replaces the XP and scrap nodes of the old Atlas.
+- **Removed with the Atlas:** its loot luck, pickup radius and cooldown nodes, and its keystones. The Foundry still has loot luck, pickup radius and cooldown nodes.
+
+**Firing Line (direct damage)**
+- **First Round:** +10% damage.
+- **Steady Aim (3 ranks):** +4% crit chance, per rank.
+- **Quick Hands (3 ranks):** +5% fire rate, per rank.
+- **Hollow Points (3 ranks):** +15% crit damage, per rank.
+- **Follow-Up (3 ranks):** Each hit on the same hostile adds 2% damage to the next one, up to 3 times, per rank.
+- **Between the Eyes:** Crits deal 40% more damage to hostiles above 80% Hull.
+- **Lucky Eight:** Every 8th hit deals double damage.
+- **Red Mist:** Each kill gives +2% fire rate for 5 seconds, up to 30%.
+- **Headhunter (3 ranks):** +8% damage to commanders, per rank.
+- **Long Reach (3 ranks):** +8% damage to targets beyond 300px, per rank.
+
+**Blast Radius (area damage)**
+- **Wide Berth:** +10% area.
+- **Packed Charge (3 ranks):** +8% explosion damage, per rank.
+- **Through and Through (2 ranks):** +1 pierce, per rank.
+- **Ricochet (3 ranks):** 8% chance for a hit to jump to a nearby hostile for 40% damage, per rank.
+- **Crowd Work (3 ranks):** +2% damage for each other hostile close to the target, up to 6, per rank.
+- **Aftershock:** Explosions go off again after 0.4 seconds for 35% damage.
+- **Domino:** Killed hostiles explode for 30% of the killing hit.
+- **Overbuilt:** +30% area, −8% fire rate.
+- **Shaped Charge (3 ranks):** +10% explosion damage, per rank.
+- **Blast Doors (3 ranks):** +6% area, per rank.
+
+**Slow Burn (damage over time)**
+- **Pilot Light:** Hits set hostiles smouldering for 20% of the damage dealt, over 3 seconds.
+- **Fuel Mix (3 ranks):** +10% damage over time, per rank.
+- **Long Fuse (3 ranks):** +10% effect duration, per rank.
+- **Open Wounds (3 ranks):** 8% chance for a hit to open a wound: 80% of the damage dealt again, over 3 seconds, per rank.
+- **Kindling (3 ranks):** Damage over time is 4% stronger for each different status on the hostile, per rank.
+- **Fever Pitch:** Damage over time can crit, for double damage.
+- **Incubation:** When a hostile dies, the damage over time left on it moves to the 3 nearest hostiles.
+- **Terminal:** Damage over time is 60% stronger on hostiles below 35% Hull.
+- **Slow Poison (3 ranks):** +5% damage to targets with a status, per rank.
+- **Hot Coals (3 ranks):** +12% damage over time, per rank.
+
+**Staying Power (hull, shield and speed)**
+- **Thick Skin:** +10% Max Hull.
+- **Laminate (3 ranks):** +5% Max Hull, +1% damage reduction, per rank.
+- **Light Feet (3 ranks):** +5% move speed, per rank.
+- **Spare Shield (3 ranks):** After 4 seconds without a hit, a shield charges up to 8% of Max Hull, per rank.
+- **Side Step (3 ranks):** +2% dodge chance, -4% dash cooldown, per rank.
+- **Shatterglass:** When your shield breaks it explodes for 600% ATK around you. 3 second cooldown.
+- **Second Wind:** Dropping below 35% Hull repairs 25% of it over 3 seconds. 25 second cooldown.
+- **Never Stop:** You take 15% less damage while moving.
+- **Deep Reserves (3 ranks):** +6% Max Hull, per rank.
+- **Overtime (3 ranks):** Regenerate 0.2% Max Hull per second, per rank.
+
+**Bridges**
+- **Shatter (Firing Line and Blast Radius):** Crits burst for 18% of the hit in a small area, at 3 ranks.
+- **Contagion (Blast Radius and Slow Burn):** Smouldering and wounded hostiles pass 18% of each tick to 4 others close by, at 3 ranks.
+- **Slash and Burn (Slow Burn and Staying Power):** Moving leaves burning ground for 180% ATK per second. Damage over time restores up to 1.5% Max Hull as shield per second, at 3 ranks.
+- **Momentum (Staying Power and Firing Line):** While moving, +15% damage per 300 move speed, up to 36%. While shielded, +12% damage, at 3 ranks.
+
+**Corners**
+- **Glass Storm (Firing Line and Blast Radius):** Shatter bursts are 60% wider, 50% stronger, and also hit the first target. −15% Max Hull.
+- **Epidemic (Blast Radius and Slow Burn):** Contagion reaches twice as far, and infected hostiles take 20% more damage. −10% damage.
+- **Walking Fire (Slow Burn and Staying Power):** Burning ground is 60% wider, lasts twice as long and slows hostiles by 30%. −10% Max Hull.
+- **Full Tilt (Staying Power and Firing Line):** Momentum counts twice while you move. After 1 second of standing still you take 25% more damage.
+
 
 ### v2.6.2 Update
 
@@ -1601,7 +1935,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.6.2. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v3.0.0. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1611,5 +1945,11 @@ Open minor and medium issues in v2.6.2. Critical and major bugs are fixed as the
 | Controller | In a browser, sound can stay off until the first key press or mouse click, because browsers do not count controller buttons as a first interaction. | Sound from the first controller press. |
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
 | Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
+| Performance | At 5x speed with a maxed build and a full field, the frame rate can still drop below 60 FPS. | A steady 60 FPS at every speed. |
+| Balance | The new Operator damage order, unlock levels and smart picks are checked in simulation only. | Verified by playtesting. |
+| Balance | The new hazards, thinner cover and clean sweep bonus are checked in simulation only. | Verified by playtesting. |
+| Balance | The Foundry Doctrine and Specialization Method bonuses are checked in tests only, and displayed Power counts only a part of them. | Verified by playtesting, and counted in Power. |
+| Balance | Two Perk Points per level make levels 1 to 100 stronger than before, and the Paragon XP curve is checked by calculation only. | Verified by playtesting. |
+| Balance | The harder early game and routes are checked with a simulated player only. | Verified by playtesting. |
 | Balance | Two SSS weapons, Temporal Energy and the reworked older weapons are checked in simulation only. | Verified by playtesting. |
 | Balance | v2.0 to v2.6 numbers (kill chain upgrades, Overdrive, Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

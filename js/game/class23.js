@@ -138,7 +138,7 @@
     const e = G.boss, R = G.q23, P = G.player; if (!e || e.dead || !e.marked || e.arrT > 0 || e.phInv > G.time) return;
     if ((R.mCd -= dt) > 0) return; R.mCd = e.phase === 2 ? 6 : 8;
     const k = e.marked.x, dmg = e.dmg * 0.8, base = { owner: e, col: '#ff4d3a' };
-    if (k === 'bracket') { for (let i = 0; i < 5; i++) { const a = i / 4 * TAU + Math.PI / 4, d = i < 4 ? 165 : 0; C.tele(Object.assign({ k: 'circle', x: U.clamp(P.x + Math.cos(a) * d, G.B.x0 + 60, G.B.x1 - 60), y: U.clamp(P.y + Math.sin(a) * d, G.B.y0 + 60, G.B.y1 - 60), r: 82, T: i < 4 ? 1.15 : 1.75, dmg }, base)); } play('charge'); }
+    if (k === 'bracket') { for (let i = 0; i < 5; i++) { const a = i / 4 * TAU + Math.PI / 4, d = i < 4 ? 165 : 0; C.tele(Object.assign({ k: 'circle', x: U.clamp(P.x + Math.cos(a) * d, G.B.x0 + 60, G.B.x1 - 60), y: U.clamp(P.y + Math.sin(a) * d, G.B.y0 + 60, G.B.y1 - 60), r: 82, T: i < 4 ? 1.15 : 1.75, dmg }, base)); } play('barrage'); }
     else if (k === 'lances') { const a0 = Math.atan2(P.y - e.y, P.x - e.x); for (let i = -1; i <= 1; i++) C.tele(Object.assign({ k: 'line', x: e.x, y: e.y, a: a0 + i * 0.3, len: 1300, w: 44, T: 1.2, dmg, snd: 'raillance' }, base)); play('lock'); }
     else { const a0 = Math.atan2(P.y - e.y, P.x - e.x); for (let i = 0; i < 4; i++) C.tele(Object.assign({ k: 'missile', x: e.x, y: e.y, a: a0 + (i - 1.5) * 0.5, spd: 240, turn: 1.4, life: 5, T: 0.6 + i * 0.15, dmg: dmg * 0.9 }, base)); play('lock'); }
   };

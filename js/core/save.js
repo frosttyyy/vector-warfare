@@ -1,6 +1,11 @@
 // VECTOR WARFARE v2.0.1 — save persistence through LL.Platform.storage (schema 20; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
 (function (LL) {
   const KEY = 'vectorwarfare.save.v20', LEGACY_KEYS = ['vectorwarfare.save.v19', 'vectorwarfare.save.v18', 'vectorwarfare.save.v17', 'vectorwarfare.save.v16', 'vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
+  const LV = {
+    CAP: 100, PER: 2, PG: 3, EVERY: 5, // Perk Points per level and per Paragon level; every 5th Paragon level pays 1 Reset Core and 1 Solaris
+    need: l => Math.round(120 * Math.pow(l, 1.35)), pgNeed: p => Math.round(75000 * Math.pow(1 + p * 0.12, 1.6)),
+    points: a => a.level * LV.PER + (a.pg || 0) * LV.PG
+  };
   const U = LL.U;
 
   const defaults = () => ({
@@ -8,15 +13,15 @@
     grants: { v12: false, v12Seen: false, v14tree: false, v14Seen: true },
     techparts: { inv: [], sockets: {}, seq: 0 },
     account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0, solaris: 0 }, // v1.6: 'solar' is shown as Divine Cores; Solaris from the Celestial Forge
-    armory: { weapon: 'pulse', operator: 'deadeye', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null, secondary: null, ultimate: null }, charms: [] },
+    armory: { weapon: 'pulse', operator: 'baseline', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null, secondary: null, ultimate: null }, charms: [] },
     crates: { pityEpic: 0, pityMythic: 0, pityVault: 0, pityS: 0, opened: 0, wishlist: null, setTarget: null },
     progress: { sector: 'foundry', sectors: {}, cleared: {}, bestPower: 0, swarms: 0, raid: { cleared: {}, best: {} }, swarmBest: 0, dungeon: { cleared: {}, best: 0 } },
     skills: {},
-    unlocks: { operators: ['baseline', 'deadeye', 'vulcan'] },
+    unlocks: { operators: ['baseline'] },
     inventory: [],
     settings: {
       aimMode: 'auto', volume: 0.7, volSfx: 1, volUi: 1, volMusic: 0.5, atmos: true, muted: false, fullscreen: false, clarity: false, shake: 1, difficulty: 'standard', damageNumbers: true,
-      vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
+      gpuFx: true, dynRes: true, volAmb: 0.6, volMenu: 0.5, score: 'auto', vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoSmart: true, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
       autoSalvage: {
         enabled: false,
         rarities: { common: true, rare: true, epic: false, legendary: false, mythic: false },
@@ -95,7 +100,7 @@
     d.settings.damageNumbers = d.settings.dmgNums !== 'off'; d.settings.showFps = d.settings.showFps === true;
     if (!d.unlocks || !Array.isArray(d.unlocks.operators)) d.unlocks = { operators: [] };
     d.unlocks.operators = [...new Set(d.unlocks.operators.map(o => LL.OPERATOR_REMAP[o] || o))].filter(o => LL.OPERATORS[o]);
-    for (const o of ['baseline', 'deadeye', 'vulcan']) if (!d.unlocks.operators.includes(o)) d.unlocks.operators.push(o);
+    if (LL.OPS33) LL.OPS33.sanitize(d, raw); // v3.0.0: Operators open by level; saves from before keep the ones they had
     if (LL.Tree) LL.Tree.raw = d.skills; // v1.4: lets the v14 migration tell whether the old tree had points to refund
     const sk = {}; let spent = 0;
     if (d.skills && typeof d.skills === 'object') for (const n of LL.SKILLS) { const r = U.clamp(Math.floor(+d.skills[n.id] || 0), 0, n.max); if (r) { sk[n.id] = r; spent += r; } }
@@ -108,11 +113,19 @@
     as.keepRollAbove = U.clamp(+as.keepRollAbove || 0, 0, 100);
     d.account.level = Math.max(1, Math.floor(+d.account.level || 1));
     d.account.xp = Math.max(0, +d.account.xp || 0);
+    d.account.pg = Math.max(0, Math.floor(+d.account.pg || 0));
+    if (d.account.level > LV.CAP) { // v2.7.0: levels past 100 are Paragon levels now, with the Reset Cores they would have paid
+      const up = d.account.level - LV.CAP; d.account.pg += up; d.account.level = LV.CAP; d.account.xp = 0; if (d.ascension && typeof d.ascension === 'object') d.ascension.cores = (+d.ascension.cores || 0) + Math.floor(up / LV.EVERY);
+    }
     d.account.scrap = Math.max(0, Math.floor(+d.account.scrap || 0));
-    if (spent > d.account.level) d.skills = {}; // corrupted/over-spent tree -> full refund
+    if (spent > LV.points(d.account)) d.skills = {}; // corrupted/over-spent tree -> full refund
     d.settings.volume = U.clamp(+d.settings.volume, 0, 1);
     d.settings.shake = U.clamp(+d.settings.shake, 0, 1);
     // v6: VFX intensity, game speed, mode/raid/portal selections, raid progress, grounded name remap
+    for (const k of ['gpuFx', 'dynRes']) d.settings[k] = d.settings[k] !== false; // v2.7.0
+    { const v = d.settings.volAmb; d.settings.volAmb = typeof v === 'number' && Number.isFinite(v) ? U.clamp(v, 0, 1) : 0.6;
+      const old = raw && raw.settings, m = old && old.volMenu === undefined ? +old.volMusic : d.settings.volMenu; d.settings.volMenu = typeof m === 'number' && Number.isFinite(m) ? U.clamp(m, 0, 1) : 0.5; // an older save starts at its music volume
+      if (!['auto', 'march', 'siege', 'choir', 'pulse'].includes(d.settings.score)) d.settings.score = 'auto'; }
     for (const k of ['volSfx', 'volUi']) { const v = +d.settings[k]; d.settings[k] = Number.isFinite(v) ? U.clamp(v, 0, 1) : 1; } // v2.0.6 volume buses
     d.settings.clarity = d.settings.clarity === true;
     d.settings.fullscreen = d.settings.fullscreen === true; // v2.0.7 desktop app only
@@ -152,7 +165,7 @@
     st.resW = U.clamp(Math.round(+st.resW || 1920), 640, 7680); st.resH = U.clamp(Math.round(+st.resH || 1080), 360, 4320);
     st.nativeCap = st.nativeCap !== false; // v1.3: 1080p native buffer cap (on unless the player turned it off)
     st.uiScale = U.clamp(Math.round((+st.uiScale || 1) * 20) / 20, 0.75, 1.5);
-    st.autoDraft = st.autoDraft === true;
+    st.autoDraft = st.autoDraft === true; st.autoSmart = st.autoSmart !== false;
     const RULES = ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'];
     st.autoPri = Array.isArray(st.autoPri) ? [...new Set(st.autoPri.filter(r => RULES.includes(r)))] : [];
     for (const r of RULES) if (!st.autoPri.includes(r)) st.autoPri.push(r);
@@ -193,6 +206,8 @@
     return d;
   }
 
+  // v2.7.0 test mode (ui/test28.js): while `main` holds the real save, everything is read from and written to a second slot
+  const TEST_KEY = 'vectorwarfare.test.v20'; let main = null;
   const Save = LL.Save = {
     data: null,
     // v2.0.1: storage goes through LL.Platform.storage (localStorage in the browser). load() is synchronous when the backend
@@ -221,7 +236,7 @@
     fresh() { this.blocked = true; this.data = sanitize(null); return this.data; }, // storage failed to load: play on a fresh profile without overwriting what is stored
     save() {
       if (!this.data || this.blocked) return;
-      LL.Platform.storage.set(KEY, JSON.stringify(this.data)).catch(e => { console.warn('save failed', e); if (this.onError) this.onError(e); });
+      LL.Platform.storage.set(main ? TEST_KEY : KEY, JSON.stringify(this.data)).catch(e => { console.warn('save failed', e); if (this.onError) this.onError(e); });
     },
     exportJSON() { return LL.Platform.saveFile('vector-warfare-save.json', JSON.stringify(this.data, null, 2)); },
     importJSON(text) {
@@ -230,10 +245,34 @@
       this.data = sanitize(parsed);
       this.blocked = false; this.save(); // v2.0.7: an import is a deliberate choice, so it also ends the "stored save left untouched" state
     },
+    clean: raw => sanitize(raw),
+    openTest() {
+      if (main) return Promise.resolve();
+      return Promise.resolve(LL.Platform.storage.get(TEST_KEY)).catch(() => null).then(text => {
+        if (main) return;
+        let raw = null; try { raw = JSON.parse(text || 'null'); } catch (e) { raw = null; }
+        this.save(); main = { data: this.data, blocked: this.blocked }; this.blocked = false;
+        if (raw && raw.account) this.data = sanitize(raw); else this.copyToTest();
+        this.save();
+      });
+    },
+    copyToTest() { if (main) this.data = sanitize(JSON.parse(JSON.stringify(main.data))); },
+    closeTest() { if (!main) return; this.save(); this.data = main.data; this.blocked = main.blocked; main = null; },
     reset() { this.data = sanitize(null); this.blocked = false; this.save(); },
-    acctXpNeed(lvl) { return Math.round(120 * Math.pow(lvl, 1.35)); },
-    // Perk points: 1 per account level (retroactive), minus ranks spent
-    perkTotal() { return this.data.account.level; },
+    // Account levels end at LV.CAP. After that XP fills Paragon levels (account.pg), which cost far more and stay through a Core Ascension.
+    acctXpNeed: LV.need, LV,
+    xpNeed(a) { return a.level < LV.CAP ? LV.need(a.level) : LV.pgNeed(a.pg || 0); },
+    xpTotal(a) { let t = a.xp || 0; for (let l = 1; l < (a.level || 1); l++) t += LV.need(l); for (let p = 0; p < (a.pg || 0); p++) t += LV.pgNeed(p); return t; },
+    // pays XP into the account; returns { levels, paragon } gained
+    addXp(a, xp) {
+      const r = { levels: 0, paragon: 0 }; a.xp += Math.max(0, xp || 0);
+      for (let n = this.xpNeed(a); a.xp >= n; n = this.xpNeed(a)) { a.xp -= n; if (a.level < LV.CAP) { a.level++; r.levels++; } else { a.pg = (a.pg || 0) + 1; r.paragon++; } }
+      if (LL.OPS33) LL.OPS33.open(this.data, a);
+      return r;
+    },
+    lvlSum(a) { a = a || this.data.account; return a.level + (a.pg || 0); }, // for everything that counts both
+    // Perk Points come from the levels, minus ranks spent
+    perkTotal() { return LV.points(this.data.account); },
     perkSpent() { return Object.values(this.data.skills).reduce((a, b) => a + b, 0); },
     rank(id) { return this.data.skills[id] || 0; },
     sectorUnlocked(id) { const sc = LL.sector(id); return !sc.unlock || !!(this.data.progress.sectors[sc.unlock] && this.data.progress.sectors[sc.unlock].cleared); },

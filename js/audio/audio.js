@@ -11,9 +11,9 @@
     comp.threshold.value = -16; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.15;
     A.master = A.ctx.createGain();
     A.master.connect(comp); comp.connect(A.ctx.destination);
-    A.bus = { sfx: A.ctx.createGain(), ui: A.ctx.createGain(), music: A.ctx.createGain() }; // v2.0.6: effects and interface buses, both into the master; v2.2.0: music
-    A.musicLp = A.ctx.createBiquadFilter(); A.musicLp.type = 'lowpass'; A.musicLp.frequency.value = 9000; A.bus.music.connect(A.musicLp); A.musicLp.connect(A.master); // music22.js closes it on low Hull and in menus
-    for (const k of ['sfx', 'ui']) A.bus[k].connect(A.master);
+    A.bus = { sfx: A.ctx.createGain(), ui: A.ctx.createGain(), music: A.ctx.createGain(), menu: A.ctx.createGain(), amb: A.ctx.createGain() }; // v2.0.6: effects and interface buses, both into the master; v2.2.0: music
+    A.musicLp = A.ctx.createBiquadFilter(); A.musicLp.type = 'lowpass'; A.musicLp.frequency.value = 9000; A.bus.music.connect(A.musicLp); A.bus.menu.connect(A.musicLp); A.musicLp.connect(A.master); // music22.js closes it on low Hull and in menus
+    for (const k of ['sfx', 'ui', 'amb']) A.bus[k].connect(A.master);
     const len = A.ctx.sampleRate;
     A.noiseBuf = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
     const d = A.noiseBuf.getChannelData(0);
@@ -25,6 +25,8 @@
     const s = LL.Save.data.settings;
     A.master.gain.setTargetAtTime(s.muted ? 0 : s.volume * 0.55, A.ctx.currentTime, 0.02);
     A.bus.sfx.gain.setTargetAtTime(s.volSfx, A.ctx.currentTime, 0.02); A.bus.ui.gain.setTargetAtTime(s.volUi, A.ctx.currentTime, 0.02);
+    A.bus.amb.gain.setTargetAtTime(s.volAmb === undefined ? 0.6 : s.volAmb, A.ctx.currentTime, 0.05);
+    A.bus.menu.gain.setTargetAtTime(s.volMenu === undefined ? 0.5 : s.volMenu, A.ctx.currentTime, 0.05);
     A.bus.music.gain.setTargetAtTime(s.volMusic === undefined ? 0.5 : s.volMusic, A.ctx.currentTime, 0.05);
   };
 

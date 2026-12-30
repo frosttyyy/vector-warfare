@@ -14,7 +14,7 @@
   // A. Rewards, contracts, milestones
   // =====================================================================================================
   const PAYN = { scrap: ['Scrap', ''], keys: ['Keys', 'key'], designs: ['Designs', ''], solar: ['Divine', 'dv'], voidc: ['Void', 'vd'], solaris: ['Solaris', 'sl'] };
-  UI.payHTML = pay => '<span class="pay21">' + Object.keys(PAYN).filter(k => pay[k]).map(k => '<i class="' + PAYN[k][1] + '"><b class="num">+' + fmt(pay[k]) + '</b> ' + PAYN[k][0] + '</i>').join('') + '</span>';
+  UI.payHTML = pay => '<span class="pay21">' + Object.keys(PAYN).filter(k => pay[k]).map(k => '<i class="' + PAYN[k][1] + '">' + (UI.curIcon ? UI.curIcon(PAYN[k][0].toLowerCase().split(' ')[0]) : '') + '<b class="num">+' + fmt(pay[k]) + '</b> ' + PAYN[k][0] + '</i>').join('') + '</span>';
   const bar = (k, cls) => '<div class="mtr' + (cls ? ' ' + cls : '') + '"><i style="width:' + (U.clamp(k, 0, 1) * 100).toFixed(1) + '%"></i></div>';
   const contractRow = s => {
     const c = L.contracts()[s], can = L.canSwap(s);
@@ -34,7 +34,7 @@
         '<div class="mlg21">' + Object.entries(L.GROUPS).map(([g, n]) => { const list = L.MILES.filter(m => m.grp === g); return '<section><div class="mlh21"><label class="cap">' + n + '</label><span class="num">' + list.filter(m => L.d().ms[m.id]).length + ' / ' + list.length + '</span></div>' + list.map(mileRow).join('') + '</section>'; }).join('') + '</div>';
     },
     runs: () => {
-      const H = L.d().h; if (!H.length) return '<p class="note">No runs recorded yet. Your last ' + L.HIST + ' runs appear here with the build you used.</p>';
+      const H = L.d().h; if (!H.length) return UI.empty('r_main', 'No runs yet', 'Your last ' + L.HIST + ' runs are kept here with the build you used, so you can compare them.', '<button class="btn primary" data-act="deploy">Go to Deploy</button>');
       return '<p class="note">Your last ' + L.HIST + ' runs. Load build equips the gear, Talismans, artifacts and Operator you deployed with.</p><div class="hs21">' + H.map((h, i) => {
         const w = LL.WEAPONS[h.w], where = h.m === 'raid' ? 'Boss Raid' : h.m === 'dungeon' ? 'Dungeon Expedition' : h.m === 'swarm' ? 'Swarm Mode' : h.m === 'rush' ? 'Boss Rush' : (LL.SECTORS.find(s => s.id === h.s) || { name: 'Sector Ops' }).name;
         const got = h.m === 'raid' ? 'Tier ' + roman(h.wv) : h.m === 'dungeon' ? 'Depth ' + roman(h.wv) : h.m === 'rush' ? h.wv + (h.wv === 1 ? ' boss' : ' bosses') : 'Wave ' + h.wv;
@@ -152,7 +152,7 @@
       '<label class="cap">Target</label><div class="rgs21" role="radiogroup" aria-label="Target">' + Object.entries(L.TARGETS).map(([k, t]) => opt('target', k, o.target === k, t[0], t[1])).join('') + '</div>' +
       '<label class="cap">Stage of the run</label><div class="rgs21" role="radiogroup" aria-label="Stage of the run">' + opt('stage', 'drop', o.stage === 'drop', 'At drop', 'Your Primary and starting gear only.') + opt('stage', 'w10', o.stage === 'w10', 'Wave 10 build', 'Auto-drafted, same offers every test.') + opt('stage', 'w20', o.stage === 'w20', 'Wave 20 build', 'Auto-drafted, same offers every test.') + '</div>' +
       '<button class="btn primary launch" data-act="rgGo">Start test<small>' + esc(M.difficulty().name) + ' · ' + L.TARGETS[o.target][0] + '</small></button></div>' +
-      '<div class="rgr21"><label class="cap">Saved results · ' + L.TARGETS[o.target][0] + ' · ' + L.STAGES[o.stage][0] + '</label>' + (rows || '<p class="note">No results for this target and stage on ' + esc(M.difficulty().name) + ' yet. Save builds as presets in the Build tab to compare them here.</p>') + '</div></div>';
+      '<div class="rgr21"><label class="cap">Saved results · ' + L.TARGETS[o.target][0] + ' · ' + L.STAGES[o.stage][0] + '</label>' + (rows || UI.empty('hud_dps', 'No results yet', 'Run this test on ' + esc(M.difficulty().name) + ' and the result lands here. Builds saved as presets in the Build tab can be compared side by side.')) + '</div></div>';
   };
   A.rgSet = el => { const k = el.dataset.k, v = el.dataset.id; UI.rangeOpt[k] = k === 'build' && v !== 'current' ? +v : v; UI.showArmory(); };
   A.rgGo = () => { const o = UI.rangeOpt; if (!L.startLab(o.build, o.target, o.stage)) { play('deny'); UI.toast('This build cannot be tested'); } };

@@ -1,6 +1,7 @@
 // VECTOR WARFARE v2.5.3 — screens that fit. Loads after icons251.js (last UI file).
-// Every menu and sheet is laid out for a 1600x900 view (draw.js scales the whole UI to the window), so nothing scrolls:
+// Every menu and sheet is laid out for a 1600x900 view (draw.js scales the whole UI to the window), so screens do not scroll:
 //   1. arrange()  splits a tall screen into named tabs, or moves blocks into the space beside them
+//      the Armory's item grid is the exception, it scrolls (inv())
 //   2. flow()     turns a list that is still too long into pages; the wheel, Page Up / Page Down and the arrows turn them
 //   3. squeeze    a small leftover is scaled away; only below 74 percent (a very large UI scale) does the screen scroll again
 // It runs on a MutationObserver over #screens, before the frame is painted, so screens keep rendering with plain innerHTML.
@@ -58,11 +59,6 @@
       const ph = q('.dpanel .dph', main), pn = ph && q('small', ph); if (pn) { ph.title = pn.textContent; pn.remove(); }
       if (modes) main.prepend(modes);
       split('dep', q('h2', head), 'afterend', [['mission', 'Mission', [modes, ...mis, ...sec, line]], ['op', 'Operator', [ops]]]);
-      if (ops) { // operators: a row of badges, one dossier below
-        const cards = qa('.dop', ops), on = Math.max(0, cards.findIndex(c => c.classList.contains('on'))), box = mk('div', 'opd253');
-        cards.forEach((c, i) => { const d = mk('div', 'ops253'); d.append(mk('h3', '', q('.doph b, .doph h3', c) ? q('.doph b, .doph h3', c).innerHTML : ''), ...qa('.perk', c)); d.hidden = i !== on; box.append(d); const see = () => { [...box.children].forEach((x, j) => { x.hidden = j !== i; }); cards.forEach((x, j) => x.classList.toggle('see', j === i)); }; c.addEventListener('mouseenter', see); c.addEventListener('focusin', see); });
-        ops.addEventListener('mouseleave', () => { [...box.children].forEach((x, j) => { x.hidden = j !== on; }); cards.forEach(x => x.classList.remove('see')); }); ops.append(box);
-      }
     } else if (is('armory')) {
       const doll = q('.a3-l>.paperdoll', f), sec2 = q('.a3-l>.x18row', f); if (doll && sec2) doll.after(sec2);
       const b = q('.bld19', f); if (b) { const sum = q('.bsum19', b); const m = q('.mast25', b), cols = q('.bcols19', b), chips = q('.opchips19', b); if (m && cols) cols.prepend(m); if (chips && cols) cols.prepend(chips); split('build', sum || b, sum ? 'afterend' : 'afterbegin', [['class', 'Class', [chips, m, q('.spec19', b)]], ['gear', 'Artifacts and slots', [q('.art19', b), q('.side19', b)]]]); const sy = q('.syn19', b), bar = q('.sub253', b); if (sy && bar) { const w = sy.parentElement; w.classList.add('syn254'); bar.append(w); } for (const n of qa('.spec19>.note,.mtt25>.note', b)) { n.parentElement.title = n.textContent; n.remove(); } }
@@ -80,14 +76,14 @@
   // ---------------- 2. pages ----------------
   const isGrid = e => /grid|flex/.test(getComputedStyle(e).display) && e.children.length > 1, CAP = '.cap,.cxsec,h3,.sthead0';
   const FLOW = [ // [list, column it stands in (space below the list is kept free), children that stay on every page]
-    ['.cxbody', null, '.sort20'], ['.a3-l'], ['.a3-m'], ['.a3-r .grid', '.a3-r'], ['.a3-r'], ['.tpclist', '.tpl'], ['.tpgrid', '.tpr'], ['.tpm'], ['.ftab>.fcol:first-child', null, '.fview'], ['.ftab>.fcol.side'], ['.scards', '.one253>div'], ['.ucards', '.one253>div'], ['.art19 .agrid19'],
-    ['.mlg21'], ['.lgrid'], ['.dsectors'], ['.wcards0'], ['.spanels'], ['.hist21'], ['.rgr21'], ['.ddlist'], ['.srows'], ['.cbanners']
+    ['.cxbody', null, '.sort20'], ['.a3-l'], ['.a3-m'], ['.tpclist', '.tpl'], ['.tpgrid', '.tpr'], ['.tpm:not(.t31)'], ['.ftab>.fcol:first-child', null, '.fview'], ['.ftab>.fcol.side'], ['.scards', '.one253>div'], ['.ucards', '.one253>div'], ['.art19 .agrid19'],
+    ['.mlg21'], ['.lgrid'], ['.dsectors'], ['.wcards0'], ['.hist21'], ['.rgr21'], ['.ddlist'], ['.srows'], ['.cbanners']
   ];
   const last = e => { const k = [...e.children].filter(x => shown(x) && getComputedStyle(x).position !== 'absolute'); return k.length ? k[k.length - 1] : null; };
   function flow(list, col, pin, key, lim, z) {
     const R = rc(list); if (!R.height) return false;
     const tail = col && col !== list && last(col) ? Math.max(0, rc(last(col)).bottom - R.bottom) : 0, box = list.closest('.cap26'), end = Math.min(lim - tail, box ? rc(box).bottom - parseFloat(getComputedStyle(box).paddingBottom) * z : 1e9); if (R.bottom <= end + 2) return false;
-    const it = []; const put = (el, host) => { const r = rc(el); if (r.height) it.push({ el, host, top: r.top, bottom: r.bottom, cap: !host && el.matches(CAP) }); };
+    const it = []; const put = (el, host) => { const r = rc(el); if (r.height) it.push({ el, host, top: r.top, bottom: r.bottom, cap: !host && el.matches(CAP) || el.matches('.mlh21') }); };
     if (isGrid(list) && getComputedStyle(list).flexDirection !== 'column' || list.matches('.grid,.tpclist,.lgrid,.dsectors')) for (const c of list.children) put(c, null);
     else for (const c of list.children) {
       if (!shown(c) || pin && c.matches(pin)) continue; const tb = c.tagName === 'TABLE' ? [...c.rows].slice(1) : null;
@@ -95,7 +91,8 @@
     }
     const rows = []; for (const i of it) { const r = rows[rows.length - 1]; if (r && r.host === i.host && i.top < r.bottom - 2) { r.els.push(i.el); r.bottom = Math.max(r.bottom, i.bottom); } else rows.push({ els: [i.el], host: i.host, top: i.top, bottom: i.bottom, cap: i.cap }); }
     if (rows.length < 2) return false;
-    const room = end - rows[0].top - 46 * z, pages = []; let cur = [], start = rows[0].top;
+    if (list.matches('.a3,.fcol') && rows[rows.length - 1].bottom <= end - 10 * z) return false; // the column is only as tall as its neighbour, its own content fits
+    const room = end - rows[0].top - (list.matches('.a3,.fcol') ? 56 : 46) * z, pages = []; let cur = [], start = rows[0].top;
     for (const r of rows) { if (cur.some(x => !x.cap) && r.bottom - start > room) { const keep = []; while (cur.length > 1 && cur[cur.length - 1].cap) keep.unshift(cur.pop()); pages.push(cur); cur = keep; start = (keep[0] || r).top; } cur.push(r); } pages.push(cur); if (pages.length < 2) return false;
     const p = PG[key] = Math.min(PG[key] || 0, pages.length - 1), on = new Set(pages[p].flatMap(r => r.els)), hosts = new Set(pages[p].map(r => r.host));
     for (const r of rows) { for (const e of r.els) e.classList.toggle('pg253', !on.has(e)); if (r.host) r.host.classList.toggle('pg253', !hosts.has(r.host)); }
@@ -107,8 +104,8 @@
   const turn = (key, d) => { const b = qa('.pgr253').find(x => q('[data-k]', x).dataset.k === key); if (!b) return; const n = (PG[key] || 0) + d; if (n < 0 || n >= +b.dataset.n) return; PG[key] = n; play('ui'); fit(); const nb = q('[data-k="' + key + '"][data-id="' + d + '"]'); if (nb && document.activeElement === document.body) nb.focus({ preventScroll: true }); };
   A.page253 = el => turn(el.dataset.k, +el.dataset.id);
   let wheelT = 0;
-  root.addEventListener('wheel', e => { const t = e.target; if (!t.closest || t.closest('#atlmap,.xs-list,.xsl')) return; const all = qa('[data-p253]'), l = t.closest('[data-p253]') || (all.length === 1 ? all[0] : all.find(x => x.parentElement.contains(t))); if (!l) return; const now = performance.now(); if (now - wheelT < 140 || Math.abs(e.deltaY) < 4) return; wheelT = now; turn(l.dataset.p253, e.deltaY > 0 ? 1 : -1); }, { passive: true });
-  document.addEventListener('keydown', e => { const d = e.key === 'PageDown' ? 1 : e.key === 'PageUp' ? -1 : 0; if (!d || /INPUT|TEXTAREA/.test((e.target || {}).tagName)) return; const l = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-p253]') || q('[data-p253]'); if (l) { e.preventDefault(); turn(l.dataset.p253, d); } });
+  root.addEventListener('wheel', e => { const t = e.target; if (!t.closest || t.closest('#atlmap,.xs-list,.xsl,.arm20 .a3-r')) return; const all = qa('[data-p253]'), l = t.closest('[data-p253]') || (all.length === 1 ? all[0] : all.find(x => x.parentElement.contains(t))); if (!l) return; const now = performance.now(); if (now - wheelT < 140 || Math.abs(e.deltaY) < 4) return; wheelT = now; turn(l.dataset.p253, e.deltaY > 0 ? 1 : -1); }, { passive: true });
+  document.addEventListener('keydown', e => { const d = e.key === 'PageDown' ? 1 : e.key === 'PageUp' ? -1 : 0; if (!d || /INPUT|TEXTAREA/.test((e.target || {}).tagName) || e.target.closest && e.target.closest('.arm20 .a3-r')) return; const l = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-p253]') || q('[data-p253]'); if (l) { e.preventDefault(); turn(l.dataset.p253, d); } });
 
   // the two trees use the height that is there: rows move closer, links stretch with them
   function tree(t, end, z) {
@@ -116,12 +113,20 @@
     for (const n of qa('.snode7', t)) { if (!n.dataset.t) n.dataset.t = parseFloat(n.style.top); n.style.top = n.dataset.t * k + 'px'; }
   }
 
+  // the inventory is the one list that scrolls: its items only, down to the foot of the column. The place is kept across renders
+  let invTop = 0, invKey = '';
+  function inv(f, lim, z) {
+    const g = q('.arm20 .a3-r .grid', f); if (!g || !shown(g)) return; const col = g.closest('.a3'), cs = getComputedStyle(col), pad = (parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth)) * z, key = qa('.a3-r .chipb.on', f).map(e => e.dataset.id || e.textContent).join() + (q('.a3-r input', f) || {}).value;
+    if (key !== invKey) { invKey = key; invTop = 0; } g.classList.add('inv30'); g.style.height = Math.max(160, (lim - pad - rc(g).top) / z) + 'px'; g.scrollTop = invTop; g.onscroll = () => { invTop = g.scrollTop; };
+  }
+
   // ---------------- 3. fit ----------------
   let obs = null, busy = false;
   function fit() {
     const scr = root.firstElementChild, f = scr && scr.classList.contains('screen') && q('.frame', scr); if (!f || busy) return; busy = true;
     try {
-      f.style.zoom = f.style.maxWidth = f.style.width = f.style.minHeight = ''; for (const b of qa('.pgr253')) b.remove(); for (const e of qa('.pg253')) e.classList.remove('pg253'); for (const e of qa('[data-p253]')) { delete e.dataset.p253; e.style.minHeight = ''; }
+      scr.style.overflowY = 'hidden'; // a scroll bar during the measuring would make the page narrower and change the number of columns
+      f.style.zoom = f.style.maxWidth = f.style.width = f.style.minHeight = ''; for (const b of qa('.pgr253')) b.remove(); for (const e of qa('.pg253')) e.classList.remove('pg253'); for (const e of qa('[data-p253]')) { delete e.dataset.p253; e.style.minHeight = ''; } for (const e of qa('.inv30')) e.style.height = '160px';
       const first = !f.dataset.a253; arrange(scr, f); if (first && UI.arr26) UI.arr26(scr, f); scr.classList.add('fit253'); const anim = scr.getAnimations ? [scr, f].flatMap(e => e.getAnimations()) : [], z = parseFloat(getComputedStyle(root).zoom) || 1; for (const a of anim) try { a.finish(); } catch (e) { /* endless */ }
       const cs = getComputedStyle(scr), fs = getComputedStyle(f), S = rc(scr); scr.scrollTop = 0;
       const pad = (parseFloat(fs.paddingBottom) + parseFloat(fs.borderBottomWidth)) * z, free = () => { const F = rc(f); return S.bottom - parseFloat(cs.paddingBottom) * z - pad - (scr.classList.contains('docked') ? 0 : Math.max(0, F.top - S.top - parseFloat(cs.paddingTop) * z)); };
@@ -131,14 +136,23 @@
       for (const t of qa('.ttree7', f)) if (shown(t)) { const foot = q('.ascfoot', f); tree(t, lim - (foot && shown(foot) ? rc(foot).height + 14 * z : 0), z); }
       const map = q('.atlmap20', f); if (map && shown(map)) map.style.height = Math.max(360, (lim - rc(map).top) / z) + 'px';
       FLOW.forEach(([s, c, pin], n) => qa(s, f).forEach((l, i) => { if (!shown(l) || q('.pgr253', l) || l.closest('[data-p253]')) return; const col = c ? l.closest(c) : [...f.children].find(x => x === l) ? f : null; flow(l, col, pin, base + n + '.' + i + (l.dataset.g || ''), lim, z); }));
+      inv(f, lim, z);
+      if (f.matches('.set33') && UI.fit33) return UI.fit33(scr, f, z, S.bottom - parseFloat(cs.paddingBottom) * z - (scr.classList.contains('docked') ? 0 : pad));
+      const still = f.firstElementChild && f.firstElementChild.matches('.atabs,.dhead,.mhead') && scr.classList.contains('docked') ? [f.firstElementChild, q(':scope>.sub253', f)].filter(Boolean) : []; for (const e of still) e.style.zoom = ''; // title and tabs keep their size on every tab
       const roomH = S.height - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * z, w = rc(f).width / z; let k = 1; // a scaled frame gets wider inside, so its text needs fewer lines: settle in up to three steps
-      for (let i = 0; i < 3; i++) { const over = rc(f).height / roomH; if (over <= 1.003 && (k === 1 || over > 0.985)) break; const n = Math.min(1, Math.max(0.74, k / over - 0.003)); if (i === 2 && over <= 1.003) break; k = n; f.style.zoom = k; f.style.width = f.style.maxWidth = w / k + 'px'; if (scr.classList.contains('docked')) f.style.minHeight = 700 + 'px'; }
+      for (let i = 0; i < 4; i++) { const over = rc(f).height / roomH; if (over <= 1.003 && (k === 1 || over > 0.985)) break; const n = Math.min(1, Math.max(0.74, k / over - 0.003)); if (i === 3 && over <= 1.003) break; k = n; f.style.zoom = k; f.style.width = f.style.maxWidth = w / k + 'px'; for (const e of still) e.style.zoom = 1 / k; if (scr.classList.contains('docked')) f.style.minHeight = 700 + 'px'; }
       if (k < 1) f.style.minHeight = scr.classList.contains('docked') ? 738 / k + 'px' : '';
+      // a page with a lot of empty space below it gets larger instead, header and tabs excepted
+      for (const e of qa('[data-up29]', f)) { e.style.zoom = ''; delete e.dataset.up29; }
+      if (k === 1 && scr.classList.contains('docked') && !q('.pgr253', f) && !f.matches('.sk7,.dep3')) {
+        const kids = [...f.children].slice(1).filter(e => shown(e) && !e.matches('.sub253,.atabs,.arm3') && getComputedStyle(e).position !== 'absolute'), low = () => Math.max(...kids.map(e => rc(e).bottom)), room = S.bottom - parseFloat(cs.paddingBottom) * z - 4;
+        if (kids.length) for (const u of [1.3, 1.24, 1.18, 1.12, 1.06]) { for (const e of kids) { e.style.zoom = u; e.dataset.up29 = u; } if (low() <= room && !kids.some(e => e.scrollWidth > e.clientWidth + 2)) break; for (const e of kids) { e.style.zoom = ''; delete e.dataset.up29; } }
+      }
       scr.classList.toggle('fits', rc(f).height <= S.height + 2);
-    } finally { busy = false; if (obs) obs.takeRecords(); }
+    } finally { scr.style.overflowY = ''; busy = false; if (obs) obs.takeRecords(); }
   }
   UI.fit = fit;
-  obs = new MutationObserver(rs => { if (rs.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !(r.target.closest && r.target.closest('#atinsp,#skinsp,#coreinsp,.roul,.reveal'))))) fit(); });
+  obs = new MutationObserver(rs => { if (rs.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !(r.target.closest && r.target.closest('#atinsp,#skinsp,#fdinsp,#spinsp,#coreinsp,.roul,.reveal'))))) fit(); });
   obs.observe(root, { childList: true, subtree: true });
   let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(fit); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

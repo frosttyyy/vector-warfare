@@ -38,7 +38,6 @@
     }
     g.restore();
   };
-  D.stampRubble = c => { const g = floorAt(c.x, c.y, 1); if (!g) return; g.save(); for (let i = 0; i < 14; i++) { g.save(); g.translate(c.x + U.rand(-c.w, c.w) * 0.6, c.y + U.rand(-c.h, c.h) * 0.6); g.rotate(Math.random() * TAU); g.globalAlpha = 0.7; g.fillStyle = i % 3 ? '#322d26' : '#4a4233'; const s = U.rand(5, 15); g.fillRect(-s / 2, -s / 3, s, s * 0.66); g.restore(); } g.restore(); };
   let brass = 0;
   FX.onSettle = p => { if (brass > 900 || !S().atmos || G.dg || G.lab || Math.random() > 0.5) return; const f = R.floorCanvas && R.floorCanvas(); if (!f || G.state !== 'run') return; brass++; dirty = true; const g = f.getContext('2d'); g.save(); g.translate(p.x, p.y); g.rotate(p.rot || 0); g.globalAlpha = 0.55; g.fillStyle = '#8a6e34'; g.fillRect(-3, -1, 6, 2.2); g.restore(); };
   const baseKill = G.killEnemy;
@@ -89,16 +88,7 @@
   // =====================================================================================================
   // C. Cover, squads, objectives
   // =====================================================================================================
-  const wallDraw = (c, w) => {
-    const x = w.x - w.w / 2, y = w.y - w.h / 2, k = Math.max(0, w.hp / F.WALL_HP), side = 11, acc = ((G.sector || {}).floor || {}).accent || '#d9a227', horiz = w.w > w.h;
-    c.fillStyle = 'rgba(0,0,0,0.42)'; c.fillRect(x + 6, y + 10, w.w, w.h + 4);
-    c.fillStyle = '#12100d'; c.fillRect(x, y + w.h - side, w.w, side); // front face
-    const lit = c.createLinearGradient(x, y, x + w.w, y + w.h); lit.addColorStop(0, '#57504a'); lit.addColorStop(1, '#332e28'); c.fillStyle = lit; c.fillRect(x, y, w.w, w.h - side); c.fillStyle = '#7d7263'; c.fillRect(x, y, w.w, 2); // top face, lit edge
-    c.fillStyle = '#241f1a'; if (horiz) for (let i = 1; i < 4; i++) c.fillRect(x + w.w * i / 4 - 1, y + 3, 2, w.h - side - 3); else for (let i = 1; i < 4; i++) c.fillRect(x + 2, y + (w.h - side) * i / 4 - 1, w.w - 4, 2);
-    c.fillStyle = LL.D253.tape(c, acc, '#12100b'); const m = 26; if (horiz) { for (const s of [x, x + w.w - m]) c.fillRect(s, y + 2, m, w.h - side - 2); } else for (const s of [y + 2, y + w.h - side - m]) c.fillRect(x, s, w.w, m); // hazard ends
-    c.fillStyle = '#8d6a2c'; c.fillRect(x + 4, y + w.h - side + 5, w.w - 8, 1);
-    if (k < 0.75) { c.strokeStyle = 'rgba(8,8,8,0.85)'; c.lineWidth = 2; c.beginPath(); const n = k < 0.35 ? 5 : k < 0.55 ? 3 : 2; for (let i = 0; i < n; i++) { const px = x + w.w * seedOf(i, w.seed), py = y + (w.h - side) * seedOf(i, w.seed + 1); c.moveTo(px, py); c.lineTo(px + 15 * (seedOf(i, 7) - 0.5) * 2, py + 12 * (seedOf(i, 8) - 0.5) * 2); c.lineTo(px + 22 * (seedOf(i, 9) - 0.5) * 2, py + 14); } c.stroke(); }
-  };
+  const wallDraw = (c, w) => LL.D32.screen(c, w); // js/render/draw32.js
   const tankDraw = (c, k) => {
     const T = F.TANK[k.k], hot = k.fuse > 0;
     if (hot) { const f = 1 - k.fuse / F.FUSE; c.fillStyle = FX.rgba(PAL.telegraph, 0.08 + 0.12 * f); c.beginPath(); c.arc(k.x, k.y, T.r, 0, TAU); c.fill(); c.strokeStyle = FX.rgba(PAL.telegraph, 0.9); c.lineWidth = 2; c.setLineDash([10, 7]); c.beginPath(); c.arc(k.x, k.y, T.r, 0, TAU); c.stroke(); c.setLineDash([]); c.strokeStyle = '#ffe2c8'; c.lineWidth = 3; c.beginPath(); c.arc(k.x, k.y, T.r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * f); c.stroke(); }
@@ -130,6 +120,7 @@
     c.save(); c.translate(k.x, k.y - 4 + b); add(c); FX.drawGlow(c, W.col, 0, 0, 40); src(c); c.fillStyle = '#1b1814'; c.fillRect(-11, -16, 22, 32); c.fillStyle = W.col; c.fillRect(-11, -8, 22, 5); c.fillRect(-11, 5, 22, 5); c.fillStyle = '#6b6152'; c.fillRect(-8, -20, 16, 5); c.restore();
     c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,0.8)'; c.font = 'bold 17px ' + FONT; c.strokeText(W.name, k.x, k.y - 58); c.fillStyle = '#fff0c0'; c.fillText(W.name, k.x, k.y - 58); c.font = 'bold 13px ' + FONT; c.strokeText(W.txt(), k.x, k.y - 41); c.fillStyle = '#d8cfb8'; c.fillText(W.txt(), k.x, k.y - 41);
   };
+  R.fieldArt = { wall: wallDraw, tank: tankDraw, crate: crateDraw, crawler: crawlerDraw, relay: relayDraw }; // also used by the Codex pictures
   const baseUnder = R.drawEndgameUnder;
   R.drawEndgameUnder = c => {
     if (baseUnder) baseUnder(c); const f = G.f22; if (!f || G.state === 'menu') return;
@@ -179,7 +170,7 @@
       const w = W22[i], e = w.e; w.t += dt; const stage = Math.floor(w.t / (w.T / 5));
       if (stage > w.n && w.n < 4) { w.n++; const a = w.a + w.n * 2.4, x = e.x + Math.cos(a) * e.r * 0.8, y = e.y + Math.sin(a) * e.r * 0.8; FX.explosion(x, y, 46 * w.k + 14, w.n % 2 ? '#ff8a3d' : hex6(e.color)); FX.burst(x, y, '#3a2c22', 6, 1.3, 0.7, 4); G.shake(5 * w.k); play('breakup'); }
       if (w.t < w.T) continue;
-      W22.splice(i, 1); FX.explosion(e.x, e.y, 160 * w.k, '#ffb04a', true); G.shake(15 * w.k); play('explosion', true);
+      W22.splice(i, 1); FX.explosion(e.x, e.y, 160 * w.k, '#ffb04a', true); G.shake(15 * w.k); play('commanderBlow', true);
       for (const [r0, r1, life, wd, col] of [[20, 420, 0.9, 10, '#fff0c0'], [10, 600, 1.2, 4, '#ff8a3d']]) FX.ring(e.x, e.y, col, r0, r1 * w.k, life, wd);
       e.boss = true; e.heavy = true; D.stampWreck(e); D.stampScorch(e.x, e.y, e.r * 2.6, 0.55);
     }

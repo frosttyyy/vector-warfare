@@ -109,6 +109,7 @@
     return '<div class="atrack ' + (k === 'e' ? 'sol' : 'vd') + '"><div class="atrack-h"><b>' + (k === 'e' ? 'Divine Track' : 'Void Track') + '</b><span>' + LL.rank(r) + ' / V</span></div><div class="anodes">' + nodes + '</div><small class="note">' + (LL.Grade.isSSS && LL.Grade.isSSS(it) ? LL.sssTxt(it) : it.slot === 'weapon' ? (LL.SS_TRACK_TXT || TRACK_TXT.weapon) : TRACK_TXT.gear)[k] + '</small></div>';
   };
   UI.ssgBase = UI.ssgBase || {};
+  UI.trackText = it => LL.Grade.isSSS && LL.Grade.isSSS(it) ? LL.sssTxt(it) : it.slot === 'weapon' ? (LL.SS_TRACK_TXT || TRACK_TXT.weapon) : TRACK_TXT.gear;
   UI.forgeTabHTML = () => {
     const sv = S(), a = sv.account, c = LL.SS_FORGE, cg = LL.SS_GEAR_FORGE, ok = LL.Forge.canForge(), fv = UI.forgeView || 'weapon';
     const ing = (label, cls, have, need, note) => '<div class="ingr ' + cls + '"><span class="ingr-ic"></span><div><label>' + label + '</label><b class="' + (have >= need ? 'okc' : 'noc') + '">' + fmt(have) + '<small> / ' + fmt(need) + '</small></b>' + meter(have, need, cls) + '<small class="note">' + note + '</small></div></div>';
@@ -237,7 +238,7 @@
     else if (op.id === 'spectre') { const sh = P.maxHp * 0.25; out.push(P.hp < P.maxHp - 0.5 ? chip(oc, oi, 'REGEN', '3.5%/s', P.hp / P.maxHp) : chip(oc, oi, 'SHIELD', Math.round((P.shield || 0) / sh * 100) + '%', (P.shield || 0) / sh, (P.shield || 0) >= sh - 0.5)); }
     else if (op.id === 'sapper') { const s = G.sentries || []; out.push(chip(oc, oi, 'SENTRIES', s.length + '/2', s.length ? Math.min(...s.map(x => x.t)) / 12 : 0, s.length === 2)); }
     const sets = G.sets || {};
-    if (sets.overrun >= 4) out.push(chip('#d4583a', I.svg('set_overrun_core'), 'MOMENTUM', (ld.mom || 0) + '/20', (ld.mom || 0) / 20, ld.momReady));
+    if (sets.overrun >= 4) out.push(chip('#d4583a', I.svg('set_overrun_core'), 'MOMENTUM', (ld.mom || 0) + (sets.overrun >= 6 ? '/35' : '/20'), (ld.mom || 0) / 20, ld.momReady));
     if (sets.ironclad >= 4) out.push(chip('#a9b3a6', I.svg('set_ironclad_core'), 'BULKHEAD', P.shield > 0.5 ? '+30% DMG' : Math.ceil(ld.ironT) + 's', P.shield > 0.5 ? 1 : 1 - ld.ironT / 8, P.shield > 0.5));
     if (sets.sable >= 4 && ld.sableT > G.time) out.push(chip('#7d9bd6', I.svg('set_void_core'), 'SABLE', '+30% DMG', (ld.sableT - G.time) / 3, true));
     if (G.ssg && G.ssg.vx21) out.push(ld.furOn > 0 ? chip('#ff7a2a', I.svg('ssg_vx21'), 'FURNACE', ld.furOn.toFixed(1) + 's', ld.furOn / 4, true) : chip('#ff7a2a', I.svg('ssg_vx21'), 'FURNACE', 'vent ' + Math.ceil(ld.furT) + 's', 1 - ld.furT / 14));

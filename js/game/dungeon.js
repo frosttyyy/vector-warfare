@@ -48,7 +48,7 @@
     if (G.dg.pacts.brittle && !G.run.brittleLuck) { G.run.brittleLuck = true; G.run.mult *= 1.25; } // Brittle Plating: +25% Mythic/Key multiplier
     G.zones = []; G.wave = D.waveFor(depth);
     D.enter(0, null);
-    LL.UI.banner(depth > 1 && G.dg && G.run.pushes ? 'DESCENDING — FLOOR ' + D.roman(depth) : 'DUNGEON EXPEDITION — FLOOR ' + D.roman(depth), 2.2);
+    LL.UI.banner(depth > 1 && G.dg && G.run.pushes ? 'DESCENDING — FLOOR ' + D.roman(depth) : 'DUNGEON FLOOR ' + D.roman(depth), 2.2);
   };
   D.nextFloor = () => { // Push Deeper inside a dungeon = descend
     const depth = G.dg.depth + 1; // infinite floors
@@ -82,7 +82,7 @@
     G.eshots.length = 0; G.shells.length = 0; G.mines.length = 0; G.lanes.length = 0; G.beams.length = 0;
     for (const g of G.gems) { g.x = P.x; g.y = P.y; } for (const d of G.drops) { d.x = P.x; d.y = P.y; } // leftover loot follows you
     dg.doorCd = 0.6; D.rescale();
-    if (!r.cleared) { dg.state = 'sealed'; dg.t = 0.8; dg.waves = 0; r.phase = 'arm'; play('charge'); LL.UI.banner(D.TYPES[r.type].n.toUpperCase() + ' — BLAST DOORS SEALED', 1.4); }
+    if (!r.cleared) { dg.state = 'sealed'; dg.t = 0.8; dg.waves = 0; r.phase = 'arm'; play('plate23'); LL.UI.banner(D.TYPES[r.type].n.toUpperCase() + ' — BLAST DOORS SEALED', 1.4); }
     else dg.state = 'clear';
     if (r.type === 'shrine' && !r.used && r.phase !== 'ambush') { dg.state = 'clear'; r.cleared = true; }
   };
@@ -127,7 +127,7 @@
       r.trapK = Math.max(0.8, 1.5 - G.dg.depth * 0.1);
       if ((r.trapN = (r.trapN || 0) + 1) % 2) for (let i = 0; i < 5; i++) LL.Enemies.groundBlast(P.x + U.rand(-220, 220), P.y + U.rand(-220, 220), 90, 1.2, 14 * G.dg.dmgMul * (1 + 0.07 * G.wave));
       else { const horiz = Math.random() < 0.5, o = horiz ? U.rand(B.y0 + 120, B.y1 - 120) : U.rand(B.x0 + 120, B.x1 - 120);
-        G.lanes.push(horiz ? { x1: B.x0, y1: o, x2: B.x1, y2: o, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false } : { x1: o, y1: B.y0, x2: o, y2: B.y1, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false }); play('charge'); }
+        G.lanes.push(horiz ? { x1: B.x0, y1: o, x2: B.x1, y2: o, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false } : { x1: o, y1: B.y0, x2: o, y2: B.y1, w: 30, t: 0, T: 1.1, dmg: 18 * G.dg.dmgMul, src: 'Room laser grid', fired: false }); play('laserUp'); }
     }
   }
   D.update = dt => {
@@ -187,7 +187,7 @@
   };
   function architectAI(e, dt, d, dx, dy) {
     const P = G.player;
-    if (e.phase === 1 && e.hp < e.max * 0.5) { e.phase = 2; LL.UI.banner('ARCHITECT — CORE BREACH', 1.4); play('siren'); FX.ring(e.x, e.y, e.color, e.r, 300, 0.6, 7); G.shake(10); }
+    if (e.phase === 1 && e.hp < e.max * 0.5) { e.phase = 2; LL.UI.banner('ARCHITECT — CORE BREACH', 1.4); play('phase2'); FX.ring(e.x, e.y, e.color, e.r, 300, 0.6, 7); G.shake(10); }
     e.ang = Math.atan2(dy, dx);
     // drift slowly toward sanctum centre between attacks
     if (e.st === 'idle') { e.x += (CX - e.x) * dt * 0.6; e.y += (CY - 120 - e.y) * dt * 0.6; }
@@ -200,13 +200,13 @@
       if (useRing) { // expanding danger ring with an inner safe-zone
         const a = Math.random() * U.TAU, r = U.rand(150, 300);
         G.dg.ring = { x: e.x, y: e.y, sx: U.clamp(P.x + Math.cos(a) * r, G.B.x0 + 140, G.B.x1 - 140), sy: U.clamp(P.y + Math.sin(a) * r, G.B.y0 + 140, G.B.y1 - 140), sr: 70, t: 0, T: 1.5, dmg: e.dmg * 2.2 };
-        e.st = 'ring'; e.stT = 1.6; play('charge'); LL.UI.banner('GET TO THE SAFE ZONE', 1.2);
+        e.st = 'ring'; e.stT = 1.6; play('phaseUp'); LL.UI.banner('GET TO THE SAFE ZONE', 1.2);
       } else { // twin sightlines sweeping 180°
         // v1.0 fairness: each sightline sweeps 150° (not 180°), leaving two marked 30° safe wedges; dashing through a beam is also safe
         const dur = e.phase === 2 ? 1.8 : 2.2, sweep = Math.PI * 150 / 180, dir = Math.random() < 0.5 ? -1 : 1, base = Math.atan2(dy, dx) + Math.PI / 2, spin = dir * sweep / dur;
         e.safe = [0, Math.PI].map(o => [base + o + dir * sweep, base + o + dir * Math.PI]);
         for (const o of [0, Math.PI]) G.beams.push({ boss: e, ang: base + o, spin, len: 1400, w: 15, t: 0, T: 1.8, dur: e.phase === 2 ? 1.8 : 2.2, dmg: e.dmg * 1.1, fill: true });
-        e.st = 'sweep'; e.stT = 1.8 + (e.phase === 2 ? 1.8 : 2.2); play('charge');
+        e.st = 'sweep'; e.stT = 1.8 + (e.phase === 2 ? 1.8 : 2.2); play('laserUp');
       }
       return;
     }
@@ -311,6 +311,7 @@
     ctx.fillRect(B.x0 - 2000, B.y0, 2000, B.y1 - B.y0); ctx.fillRect(B.x1, B.y0, 2000, B.y1 - B.y0);
     ctx.fillStyle = LL.D253.tape(ctx, '#4a3816', '#15120e', 28); ctx.fillRect(B.x0, B.y0, B.x1 - B.x0, W); ctx.fillRect(B.x0, B.y1 - W, B.x1 - B.x0, W); ctx.fillRect(B.x0, B.y0, W, B.y1 - B.y0); ctx.fillRect(B.x1 - W, B.y0, W, B.y1 - B.y0);
     for (const [i, lw, col] of [[W, 7, '#0a0908'], [W, 2, '#b98a35'], [W + 7, 1, '#6f5424']]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.strokeRect(B.x0 + i, B.y0 + i, B.x1 - B.x0 - 2 * i, B.y1 - B.y0 - 2 * i); }
+    const signs = [];
     for (const d in r.nb) {
       const horiz = d === 'N' || d === 'S', x = horiz ? CX - DOOR : d === 'W' ? B.x0 : B.x1 - W, y = horiz ? (d === 'N' ? B.y0 : B.y1 - W) : CY - DOOR, w = horiz ? DOOR * 2 : W, h = horiz ? W : DOOR * 2;
       if (sealed) { // hazard-striped blast door
@@ -320,10 +321,10 @@
       } else {
         ctx.fillStyle = '#0d1110'; ctx.fillRect(x, y, w, h);
         ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#9fe06b', x + w / 2, y + h / 2, 60 + Math.sin(G.time * 4) * 6); ctx.globalCompositeOperation = 'source-over';
-        const nr = dg.rooms[r.nb[d]]; ctx.fillStyle = D.TYPES[nr.type].c; ctx.font = '700 16px ' + LL.Render.F_NUM; ctx.textAlign = 'center';
-        ctx.fillText(nr.cleared ? '✓' : (D.TYPES[nr.type].i || '•'), x + w / 2, y + h / 2 + 5);
+        signs.push([dg.rooms[r.nb[d]], x + w / 2, y + h / 2, d]);
       }
     }
+    for (const s of signs) LL.D32.sign(ctx, ...s); // js/render/rooms32.js
     if (D.drawHazards) D.drawHazards(ctx);
     if (D.drawRoomExtra) D.drawRoomExtra(ctx, r);
     else if (r.type === 'shrine' && !r.used) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#b9e86a', CX, CY, 70); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#2a3020'; ctx.fillRect(CX - 18, CY - 26, 36, 52); }
@@ -396,7 +397,7 @@
 (function (LL) {
   const U = LL.U, G = LL.G, D = LL.Dungeon;
   const DV = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
-  const RC = { start: '#6c736f', combat: '#9aa39d', vault: '#f0c84a', trap: '#e8603e', shrine: '#b9e86a', boss: '#e8483a' };
+  const RC = { start: '#6c736f', combat: '#9aa39d', cache: '#f2c14e', elite: '#ff5a3a', market: '#9fd0a0', vault: '#f0c84a', trap: '#e8603e', shrine: '#b9e86a', boss: '#e8483a' };
   const NAME = { boss: 'Boss Sanctum', combat: 'Combat', trap: 'Trap Gauntlet', shrine: 'Shrine', vault: 'Armory Vault', start: 'Staging', cache: 'Requisition Cache', elite: 'Elite Den', market: 'Black Market' }; // v1.9: v1.8 rooms were missing here and crashed the minimap footer
   function cham(ctx, x, y, w, h, c) { ctx.beginPath(); ctx.moveTo(x + c, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h - c); ctx.lineTo(x + w - c, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + c); ctx.closePath(); }
   function glyph(ctx, type, x, y, s, col) {
@@ -406,8 +407,12 @@
     else if (type === 'shrine') { ctx.arc(x, y, s * 0.8, 0, U.TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, s * 0.28, 0, U.TAU); ctx.fill(); }
     else if (type === 'vault') { for (let i = 0; i < 6; i++) { const a = i / 6 * U.TAU; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * s * 0.85, y + Math.sin(a) * s * 0.85); } ctx.closePath(); ctx.stroke(); ctx.fillRect(x - s * 0.3, y - s * 0.3, s * 0.6, s * 0.6); }
     else if (type === 'start') { ctx.moveTo(x - s * 0.6, y + s * 0.4); ctx.lineTo(x, y - s * 0.4); ctx.lineTo(x + s * 0.6, y + s * 0.4); ctx.stroke(); }
+    else if (type === 'cache') { ctx.strokeRect(x - s * 0.8, y - s * 0.6, s * 1.6, s * 1.2); ctx.moveTo(x - s * 0.8, y); ctx.lineTo(x + s * 0.8, y); ctx.stroke(); }
+    else if (type === 'elite') { for (const q of [-1, 1]) { ctx.moveTo(x + q * s * 0.9, y - s); ctx.lineTo(x + q * s * 0.2, y + s); ctx.lineTo(x + q * s * 0.2, y - s * 0.1); ctx.closePath(); } ctx.fill(); }
+    else if (type === 'market') { ctx.moveTo(x - s, y - s * 0.7); ctx.lineTo(x + s, y - s * 0.7); ctx.lineTo(x + s * 0.7, y); ctx.lineTo(x - s * 0.7, y); ctx.closePath(); ctx.fill(); ctx.strokeRect(x - s * 0.7, y, s * 1.4, s * 0.8); }
     else { ctx.moveTo(x - s * 0.6, y); ctx.lineTo(x + s * 0.6, y); ctx.moveTo(x, y - s * 0.6); ctx.lineTo(x, y + s * 0.6); ctx.stroke(); }
   }
+  D.glyph = glyph;
   // BFS over known rooms: route from the active room to the Sanctum (once seen) or the nearest unvisited known room
   D.route = () => {
     const dg = G.dg, rs = dg.rooms, prev = { [dg.cur]: -1 }, q = [dg.cur];
@@ -487,6 +492,7 @@
   D.drawMap = (ctx, vw, vh) => {
     const dg = G.dg; if (!dg) return;
     if (dg.cur !== D.lastCur) { D.lastCur = dg.cur; if (D.lastCur !== undefined) LL.Audio.play('mapping'); }
+    if (!D.mapOpen) {
     const W = 250, H = 232, ox = vw - W - 16, oy = 100, total = dg.rooms.length - 1, rs = dg.rooms, room = rs[dg.cur];
     ctx.save();
     LL.D253.plate(ctx, ox, oy, W, H, dg.state === 'sealed');
@@ -504,10 +510,10 @@
     ctx.fillText(route ? (route.boss ? 'SANCTUM ' + (route.path.length - 1) + ' ROOM' + (route.path.length > 2 ? 'S' : '') + ' AWAY' : 'NEXT: ' + NAME[rs[route.path[route.path.length - 1]].type].toUpperCase() + ' · ' + (route.path.length - 1) + ' AWAY') : 'ALL KNOWN ROOMS EXPLORED', ox + 12, oy + H - 6);
     const left = ['vault', 'shrine', 'trap'].filter(t => rs.some(r => r.type === t && !r.cleared && r.seen));
     left.forEach((t, i) => glyph(ctx, t, ox + W - 18 - i * 18, oy + H - 14, 5, RC[t]));
-    ctx.restore();
-    if (!D.mapOpen) return;
-    // tactical overlay
-    const TW = vw * 0.72, TH = (vh || 720) * 0.74, x0 = (vw - TW) / 2, y0 = ((vh || 720) - TH) / 2, LW = 220;
+    ctx.restore(); return;
+    }
+    // tactical overlay: takes the minimap's place, clear of the Hull panel, the run numbers and the bottom bars
+    const total = dg.rooms.length - 1, rs = dg.rooms, x0 = vw * 0.295, TW = vw - 16 - x0, y0 = 100, TH = (vh || 720) * 0.77 - y0, LW = 220;
     ctx.save();
     LL.D253.plate(ctx, x0, y0, TW, TH);
     ctx.fillStyle = '#f2c14e'; ctx.font = '700 23px ' + LL.Render.F_NUM; ctx.textAlign = 'left'; ctx.fillText('TACTICAL MAP · FLOOR ' + D.roman(dg.depth), x0 + 24, y0 + 36);
@@ -517,7 +523,8 @@
     graph(ctx, x0 + 24, y0 + 72, gw, gh, pitch, true);
     let lx = x0 + TW - LW - 12, ly = y0 + 92;
     ctx.fillStyle = '#e6e2d6'; ctx.font = '700 15px ' + LL.Render.F_NUM; ctx.fillText('LEGEND', lx, ly); ly += 24;
-    for (const t of ['boss', 'combat', 'trap', 'shrine', 'vault', 'start']) {
+    for (const t of ['boss', 'combat', 'elite', 'trap', 'shrine', 'vault', 'cache', 'market', 'start']) {
+      if (!rs.some(r => r.type === t)) continue;
       const n = rs.filter(r => r.type === t), c = n.filter(r => r.cleared).length;
       glyph(ctx, t, lx + 9, ly - 4, 7, RC[t]); ctx.fillStyle = '#c8c6bc'; ctx.font = '500 12px ' + LL.Render.F_TXT; ctx.fillText(NAME[t], lx + 26, ly);
       ctx.textAlign = 'right'; ctx.fillStyle = '#7d8580'; ctx.fillText(t === 'start' ? '' : c + '/' + n.length, lx + LW - 20, ly); ctx.textAlign = 'left'; ly += 24;

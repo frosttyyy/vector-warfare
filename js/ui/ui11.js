@@ -26,14 +26,14 @@
     // minimap: view units (canvas) below the stat strip
     if (Rr && Rr.h) V.mapY = Math.max(100, Math.round((tr.bottom - Rr.y) * G.viewH / Rr.h + 12));
     if (!bb || !bb.style || bb.classList.contains('hidden')) return;
-    const top = tr.bottom + 10 - hr.top;
+    const zz = Math.max(1, z / 1.2), top = tr.bottom + 10 * zz - hr.top; // v3.0.0: the bar grows with the screen above 1080p
     let lo = 14, hi = hr.width - 14;
     if (tl && tl.bottom > tr.bottom + 4) lo = Math.max(lo, tl.right - hr.left + 14);
     if (G.dg && G.mode === 'dungeon' && Rr && Rr.w) hi = Math.min(hi, (G.viewW - 266) * Rr.w / G.viewW + Rr.x - hr.left - 12);
-    const ob = rectOf($('ob26')); if (ob && ob.height > 4) hi = Math.min(hi, ob.left - hr.left - 14); // v2.6.0: objective rows under the run numbers
-    const cx = hr.width / 2, half = Math.min(400, cx - lo, hi - cx);
+    const ob = rectOf($('ob26')); if (ob && ob.height > 4) hi = Math.min(hi, ob.left - hr.left - 14); const md = rectOf($('md32')); if (md && md.height > 4 && !G.rush) hi = Math.min(hi, md.left - hr.left - 14); // v2.6.0: objective rows under the run numbers
+    const cx = hr.width / 2, half = Math.min(400 * zz, cx - lo, hi - cx);
     let left, w;
-    if (half * 2 >= 420) { left = cx; w = half * 2; } else { w = Math.min(880, hi - lo); left = lo + w / 2; }
+    if (half * 2 >= 420) { left = cx; w = half * 2; } else { w = Math.min(880 * zz, hi - lo); left = lo + w / 2; }
     const T = Math.round(top / z), Lf = Math.round(left / z), W = Math.round(w / z);
     if (lane.top !== T) { lane.top = T; bb.style.top = T + 'px'; }
     if (lane.left !== Lf) { lane.left = Lf; bb.style.left = Lf + 'px'; }
@@ -51,6 +51,7 @@
   UI.updateHUD = () => {
     baseHUD();
     if (G.state === 'menu' || !G.player) return;
+    const bar = $('bossbar'), up = !!(bar && bar.classList && !bar.classList.contains('hidden')); if (up !== lane.up) { lane.up = up; lane.f = 0; } // measured the moment the bar appears
     if (lane.f++ % 10 === 0) { try { lanes(); } catch (err) { /* layout probe only */ } }
     const bb = $('bossbar'), b = G.boss, R = G.v19;
     if (bb && bb.querySelector && !$('boss-dmg')) { const head = bb.querySelector('.bbhead'); if (head && head.insertAdjacentHTML) head.insertAdjacentHTML('afterend', '<div id="boss-dmg"><span><i>DMG</i><b id="bd-tot">0</b></span><span><i>DPS</i><b id="bd-dps">0</b></span><span><i>HULL</i><b id="bd-hull"></b></span></div>'); }

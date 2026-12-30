@@ -29,7 +29,8 @@
     { id: 'reroll', name: 'Draft Broker', desc: '-4 reroll cost; rank 3: +1 free reroll', per: true, max: 3, cost: 1, b: 'log', req: ['ignite'] },
     { id: 'scrap', name: 'Salvage Rights', desc: '+8% scrap yield', per: true, max: 5, cost: 1, b: 'log', req: ['ignite'] },
     { id: 'luck', name: 'Quartermaster Ties', desc: '+6% higher-rarity drop chance', per: true, max: 5, cost: 1, b: 'log', req: ['ignite'] },
-    { id: 'start', name: 'Field Briefing', desc: 'Start runs +1 level (bonus draft)', per: true, max: 3, cost: 1, b: 'log', req: ['ignite'] }
+    { id: 'start', name: 'Field Briefing', desc: 'Start runs +1 level (bonus draft)', per: true, max: 3, cost: 1, b: 'log', req: ['ignite'] },
+    { id: 'logxp', name: 'After-Action Report', desc: '+6% XP, +4% scrap yield', per: true, max: 3, cost: 1, b: 'log', req: ['ignite'] } // v2.7.0: applied in tree20.js T.agg
   ];
   LL.TREE_BRANCHES = [
     { name: 'Ballistics', num: 'I', key: 'apex', col: '#f2b33d' },
@@ -64,7 +65,7 @@
     if (!d.grants.v14tree) { const raw = T.raw && typeof T.raw === 'object' ? T.raw : {}; d.skills = {}; d.grants.v14tree = true; d.grants.v14treeNote = Object.values(raw).some(v => +v > 0); }
     T.raw = null;
     const sk = d.skills || {};
-    if (!T.valid(sk) || T.spentOf(sk) > d.account.level) d.skills = {};
+    if (!T.valid(sk) || T.spentOf(sk) > LL.Save.LV.points(d.account)) d.skills = {};
   };
 
   // ---------- Stat effects ----------

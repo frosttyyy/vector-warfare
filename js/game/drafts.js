@@ -94,6 +94,7 @@
     const st = LL.Save.data.settings, pri = st.autoPri || Object.keys(D.RULES), r = D.ruleOf(o);
     if (st.autoOff && st.autoOff[r]) return -1;
     const rank = pri.indexOf(r); if (rank < 0) return -1;
+    if (st.autoSmart !== false && D.smart) return D.smart(o, pri.length - rank); // v3.0.0: smart picks (draft33.js), the order breaks close calls
     let sc = (pri.length - rank) * 100;
     if (o.kind === 'wup') sc += 5 - (ownedW(o.id).lv || 0); // push the lowest weapon toward Lv.5
     if (o.kind === 'pup' || o.kind === 'pnew') sc += o.kind === 'pup' ? 4 : 2;

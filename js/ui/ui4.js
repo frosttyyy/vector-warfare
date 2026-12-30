@@ -230,8 +230,8 @@
   }
   function setCard(d) {
     return '<div class="ccard" style="--bc:' + d.color + '"><div class="cch"><span class="ccic" style="color:' + d.color + '">' + I.svg('set_' + d.icon + '_core') + '</span><div><b style="color:' + d.color + '">' + esc(d.name) + '</b><div class="badges mini"><span class="rtag mini rt-epic">EPIC+</span><span class="settag" style="--sc:' + d.color + '">SET</span></div></div></div>' +
-      '<div class="cx-pieces">' + Object.entries(d.pieces).map(([sl, n]) => '<span class="piece">' + I.slot(sl) + esc(n) + '</span>').join('') + '</div>' +
-      '<div class="stb on"><span class="pc">2-PC</span>' + esc(d.b2) + '</div><div class="stb on"><span class="pc">4-PC</span>' + esc(d.b4) + '</div></div>';
+      '<div class="cx-pieces">' + Object.entries(d.pieces).map(([sl, n]) => '<span class="piece">' + I.slot(sl) + esc(n) + '</span>').join('') + '<span class="piece">' + I.slot('weapon') + esc(LL.WEAPONS[d.wep].name) + '</span><span class="piece">' + I.svg(LL.B19.ARTS[d.art].icon) + esc(LL.B19.ARTS[d.art].name) + '</span>' + '</div>' +
+      LL.Loadout.setTiers(d).map(([k2, t]) => '<div class="stb on"><span class="pc">' + k2 + '-PC</span>' + esc(t) + '</div>').join('') + '</div>';
   }
   function uniqueCard(u) {
     return '<div class="ccard uq" style="--bc:var(--mythic)"><div class="cch"><span class="ccic" style="color:var(--mythic)">' + I.slot(u.slot) + '</span><div><b class="r-mythic">' + esc(u.name) + '</b><div class="badges mini"><span class="rtag uq">MYTHIC UNIQUE</span></div></div></div>' +
@@ -258,7 +258,7 @@
       '<table class="ytab rtab"><tr><th>Tier</th><th>Stats</th><th>Max Lv</th><th>Perks</th></tr>' + LL.RARITIES.map(r => '<tr><td><span class="rtag mini rt-' + r + '">' + LL.RARITY_TAG[r] + '</span> <b class="' + rc(r) + '">' + LL.RARITY_NAME[r] + '</b></td><td class="num">×' + LL.RARITY_MUL[r].toFixed(2) + '</td><td class="num">' + LL.RARITY_MAXLVL[r] + '</td><td>' + esc(LL.RARITY_PERKS[r]) + '</td></tr>').join('') +
       '<tr><td><span class="gtag s">S-GRADE</span></td><td class="num">×' + LL.GRADES.s.mulBonus + '</td><td class="num">+' + LL.GRADES.s.lvlBonus + '</td><td>Any rarity. S-Grade and Apex Vault crates, 50-pull guarantee, wishlist.</td></tr>' +
       '<tr><td><span class="gtag ss">SS-GRADE</span></td><td class="num">×' + LL.GRADES.ss.mul + '</td><td class="num">' + LL.GRADES.ss.maxLvl + '</td><td>Forge only: weapons (' + LL.SS_FORGE.solar + ' Divine, ' + LL.SS_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_FORGE.scrap) + ' Scrap) and one piece per gear slot (' + (LL.SS_GEAR_FORGE ? LL.SS_GEAR_FORGE.solar + ' Divine, ' + LL.SS_GEAR_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_GEAR_FORGE.scrap) + ' Scrap + a Mythic of the slot' : '') + '). Always Mythic. Divine and Void ranks I–V.</td></tr></table>' +
-      sec('Set Bonuses', 'Sets roll on Epic+ gear. Bonuses count equipped Core, Plating, Thruster, Gauntlets and Optics pieces.') + '<div class="cgrid">' + Object.values(LL.SETS).map(setCard).join('') + '</div>' +
+      sec('Set Bonuses', 'Sets roll on Epic+ gear. Bonuses count the five gear pieces. The signature weapon and artifact join once you wear two of them.') + '<div class="cgrid">' + Object.values(LL.SETS).map(setCard).join('') + '</div>' +
       sec('Mythic Uniques', Math.round(LL.UNIQUE_CHANCE * 100) + '% of Mythic drops in a matching slot roll as the Unique. They replace the Awakened perk.') + '<div class="cgrid">' + Object.values(LL.UNIQUES).map(uniqueCard).join('') + '</div>' +
       sec('Gear Modifiers') + (UI.codexBody.mods ? UI.codexBody.mods() : ''),
     hostiles: () => sec('Hostiles', 'Base values at Medium, wave 1. Hull and damage grow every wave and with difficulty.') + '<div class="cgrid sm4">' + Object.entries(LL.ENEMIES).map(([id, e]) => enemyCard(id, e)).join('') + '</div>' +
@@ -303,11 +303,14 @@
     display: st => panel('Resolution', (UI.displayHTML ? UI.displayHTML(st) : ''), 'Native / Auto caps the buffer at 1080p by default') +
       panel('Effects', '<div class="srow2"><div class="srl"><b>Glow & lighting</b></div>' + segRadio('glq', 'glowq', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], st.glowQ) + '</div>' +
         '<div class="srow2"><div class="srl"><b>Damage numbers</b></div>' + segRadio('dmn', 'dmgnums', [['on', 'On'], ['crits', 'Crits only'], ['off', 'Off']], st.dmgNums) + '</div>' +
-        tgl('clarity', st.clarity, 'Combat clarity', 'One running damage number per target, and your own effects dim while hostile warnings are on the field.') + tgl('atmos', st.atmos, 'Battlefield detail', 'Wrecks, scorch marks and casings stay on the floor, and each sector has its own air and light.') + tgl('fps', st.showFps, 'Live FPS counter', 'Shows FPS, internal buffer and auto-quality')),
-    audio: st => panel('Audio', slider('Master volume', 'vol', 0, 100, 1, Math.round(st.volume * 100), 'volv', '%') +
-      slider('Effects', 'volsfx', 0, 100, 1, Math.round(st.volSfx * 100), null, '%', 'Weapons, impacts, hostiles and warnings during a run.') +
-      slider('Interface', 'volui', 0, 100, 1, Math.round(st.volUi * 100), null, '%', 'Menus, drafts, crates and the Forge.') +
-      slider('Music', 'volmusic', 0, 100, 1, Math.round(st.volMusic * 100), null, '%', 'A score that builds with the fight and shifts for commanders. 0 turns it off.') + tgl('mute', st.muted, 'Mute all', 'Silences every cue without losing the volume level')),
+        tgl('clarity', st.clarity, 'Combat clarity', 'One running damage number per target, and your own effects dim while hostile warnings are on the field.') + tgl('atmos', st.atmos, 'Battlefield detail', 'Wrecks, scorch marks and casings stay on the floor, and each sector has its own air and light.') + tgl('fps', st.showFps, 'Live FPS counter', 'Shows FPS, internal buffer and auto-quality')) +
+      panel('Performance', tgl('gpufx', st.gpuFx !== false, 'GPU effects', 'Draws sparks, flames, smoke and pickups on the graphics card. Turn off if effects look wrong.') + tgl('dynres', st.dynRes !== false, 'Automatic sharpness', 'Lowers sharpness for a while when frames run late.')),
+    audio: st => {
+      const vol = (name, k, v, bus, note) => slider(name, k, 0, 100, 1, Math.round(v * 100), k === 'vol' ? 'volv' : null, '%', note).replace(/<\/div>$/, '') + '<i class="vu28" data-bus="' + bus + '"><b></b></i></div>', T = LL.Snd ? LL.Snd.TRACK : {}, cur = T[st.score] ? st.score : 'auto';
+      return panel('Volume', vol('Master', 'vol', st.volume, 'master') + vol('Sound effects', 'volsfx', st.volSfx, 'sfx') + vol('Music', 'volmusic', st.volMusic, 'music') + vol('Menu music', 'volmenu', st.volMenu, 'menu') + vol('UI', 'volui', st.volUi, 'ui') + vol('Ambience', 'volamb', st.volAmb, 'amb') +
+          tgl('mute', st.muted, 'Mute all', 'Silences everything without losing the volume levels')) +
+        panel('Soundtrack', '<div class="rmodes score28">' + [['auto', 'Auto', 'Picks a track for each kind of fight.']].concat(Object.keys(T).filter(k => T[k].name).map(k => [k, T[k].name, T[k].note])).map(([k, n, d]) => '<label class="rmode' + (cur === k ? ' on' : '') + '"><input type="radio" name="score" data-set="score" value="' + k + '"' + (cur === k ? ' checked' : '') + '><b>' + n + '</b><small>' + d + '</small></label>').join('') + '</div>', 'A chosen track plays in every fight');
+    },
     drafts: st => panel('Auto-Draft', (UI.autoDraftHTML ? UI.autoDraftHTML(st) : '')) +
       panel('Automation', tgl('autopick', st.autoPickMaxed, 'Auto-pick when build is maxed', 'Once only Field Repair / Scrap Cache remain, one is taken with a toast instead of pausing.') + tgl('autodraft', st.autoDraftPortal, 'Auto-draft Insertion wave levels', 'Resolve portal starting levels instantly at deploy.')),
     salvage: st => {
@@ -326,8 +329,19 @@
     if (back) UI.back = back;
     const st = S().settings, t = STAB_BODY[UI.setTab] ? UI.setTab : 'play';
     const tabs = STABS.map(([k, n]) => '<button class="atab' + (t === k ? ' on' : '') + '" data-act="setTab" data-id="' + k + '">' + n + '</button>').join('');
-    show('<div class="frame wide set3"><div class="atabs"><h2>Settings</h2>' + tabs + '</div><div class="spanels">' + STAB_BODY[t](st) + '</div><div class="row" style="margin-top:16px"><button class="btn" data-act="back">Back</button></div></div>', '', true);
+    show('<div class="frame wide set3"><div class="atabs"><h2>Settings</h2>' + tabs + '</div><div class="spanels">' + STAB_BODY[t](st) + '</div><div class="row" style="margin-top:16px"><button class="btn" data-act="back">Back</button></div></div>', '', true); UI.meter28();
   };
+  // live level under each volume control, only while the Audio tab is open
+  let vu = 0; const taps = {};
+  const meter = () => {
+    const A = LL.Audio, l = document.querySelectorAll('.vu28'); vu = l.length ? requestAnimationFrame(meter) : 0; if (!A.ctx) return;
+    for (const el of l) {
+      const k = el.dataset.bus; let t = taps[k]; if (!t) { t = taps[k] = { a: A.ctx.createAnalyser(), v: 0 }; t.a.fftSize = 1024; t.d = new Float32Array(1024); (k === 'master' ? A.master : A.bus[k]).connect(t.a); }
+      t.a.getFloatTimeDomainData(t.d); let p = 0; for (const x of t.d) p = Math.max(p, Math.abs(x)); t.v = Math.max(U.clamp((20 * Math.log10(p + 1e-5) + 54) / 54, 0, 1), t.v - 0.02); el.firstChild.style.transform = 'scaleX(' + t.v.toFixed(3) + ')';
+    }
+    if (!vu) for (const k in taps) { try { (k === 'master' ? A.master : A.bus[k]).disconnect(taps[k].a); } catch (err) { /* already gone */ } delete taps[k]; }
+  };
+  UI.meter28 = () => { if (!vu && document.querySelector('.vu28')) vu = requestAnimationFrame(meter); };
   // 1080p native cap toggle + live readout inside the v1.2 display block
   const baseDisplay = UI.displayHTML;
   UI.displayHTML = st => {
@@ -339,6 +353,11 @@
   UI.onSetting2 = (k, el, st) => {
     if (k === 'volsfx' || k === 'volui') { st[k === 'volsfx' ? 'volSfx' : 'volUi'] = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
     if (k === 'volmusic') { st.volMusic = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
+    if (k === 'volmenu') { st.volMenu = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
+    if (k === 'volamb') { st.volAmb = U.clamp(el.value / 100, 0, 1); LL.Audio.applyVolume(); return true; }
+    if (k === 'score') { st.score = el.value; return true; }
+    if (k === 'gpufx') { st.gpuFx = !!el.checked; return true; }
+    if (k === 'dynres') { st.dynRes = !!el.checked; return true; }
     if (k === 'atmos') { st.atmos = !!el.checked; return true; }
     if (k === 'clarity') { st.clarity = !!el.checked; return true; }
     if (k === 'nativecap') { st.nativeCap = el.checked; LL.Render.resize(); return true; }
@@ -365,7 +384,7 @@
     const tn = LL.V20 && G.stats ? LL.V20.threatNow() : null, p = tn ? tn.p : G.stats ? M.power(G.stats) : 0, t = tn ? tn.t : M.threatV(G.wave || 1, (G.run && G.run.pushes) || 0); // v2.0.0
     show('<div class="frame mid modal3"><div class="mhead"><h2>Paused</h2><span class="note">' + esc(M.operator().name) + ' · ' + esc(M.difficulty().name) + (G.sector ? ' · ' + esc(G.sector.name) : '') + '</span></div>' +
       '<div class="stiles">' + stat('Wave', G.wave || 1) + stat('Time', clock(G.time || 0)) + stat('Kills', fmt(G.kills || 0)) + stat('Run Scrap', fmt((G.run && G.run.scrap) || 0)) + stat('Loot ×', ((G.run && G.run.mult) || 1).toFixed(2), 'gold') + '</div>' +
-      '<div class="pgrid"><div><label class="cap">Live Threat</label><div class="rdo-h">' + UI.tBadge(p, t) + '</div>' + UI.tBars(p, t, 'Power', 'Wave ' + (G.wave || 1)) + '<label class="cap" style="margin-top:12px">Build</label>' + buildStrip() + '</div>' +
+      '<div class="pgrid"><div><label class="cap">Live Threat</label><div class="rdo-h">' + UI.tBadge(p, t) + '</div>' + UI.tBars(p, t, 'Power', 'Wave ' + (G.wave || 1)) + '<label class="cap" style="margin-top:12px">Build</label>' + buildStrip() + (G.syn && G.syn.size ? '<p class="sy28"><b>Synergies</b> ' + [...G.syn].map(id => U.esc(LL.SYNERGIES[id].name)).join(' · ') + '</p>' : '') + '</div>' +
       '<div class="menu-list wide"><button class="btn primary" data-act="resume">Resume</button><button class="btn" data-act="codexP">Codex</button><button class="btn" data-act="settingsP">Settings</button><button class="btn danger" data-act="abandon">Abandon Run<small>Counts as a death</small></button></div></div></div>', 'soft');
   };
   UI.showExtract = () => {
@@ -380,7 +399,7 @@
     const ok = r.kind === 'extract', title = r.raid ? (r.raid.won ? 'Raid Cleared' : 'Raid Failed') : ok ? 'Extraction Complete' : 'Signal Lost', good = r.raid ? r.raid.won : ok;
     show('<div class="frame mid modal3 res3 ' + (good ? 'win' : 'loss') + '"><div class="mhead"><h2>' + title + '</h2><span class="note">' + esc(M.operator().name) + ' · ' + esc(M.difficulty().name) + (r.sector ? ' · Sector ' + r.sector.num : '') + (G.mode === 'swarm' ? ' · Swarm best ' + (S().progress.swarmBest || 0) : '') + (r.portal > 1 ? ' · Portal W' + r.portal : '') + '</span></div>' +
       '<div class="stiles">' + stat('Wave', r.wave) + stat('Kills', fmt(r.kills)) + stat('Pushes', r.pushes) + stat('Account XP', '+' + fmt(r.xp), r.levelsGained ? 'ok' : '') + stat('Scrap', '+' + fmt(r.scrap + r.bank.scrap)) + stat('Keys', '+' + (r.keys || 0), 'gold') + '</div>' +
-      (r.levelsGained ? '<div class="grant"><b>Account Level Up</b><span>+' + r.levelsGained + ' level' + (r.levelsGained > 1 ? 's' : '') + ' · new perk points in the Skill Tree</span></div>' : '') +
+      (r.levelsGained ? '<div class="grant">' + UI.lvIcon(S().account) + '<b>Account Level Up</b><span>+' + r.levelsGained + ' level' + (r.levelsGained > 1 ? 's' : '') + ', +' + r.levelsGained * LL.Save.LV.PER + ' Perk Points</span></div>' : '') + (r.paragon ? '<div class="grant pg30">' + UI.curIcon('paragon') + '<b>Paragon ' + S().account.pg + '</b><span>+' + r.paragon * LL.Save.LV.PG + ' Perk Points, +' + r.paragon * 2 + ' Keys, +' + r.paragon * 10 + ' Designs' + (r.pgCores ? ', +' + r.pgCores + ' Reset Core and Solaris' : '') + '</span></div>' : '') +
       (ok ? '' : '<p class="note">Death keeps 25% of scrap and 50% of XP.</p>') +
       (r.raid ? '<div class="raidres2"><div class="rdo-h"><label>' + esc(r.raid.tier.name) + '</label><span class="tbadge" style="--tc:' + (r.raid.won ? 'var(--green)' : 'var(--amber)') + '">' + Math.round(r.raid.frac * 100) + '% HULL</span></div><div class="mtr"><i style="width:' + Math.round(r.raid.frac * 100) + '%"></i></div>' +
         '<div class="stiles">' + stat('Raid Scrap', '+' + fmt(r.raid.scrap)) + stat('Designs', '+' + r.raid.designs) + stat('Keys', '+' + r.raid.keys, 'gold') + '</div>' + lootGrid(r.raid.bank.kept) + '</div>' : '') +

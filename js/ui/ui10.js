@@ -159,7 +159,7 @@
   };
   UI.cmdRanksHTML = cmdHTML;
   const baseSkills = UI.showSkills;
-  UI.showSkills = () => { baseSkills(); const host = $q('.sk7 .ascdash'); if (host && host.insertAdjacentHTML) host.insertAdjacentHTML('beforebegin', cmdHTML()); };
+  UI.showSkills = () => { baseSkills(); const host = $q('.sk7 .ascdash'); if (host && host.insertAdjacentHTML) host.insertAdjacentHTML('beforebegin', UI.cmdRanksHTML()); };
   UI.A.cmdBuy = el => { if (T18.buy(el.dataset.id)) play('cmdrank'); else play('deny'); UI.showSkills(); };
   UI.A.cmdRespec = () => { const n = T18.respec(); if (n) { play('ui'); UI.toast('Command Ranks reset: ' + fmt(n) + ' XP refunded'); } UI.showSkills(); };
 

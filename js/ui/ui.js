@@ -26,6 +26,8 @@
   // ---------- transient ----------
   let bannerT = null, toastT = null;
   UI.banner = (text, dur = 1.4) => { const b = $('banner'); b.textContent = text; b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), dur * 1000); };
+  // an empty list says what will be here and where to get it: icon, title, one sentence, optional button
+  UI.empty = (icon, title, text, more, cls) => '<div class="mt29' + (cls ? ' ' + cls : '') + '">' + LL.Icons.svg(icon) + '<b>' + title + '</b><p>' + text + '</p>' + (more || '') + '</div>';
   UI.toast = text => { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); };
   UI.showHUD = on => { $('hud').classList.toggle('hidden', !on); if (!on) UI.bossBar(false); };
   UI.bossBar = on => $('bossbar').classList.toggle('hidden', !on);
@@ -79,7 +81,7 @@
         return '<div class="hslot' + (w.evo ? ' evo' : '') + (ready ? ' ready' : '') + (gr ? ' g-' + gr : '') + (w === G.weapons[0] ? ' prim' : '') + '" title="' + esc(d.name) + (w.evo ? ' (evolved)' : '') + '" style="color:' + d.color + '">' + LL.Icons.weapon(w.id, w.evo) + '<span class="hn26">' + esc(shortName(d.name)) + '</span><em>' + (w.evo ? 'EVO' : ready ? 'READY' : 'Lv.' + w.lv) + '</em>' + (gr ? '<i class="hgr ' + gr + '">' + gr.toUpperCase() + '</i>' : '') + '<div class="pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (w.evo || i <= w.lv ? 'on' : '') + '"></i>').join('') + '</div></div>';
       }).join('');
       $('hud-passives').innerHTML = Object.keys(G.passives).map(id => '<div class="hslot" title="' + esc(LL.PASSIVES[id].name) + '" style="color:#c8c6bc">' + LL.Icons.passive(id) + '<em>Lv.' + G.passives[id] + '</em><div class="pips">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= G.passives[id] ? 'on' : '') + '"></i>').join('') + '</div></div>').join('');
-      $('hud-syn').innerHTML = [...G.syn].map(id => '<span>' + LL.SYNERGIES[id].name + '</span>').join('');
+      const sy = [...G.syn]; $('hud-syn').innerHTML = sy.length ? '<span title="' + esc(sy.map(id => LL.SYNERGIES[id].name).join(', ')) + '"><b class="num">' + sy.length + '</b> ' + (sy.length === 1 ? 'synergy' : 'synergies') + ', newest: ' + LL.SYNERGIES[sy[sy.length - 1]].name + '</span>' : ''; // the full list is on Pause
     }
   };
 
@@ -215,7 +217,7 @@
       return '<button class="rslot' + (it ? ' r-b-' + it.rarity : '') + '" data-act="' + (it ? 'armSel' : 'armFilter') + '" data-id="' + (it ? it.id : 'charm') + '" title="' + (it ? esc(it.name) : 'Empty charm slot') + '">' + (it ? LL.Icons.item(it) : '<span class="plus">+</span>') + '</button>';
     }).join('');
     const c = LL.Loadout.setCounts(sv);
-    const sets = Object.entries(c).map(([k, n2]) => { const d = LL.SETS[k]; return '<div class="setrow" style="--sc:' + d.color + '"><b>' + d.name + ' ' + n2 + '/5</b><div class="' + (n2 >= 2 ? 'on' : '') + '">2-Pc: ' + d.b2 + '</div><div class="' + (n2 >= 4 ? 'on' : '') + '">4-Pc: ' + d.b4 + '</div>' + (d.mythic ? '<div class="note">' + d.mythic + '</div>' : '') + '</div>'; }).join('');
+    const sets = Object.entries(c).map(([k, n2]) => { const d = LL.SETS[k]; return '<div class="setrow" style="--sc:' + d.color + '"><b>' + d.name + ' ' + n2 + '/7</b>' + LL.Loadout.setTiers(d).map(([k2, t]) => '<div class="' + (n2 >= k2 ? 'on' : '') + '">' + k2 + '-Pc: ' + t + '</div>').join('') + (d.mythic ? '<div class="note">' + d.mythic + '</div>' : '') + '</div>'; }).join('');
     return '<div class="rack"><label>Talisman Rack</label><div class="rslots">' + slots + '</div></div>' + (sets && !noSets ? '<div class="sets">' + sets + '</div>' : '');
   }
   function detailHTML(it) {
@@ -228,7 +230,7 @@
     }
     if (!it) return '<div class="detail note">Select a piece to inspect. ▲/▼ compares against what is equipped in that slot.</div>';
     const eq = LL.Gear.isEquipped(S(), it.id), acc = S().account, cost = LL.Gear.upgradeCost(it), dc = LL.Gear.designCost(it), maxed = it.lvl >= LL.Gear.maxLvl(it);
-    const setInfo = it.set ? (() => { const d = LL.SETS[it.set], n2 = LL.Loadout.setCounts()[it.set] || 0; return '<div class="setrow" style="--sc:' + d.color + '"><b>' + d.name + ' set · ' + n2 + '/5 equipped</b><div class="' + (n2 >= 2 ? 'on' : '') + '">2-Pc: ' + d.b2 + '</div><div class="' + (n2 >= 4 ? 'on' : '') + '">4-Pc: ' + d.b4 + '</div></div>'; })() : '';
+    const setInfo = it.set ? (() => { const d = LL.SETS[it.set], n2 = LL.Loadout.setCounts()[it.set] || 0; return '<div class="setrow" style="--sc:' + d.color + '"><b>' + d.name + ' set · ' + n2 + ' of 7 equipped</b>' + LL.Loadout.setTiers(d).map(([k2, t]) => '<div class="' + (n2 >= k2 ? 'on' : '') + '">' + k2 + ' pieces: ' + t + '</div>').join('') + '</div>'; })() : '';
     const g = LL.Grade.of(it), wd = it.slot === 'weapon' && LL.WEAPONS[it.weapon];
     return '<div class="detail"><div class="big ' + UI.rarityClass(it) + '">' + esc(it.name) + ' <span class="note">+' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + '</span></div>' + UI.badges(it) + setInfo + // v1.7: HANDCRAFTED sits inside the badge row
       '<div class="note">' + (g ? '' : '<span class="' + rc(it.rarity) + '">' + LL.RARITY_NAME[it.rarity] + '</span> ') + LL.SLOT_NAME[it.slot] + (it.fz ? ' · <b class="twinb">TWIN ' + ['', 'I', 'II', 'III'][it.fz] + '</b>' : '') + ' · ×' + LL.Grade.mul(it).toFixed(2) + ' stats · roll ' + it.roll + '%' + (eq ? ' · <b style="color:var(--green)">EQUIPPED</b>' : '') + '</div>' +
@@ -238,7 +240,7 @@
       it.mods.map(m => '<div class="mod">◆ ' + LL.MODS[m].name + ' — <span style="color:#c8c6bc">' + LL.MODS[m].desc + '</span></div>').join('') +
       '<div class="row" style="margin-top:10px">' +
       (eq ? (it.slot === 'weapon' ? '' : '<button class="btn small" data-act="unequip" data-id="' + it.id + '">Unequip</button>') : '<button class="btn small primary" data-act="equip" data-id="' + it.id + '">Equip</button>') +
-      '<button class="btn small" data-act="upgrade" data-id="' + it.id + '"' + (LL.Gear.canUpgrade(it, acc) ? '' : ' disabled') + '>' + (maxed ? 'Max level' : 'Upgrade · ' + cost + ' scrap' + (dc ? ' + ' + dc + ' designs' : '')) + '</button>' +
+      '<button class="btn small" data-act="upgrade" data-id="' + it.id + '"' + (LL.Gear.canUpgrade(it, acc) ? '' : ' disabled') + '>' + (maxed ? 'Max level' : 'Upgrade · ' + cost + ' Scrap' + (dc ? ' + ' + dc + ' Design' + (dc > 1 ? 's' : '') : '')) + '</button>' +
       '<button class="btn small" data-act="toFuse" data-id="' + it.id + '"' + (it.lk ? ' disabled title="Unlock it first"' : '') + '>Fuse…</button>' +
       '<button class="btn small lockb' + (it.lk ? ' on' : '') + '" data-act="lockItem" data-id="' + it.id + '" title="Locked items never fuse, salvage or feed the Forge">' + LL.Icons.svg('lock19') + (it.lk ? 'Locked' : 'Lock') + '</button>' +
       '<button class="btn small danger" data-act="salvage" data-id="' + it.id + '"' + (eq ? ' disabled title="Unequip first"' : it.lk ? ' disabled title="Locked"' : '') + '>Salvage +' + LL.Gear.salvageValue(it) + '</button></div></div>';
@@ -248,9 +250,10 @@
     const items = UI.fuseSel.map(id => S().inventory.find(i => i.id === id)).filter(Boolean), twin = items.length === 2 && LL.V17;
     const c = twin ? LL.V17.twinCheck(UI.fuseSel) : LL.Meta.fuseCheck(UI.fuseSel), touches = LL.Meta.fuseTouchesEquipped(UI.fuseSel);
     const next = !twin && c.ok ? LL.RARITIES[LL.RARITIES.indexOf(c.rarity) + 1] : null;
-    const list = '<div class="loot-list">' + (items.length ? items.map(i => '<div class="b-' + i.rarity + '"><span class="' + rc(i.rarity) + '">' + LL.RARITY_NAME[i.rarity] + '</span> ' + esc(i.name) + (i.fz ? ' <b class="twinb">TWIN ' + ['', 'I', 'II', 'III'][i.fz] + '</b>' : '') + (LL.Gear.isEquipped(S(), i.id) ? ' <b style="color:var(--red)">EQUIPPED</b>' : '') + '</div>').join('') : '<div class="note">Tap items in the grid.</div>') + '</div>';
+    const need = twin ? 2 : 3, sock = i => i ? '<button class="fz30 b-' + i.rarity + '" data-act="fuseToggle" data-id="' + i.id + '" title="Take out"><span>' + LL.Icons.item(i) + '</span><b class="' + rc(i.rarity) + '">' + esc(i.name) + '</b><small>' + (LL.Gear.isEquipped(S(), i.id) ? 'Equipped' : LL.RARITY_NAME[i.rarity]) + (i.fz ? ', Twin ' + ['', 'I', 'II', 'III'][i.fz] : '') + '</small></button>' : '<span class="fz30 none"><span></span><small>Pick an item</small></span>';
+    const list = '<div class="fb30" style="grid-template-columns:repeat(' + need + ',minmax(0,1fr))">' + Array.from({ length: need }, (_, i) => sock(items[i])).join('') + '</div>';
     const result = twin ? (c.ok ? '<div class="twinres"><span class="g">' + LL.Icons.item(c.base) + '</span><div><b class="' + UI.rarityClass(c.base) + '">' + esc(c.base.name) + '</b><small>Twin ' + ['', 'I', 'II', 'III'][c.fz] + ' · +' + Math.round(c.fz * LL.V17.TWIN_STAT * 100) + '% base stats · best rolls of both +10% quality · +1 modifier</small></div><em class="num">' + U.fmt(c.cost) + ' Scrap</em></div>' : '<p class="note">' + esc(c.why) + '</p>')
-      : (c.ok ? '<p>→ <b class="' + rc(next) + '">' + LL.RARITY_NAME[next] + '</b> · ' + c.cost + ' scrap</p>' : '<p class="note">' + esc(c.why) + '</p>');
+      : (c.ok ? '<div class="twinres"><span class="g">' + LL.Icons.plate('slot_core', { rarity: next }) + '</span><div><b class="' + rc(next) + '">' + LL.RARITY_NAME[next] + ' item</b><small>Most common slot of the three. May inherit a modifier.</small></div><em class="num">' + U.fmt(c.cost) + ' Scrap</em></div>' : '<p class="note">' + esc(c.why) + '</p>');
     return '<div class="detail fusion2"><div class="fmodes"><span class="' + (twin ? 'on' : '') + '"><b>Twin Fusion</b><small>2 of a kind</small></span><span class="' + (items.length === 3 || (!twin && items.length !== 2) ? 'on' : '') + '"><b>3-to-1 Fusion</b><small>3 of a rarity</small></span></div>' +
       '<div class="note">' + (twin ? 'Two copies of the same piece (same weapon or the same set / Unique / SS pattern, same rarity and grade) merge into the better one. Up to Twin III.' : 'Pick 2 of a kind for Twin Fusion, or 3 of the same rarity for the next tier (majority slot; weapons keep the majority type; may inherit a modifier).') + '</div>' +
       list + result +
@@ -391,7 +394,7 @@
     else if (k === 'askr') as.keepRollAbove = U.clamp(+el.value || 0, 0, 100);
     LL.Save.save();
     // re-render for live counters except while typing / dragging
-    if (!['askn', 'askr', 'vol', 'volsfx', 'volui', 'shake', 'vfx', 'rscale', 'resw', 'resh'].includes(k)) UI.showSettings();
+    if (!['askn', 'askr', 'vol', 'volsfx', 'volui', 'volmusic', 'volmenu', 'volamb', 'shake', 'vfx', 'rscale', 'resw', 'resh'].includes(k)) UI.showSettings();
   }
 
   // ---------- Foundry Skill Tree ----------
@@ -594,7 +597,7 @@
     };
     for (const n of [r, $('topbar'), $('dock'), $('hud')]) n.addEventListener('click', onClick);
     r.addEventListener('change', e => { if (e.target.id === 'importFile') return importFile(e.target); if (e.target.dataset.set) onSetting(e.target); });
-    r.addEventListener('input', e => { const k = e.target.dataset.set; if (k === 'vol' || k === 'volsfx' || k === 'volui' || k === 'volmusic' || k === 'shake' || k === 'vfx' || k === 'askn' || k === 'askr') onSetting(e.target); else if (k === 'uiscale') { const v = $('uisv'); if (v) v.textContent = e.target.value + '%'; } else if (k === 'rscale') { const v = $('rsv'); if (v) v.textContent = e.target.value + '%'; } });
+    r.addEventListener('input', e => { const k = e.target.dataset.set; if (k === 'vol' || k === 'volsfx' || k === 'volui' || k === 'volmusic' || k === 'volmenu' || k === 'volamb' || k === 'shake' || k === 'vfx' || k === 'askn' || k === 'askr') onSetting(e.target); else if (k === 'uiscale') { const v = $('uisv'); if (v) v.textContent = e.target.value + '%'; } else if (k === 'rscale') { const v = $('rsv'); if (v) v.textContent = e.target.value + '%'; } });
     UI.applyGfx = () => { LL.FX.glowQ = { low: 0.55, medium: 0.8, high: 1 }[S().settings.glowQ] || 1; $('fps').classList.toggle('hidden', !S().settings.showFps); };
     UI.applyGfx();
   };

@@ -23,11 +23,11 @@
     const w = s.tp; if (e.dead || !w || w.evo) return;
     if (s.src === 'pulse' && s.kind === 'gauss') { // darts stay in the plate until the rail's magnets rip them out
       e.dart27 = (e.dart27 || 0) + 1; e.dartT = G.time + 3; if (e.dart27 < N.pulse.darts) return; e.dart27 = 0;
-      G.hurtEnemy(e, s.dmg * N.pulse.rip * N.pulse.darts, { kind: 'evo' }); FX.ring(e.x, e.y, '#a9c1f0', 6, e.r + 46, 0.28, 6); FX.burst(e.x, e.y, '#dbe6ff', 10, 1.2, 0.3, 2); play('railstorm');
+      G.hurtEnemy(e, s.dmg * N.pulse.rip * N.pulse.darts, { kind: 'evo' }); FX.ring(e.x, e.y, '#a9c1f0', 6, e.r + 46, 0.28, 6); FX.burst(e.x, e.y, '#dbe6ff', 10, 1.2, 0.3, 2); play('ripcord');
       const skip = new Set([e]); for (let i = 0; i < N.pulse.out; i++) { const t = Wp.nearest(e.x, e.y, 320, skip); if (t) skip.add(t); const q = Wp.mkShot(e.x, e.y, t ? Math.atan2(t.y - e.y, t.x - e.x) : Math.random() * TAU, 1100, s.dmg * N.pulse.outK, 0.35, 3, 0, '#a9c1f0', 'needle', false); q.a27 = 'dart'; G.shots.push(q); }
     } else if (s.src === 'tri') { // three rounds on one target inside half a second fix its position
       if (G.time - (e.tri27t || -9) > N.tri.win) e.tri27 = 0; e.tri27t = G.time; e.tri27 = (e.tri27 || 0) + 1; if (e.tri27 < N.tri.hits) return; e.tri27 = 0;
-      G.blast(e.x, e.y, N.tri.r * G.stats.area, s.dmg * N.tri.k, '#f08ac8', false, ['shock', 2]); FX.ring(e.x, e.y, '#ffd0ec', 90, 20, 0.22, 6); FX.ring(e.x, e.y, '#f08ac8', 10, N.tri.r * 1.2, 0.34, 6); play('lock');
+      G.blast(e.x, e.y, N.tri.r * G.stats.area, s.dmg * N.tri.k, '#f08ac8', false, ['shock', 2]); FX.ring(e.x, e.y, '#ffd0ec', 90, 20, 0.22, 6); FX.ring(e.x, e.y, '#f08ac8', 10, N.tri.r * 1.2, 0.34, 6); play('triBeacon');
     } else if (s.wh === 'sabot' && !e.boss) { // nailed to the floor, the nearest hostile is reeled in on the same cable
       e.stunT = Math.max(e.stunT || 0, N.pin); e.pin27 = G.time + 0.7; e.pinA = Math.atan2(s.vy, s.vx); const t = Wp.nearest(e.x, e.y, 170, new Set([e])); if (t && !t.boss) { const d = U.dist(t.x, t.y, e.x, e.y), k = Math.max(0, d - e.r - t.r - 6) * 0.6 / (d || 1); t.x += (e.x - t.x) * k; t.y += (e.y - t.y) * k; e.pinTo = t; }
     }
@@ -39,7 +39,7 @@
     baseVolley(w); if (w.id !== 'scatter' || w.evo || (w.br27 = (w.br27 || 0) + 1) % N.scatter.every) return;
     const st = Wp.stats(w), P = G.player, a = G.aim(st.range * G.stats.range); if (a === null) return; const sp = st.speed * 1.3 * G.stats.projSpd;
     const s = Wp.mkShot(P.x + Math.cos(a) * 20, P.y + Math.sin(a) * 20, a, sp, st.dmg * N.scatter.k * G.stats.dmg, st.range * G.stats.range * 1.3 / sp, 8, N.scatter.pierce + G.stats.bonusPierce, '#ffb45a', 'slug', G.rollCrit()); s.src = 'scatter'; s.a27 = 'breach'; G.shots.push(s);
-    FX.muzzle(s.x, s.y, a, '#ffd08a', 120); G.shake(4, a + Math.PI); play('hammer');
+    FX.muzzle(s.x, s.y, a, '#ffd08a', 120); G.shake(4, a + Math.PI); play('slug');
   };
 
   // Hornet Nest: four warheads on one spot set each other off
@@ -48,7 +48,7 @@
   A.saturate = s => {
     const B = A.st().booms, now = G.time; for (let i = B.length - 1; i >= 0; i--) if (now - B[i].t > N.sat.win) B.splice(i, 1); B.push({ x: s.x, y: s.y, t: now });
     const near = B.filter(b => U.dist2(b.x, b.y, s.x, s.y) < N.sat.near ** 2); if (near.length < N.sat.n) return; for (const b of near) B.splice(B.indexOf(b), 1);
-    let x = 0, y = 0; for (const b of near) { x += b.x / near.length; y += b.y / near.length; } G.blast(x, y, N.sat.r * G.stats.area, s.dmg * N.sat.k, '#ff7a2a', true, ['scorch', 2.5, 1]); FX.ring(x, y, '#ffe0a0', 16, N.sat.r * 1.35, 0.42, 7); G.shake(6); play('siege');
+    let x = 0, y = 0; for (const b of near) { x += b.x / near.length; y += b.y / near.length; } G.blast(x, y, N.sat.r * G.stats.area, s.dmg * N.sat.k, '#ff7a2a', true, ['scorch', 2.5, 1]); FX.ring(x, y, '#ffe0a0', 16, N.sat.r * 1.35, 0.42, 7); G.shake(6); play('satchel');
   };
 
   // Sinkhole: what was pulled in is thrown back out
@@ -106,7 +106,7 @@
     for (let i = R.links.length - 1; i >= 0; i--) { const l = R.links[i]; if ((l.t -= dt) <= 0 || l.a.dead || l.b.dead || U.dist2(l.a.x, l.a.y, l.b.x, l.b.y) > 460 * 460) { R.links.splice(i, 1); continue; } if ((l.tick -= dt) > 0) continue; l.tick = N.link.tick; as(l.w, () => along(l.a.x, l.a.y, l.b.x, l.b.y, N.link.w, e => G.hurtEnemy(e, l.dmg * N.link.k * (e === l.a || e === l.b ? N.link.end : 1), { silent: true, status: ['shock', 1.5] }))); }
     for (let i = R.grind.length - 1; i >= 0; i--) {
       const g = R.grind[i], s = g.s, e = g.e; g.t -= dt; g.a += dt * 1.6; s.x = e.x + Math.cos(g.a) * (e.r + 4); s.y = e.y + Math.sin(g.a) * (e.r + 4);
-      if (!e.dead && (g.tick -= dt) <= 0) { g.tick = N.grind.tick; as(g.w, () => G.hurtEnemy(e, s.dmg * N.grind.k, { silent: true, status: ['bleed', 3, 1] })); const t = g.a + Math.PI / 2; for (let q = 0; q < 3; q++) FX.add({ x: s.x, y: s.y, vx: Math.cos(t + U.rand(-0.5, 0.5)) * 420, vy: Math.sin(t + U.rand(-0.5, 0.5)) * 420, life: 0.24, max: 0.24, size: 2, color: '#ffc46a', drag: 4, kind: 'streak' }); play('saw'); }
+      if (!e.dead && (g.tick -= dt) <= 0) { g.tick = N.grind.tick; as(g.w, () => G.hurtEnemy(e, s.dmg * N.grind.k, { silent: true, status: ['bleed', 3, 1] })); const t = g.a + Math.PI / 2; for (let q = 0; q < 3; q++) FX.add({ x: s.x, y: s.y, vx: Math.cos(t + U.rand(-0.5, 0.5)) * 420, vy: Math.sin(t + U.rand(-0.5, 0.5)) * 420, life: 0.24, max: 0.24, size: 2, color: '#ffc46a', drag: 4, kind: 'streak' }); play('grind'); }
       if (g.t <= 0 || e.dead) { R.grind.splice(i, 1); const v = 640, q = Object.assign(s, { vx: Math.cos(g.a) * v, vy: Math.sin(g.a) * v, life: 1.4, hits: new Set([e]) }); if (e.dead) q.dug = false; G.shots.push(q); }
     }
     for (let i = R.rods.length - 1; i >= 0; i--) if ((R.rods[i].t -= dt) <= 0) R.rods.splice(i, 1);

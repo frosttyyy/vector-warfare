@@ -34,8 +34,9 @@
     if (r('r_myth')) b.dmgMul *= 1.1;
     if (r('h_myth')) { b.hpMul *= 1.25 / 1.2; b.armor += 0.02; b.dmgMul *= 1.12 / 1.08; }
     if (r('b_pen')) b.critMul += 0.1;
-    // Command Ranks
-    const c = T18.ranks();
+    // Command Ranks. Every 10 ranks in one track is a milestone (v2.7.0)
+    const c = T18.ranks(), m = k => Math.floor(c[k] / T18.STEP);
+    b.dmg += 0.05 * m('fire'); b.rate += 0.03 * m('cadence'); b.critMul += 0.1 * m('lethal'); b.hpMul *= 1 + 0.05 * m('bulwark'); b.pickup += 0.02 * c.mobility + 0.05 * m('mobility'); b.scrapMul *= 1 + 0.05 * m('fortune');
     b.dmg += 0.02 * c.fire; b.rate += 0.015 * c.cadence; b.crit += 0.01 * Math.min(30, c.lethal); b.critMul += 0.03 * c.lethal;
     b.hpMul *= 1 + 0.03 * c.bulwark; b.armor += Math.min(0.15, 0.003 * c.bulwark); b.move += Math.min(0.45, 0.0225 * c.mobility); b.dashcd += Math.min(0.3, 0.01 * c.mobility);
     b.scrapMul *= 1 + 0.02 * c.fortune; b.luck *= 1 + 0.01 * c.fortune;
@@ -73,21 +74,23 @@
   // Command Ranks: account.cmd = { xp, ranks:{fire, cadence, lethal, bulwark, mobility, fortune} }. All account XP from runs
   // also fills Command XP; a rank costs 2,500 × 1.09^(ranks owned) XP, so the track keeps going for weeks.
   // =====================================================================================================
+  T18.STEP = 10;
   T18.TRACKS = {
-    fire: { name: 'Firepower', desc: '+2% damage', col: '#ff8a3d' },
-    cadence: { name: 'Cadence', desc: '+1.5% fire rate', col: '#f2c14e' },
-    lethal: { name: 'Lethality', desc: '+1% crit chance (first 30), +3% crit damage', col: '#e8483a' },
-    bulwark: { name: 'Bulwark', desc: '+3% Max Hull, +0.3% damage reduction (max 15%)', col: '#9aa39d' },
-    mobility: { name: 'Mobility', desc: '+2.25% move speed (max 45%), −1% dash cooldown (max 30%)', col: '#8fd6d8' },
-    fortune: { name: 'Fortune', desc: '+2% Scrap, +1% drop quality', col: '#9fd0a0' }
+    fire: { name: 'Firepower', desc: '+2% damage', mile: '+5% damage', col: '#ff8a3d', now: (r, m) => '+' + (2 * r + 5 * m) + '% damage' },
+    cadence: { name: 'Cadence', desc: '+1.5% fire rate', mile: '+3% fire rate', col: '#f2c14e', now: (r, m) => '+' + +(1.5 * r + 3 * m).toFixed(1) + '% fire rate' },
+    lethal: { name: 'Lethality', desc: '+1% crit chance (first 30 ranks), +3% crit damage', mile: '+10% crit damage', col: '#e8483a', now: (r, m) => '+' + Math.min(30, r) + '% crit chance, +' + (3 * r + 10 * m) + '% crit damage' },
+    bulwark: { name: 'Bulwark', desc: '+3% Max Hull, +0.3% damage reduction (up to 15%)', mile: '+5% Max Hull', col: '#9aa39d', now: (r, m) => '+' + Math.round(((1 + 0.03 * r) * (1 + 0.05 * m) - 1) * 100) + '% Max Hull, +' + +Math.min(15, 0.3 * r).toFixed(1) + '% damage reduction' },
+    mobility: { name: 'Mobility', desc: '+2.25% move speed (up to 45%), −1% dash cooldown (up to 30%), +2% pickup radius', mile: '+5% pickup radius', col: '#8fd6d8', now: (r, m) => '+' + +Math.min(45, 2.25 * r).toFixed(1) + '% move speed, −' + Math.min(30, r) + '% dash cooldown, +' + (2 * r + 5 * m) + '% pickup' },
+    fortune: { name: 'Fortune', desc: '+2% Scrap, +1% drop quality', mile: '+5% Scrap', col: '#9fd0a0', now: (r, m) => '+' + Math.round(((1 + 0.02 * r) * (1 + 0.05 * m) - 1) * 100) + '% Scrap, +' + r + '% drop quality' }
   };
   T18.data = () => { const a = S().account; if (!a.cmd) a.cmd = { xp: 0, ranks: {} }; return a.cmd; };
   T18.ranks = () => { const out = {}; const d = LL.Save.data ? T18.data().ranks : {}; for (const k in T18.TRACKS) out[k] = d[k] | 0; return out; };
   T18.total = () => Object.values(T18.ranks()).reduce((a, b) => a + b, 0);
   T18.cost = () => Math.round(2500 * Math.pow(1.09, T18.total()));
   T18.buy = k => { const d = T18.data(), c = T18.cost(); if (!T18.TRACKS[k] || d.xp < c) return false; d.xp -= c; d.ranks[k] = (d.ranks[k] | 0) + 1; LL.Save.save(); return true; };
+  T18.buyTo = k => { let n = 0; const goal = (Math.floor(T18.ranks()[k] / T18.STEP) + 1) * T18.STEP; while (T18.ranks()[k] < goal && T18.buy(k)) n++; return n; }; // up to the next milestone
   T18.respec = () => { const d = T18.data(); let n = T18.total(), refund = 0; while (n > 0) { n--; refund += Math.round(2500 * Math.pow(1.09, n)); } d.xp += refund; d.ranks = {}; LL.Save.save(); return refund; };
-  const totXp = a => { let t = a.xp || 0; for (let l = 1; l < (a.level || 1); l++) t += LL.Save.acctXpNeed(l); return t; };
+  const totXp = a => LL.Save.xpTotal(a);
   const baseEnd = G.endRun;
   G.endRun = (...a) => {
     const acc = S().account, before = totXp(acc);

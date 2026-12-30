@@ -269,18 +269,18 @@
         sh.evo = true; sh.src = 'nullmeridian'; sh.onHit = (q, e) => St.apply(e, 'unmade', 4, 1); G.shots.push(sh);
       }
       if (LL.A27 && (nm.vol = (nm.vol || 0) + 1) % LL.A27.N.tear.every === 0) LL.A27.tear(w, P.x + Math.cos(face) * 30, P.y + Math.sin(face) * 30, face, range, A * (1 + 0.2 * E)); // v2.6.2
-      FX.ring(P.x + Math.cos(face) * 20, P.y + Math.sin(face) * 20, '#e8183a', 3, 34, 0.18, 3); play('voidlance');
+      FX.ring(P.x + Math.cos(face) * 20, P.y + Math.sin(face) * 20, '#e8183a', 3, 34, 0.18, 3); play('nullLance');
     }
     // Void Well on the densest cluster in range
     if ((nm.well -= dt) <= 0) {
       nm.well = w.evo ? 3 : 3.8; let best = null, bc = 0;
       for (const e of G.query(P.x, P.y, range)) { if (e.dead) continue; const c = G.query(e.x, e.y, 160).length; if (c > bc) { bc = c; best = e; } }
-      if (best && LL.LIST_CAPS.vortex > G.vortex.length) { G.vortex.push({ x: best.x, y: best.y, r: 180 * G.stats.area, t: 0, T: 2.4, tick: 0, dmg: 0.9 * A * (1 + 0.2 * Vt), evo: false, acc: 0, atk: A, col: '#7a1f5c', rot: Math.random() * TAU, nm: true }); play('implode'); }
+      if (best && LL.LIST_CAPS.vortex > G.vortex.length) { G.vortex.push({ x: best.x, y: best.y, r: 180 * G.stats.area, t: 0, T: 2.4, tick: 0, dmg: 0.9 * A * (1 + 0.2 * Vt), evo: false, acc: 0, atk: A, col: '#7a1f5c', rot: Math.random() * TAU, nm: true }); play('nullWell'); }
     }
     // Eclipse Sentence
     if ((nm.sent -= dt) <= 0) {
       let best = null; for (const e of G.query(P.x, P.y, range * 1.25)) if (!e.dead && (!best || e.max > best.max)) best = e;
-      if (best) { nm.sent = ((w.evo ? 8 : 10) - (Vt >= 5 ? 3 : 0)) * (V.sentMul ? V.sentMul() : 1); G.nmMarks.push({ e: best, t: 0, T: 0.8, A: A * (1 + 0.2 * Vt) }); play('lock'); }
+      if (best) { nm.sent = ((w.evo ? 8 : 10) - (Vt >= 5 ? 3 : 0)) * (V.sentMul ? V.sentMul() : 1); G.nmMarks.push({ e: best, t: 0, T: 0.8, A: A * (1 + 0.2 * Vt) }); play('nullMark'); }
       else nm.sent = 0.5;
     }
   };
@@ -295,7 +295,7 @@
       for (const e of G.query(m.x, m.y, R)) if (!e.dead && U.dist2(m.x, m.y, e.x, e.y) < (R + e.r) ** 2) { strike(e, 6 * m.A, { kind: 'evo', blast: true, nmSent: true }); St.apply(e, 'severed', 5); }
       FX.hint = 'rift'; FX.ring(m.x, m.y, '#e8183a', 10, R * 1.3, 0.55, 9); FX.ring(m.x, m.y, '#c02a8a', R * 1.3, 12, 0.45, 7); FX.hint = null; FX.explosion(m.x, m.y, R * 0.8, '#b0123a', true); // v2.6.2: the ground tears
       G.craters.push({ x: m.x, y: m.y, r: R * 0.45, t: 7, max: 7, seed: Math.random() * 99, hex: '#e8183a' }); if (G.craters.length > 40) G.craters.shift();
-      G.shake(10); G.hitstop = Math.max(G.hitstop || 0, 0.05); play('collapse');
+      G.shake(10); G.hitstop = Math.max(G.hitstop || 0, 0.05); play('nullCol');
     }
   };
   const baseWU = Wp.update;

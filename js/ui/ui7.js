@@ -17,7 +17,7 @@
 (function (LL) {
   const UI = LL.UI, G = LL.G, U = LL.U, esc = U.esc, I = LL.Icons;
   const log = new Map(); let total = 0;
-  const key = o => G.inSkill ? 'skill' : G.tpCtx ? 'w:' + G.tpCtx.id : (o && o.kind === 'evo' && G.skillWinT > G.time) ? 'skill' : (o && o.src === 'sentry') || G.sentryCtx ? 'sentry' : 'other';
+  const key = o => G.srcName ? 'x:' + G.srcName : G.inSkill ? 'skill' : G.tpCtx ? 'w:' + G.tpCtx.id : (o && o.kind === 'evo' && G.skillWinT > G.time) ? 'skill' : (o && o.src === 'sentry') || G.sentryCtx ? 'sentry' : 'other';
   UI.dmgKey = key; UI.dmgTotal = () => total;
   // n = hits to count (0 for damage-over-time ticks). v2.0.6: any finite Hull counts (single hits above 1e15 used to be dropped)
   UI.dmgAdd = (k, d, n, crit) => { if (!(d > 0) || !Number.isFinite(d)) return; const m = log.get(k) || log.set(k, { d: 0, n: 0, crit: 0 }).get(k); m.d += d; m.n += n; if (crit) m.crit++; total += d; };
@@ -36,10 +36,11 @@
     if (!rows.length) return '<p class="note">No damage dealt yet.</p>';
     const tot = rows.reduce((a, [, m]) => a + m.d, 0), top = rows[0][1].d, t = Math.max(1, G.time || 1);
     return '<div class="dmrep">' + rows.slice(0, 10).map(([k, m], i) => {
-      let name = 'Other sources', ic = UI.glyph('status');
+      let name = 'Other effects', ic = UI.glyph('status');
       if (k === 'skill') { name = 'Active skills 1–4'; ic = UI.glyph('amp'); }
       else if (k === 'sentry') { name = 'Sentries'; ic = UI.glyph('drone'); }
       else if (k === 'dot') { name = 'Damage over time'; ic = UI.glyph('status'); }
+      else if (k.startsWith('x:')) { name = k.slice(2); ic = UI.glyph('amp'); }
       else if (k.startsWith('w:')) { const id = k.slice(2), w = G.weapons.find(x => x.id === id), d = w ? G.weaponDef(w) : LL.WEAPONS[id]; name = d ? d.name : id; ic = I.weapon(id, w && w.evo); }
       return '<div class="dmr' + (i === 0 ? ' top' : '') + '" style="--w:' + (m.d / top * 100).toFixed(1) + '%"><span class="dmi">' + ic + '</span><span class="dmn"><b>' + esc(name) + '</b><small class="num">' + fmtK(m.d / t) + ' DPS · ' + m.n + ' hits · ' + Math.round(m.crit / Math.max(1, m.n) * 100) + '% crit</small></span><b class="num dmv">' + fmtK(m.d) + '<small>' + Math.round(m.d / tot * 100) + '%</small></b><i class="dmb"></i></div>';
     }).join('') + '<div class="dmtot"><span>Total</span><b class="num">' + fmtK(tot) + '</b><span class="num">' + fmtK(tot / t) + ' avg DPS</span></div></div>';

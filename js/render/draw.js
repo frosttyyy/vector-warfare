@@ -5,7 +5,7 @@
   let cv, ctx, dpr = 1, vignette = null;
 
   R.init = () => {
-    cv = document.getElementById('game'); ctx = cv.getContext('2d');
+    cv = document.getElementById('game'); ctx = cv.getContext('2d', { alpha: false }); // opaque: the page behind never has to be blended
     addEventListener('resize', R.resize); R.resize();
   };
   // v1.2: Base Resolution (Native / Snap to standard / Manual) is decoupled from Render Scale (pixel density only) and UI Scale.
@@ -26,6 +26,7 @@
     if (st.nativeCap !== false) { const k = Math.min(1, R.NATIVE_CAP[1] / ph, R.NATIVE_CAP_W / pw); return [Math.max(1, Math.round(pw * k)), Math.max(1, Math.round(ph * k))]; }
     return [pw, ph];
   };
+  R.dyn = 1; R.bufferW = () => cv.width; // dyn: sharpness given up to hold the frame rate (LL.Gov in main.js)
   R.NATIVE_CAP = [1920, 1080]; R.NATIVE_CAP_W = 2560;
   R.rect = { x: 0, y: 0, w: 1, h: 1 };
   // v2.5.3: menus and HUD are laid out for 1600x900 and scale with the window, so a screen that fits there fits everywhere. UI scale multiplies on top
@@ -45,7 +46,7 @@
     document.body.classList.toggle('letterbox', mode !== 'native');
     G.zoom = dh / 1080; G.viewH = 1080; G.viewW = 1080 * dw / dh;
     dpr = bh * rs / 1080; const maxDim = 8192, over = Math.max(G.viewW * dpr / maxDim, G.viewH * dpr / maxDim, Math.sqrt(G.viewW * G.viewH * dpr * dpr / 33e6), 1);
-    dpr /= over; // clamp the backing store to browser canvas limits
+    dpr = dpr / over * R.dyn; // clamp the backing store to browser canvas limits
     cv.width = Math.max(1, Math.round(G.viewW * dpr)); cv.height = Math.max(1, Math.round(G.viewH * dpr));
     R.baseRes = bw + '×' + bh; R.internal = cv.width + '×' + cv.height;
     vignette = null;
@@ -377,8 +378,8 @@
     ctx.globalCompositeOperation = 'lighter';
     for (const p of G.pools) {
       const a = Math.min(1, p.t / 0.5) * Math.min(1, (p.max - p.t) / 0.15 + 0.2);
-      ctx.globalAlpha = 0.55 * a; FX.drawGlow(ctx, p.color, p.x, p.y, p.r * 2.1);
-      ctx.globalAlpha = 0.35 * a; FX.drawGlow(ctx, '#ffd07a', p.x, p.y, p.r * 0.9);
+      ctx.globalAlpha = 0.34 * a; FX.drawGlow(ctx, p.color, p.x, p.y, p.r * 1.6);
+      ctx.globalAlpha = 0.24 * a; FX.drawGlow(ctx, '#ffd07a', p.x, p.y, p.r * 0.9);
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
@@ -402,16 +403,18 @@
     ctx.restore();
   };
   function drawPickups() {
+    const gpu = LL.GL && LL.GL.on; if (gpu) LL.GL.put(ctx, 0); // glows, shards and scrap are in the GPU layer, only gear is drawn here
     ctx.globalCompositeOperation = 'lighter';
-    for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; const T = R.gemTier(g.v); FX.drawGlow(ctx, T.glow, g.x, g.y, T.s * (4.2 + 0.6 * Math.sin(G.time * 5 + g.x))); } // v1.6 tiered orbs
+    if (!gpu) for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; const T = R.gemTier(g.v); FX.drawGlow(ctx, T.glow, g.x, g.y, T.s * (4.2 + 0.6 * Math.sin(G.time * 5 + g.x))); } // v1.6 tiered orbs
     for (const d of G.drops) {
-      const col = d.type === 'gear' ? PAL.rarity[d.item.rarity] : d.type === 'heal' ? PAL.heal : PAL.scrap;
+      if (gpu && d.type !== 'gear') continue; const col = d.type === 'gear' ? PAL.rarity[d.item.rarity] : d.type === 'heal' ? PAL.heal : PAL.scrap;
       FX.drawGlow(ctx, col, d.x, d.y, d.type === 'gear' ? 46 + Math.sin(G.time * 6) * 6 : 20);
       if (d.type === 'gear' && (d.item.rarity === 'legendary' || d.item.rarity === 'mythic')) LL.D253.beam(ctx, col, d.x, d.y, 150);
     }
     ctx.globalCompositeOperation = 'source-over';
-    for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; R.drawGem(g); }
+    if (!gpu) for (const g of G.gems) { if (!G.vis(g.x, g.y, 30)) continue; R.drawGem(g); }
     for (const d of G.drops) {
+      if (gpu && d.type !== 'gear') continue;
       if (d.type === 'gear') {
         LL.D253.gear(ctx, d, PAL.rarity[d.item.rarity]);
       } else if (d.type === 'heal') { ctx.fillStyle = '#ffd8c8'; ctx.fillRect(d.x - 6, d.y - 2, 12, 4); ctx.fillRect(d.x - 2, d.y - 6, 4, 12); }
@@ -419,6 +422,20 @@
     }
   }
 
+  // one hostile painted on any canvas (Codex and Deploy pictures): same art as in a match, its clock is lent for the call
+  R.pose = (c, e, t) => {
+    const k = ctx, t0 = G.time, p0 = G.player; ctx = c; G.time = t; if (!p0) G.player = { x: e.x + 400, y: e.y, r: 16, face: 0 };
+    c.save(); try { drawEnemy(e); } finally { c.restore(); ctx = k; G.time = t0; G.player = p0; }
+  };
+  // The Operator moves on real time, so fast-forward does not make it stride, turn or kick faster. Hurt flashes, dashes and gauges stay on
+  // game time because they show something that happens in the fight.
+  const live = { t: 0, face: 0, kick: 0, at: 0, P: null };
+  const liveStep = P => {
+    const n = performance.now(), dt = Math.min(0.05, Math.max(0, (n - live.at) / 1000)); live.at = n;
+    if (live.P !== P) { live.P = P; live.t = G.time || 0; live.face = P.face || 0; live.kick = 0; }
+    if (G.state !== 'run') return;
+    live.t += dt; const d = Math.atan2(Math.sin(P.face - live.face), Math.cos(P.face - live.face)); live.face += d * (1 - Math.exp(-20 * dt)); live.kick = Math.max(P.recoil || 0, live.kick - dt * 9);
+  };
   function drawPlayer() {
     const P = G.player, op = G.op || LL.OPERATORS.deadeye, mv = LL.Input.move();
     const mvx = mv.x, mvy = mv.y;
@@ -450,8 +467,9 @@
     }
     if (P.charge > 0) { ctx.strokeStyle = '#f4e27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, gr + 5, -B - P.charge * Math.PI, -B + P.charge * Math.PI); ctx.stroke(); }
     // chassis
-    ctx.rotate(P.face);
+    const gt = G.time, face = P.face, rec = P.recoil; liveStep(P);
     const dark = G.q23 && G.q23.black > 0, blink = !dark && P.inv > 0 && Math.floor(G.time * 20) % 2, body = dark ? '#3c4446' : blink ? '#fff' : P.hurtFlash > 0 ? '#ff9a7a' : op.color;
+    G.time = live.t; P.face = live.face; P.recoil = live.kick; ctx.rotate(P.face);
     ctx.scale(1.62, 1.62); // drawn larger than the hit area, which stays P.r
     R.drawOp(ctx, P, op, body, mv); // js/render/op27.js
     if (op.id === 'vulcan' && G.ld && G.ld.od > 0) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#f2a33a', 0, 0, P.r * 2.4); ctx.globalCompositeOperation = 'source-over'; }
@@ -465,6 +483,7 @@
     }
     if (P.recoil > 0.3) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, (G.weapons[0] && G.weaponDef(G.weapons[0]).color) || '#ffe2a0', P.r + 14 + kick, 0, 8 * P.recoil); ctx.globalCompositeOperation = 'source-over'; }
     R.drawHead(ctx, P, op, body, dark);
+    G.time = gt; P.face = face; P.recoil = rec;
     ctx.restore();
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.35; FX.drawGlow(ctx, op.color, P.x, P.y, 52); ctx.globalAlpha = 1;
@@ -648,7 +667,7 @@
       if (w.id !== 'repulsor' || !w.evo || !w.auraR) continue;
       if (w.beatFlash > 0) { w.beatFlash -= 1 / 60; const q = w.auraR * 1.05; ctx.drawImage(FX.wave(['#ffd36b', '#c9ddd2', '#8fd6d8'][w.beat || 0]), G.player.x - q, G.player.y - q, q * 2, q * 2); }
       const P = G.player, R = w.auraR;
-      ctx.globalAlpha *= 0.5; FX.drawGlow(ctx, '#ffd36b', P.x, P.y, R * 1.1); ctx.globalAlpha = vfxA();
+      ctx.globalAlpha *= 0.22; FX.drawGlow(ctx, '#ffd36b', P.x, P.y, R * 1.1); ctx.globalAlpha = vfxA();
       ctx.strokeStyle = FX.rgba('#ffd36b', 0.35 + 0.15 * Math.sin(G.time * 20)); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.x, P.y, R, 0, U.TAU); ctx.stroke();
       ctx.strokeStyle = FX.rgba('#fff0c0', 0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(P.x, P.y, R * (0.5 + 0.5 * ((G.time * 3) % 1)), 0, U.TAU); ctx.stroke();
       ctx.strokeStyle = FX.rgba('#ffd36b', 0.3); ctx.lineWidth = 2; ctx.beginPath(); // rotating hex lattice
@@ -670,12 +689,14 @@
     ctx.save(); ctx.translate(ox, oy);
     const sx = Math.max(0, -ox), sy = Math.max(0, -oy), sw = Math.min(G.W - sx, G.viewW), sh = Math.min(G.H - sy, G.viewH);
     if (sw > 0 && sh > 0) ctx.drawImage(floor, sx, sy, sw, sh, sx, sy, sw, sh);
+    if (LL.GL) LL.GL.begin(ox, oy); // v2.7.0 GPU effects layer
     drawZones();
     if (R.drawEndgameUnder) R.drawEndgameUnder(ctx); // v1.4 sector hazards + floor telegraphs
     if (G.dg && G.mode === 'dungeon') LL.Dungeon.drawRoom(ctx);
-    drawPools();
+    if (LL.GL && LL.GL.on) { LL.GL.cap = true; drawPools(); LL.GL.cap = false; } else drawPools();
     if (LL.Weapons.drawUnder) LL.Weapons.drawUnder(ctx); // v1.1 scorch craters
     drawTelegraphs();
+    if (LL.GL && LL.GL.on) LL.GL.render();
     drawPickups();
     FX.drawSmoke(ctx);
     for (const e of G.enemies) if (!e.dead && G.vis(e.x, e.y, e.r + 140)) { if (e.arrT > 0 && R.drawArrive) R.drawArrive(ctx, e, drawEnemy); else drawEnemy(e); }
@@ -733,7 +754,7 @@
         g.fillStyle = '#0c0f11'; g.fillRect(40, y - h / 2, W - 80, h);
         g.fillStyle = '#20262a'; g.fillRect(40, y - h / 2, W - 80, 6); g.fillRect(40, y + h / 2 - 6, W - 80, 6);
         g.save(); g.beginPath(); g.rect(40, y - h / 2 - 14, W - 80, 10); g.rect(40, y + h / 2 + 4, W - 80, 10); g.clip();
-        g.strokeStyle = PAL.hazard; g.globalAlpha = 0.55; g.lineWidth = 6; for (let i = 0; i < W; i += 22) { g.beginPath(); g.moveTo(i, y - h / 2 - 16); g.lineTo(i + 20, y + h / 2 + 16); g.stroke(); }
+        g.strokeStyle = PAL.hazard; g.globalAlpha = sc.haz32 ? 0.08 : 0.55; g.lineWidth = 6; for (let i = 0; i < W; i += 22) { g.beginPath(); g.moveTo(i, y - h / 2 - 16); g.lineTo(i + 20, y + h / 2 + 16); g.stroke(); }
         g.restore(); g.globalAlpha = 1;
         for (let x = 90; x < W - 60; x += 120) { g.fillStyle = '#2a3236'; g.fillRect(x, y - 4, 26, 8); g.fillStyle = FX.rgba(ARC, 0.18); g.fillRect(x + 8, y - 2, 10, 4); } // coil studs
         g.strokeStyle = FX.rgba(ARC, 0.07); g.lineWidth = 2; for (const k of [-0.28, 0.28]) { g.beginPath(); g.moveTo(40, y + h * k); g.lineTo(W - 40, y + h * k); g.stroke(); }
@@ -746,7 +767,7 @@
         for (let y = 80; y < H - 60; y += 160) { g.fillStyle = '#21150f'; g.fillRect(x - w / 2, y, w, 8); }
         for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,122,42,' + U.rand(0.03, 0.09) + ')'; g.beginPath(); g.ellipse(x + U.rand(-w * 0.35, w * 0.35), U.rand(60, H - 60), U.rand(6, 18), U.rand(10, 40), 0, 0, U.TAU); g.fill(); }
         g.save(); g.beginPath(); g.rect(x - w / 2 - 22, 40, 12, H - 80); g.rect(x + w / 2 + 10, 40, 12, H - 80); g.clip();
-        g.strokeStyle = PAL.hazard; g.globalAlpha = 0.45; g.lineWidth = 5; for (let y = 0; y < H; y += 20) { g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y + 24); g.stroke(); }
+        g.strokeStyle = PAL.hazard; g.globalAlpha = sc.haz32 ? 0.08 : 0.45; g.lineWidth = 5; for (let y = 0; y < H; y += 20) { g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y + 24); g.stroke(); }
         g.restore(); g.globalAlpha = 1;
       }
       for (let i = 0; i < 10; i++) { const x = U.rand(140, W - 260), y = U.rand(140, H - 260); g.strokeStyle = 'rgba(90,58,36,0.35)'; g.lineWidth = 4; g.strokeRect(x, y, 140, 140); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 140, y + 140); g.moveTo(x + 140, y); g.lineTo(x, y + 140); g.stroke(); } // press stamps
@@ -781,7 +802,7 @@
       if (ch.st === 'idle') continue;
       const x0 = ch.x - ch.w / 2, y0 = viewY0(), hgt = viewY1() - y0;
       if (ch.st === 'warn') {
-        const k = 1 - ch.t / LL.V14.slag.warn;
+        const k = 1 - ch.t / ch.T;
         c.fillStyle = FX.rgba(PAL.telegraph, 0.08 + 0.1 * k + 0.06 * Math.sin(G.time * 16)); c.fillRect(x0, y0, ch.w, hgt);
         c.fillStyle = FX.rgba(MOLTEN, 0.35); c.fillRect(x0, y0, ch.w * k, hgt); // fill sweep shows time to surge
         c.strokeStyle = FX.rgba(PAL.telegraph, 0.9); c.lineWidth = 2; c.setLineDash([12, 8]); c.lineDashOffset = -G.time * 40; c.strokeRect(x0, y0, ch.w, hgt); c.setLineDash([]);
