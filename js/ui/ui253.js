@@ -59,11 +59,6 @@
       const ph = q('.dpanel .dph', main), pn = ph && q('small', ph); if (pn) { ph.title = pn.textContent; pn.remove(); }
       if (modes) main.prepend(modes);
       split('dep', q('h2', head), 'afterend', [['mission', 'Mission', [modes, ...mis, ...sec, line]], ['op', 'Operator', [ops]]]);
-      if (ops) { // operators: a row of badges, one dossier below
-        const cards = qa('.dop', ops), on = Math.max(0, cards.findIndex(c => c.classList.contains('on'))), box = mk('div', 'opd253');
-        cards.forEach((c, i) => { const d = mk('div', 'ops253'); d.append(mk('h3', '', q('.doph b, .doph h3', c) ? q('.doph b, .doph h3', c).innerHTML : ''), ...qa('.perk', c)); d.hidden = i !== on; box.append(d); const see = () => { [...box.children].forEach((x, j) => { x.hidden = j !== i; }); cards.forEach((x, j) => x.classList.toggle('see', j === i)); }; c.addEventListener('mouseenter', see); c.addEventListener('focusin', see); });
-        ops.addEventListener('mouseleave', () => { [...box.children].forEach((x, j) => { x.hidden = j !== on; }); cards.forEach(x => x.classList.remove('see')); }); ops.append(box);
-      }
     } else if (is('armory')) {
       const doll = q('.a3-l>.paperdoll', f), sec2 = q('.a3-l>.x18row', f); if (doll && sec2) doll.after(sec2);
       const b = q('.bld19', f); if (b) { const sum = q('.bsum19', b); const m = q('.mast25', b), cols = q('.bcols19', b), chips = q('.opchips19', b); if (m && cols) cols.prepend(m); if (chips && cols) cols.prepend(chips); split('build', sum || b, sum ? 'afterend' : 'afterbegin', [['class', 'Class', [chips, m, q('.spec19', b)]], ['gear', 'Artifacts and slots', [q('.art19', b), q('.side19', b)]]]); const sy = q('.syn19', b), bar = q('.sub253', b); if (sy && bar) { const w = sy.parentElement; w.classList.add('syn254'); bar.append(w); } for (const n of qa('.spec19>.note,.mtt25>.note', b)) { n.parentElement.title = n.textContent; n.remove(); } }

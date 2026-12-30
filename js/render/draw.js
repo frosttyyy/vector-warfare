@@ -422,6 +422,11 @@
     }
   }
 
+  // one hostile painted on any canvas (Codex and Deploy pictures): same art as in a match, its clock is lent for the call
+  R.pose = (c, e, t) => {
+    const k = ctx, t0 = G.time, p0 = G.player; ctx = c; G.time = t; if (!p0) G.player = { x: e.x + 400, y: e.y, r: 16, face: 0 };
+    c.save(); try { drawEnemy(e); } finally { c.restore(); ctx = k; G.time = t0; G.player = p0; }
+  };
   function drawPlayer() {
     const P = G.player, op = G.op || LL.OPERATORS.deadeye, mv = LL.Input.move();
     const mvx = mv.x, mvy = mv.y;

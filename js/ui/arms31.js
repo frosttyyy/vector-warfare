@@ -19,7 +19,7 @@
   const motes = (c, w, h, col, t, n) => { for (let i = 0; i < n; i++) { const u = (t * (0.05 + (i % 5) * 0.016) + i * 0.173) % 1; c.fillStyle = FX.rgba(col, Math.sin(u * Math.PI) * 0.6); c.fillRect((i * 61.7) % w + Math.sin(t + i) * 5, h - u * h, 1.6, 1.6); } };
   const ST = {}; // what each suit shows, read once per render
   Pic.kinds.suit = (c, w, h, id, t, o) => {
-    const d = LL.SETS[id], st = ST[id] || {}, q = o.still, col = d.color, live = (st.n || 0) >= 2, im = Art.suit(id, Math.max(0.75, o.s * h / 350), st), W = bay(w, h, col, o.s); if (W) c.drawImage(W, 0, 0, w, h);
+    const full = id.endsWith('+'); if (full) id = id.slice(0, -1); const d = LL.SETS[id], st = full ? { n: 7, wep: d.wep, weapon: 2, core: 2, plating: 2, thruster: 2, gauntlets: 2, optics: 2 } : ST[id] || {}, q = o.still, col = d.color, live = (st.n || 0) >= 2, im = Art.suit(id, Math.max(0.75, o.s * h / 350), st), W = bay(w, h, col, o.s); if (W) c.drawImage(W, 0, 0, w, h);
     const z = h / 360, x = w / 2, breathe = q ? 0 : Math.sin(t * 1.2 + id.length) * 0.9 * z; glow(c, col, x, h * 0.4, h * 0.55, (live ? 0.34 : 0.14) + (q ? 0 : 0.03 * Math.sin(t * 1.4)));
     c.fillStyle = 'rgba(0,0,0,.55)'; path(c, [[x - 92 * z, h * 0.905], [x + 92 * z, h * 0.905], [x + 108 * z, h * 0.95], [x - 108 * z, h * 0.95]]); c.fill(); c.strokeStyle = FX.rgba(col, live ? 0.8 : 0.3); c.lineWidth = 1.4; c.stroke();
     if (!im) return; const iw = 260 * z, ih = 350 * z, y = 2 * z + breathe; c.drawImage(im.a, x - iw / 2, y, iw, ih); c.drawImage(im.b, x - iw / 2, y, iw, ih); c.globalCompositeOperation = 'lighter'; c.globalAlpha = beat(t, id.length, q) * (live ? 1.4 : 0.8); c.drawImage(im.b, x - iw / 2, y, iw, ih); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';

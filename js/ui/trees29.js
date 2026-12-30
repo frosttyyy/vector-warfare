@@ -56,7 +56,7 @@
     c.restore();
   }
   const FULL = Object.values(B.ROW).reduce((a, r, i) => a + r.max * r.cost * [3, 3, 2, 1][i], 0), KSTEP = { start: 1, node: 2, cap: 4, edge: 5 };
-  Pic.kinds.spec = (c, w, h, id, t, o) => { let m = 0; for (const n of B.nodes(id)) if (B.rank(id, n.id)) m |= 1 << n.row; machine(c, w, h, id, t, o, m, Math.min(1, B.spent(id) / 39), mix(LL.OPERATORS[id].color, '#c9a45c', 0.35)); };
+  Pic.kinds.spec = (c, w, h, id, t, o) => { const full = id.endsWith('+'); if (full) id = id.slice(0, -1); let m = 0; for (const n of B.nodes(id)) if (full || B.rank(id, n.id)) m |= 1 << n.row; machine(c, w, h, id, t, o, m, full ? 0.7 : Math.min(1, B.spent(id) / 39), mix(LL.OPERATORS[id].color, '#c9a45c', 0.35)); };
   Pic.kinds.path = (c, w, h, id, t, o) => { let m = 0, u = 0; for (const n of Object.values(X.NODES)) if (n.sect === id) { const r = X.rank(n.id); u += r; if (r) m |= 1 << (/_[cd]$/.test(n.id) ? 3 : KSTEP[n.kind]); } machine(c, w, h, 'p_' + id, t, o, m, Math.min(1, u / 21), X.SECT.find(s => s.k === id).col, true); };
 
   // ---------------- one detail panel for every tree ----------------

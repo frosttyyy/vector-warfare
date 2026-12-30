@@ -154,7 +154,7 @@
     if (S().settings.difficulty !== k || prev === k) return;
     flashSel('.ddiff.on'); (DIFF_FX[k] || (() => play('click')))();
   };
-  for (const [act, sel] of [['setMode', '.dmode.on'], ['setOp', '.dop.on'], ['setSector', '.dsect.on'], ['raidTier', '.ntrack .on']]) {
+  for (const [act, sel] of [['setMode', '.dmode.on'], ['setOp', '.dop31.on'], ['setSector', '.dsect.on'], ['raidTier', '.ntrack .on']]) {
     const base = A[act]; if (!base) continue;
     A[act] = el => { base(el); flashSel(sel); };
   }

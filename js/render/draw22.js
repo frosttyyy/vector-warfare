@@ -130,6 +130,7 @@
     c.save(); c.translate(k.x, k.y - 4 + b); add(c); FX.drawGlow(c, W.col, 0, 0, 40); src(c); c.fillStyle = '#1b1814'; c.fillRect(-11, -16, 22, 32); c.fillStyle = W.col; c.fillRect(-11, -8, 22, 5); c.fillRect(-11, 5, 22, 5); c.fillStyle = '#6b6152'; c.fillRect(-8, -20, 16, 5); c.restore();
     c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,0.8)'; c.font = 'bold 17px ' + FONT; c.strokeText(W.name, k.x, k.y - 58); c.fillStyle = '#fff0c0'; c.fillText(W.name, k.x, k.y - 58); c.font = 'bold 13px ' + FONT; c.strokeText(W.txt(), k.x, k.y - 41); c.fillStyle = '#d8cfb8'; c.fillText(W.txt(), k.x, k.y - 41);
   };
+  R.fieldArt = { wall: wallDraw, tank: tankDraw, crate: crateDraw, crawler: crawlerDraw, relay: relayDraw }; // also used by the Codex pictures
   const baseUnder = R.drawEndgameUnder;
   R.drawEndgameUnder = c => {
     if (baseUnder) baseUnder(c); const f = G.f22; if (!f || G.state === 'menu') return;

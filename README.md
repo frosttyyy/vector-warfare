@@ -170,7 +170,26 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 ### v2.7.0 Update
 
-A new passive tree, a redesigned Foundry, redesigned Operator Specializations, Paragon levels, a rebuilt Forge, a livelier Deploy screen, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
+A new passive tree, a redesigned Foundry, redesigned Operator Specializations, Paragon levels, a rebuilt Forge, a livelier Deploy screen, a redesigned Codex, Operator tab and Crates, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
+
+**Codex**
+- **Layout:** sections are listed on the left, every entry is a picture tile in the middle, and the chosen entry opens large on the right. Nothing scrolls or splits into pages any more. It works the same from Pause.
+- **Pictures:** weapons, evolutions, gear, artifacts, sets, Tech-Parts, sectors, commanders and Operators use the same art as the rest of the game. Hostiles are drawn by the fight itself, so they look exactly as they do in a run.
+- **New scenes:** hostile squads in formation, cover and tanks, field objectives, each telegraph with its warning and strike, and every status shown on a hostile or on your Operator.
+- **Tier List:** weapons are tiles with their tier letter. Measured DPS and your run numbers are in the entry, and sorting works as before.
+- **Corrected icons:** entries without their own icon no longer show a stopwatch, because the clock look belongs to Borrowed Time.
+
+**Deploy: Operator tab**
+- **Portrait row:** all six Operators are shown side by side. One click deploys an unlocked Operator. A locked one opens its details with the price and the level that unlocks it.
+- **Details:** a large portrait, the four profile bars, the Specialization level with a button to its tree, and the class bonus, Active Trait and Signature next to each other.
+- **Abilities in motion:** each class ability is shown as a small live scene.
+
+**Crates**
+- **Shelf:** the four crates stand side by side with their price, and the chosen one opens its lid.
+- **What is inside:** each crate shows examples of its contents, the share of weapons, gear and charms per pull, the odds by rarity and the guarantee counters.
+- **Opening:** Open x1, Open x10, Auto-Open and the rule that stops it are in one place.
+- **S-Grade Wishlist:** the four weapons are shown with their art.
+- **Corrected text:** the S-Grade guarantee is described as 120 pulls everywhere. Some lines still said 90.
 
 **Tactical Sets with the new equipment**
 - **Seven pieces:** every Tactical Set now has a signature weapon and a signature artifact next to its five gear pieces, the way Meridian Triad mixes equipment. The weapon counts as Primary or Secondary, the artifact as Primary or support.
