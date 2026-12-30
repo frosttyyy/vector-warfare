@@ -612,4 +612,4 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Checks for these parts:** harness `n31.js <out> <WxH>` (screens and card states), `click31.js` (real mouse), `art.js` (contact sheets), `faces.js` (all card texts).
 - **Tactical sets with seven pieces (`js/game/sets31.js`; 2.7.0.59):** `LL.SETS[k]` has `wep`, `art`, `b6`, `b7`. `Loadout.setCounts` adds the weapon (Primary or Secondary) and the artifact (Primary or support) once `SET31.join` gear pieces are worn; `setParts(k)` tells which are on, `setTiers(def)` lists all four bonuses for any screen. Numbers live in `LL.SET31`, run state in `G.s31`.
 - **Loadout preview:** the end of arms31.js moves the Primary and Secondary slot buttons into `.wp31` and adds the Inspector picture `.inp31`.
-- **Screen sizes to check (Frost, Dec 29):** 1920x1080, 2560x1440 and a 1660-high window (2656x1660), instead of 1600x900 and 1280x720. Harness `t18.js` covers the sets.
+- **Screen sizes to check (Frost, Dec 29):** 1920x1080, 2560x1440 and 2560x1600, instead of 1600x900 and 1280x720. Harness `t18.js` covers the sets.
