@@ -173,6 +173,18 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 A new battlefield and a polish pass over the other modes: every sector has its own hazard, cover no longer gets in the way, Boss Raid and the Dungeon have their own arenas, and Swarm Mode and Boss Rush show what is coming. Not released yet.
 
+**Operators**
+- **Order of strength:** Vulcan is the strongest damage Operator, Deadeye is second, the best at critical hits and level with Vulcan late in the game. Nothing was made weaker.
+- **Vulcan:** +60% critical damage (was +35%), up to +75% more from full Heat (was +45%), and +17% damage per Overcrit tier at full Heat. Critical hits push the cooldown of every weapon forward by up to 0.1s, and the hit limit of commanders is up to 80% higher.
+- **Deadeye:** +23% critical chance, 2.4× critical damage, +15% Overcrit chance, and critical hits fire three splinters.
+- **Rifleman, Bulwark, Spectre and Sapper:** 5% to 25% more damage, so their other strengths cost less.
+- **Unlocks:** new saves start with the Rifleman. Bulwark opens at Account Level 4 or for 400 Scrap, Spectre at 10 or 1,500, Sapper at 18 or 4,000, Deadeye at 26 or 9,000, and Vulcan at 35 or 18,000. An Operator you already had stays open, also after a Core Ascension.
+- **Fast forward:** the Operator walks, turns and recoils at a normal pace at 2x to 5x speed. Hits, dashes and gauges still follow the game speed.
+
+**Drafts**
+- **Smart picks:** auto-draft compares every card. It takes a strong weapon first, then weapons, modules and synergies that complement it, and keeps slots free for the modules your evolutions need.
+- **Your order still counts:** the priority list settles close calls. Turn Smart picks off in Settings, Drafts to go back to the plain list.
+
 **Cover**
 - **Blast screens:** the heavy bulkheads are gone. A blast screen is a thin mesh between two posts that stops hostile rounds. You, hostiles and your own rounds pass through it, so nothing blocks a run at 5x speed.
 - **Fewer objects:** each map has three screens, three tanks and four crates, and the Hollowline Front has six, five and seven.
@@ -214,6 +226,11 @@ A new battlefield and a polish pass over the other modes: every sector has its o
 - **Tactical map:** it opens beside the Hull panel instead of underneath it, takes the place of the minimap, and lists only the room types on this floor, now with Elite Dens, Requisition Caches and Black Markets.
 
 **Interface**
+- **Settings:** the title and tabs share one bar that keeps its size and place on every tab. Panels follow the look of the top bar, stand in two columns that end on one line, and every slider and switch lines up.
+- **First launch:** the page for bringing a save over is centred and fills the window, without a strip of the menu above it.
+- **Level icons:** the Account Level has a service plate that gains a chevron at levels 25, 50 and 75, and Paragon has a winged star. Both appear in the top bar and on the results.
+- **Results:** the last row of Lost gear is no longer cut off.
+- **Titles and tabs:** they keep their size on every tab of the other menus too, and the Proving Ground columns end on one line.
 - **Commander bar:** it keeps its full width above 1080p, appears in the right place at once, and long names no longer slip under the portrait.
 - **Banners:** the Dungeon and Swarm Mode banners fit on one line.
 
@@ -1929,6 +1946,7 @@ Open minor and medium issues in v3.0.0. Critical and major bugs are fixed as the
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
 | Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
 | Performance | At 5x speed with a maxed build and a full field, the frame rate can still drop below 60 FPS. | A steady 60 FPS at every speed. |
+| Balance | The new Operator damage order, unlock levels and smart picks are checked in simulation only. | Verified by playtesting. |
 | Balance | The new hazards, thinner cover and clean sweep bonus are checked in simulation only. | Verified by playtesting. |
 | Balance | The Foundry Doctrine and Specialization Method bonuses are checked in tests only, and displayed Power counts only a part of them. | Verified by playtesting, and counted in Power. |
 | Balance | Two Perk Points per level make levels 1 to 100 stronger than before, and the Paragon XP curve is checked by calculation only. | Verified by playtesting. |

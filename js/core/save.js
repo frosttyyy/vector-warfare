@@ -13,15 +13,15 @@
     grants: { v12: false, v12Seen: false, v14tree: false, v14Seen: true },
     techparts: { inv: [], sockets: {}, seq: 0 },
     account: { level: 1, xp: 0, scrap: 60, keys: 2, designs: 0, solar: 0, voidc: 0, solaris: 0 }, // v1.6: 'solar' is shown as Divine Cores; Solaris from the Celestial Forge
-    armory: { weapon: 'pulse', operator: 'deadeye', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null, secondary: null, ultimate: null }, charms: [] },
+    armory: { weapon: 'pulse', operator: 'baseline', equipped: { weapon: null, core: null, plating: null, thruster: null, gauntlets: null, optics: null, secondary: null, ultimate: null }, charms: [] },
     crates: { pityEpic: 0, pityMythic: 0, pityVault: 0, pityS: 0, opened: 0, wishlist: null, setTarget: null },
     progress: { sector: 'foundry', sectors: {}, cleared: {}, bestPower: 0, swarms: 0, raid: { cleared: {}, best: {} }, swarmBest: 0, dungeon: { cleared: {}, best: 0 } },
     skills: {},
-    unlocks: { operators: ['baseline', 'deadeye', 'vulcan'] },
+    unlocks: { operators: ['baseline'] },
     inventory: [],
     settings: {
       aimMode: 'auto', volume: 0.7, volSfx: 1, volUi: 1, volMusic: 0.5, atmos: true, muted: false, fullscreen: false, clarity: false, shake: 1, difficulty: 'standard', damageNumbers: true,
-      gpuFx: true, dynRes: true, volAmb: 0.6, volMenu: 0.5, score: 'auto', vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
+      gpuFx: true, dynRes: true, volAmb: 0.6, volMenu: 0.5, score: 'auto', vfx: 1, gameSpeed: 1, endless: false, mode: 'sector', raidTier: 0, portalWave: 1, autoPickMaxed: true, autoDraftPortal: true, renderScale: 1, resMode: 'native', nativeCap: true, resW: 1920, resH: 1080, uiScale: 1, autoDraft: false, autoSmart: true, autoPri: ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'], autoOff: {}, prefW: null, prefP: null, glowQ: 'high', dmgNums: 'on', showFps: false, depth: 1, pacts: { brittle: false, overclock: false, scarcity: false },
       autoSalvage: {
         enabled: false,
         rarities: { common: true, rare: true, epic: false, legendary: false, mythic: false },
@@ -100,7 +100,7 @@
     d.settings.damageNumbers = d.settings.dmgNums !== 'off'; d.settings.showFps = d.settings.showFps === true;
     if (!d.unlocks || !Array.isArray(d.unlocks.operators)) d.unlocks = { operators: [] };
     d.unlocks.operators = [...new Set(d.unlocks.operators.map(o => LL.OPERATOR_REMAP[o] || o))].filter(o => LL.OPERATORS[o]);
-    for (const o of ['baseline', 'deadeye', 'vulcan']) if (!d.unlocks.operators.includes(o)) d.unlocks.operators.push(o);
+    if (LL.OPS33) LL.OPS33.sanitize(d, raw); // v3.0.0: Operators open by level; saves from before keep the ones they had
     if (LL.Tree) LL.Tree.raw = d.skills; // v1.4: lets the v14 migration tell whether the old tree had points to refund
     const sk = {}; let spent = 0;
     if (d.skills && typeof d.skills === 'object') for (const n of LL.SKILLS) { const r = U.clamp(Math.floor(+d.skills[n.id] || 0), 0, n.max); if (r) { sk[n.id] = r; spent += r; } }
@@ -165,7 +165,7 @@
     st.resW = U.clamp(Math.round(+st.resW || 1920), 640, 7680); st.resH = U.clamp(Math.round(+st.resH || 1080), 360, 4320);
     st.nativeCap = st.nativeCap !== false; // v1.3: 1080p native buffer cap (on unless the player turned it off)
     st.uiScale = U.clamp(Math.round((+st.uiScale || 1) * 20) / 20, 0.75, 1.5);
-    st.autoDraft = st.autoDraft === true;
+    st.autoDraft = st.autoDraft === true; st.autoSmart = st.autoSmart !== false;
     const RULES = ['evo', 'wup', 'pair', 'wnew', 'syn', 'misc'];
     st.autoPri = Array.isArray(st.autoPri) ? [...new Set(st.autoPri.filter(r => RULES.includes(r)))] : [];
     for (const r of RULES) if (!st.autoPri.includes(r)) st.autoPri.push(r);
@@ -267,6 +267,7 @@
     addXp(a, xp) {
       const r = { levels: 0, paragon: 0 }; a.xp += Math.max(0, xp || 0);
       for (let n = this.xpNeed(a); a.xp >= n; n = this.xpNeed(a)) { a.xp -= n; if (a.level < LV.CAP) { a.level++; r.levels++; } else { a.pg = (a.pg || 0) + 1; r.paragon++; } }
+      if (LL.OPS33) LL.OPS33.open(this.data, a);
       return r;
     },
     lvlSum(a) { a = a || this.data.account; return a.level + (a.pg || 0); }, // for everything that counts both

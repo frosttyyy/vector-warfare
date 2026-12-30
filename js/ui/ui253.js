@@ -77,7 +77,7 @@
   const isGrid = e => /grid|flex/.test(getComputedStyle(e).display) && e.children.length > 1, CAP = '.cap,.cxsec,h3,.sthead0';
   const FLOW = [ // [list, column it stands in (space below the list is kept free), children that stay on every page]
     ['.cxbody', null, '.sort20'], ['.a3-l'], ['.a3-m'], ['.tpclist', '.tpl'], ['.tpgrid', '.tpr'], ['.tpm:not(.t31)'], ['.ftab>.fcol:first-child', null, '.fview'], ['.ftab>.fcol.side'], ['.scards', '.one253>div'], ['.ucards', '.one253>div'], ['.art19 .agrid19'],
-    ['.mlg21'], ['.lgrid'], ['.dsectors'], ['.wcards0'], ['.spanels'], ['.hist21'], ['.rgr21'], ['.ddlist'], ['.srows'], ['.cbanners']
+    ['.mlg21'], ['.lgrid'], ['.dsectors'], ['.wcards0'], ['.hist21'], ['.rgr21'], ['.ddlist'], ['.srows'], ['.cbanners']
   ];
   const last = e => { const k = [...e.children].filter(x => shown(x) && getComputedStyle(x).position !== 'absolute'); return k.length ? k[k.length - 1] : null; };
   function flow(list, col, pin, key, lim, z) {
@@ -137,8 +137,10 @@
       const map = q('.atlmap20', f); if (map && shown(map)) map.style.height = Math.max(360, (lim - rc(map).top) / z) + 'px';
       FLOW.forEach(([s, c, pin], n) => qa(s, f).forEach((l, i) => { if (!shown(l) || q('.pgr253', l) || l.closest('[data-p253]')) return; const col = c ? l.closest(c) : [...f.children].find(x => x === l) ? f : null; flow(l, col, pin, base + n + '.' + i + (l.dataset.g || ''), lim, z); }));
       inv(f, lim, z);
+      if (f.matches('.set33') && UI.fit33) return UI.fit33(scr, f, z, S.bottom - parseFloat(cs.paddingBottom) * z - (scr.classList.contains('docked') ? 0 : pad));
+      const still = f.firstElementChild && f.firstElementChild.matches('.atabs,.dhead,.mhead') && scr.classList.contains('docked') ? [f.firstElementChild, q(':scope>.sub253', f)].filter(Boolean) : []; for (const e of still) e.style.zoom = ''; // title and tabs keep their size on every tab
       const roomH = S.height - (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * z, w = rc(f).width / z; let k = 1; // a scaled frame gets wider inside, so its text needs fewer lines: settle in up to three steps
-      for (let i = 0; i < 3; i++) { const over = rc(f).height / roomH; if (over <= 1.003 && (k === 1 || over > 0.985)) break; const n = Math.min(1, Math.max(0.74, k / over - 0.003)); if (i === 2 && over <= 1.003) break; k = n; f.style.zoom = k; f.style.width = f.style.maxWidth = w / k + 'px'; if (scr.classList.contains('docked')) f.style.minHeight = 700 + 'px'; }
+      for (let i = 0; i < 4; i++) { const over = rc(f).height / roomH; if (over <= 1.003 && (k === 1 || over > 0.985)) break; const n = Math.min(1, Math.max(0.74, k / over - 0.003)); if (i === 3 && over <= 1.003) break; k = n; f.style.zoom = k; f.style.width = f.style.maxWidth = w / k + 'px'; for (const e of still) e.style.zoom = 1 / k; if (scr.classList.contains('docked')) f.style.minHeight = 700 + 'px'; }
       if (k < 1) f.style.minHeight = scr.classList.contains('docked') ? 738 / k + 'px' : '';
       // a page with a lot of empty space below it gets larger instead, header and tabs excepted
       for (const e of qa('[data-up29]', f)) { e.style.zoom = ''; delete e.dataset.up29; }

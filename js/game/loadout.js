@@ -133,9 +133,10 @@
     if (o.crit) {
       const v = L.cv('siphon'); if (v && !LL.Status.pHas('corroded')) P.shield = Math.min(P.maxHp * 0.25, Math.max(P.shield || 0, 0) + 2 * v);
       if (op() === 'deadeye') {
-        if (G.time - ld.splT > 0.06 && !e.dead) { // tungsten splinters ricochet to 2 nearby targets
+        if (G.time - ld.splT > 0.06 && !e.dead) { // tungsten splinters ricochet to nearby targets
+          const Z = LL.OPS33 ? LL.OPS33.N.deadeye : { n: 2, spl: 22 };
           ld.splT = G.time; const hit = new Set([e]);
-          for (let k = 0; k < 2; k++) { const n = LL.Weapons.nearest(e.x, e.y, 260, hit); if (!n) break; hit.add(n); const a = Math.atan2(n.y - e.y, n.x - e.x), s = LL.Weapons.mkShot(e.x, e.y, a, 900, 22 * G.stats.dmg + G.wave * 2, 0.5, 2.6, 0, '#e8d9a8', 'mini', false); G.shots.push(s); }
+          for (let k = 0; k < Z.n; k++) { const n = LL.Weapons.nearest(e.x, e.y, 260, hit); if (!n) break; hit.add(n); const a = Math.atan2(n.y - e.y, n.x - e.x), s = LL.Weapons.mkShot(e.x, e.y, a, 900, Z.spl * G.stats.dmg + G.wave * 2, 0.5, 2.6, 0, '#e8d9a8', 'mini', false); G.shots.push(s); }
         }
         if (G.time - ld.refT > 0.1) { ld.refT = G.time; for (const w of G.weapons) if (w.cd > 0) w.cd = Math.max(0, w.cd - 0.12); }
       }

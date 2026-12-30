@@ -427,6 +427,15 @@
     const k = ctx, t0 = G.time, p0 = G.player; ctx = c; G.time = t; if (!p0) G.player = { x: e.x + 400, y: e.y, r: 16, face: 0 };
     c.save(); try { drawEnemy(e); } finally { c.restore(); ctx = k; G.time = t0; G.player = p0; }
   };
+  // The Operator moves on real time, so fast-forward does not make it stride, turn or kick faster. Hurt flashes, dashes and gauges stay on
+  // game time because they show something that happens in the fight.
+  const live = { t: 0, face: 0, kick: 0, at: 0, P: null };
+  const liveStep = P => {
+    const n = performance.now(), dt = Math.min(0.05, Math.max(0, (n - live.at) / 1000)); live.at = n;
+    if (live.P !== P) { live.P = P; live.t = G.time || 0; live.face = P.face || 0; live.kick = 0; }
+    if (G.state !== 'run') return;
+    live.t += dt; const d = Math.atan2(Math.sin(P.face - live.face), Math.cos(P.face - live.face)); live.face += d * (1 - Math.exp(-20 * dt)); live.kick = Math.max(P.recoil || 0, live.kick - dt * 9);
+  };
   function drawPlayer() {
     const P = G.player, op = G.op || LL.OPERATORS.deadeye, mv = LL.Input.move();
     const mvx = mv.x, mvy = mv.y;
@@ -458,8 +467,9 @@
     }
     if (P.charge > 0) { ctx.strokeStyle = '#f4e27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, gr + 5, -B - P.charge * Math.PI, -B + P.charge * Math.PI); ctx.stroke(); }
     // chassis
-    ctx.rotate(P.face);
+    const gt = G.time, face = P.face, rec = P.recoil; liveStep(P);
     const dark = G.q23 && G.q23.black > 0, blink = !dark && P.inv > 0 && Math.floor(G.time * 20) % 2, body = dark ? '#3c4446' : blink ? '#fff' : P.hurtFlash > 0 ? '#ff9a7a' : op.color;
+    G.time = live.t; P.face = live.face; P.recoil = live.kick; ctx.rotate(P.face);
     ctx.scale(1.62, 1.62); // drawn larger than the hit area, which stays P.r
     R.drawOp(ctx, P, op, body, mv); // js/render/op27.js
     if (op.id === 'vulcan' && G.ld && G.ld.od > 0) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, '#f2a33a', 0, 0, P.r * 2.4); ctx.globalCompositeOperation = 'source-over'; }
@@ -473,6 +483,7 @@
     }
     if (P.recoil > 0.3) { ctx.globalCompositeOperation = 'lighter'; FX.drawGlow(ctx, (G.weapons[0] && G.weaponDef(G.weapons[0]).color) || '#ffe2a0', P.r + 14 + kick, 0, 8 * P.recoil); ctx.globalCompositeOperation = 'source-over'; }
     R.drawHead(ctx, P, op, body, dark);
+    G.time = gt; P.face = face; P.recoil = rec;
     ctx.restore();
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.35; FX.drawGlow(ctx, op.color, P.x, P.y, 52); ctx.globalAlpha = 1;

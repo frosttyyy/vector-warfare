@@ -615,7 +615,7 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Scene pictures (`js/ui/scene31.js`):** kinds `foe`, `foes`, `field`, `tele`, `stat`, `abil`, `bay`. Hostiles go through `R.pose(c, e, t)` in draw.js, the real draw code, and field objects through `R.fieldArt` in draw22.js. `suit:<id>+` and `spec:<id>+` show the complete object whatever the player owns.
 - **Checks for these parts:** harness `n60.js <out> <WxH>` (68 screens with overflow checks), `click60.js` (mouse and keyboard), `pz.js` (Codex from Pause), `nopic.js` (entries without a picture).
 
-## 36. v3.0.0 changes — battlefield and modes (same branch and PR as §35, build 3.0.0.61)
+## 36. v3.0.0 changes — battlefield and modes (same branch and PR as §35, builds 3.0.0.61 and 62)
 - **Not released:** the §33 rule still holds.
 - **Hazards (`js/game/hazard32.js`, `LL.H32`; drawing in `js/render/draw32.js`, `LL.D32`):** `H.DEF` holds name, text and numbers, `H.KIND` the behaviour (`make`, `fire`, `live`, `warnTick`, or a `row` of points), `D.kinds` and `D.over` the picture. It writes `haz32`, `hazardName` and `hazardTxt` onto the sector, so change texts there. Sectors 04 to 06 still use `sectors.js`. Run state is `G.hz32`; `G.hz` stays null in the new ones.
 - **Hazard rules (Frost, 2026-12-30):** few, never solid, never move the Operator, one event at a time (two on the mega map), aimed at the crowd, damage named through `G.hitBy`. Every warning and pause is multiplied by `H.slow()`, which follows the game speed.
@@ -623,3 +623,11 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Match strips (`js/ui/modes32.js`, `css/modes32.css`):** `#md32` shares the place and look of the objective rows. Swarm par time is `LL.SW32.par(hostiles)`. The same file adds the Sector hazards section of the Codex and the picture kind `haz:<id>`; it must load after codex31.js.
 - **HUD units:** `#hud` is zoomed (1.2 at 1080p, 1.6 at 1440p). Fixed pixel limits in ui11.js `lanes()` must be scaled with that zoom.
 - **Checks:** harness `t19.js [speed]` (each hazard hits hostiles, names itself, ends, never pushes; all sectors in four modes), `t4.js` and `t8.js` updated for the new cover, `look.js` screens `h_*` (hazards), `d_*` (rooms), `sw_*`, `ru*`, `rd*`, `scr`.
+- **Operator balance (`js/game/ops33.js`, `LL.OPS33`; 3.0.0.62):** rule from Frost: Vulcan first in damage, Deadeye second overall and first for critical hits, about level late; buffs only, stronger Operators unlock later. Numbers in `X.N`, unlock levels and prices in `X.OPEN`, texts at the end of the file: change them together. Vulcan's `cap` above about 0.85 lets one hit chain kill commanders, so leave it.
+- **Unlocks:** `X.open` makes level unlocks permanent, `X.sanitize` keeps the Operators of older saves (`grants.v30ops`). A fresh save starts as the Rifleman, so tests that rely on critical hits must set the Operator themselves.
+- **Smart draft (`js/game/draft33.js`):** `D.smart` scores every card; `settings.autoSmart` turns it off. A new weapon needs a strength in `D.TIER33`.
+- **Operator animation:** `drawPlayer` uses a real-time clock for stride, facing and recoil. Hurt blink, dash and gauges stay on game time.
+- **Settings (`js/ui/set33.js`, `css/set33.css`):** the bar is never scaled. `UI.fit33` splits the panels over two columns and scales only `.spanels`. New settings use `.srow2` (name left, control right) or `tgl`.
+- **Headers:** `fit()` in ui253.js undoes its zoom on the title and tabs of every menu, so they never change size between tabs.
+- **Level icons:** `UI.lvIcon(account)`, or `UI.curIcon('level1..4' | 'paragon')`.
+- **Checks:** harness `t20.js` (unlocks, icons), `set.js <out> <WxH>` (first launch and all Settings tabs with measurements), `opm.js` and `ops.js` (damage per Operator), `dcmp.js` (old and smart draft).
