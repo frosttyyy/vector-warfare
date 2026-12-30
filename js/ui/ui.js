@@ -217,7 +217,7 @@
       return '<button class="rslot' + (it ? ' r-b-' + it.rarity : '') + '" data-act="' + (it ? 'armSel' : 'armFilter') + '" data-id="' + (it ? it.id : 'charm') + '" title="' + (it ? esc(it.name) : 'Empty charm slot') + '">' + (it ? LL.Icons.item(it) : '<span class="plus">+</span>') + '</button>';
     }).join('');
     const c = LL.Loadout.setCounts(sv);
-    const sets = Object.entries(c).map(([k, n2]) => { const d = LL.SETS[k]; return '<div class="setrow" style="--sc:' + d.color + '"><b>' + d.name + ' ' + n2 + '/5</b><div class="' + (n2 >= 2 ? 'on' : '') + '">2-Pc: ' + d.b2 + '</div><div class="' + (n2 >= 4 ? 'on' : '') + '">4-Pc: ' + d.b4 + '</div>' + (d.mythic ? '<div class="note">' + d.mythic + '</div>' : '') + '</div>'; }).join('');
+    const sets = Object.entries(c).map(([k, n2]) => { const d = LL.SETS[k]; return '<div class="setrow" style="--sc:' + d.color + '"><b>' + d.name + ' ' + n2 + '/7</b>' + LL.Loadout.setTiers(d).map(([k2, t]) => '<div class="' + (n2 >= k2 ? 'on' : '') + '">' + k2 + '-Pc: ' + t + '</div>').join('') + (d.mythic ? '<div class="note">' + d.mythic + '</div>' : '') + '</div>'; }).join('');
     return '<div class="rack"><label>Talisman Rack</label><div class="rslots">' + slots + '</div></div>' + (sets && !noSets ? '<div class="sets">' + sets + '</div>' : '');
   }
   function detailHTML(it) {
@@ -230,7 +230,7 @@
     }
     if (!it) return '<div class="detail note">Select a piece to inspect. ▲/▼ compares against what is equipped in that slot.</div>';
     const eq = LL.Gear.isEquipped(S(), it.id), acc = S().account, cost = LL.Gear.upgradeCost(it), dc = LL.Gear.designCost(it), maxed = it.lvl >= LL.Gear.maxLvl(it);
-    const setInfo = it.set ? (() => { const d = LL.SETS[it.set], n2 = LL.Loadout.setCounts()[it.set] || 0; return '<div class="setrow" style="--sc:' + d.color + '"><b>' + d.name + ' set · ' + n2 + '/5 equipped</b><div class="' + (n2 >= 2 ? 'on' : '') + '">2-Pc: ' + d.b2 + '</div><div class="' + (n2 >= 4 ? 'on' : '') + '">4-Pc: ' + d.b4 + '</div></div>'; })() : '';
+    const setInfo = it.set ? (() => { const d = LL.SETS[it.set], n2 = LL.Loadout.setCounts()[it.set] || 0; return '<div class="setrow" style="--sc:' + d.color + '"><b>' + d.name + ' set · ' + n2 + ' of 7 equipped</b>' + LL.Loadout.setTiers(d).map(([k2, t]) => '<div class="' + (n2 >= k2 ? 'on' : '') + '">' + k2 + ' pieces: ' + t + '</div>').join('') + '</div>'; })() : '';
     const g = LL.Grade.of(it), wd = it.slot === 'weapon' && LL.WEAPONS[it.weapon];
     return '<div class="detail"><div class="big ' + UI.rarityClass(it) + '">' + esc(it.name) + ' <span class="note">+' + it.lvl + ' / ' + LL.Gear.maxLvl(it) + '</span></div>' + UI.badges(it) + setInfo + // v1.7: HANDCRAFTED sits inside the badge row
       '<div class="note">' + (g ? '' : '<span class="' + rc(it.rarity) + '">' + LL.RARITY_NAME[it.rarity] + '</span> ') + LL.SLOT_NAME[it.slot] + (it.fz ? ' · <b class="twinb">TWIN ' + ['', 'I', 'II', 'III'][it.fz] + '</b>' : '') + ' · ×' + LL.Grade.mul(it).toFixed(2) + ' stats · roll ' + it.roll + '%' + (eq ? ' · <b style="color:var(--green)">EQUIPPED</b>' : '') + '</div>' +

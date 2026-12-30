@@ -172,6 +172,23 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 A new passive tree, a redesigned Foundry, redesigned Operator Specializations, Paragon levels, a rebuilt Forge, a livelier Deploy screen, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
 
+**Tactical Sets with the new equipment**
+- **Seven pieces:** every Tactical Set now has a signature weapon and a signature artifact next to its five gear pieces, the way Meridian Triad mixes equipment. The weapon counts as Primary or Secondary, the artifact as Primary or support.
+- **When they count:** the weapon and artifact join once you wear two gear pieces of the set.
+- **New bonuses:** each set has a new bonus at 6 pieces, which also makes its signature weapon deal +60% damage, and a new effect at 7. The bonuses at 2 and 4 pieces are unchanged.
+- **Brimstone:** Hammerfall and Short Fuse. At 7, a Firestorm drops 10 shells around you every 12s.
+- **Sable:** Ballista and Cold Eye. At 7, a dash marks the 5 toughest hostiles for a certain crit.
+- **Live Wire:** Stray Current and Fault Finder. At 7, lightning hits everything near you that carries a status, every 8s.
+- **Ironclad:** Stand Clear and Watertight. At 7, each shield renewal sends out a stunning shockwave that grows with your Max Hull.
+- **Overrun:** Doorkicker and Hungry Belt. At 6, Momentum stacks up to 35. At 7, the nova fires 24 more rounds and gives the Dash back.
+- **Hive:** Hornet Nest and Metronome. At 6, four escort drones instead of two. At 7, each drone launches 4 missiles every 10s.
+- **Permafrost:** Cold Snap and Shed Skin. At 7, a Cold Front freezes everything near you every 12s.
+- **Sets screen:** all seven pieces are shown as large tiles, and the suit holds its signature weapon.
+
+**Gear & Loadout**
+- **Weapon preview:** your Primary and Secondary are shown as large pictures with their fitted Tech-Parts.
+- **Inspector:** the selected weapon or gear piece is shown as a picture above its stats.
+
 **Sets, artifacts, Tech-Parts and level-up cards**
 - **Pictures:** all 20 weapons, every set piece, Mythic Unique, SS-Grade piece, artifact, Tech-Part and Support Module now have their own detailed picture.
 - **Tactical Sets:** each set shows its full suit of gear. Pieces you wear are lit, pieces you own are dimmer, and missing pieces are dark outlines. All seven sets stay in view at the top.

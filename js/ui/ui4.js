@@ -230,8 +230,8 @@
   }
   function setCard(d) {
     return '<div class="ccard" style="--bc:' + d.color + '"><div class="cch"><span class="ccic" style="color:' + d.color + '">' + I.svg('set_' + d.icon + '_core') + '</span><div><b style="color:' + d.color + '">' + esc(d.name) + '</b><div class="badges mini"><span class="rtag mini rt-epic">EPIC+</span><span class="settag" style="--sc:' + d.color + '">SET</span></div></div></div>' +
-      '<div class="cx-pieces">' + Object.entries(d.pieces).map(([sl, n]) => '<span class="piece">' + I.slot(sl) + esc(n) + '</span>').join('') + '</div>' +
-      '<div class="stb on"><span class="pc">2-PC</span>' + esc(d.b2) + '</div><div class="stb on"><span class="pc">4-PC</span>' + esc(d.b4) + '</div></div>';
+      '<div class="cx-pieces">' + Object.entries(d.pieces).map(([sl, n]) => '<span class="piece">' + I.slot(sl) + esc(n) + '</span>').join('') + '<span class="piece">' + I.slot('weapon') + esc(LL.WEAPONS[d.wep].name) + '</span><span class="piece">' + I.svg(LL.B19.ARTS[d.art].icon) + esc(LL.B19.ARTS[d.art].name) + '</span>' + '</div>' +
+      LL.Loadout.setTiers(d).map(([k2, t]) => '<div class="stb on"><span class="pc">' + k2 + '-PC</span>' + esc(t) + '</div>').join('') + '</div>';
   }
   function uniqueCard(u) {
     return '<div class="ccard uq" style="--bc:var(--mythic)"><div class="cch"><span class="ccic" style="color:var(--mythic)">' + I.slot(u.slot) + '</span><div><b class="r-mythic">' + esc(u.name) + '</b><div class="badges mini"><span class="rtag uq">MYTHIC UNIQUE</span></div></div></div>' +
@@ -258,7 +258,7 @@
       '<table class="ytab rtab"><tr><th>Tier</th><th>Stats</th><th>Max Lv</th><th>Perks</th></tr>' + LL.RARITIES.map(r => '<tr><td><span class="rtag mini rt-' + r + '">' + LL.RARITY_TAG[r] + '</span> <b class="' + rc(r) + '">' + LL.RARITY_NAME[r] + '</b></td><td class="num">×' + LL.RARITY_MUL[r].toFixed(2) + '</td><td class="num">' + LL.RARITY_MAXLVL[r] + '</td><td>' + esc(LL.RARITY_PERKS[r]) + '</td></tr>').join('') +
       '<tr><td><span class="gtag s">S-GRADE</span></td><td class="num">×' + LL.GRADES.s.mulBonus + '</td><td class="num">+' + LL.GRADES.s.lvlBonus + '</td><td>Any rarity. S-Grade and Apex Vault crates, 50-pull guarantee, wishlist.</td></tr>' +
       '<tr><td><span class="gtag ss">SS-GRADE</span></td><td class="num">×' + LL.GRADES.ss.mul + '</td><td class="num">' + LL.GRADES.ss.maxLvl + '</td><td>Forge only: weapons (' + LL.SS_FORGE.solar + ' Divine, ' + LL.SS_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_FORGE.scrap) + ' Scrap) and one piece per gear slot (' + (LL.SS_GEAR_FORGE ? LL.SS_GEAR_FORGE.solar + ' Divine, ' + LL.SS_GEAR_FORGE.voidc + ' Void, ' + U.fmt(LL.SS_GEAR_FORGE.scrap) + ' Scrap + a Mythic of the slot' : '') + '). Always Mythic. Divine and Void ranks I–V.</td></tr></table>' +
-      sec('Set Bonuses', 'Sets roll on Epic+ gear. Bonuses count equipped Core, Plating, Thruster, Gauntlets and Optics pieces.') + '<div class="cgrid">' + Object.values(LL.SETS).map(setCard).join('') + '</div>' +
+      sec('Set Bonuses', 'Sets roll on Epic+ gear. Bonuses count the five gear pieces. The signature weapon and artifact join once you wear two of them.') + '<div class="cgrid">' + Object.values(LL.SETS).map(setCard).join('') + '</div>' +
       sec('Mythic Uniques', Math.round(LL.UNIQUE_CHANCE * 100) + '% of Mythic drops in a matching slot roll as the Unique. They replace the Awakened perk.') + '<div class="cgrid">' + Object.values(LL.UNIQUES).map(uniqueCard).join('') + '</div>' +
       sec('Gear Modifiers') + (UI.codexBody.mods ? UI.codexBody.mods() : ''),
     hostiles: () => sec('Hostiles', 'Base values at Medium, wave 1. Hull and damage grow every wave and with difficulty.') + '<div class="cgrid sm4">' + Object.entries(LL.ENEMIES).map(([id, e]) => enemyCard(id, e)).join('') + '</div>' +
