@@ -110,7 +110,7 @@ Targeting (Auto, Autofire or Manual), sound, display, resolution, UI scale and d
 
 | Version | Branch | Download |
 |---|---|---|
-| v2.7.0 (in progress, not released) | `v2.7.0-skill-web` | [vector-warfare-v2.7.0-skill-web.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.7.0-skill-web.zip) |
+| v3.0.0 and v2.7.0 (in progress, not released) | `v2.7.0-skill-web` | [vector-warfare-v2.7.0-skill-web.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.7.0-skill-web.zip) |
 | v2.6.2 (in progress, not released) | `v2.6.2-sss-rework` | [vector-warfare-v2.6.2-sss-rework.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.2-sss-rework.zip) |
 | v2.6.1 (in progress, not released) | `v2.6.1-polish` | [vector-warfare-v2.6.1-polish.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.1-polish.zip) |
 | v2.6.0 (newest release) | `v2.6.0-blackout` | [vector-warfare-v2.6.0-blackout.zip](https://github.com/frosttyyy/vector-warfare/archive/refs/heads/v2.6.0-blackout.zip) |
@@ -150,6 +150,7 @@ Progress saves automatically in your browser's local storage, so it stays with t
 
 Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in checkpoints, and each checkpoint is a patch version. Newest first.
 
+- [v3.0.0](#v300-update)
 - [v2.7.0](#v270-update)
 - [v2.6.2](#v262-update)
 - [v2.6.1](#v261-update)
@@ -167,6 +168,54 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 - [v1.3.1](#v131-update) · [v1.3.0](#v130-update)
 - [v1.2.2](#v122-update) · [v1.2.1](#v121-update) · [v1.2.0](#v120-update)
 - [v1.1.0](#v110-update)
+
+### v3.0.0 Update
+
+A new battlefield and a polish pass over the other modes: every sector has its own hazard, cover no longer gets in the way, Boss Raid and the Dungeon have their own arenas, and Swarm Mode and Boss Rush show what is coming. Not released yet.
+
+**Cover**
+- **Blast screens:** the heavy bulkheads are gone. A blast screen is a thin mesh between two posts that stops hostile rounds. You, hostiles and your own rounds pass through it, so nothing blocks a run at 5x speed.
+- **Fewer objects:** each map has three screens, three tanks and four crates, and the Hollowline Front has six, five and seven.
+- **Tanks:** they still burst when shot, but no longer hurt you and are not solid.
+- **Crates:** walk over a crate to open it.
+- **Rammers:** a Rammer that charges into a screen is still stunned.
+
+**Sector hazards**
+- **One event at a time:** a sector runs one hazard event at once, the Hollowline Front two. Events are aimed at the crowd and never start on top of you.
+- **No pushing:** no hazard moves you. Mag-rail currents still carry off hostiles and rounds, and the slippery ground in Cryo-Refinery is gone.
+- **Game speed:** warnings and pauses get longer at higher speeds, so a warning at 5x still leaves time to react.
+- **Useful to you:** hazards take a share of the Hull of every hostile they hit. Elites lose half as much, commanders only get the status.
+- **Foundry Bay 07, Ladle Pour:** a crane ladle tips over the crowd and leaves a pool of molten iron.
+- **Cryo-Refinery, Frost Vents:** three floor vents burst with coolant and freeze hostiles.
+- **Reactor Core, Coil Discharge:** two coils rise and discharge into each other.
+- **Orbital Drydock, Mag-Rail Currents:** one lane pulses at a time.
+- **Munitions & Plasma Foundry, Slag Surges:** one channel floods at a time.
+- **Shipbreaker Gantry, Gantry Cutter:** a plasma cutter sweeps one marked strip of deck.
+- **Deep-Bore Magma Tap, Magma Vein:** a vein cracks open and erupts point by point.
+- **Zero-Point Relay, Relay Collapse:** a relay node drags hostiles together and collapses.
+- **Hollowline Front, Creeping Barrage:** two rows of shells walk across the front.
+- **All field modes:** the new hazards also run in Swarm Mode, Boss Raid and Boss Rush, less often while a commander is alive.
+- **Codex:** Battlefield has a new Sector hazards section with a moving picture of each new hazard.
+
+**Boss Raid**
+- **Smelter pit:** the raid is fought over a round pit with six molten channels. They fill as the Crucible loses Hull and glow red when it is enraged.
+
+**Swarm Mode**
+- **Incoming wave:** arrows close in on the ring where the wave lands, with a countdown.
+- **Wave strip:** hostiles left, a progress bar and the par time.
+- **Clean sweep:** clear a wave within its par time for half of its Scrap again.
+
+**Boss Rush**
+- **Next three:** a strip shows the portrait, type and name of the next three bosses.
+
+**Dungeon Expedition**
+- **Rooms:** all nine room types have their own floor, such as weapon racks and a vault seal, laser emitters, a broken cage, market stalls and the Sanctum furnace. Combat rooms come in three versions.
+- **Door signs:** each open door names the room behind it and marks cleared rooms.
+- **Tactical map:** it opens beside the Hull panel instead of underneath it, takes the place of the minimap, and lists only the room types on this floor, now with Elite Dens, Requisition Caches and Black Markets.
+
+**Interface**
+- **Commander bar:** it keeps its full width above 1080p, appears in the right place at once, and long names no longer slip under the portrait.
+- **Banners:** the Dungeon and Swarm Mode banners fit on one line.
 
 ### v2.7.0 Update
 
@@ -1869,7 +1918,7 @@ The first release under the Vector Warfare name (formerly the Last Light prototy
 
 ## Known issues
 
-Open minor and medium issues in v2.7.0. Critical and major bugs are fixed as they are found.
+Open minor and medium issues in v3.0.0. Critical and major bugs are fixed as they are found.
 
 | Area | Issue | Expected |
 |---|---|---|
@@ -1880,6 +1929,7 @@ Open minor and medium issues in v2.7.0. Critical and major bugs are fixed as the
 | Interface | At a UI scale of about 130% or more, some screens scroll again. | Every screen fits at every scale. |
 | Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
 | Performance | At 5x speed with a maxed build and a full field, the frame rate can still drop below 60 FPS. | A steady 60 FPS at every speed. |
+| Balance | The new hazards, thinner cover and clean sweep bonus are checked in simulation only. | Verified by playtesting. |
 | Balance | The Foundry Doctrine and Specialization Method bonuses are checked in tests only, and displayed Power counts only a part of them. | Verified by playtesting, and counted in Power. |
 | Balance | Two Perk Points per level make levels 1 to 100 stronger than before, and the Paragon XP curve is checked by calculation only. | Verified by playtesting. |
 | Balance | The harder early game and routes are checked with a simulated player only. | Verified by playtesting. |

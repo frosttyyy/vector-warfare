@@ -21,7 +21,7 @@
       weights: W8({ skitterer: 0.9, rammer: 1.5, hulk: 1.2, aegis: 1.3, sniper: 1.1, hopper: 0.8, medic: 0.9, stalker: 1, turret: 1.4, brood: 1.1, sapper: 1.2 }),
       bosses: ['maulwerk', 'valiant', 'halberd', 'maulwerk'], loot: { cores: [4, 5], gearMin: 4, mythic: 1, parts: 2 },
       desc: 'Hull-cutting gantries over a scrapped carrier. Cutter crews, plated rams and siege crawlers.', hazardName: 'Gantry Rails',
-      hazardTxt: 'Mag-rail lanes still run under the gantry and shove everything on the deck sideways when they pulse.' },
+      hazardTxt: '' },
     { id: 'deepbore', name: 'Deep-Bore Magma Tap', num: '08', tier: 8, rec: 1600000, hp: 1800, dmg: 2.9, reward: 10, eliteChance: 0.27, unlock: 'shipbreak', hazard: 'slag',
       floor: { base: '#160f0c', plate: [42, 29, 22], mark: '#6a3a1c', accent: '#ff8a2a' },
       weights: W8({ skitterer: 1.3, rammer: 1.2, hulk: 1.6, aegis: 1, sniper: 0.7, hopper: 1.6, medic: 1.1, stalker: 0.8, turret: 0.9, brood: 1.6, sapper: 1.4 }),

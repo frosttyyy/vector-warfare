@@ -402,7 +402,6 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 | Results | Recap estimate covers the last hit only | Whole defence | Dodge, revives and healing are not modelled in `R206.need` | Replay the window against changed stats |
 | Windows app | SmartScreen warns on the first install | No warning | The installer is not code signed | Buy a code signing certificate and sign in the workflow |
 | Windows app | New versions are installed by hand | In-app update | No updater; it needs a signing key in the repository secrets and a network request, which the no-network rule excludes | Add tauri-plugin-updater if Frost approves both |
-| Cover | Hostiles bunch up behind a bulkhead before walking round it | Path around it early | No path finding: `updateCover` slides units along the wall after contact | Steer around walls inside 200 px |
 | Balance | v2.0 to v2.3 numbers from simulation and bench only | Playtested | No browser playtest in this pass | Tune after Frost's feedback |
 
 ## 23. v2.1 changes — build lab and goals (`js/game/lab21.js` = `LL.L21` after report206.js, `js/ui/ui19.js` after ui18.js, CSS block `v2.1.0`)
@@ -419,8 +418,7 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 
 ## 24. v2.2 changes — living battlefield (`js/game/field22.js` = `LL.F22` after lab21.js, `js/render/draw22.js` = `LL.D22` after draw20.js, `js/audio/music22.js` = `LL.Music` after audio.js, `js/ui/ui20.js` after ui19.js, CSS block `v2.2.0`)
 - **State:** `G.f22 = {cover, marks, squads, sqT, sqDone, seen, obj, cans, canT, canArm, armT, done, odT}`, created before the base `G.newRun`. `F.on()` = Sector Ops or Swarm, never the Proving Ground, Boss Rush or a Dungeon. `F.ops()` = Sector Ops only.
-- **Cover:** `cover` items are `{t:'wall'|'tank'|'crate', x, y, ...}` (walls are centred rectangles `w`, `h`). `F.LAYOUT[sector]` holds counts and the tank kind, `F.TANK` the effects, `F.MARKS` the Hollowline landmarks with fixed walls. A new sector needs a LAYOUT row and a `D.AIR` row. `F.solid()` pushes the Operator out twice per frame; hostiles are pushed out in `updateCover`. Your own rounds never collide with walls: auto-aim cannot see them, so blocking would only cost DPS. Tanks take a share of max Hull from hostiles and only apply their status to commanders, so no boss gate is bypassed.
-- **New hostile that ignores walls:** add its type to `FLY` in field22.js. New moving hazards for the Operator must run before `F.solid()` (end of `G.update`).
+- **Cover (v3.0.0):** `cover` items are `{t:'wall'|'tank'|'crate', x, y, ...}`. A wall is a blast screen: a centred thin rectangle `w`, `h` that only stops hostile rounds. **Nothing is solid** (Frost, 2026-12-30: no unneeded collision in 5x late runs), so do not bring back `F.solid`, `F.pushOut` or `F.steer`. Keep counts low. `F.LAYOUT[sector]` holds counts and the tank kind, `F.TANK` the effects, `F.MARKS` the Hollowline landmarks. A new sector needs a LAYOUT row and a `D.AIR` row.
 - **Squads:** `F.SQUADS[k].units = [type, forward, sideways]`. The cost is taken from `G.spawnAcc`, never added on top. Members keep their own AI; the formation adds a correction after `E.update` while `sq.on`. `releaseSquad` hands them back.
 - **Objectives:** `F.startObj(k)`, `endObj(ok)`; at most one, cancelled when a commander is announced. Rewards are world canisters (`F.REWARDS`), so there is no new `G.state`. The courier is hostile type `courier`, moved by `updateObj`.
 - **Drawing new hostile types:** add a function to `LL.D22.kinds[type]`; `drawEnemy` asks `R.drawKind` first. `R.extraPointers(arrow)` adds edge arrows.
@@ -476,7 +474,6 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 ## 28. v2.5.1 changes — bug-fix patch (branch `v2.5.1-bugfix`, base `v2.5-command-doctrine`)
 - **Threat and terms:** `C.threatMul()` (class25.js) scales `M.readout` and `M.raidReadout`, only while `G.state` is the menu, so live Threat, portal gates and raid boss adaptation are unchanged. A new Deployment Term that changes combat strength needs a factor there.
 - **Hull card:** `UI.incoming(save)` (ui16.js) falls back to the nearest recorded front of the same mode, scaled by difficulty damage.
-- **Cover steering:** `F.steer` (field22.js) drifts a hostile towards the nearer wall end within 200 px when the wall blocks its line to the Operator. Commanders, lunges and squad members are excluded.
 - **Rendering:** `D.NARROW[type]` (draw19.js) sets a smaller volume radius for narrow chassis. Restored commander plates flash (`reseat`).
 - **Audio:** the v1.6 Signature rail calls `raillance`.
 - **Controller text entry:** `UI.pad.type(input)` (ui22.js) opens `#kbd24`; the field is written once, on Done. `UI.pad.closeKeys()` closes it (Start, Y, or switching to mouse and keyboard).
@@ -617,3 +614,12 @@ Rarity and Grade are separate. **Never add a new rarity tier.** New "unique/exot
 - **Operators and Crates (`js/ui/supply31.js`; 2.7.0.60):** both rebuild the finished old markup and move its buttons, so the actions stay where they were. `UI.opSee` is the locked Operator being looked at, `UI.crSel` the chosen crate.
 - **Scene pictures (`js/ui/scene31.js`):** kinds `foe`, `foes`, `field`, `tele`, `stat`, `abil`, `bay`. Hostiles go through `R.pose(c, e, t)` in draw.js, the real draw code, and field objects through `R.fieldArt` in draw22.js. `suit:<id>+` and `spec:<id>+` show the complete object whatever the player owns.
 - **Checks for these parts:** harness `n60.js <out> <WxH>` (68 screens with overflow checks), `click60.js` (mouse and keyboard), `pz.js` (Codex from Pause), `nopic.js` (entries without a picture).
+
+## 36. v3.0.0 changes — battlefield and modes (same branch and PR as §35, build 3.0.0.61)
+- **Not released:** the §33 rule still holds.
+- **Hazards (`js/game/hazard32.js`, `LL.H32`; drawing in `js/render/draw32.js`, `LL.D32`):** `H.DEF` holds name, text and numbers, `H.KIND` the behaviour (`make`, `fire`, `live`, `warnTick`, or a `row` of points), `D.kinds` and `D.over` the picture. It writes `haz32`, `hazardName` and `hazardTxt` onto the sector, so change texts there. Sectors 04 to 06 still use `sectors.js`. Run state is `G.hz32`; `G.hz` stays null in the new ones.
+- **Hazard rules (Frost, 2026-12-30):** few, never solid, never move the Operator, one event at a time (two on the mega map), aimed at the crowd, damage named through `G.hitBy`. Every warning and pause is multiplied by `H.slow()`, which follows the game speed.
+- **Arenas (`js/render/rooms32.js`):** `D.FLOOR[type]` paints a Dungeon room once into one shared canvas. A new room type needs a FLOOR entry, a `DG.TYPES` row, and names and colors in the minimap (`NAME`, `RC`, `glyph` in dungeon.js). `D.sign` draws the door signs. The raid pit is one cached sprite plus live channels.
+- **Match strips (`js/ui/modes32.js`, `css/modes32.css`):** `#md32` shares the place and look of the objective rows. Swarm par time is `LL.SW32.par(hostiles)`. The same file adds the Sector hazards section of the Codex and the picture kind `haz:<id>`; it must load after codex31.js.
+- **HUD units:** `#hud` is zoomed (1.2 at 1080p, 1.6 at 1440p). Fixed pixel limits in ui11.js `lanes()` must be scaled with that zoom.
+- **Checks:** harness `t19.js [speed]` (each hazard hits hostiles, names itself, ends, never pushes; all sectors in four modes), `t4.js` and `t8.js` updated for the new cover, `look.js` screens `h_*` (hazards), `d_*` (rooms), `sw_*`, `ru*`, `rd*`, `scr`.

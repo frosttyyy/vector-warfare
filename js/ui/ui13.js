@@ -38,7 +38,7 @@
         '<li><b>Twice the ground</b><span>' + R19.MEGA.W + '² field, ' + Math.round((R19.MEGA.W / 2400) ** 2 * 100) / 100 + '× the area of any sector.</span></li>' +
         '<li><b>More hostiles</b><span>+' + Math.round(R19.MEGA.spawn * 100) + '% spawn rate, cap ' + R19.MEGA.cap + ' (240 elsewhere).</span></li>' +
         '<li><b>More loot</b><span>×' + sc.reward + ' loot, 2 Mythics per commander cache, Cores ' + sc.loot.cores.join('–') + '.</span></li>' +
-        '<li><b>Hostile ground</b><span>Slag channels and mag-rail lanes run together. Both burn or shove hostiles as well as you.</span></li></ul>' +
+        '<li><b>Hostile ground</b><span>Shells creep across the front in two marked rows. They hit hostiles as hard as you, so lead the crowd under them.</span></li></ul>' +
         (un ? '' : '<small class="note">Clear Sector 09 to open it.</small>') + '</div>');
     }
   };
@@ -66,7 +66,7 @@
     if (baseBuffs) baseBuffs(out, chip);
     const Ru = G.rush; if (!Ru) return;
     const nx = R19.kind(Ru.n + 1), down = Ru.state === 'gap' ? Ru.n : Ru.n - 1;
-    out.push(chip('#e2503a', I.svg('rush19'), 'BOSS RUSH', down + ' down · next ' + (nx === 'raid' ? 'RAID' : nx === 'apex' ? 'APEX' : 'CMDR'), (down % 5) / 5, nx === 'raid'));
+    out.push(chip('#e2503a', I.svg('rush19'), 'RUSH', down + ' down · next ' + (nx === 'raid' ? 'RAID' : nx === 'apex' ? 'APEX' : 'CMDR'), (down % 5) / 5, nx === 'raid'));
   };
 
   // ---------------- Results ----------------

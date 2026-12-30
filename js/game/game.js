@@ -475,7 +475,7 @@
       M.t -= dt; if (M.t > 0) return;
       const boss = G.wave % 5 === 0, mega = LL.M19 && LL.M19.isMega() ? 1 + LL.M19.MEGA.spawn : 1, n = Math.min(Math.round(220 * mega), Math.round((16 + G.wave * 7) * Math.sqrt(G.diff.spawn) * (boss ? 0.45 : 1) * mega)); // v2.0.6: Hollowline's +50% applies here too
       M.alive = LL.Enemies.encircle(n); M.state = 'fight'; M.check = 0.5;
-      LL.UI.banner('WAVE ' + G.wave + ' — ' + n + ' HOSTILES INBOUND', 1.6); play('swarm');
+      LL.UI.banner('WAVE ' + G.wave, 1.2); play('swarm');
     } else if (M.state === 'fight') {
       if ((M.check -= dt) > 0) return; M.check = 0.25;
       let n = 0; for (const e of G.enemies) if (e.wv && !e.dead) n++;

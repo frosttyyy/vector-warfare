@@ -743,7 +743,7 @@
         g.fillStyle = '#0c0f11'; g.fillRect(40, y - h / 2, W - 80, h);
         g.fillStyle = '#20262a'; g.fillRect(40, y - h / 2, W - 80, 6); g.fillRect(40, y + h / 2 - 6, W - 80, 6);
         g.save(); g.beginPath(); g.rect(40, y - h / 2 - 14, W - 80, 10); g.rect(40, y + h / 2 + 4, W - 80, 10); g.clip();
-        g.strokeStyle = PAL.hazard; g.globalAlpha = 0.55; g.lineWidth = 6; for (let i = 0; i < W; i += 22) { g.beginPath(); g.moveTo(i, y - h / 2 - 16); g.lineTo(i + 20, y + h / 2 + 16); g.stroke(); }
+        g.strokeStyle = PAL.hazard; g.globalAlpha = sc.haz32 ? 0.08 : 0.55; g.lineWidth = 6; for (let i = 0; i < W; i += 22) { g.beginPath(); g.moveTo(i, y - h / 2 - 16); g.lineTo(i + 20, y + h / 2 + 16); g.stroke(); }
         g.restore(); g.globalAlpha = 1;
         for (let x = 90; x < W - 60; x += 120) { g.fillStyle = '#2a3236'; g.fillRect(x, y - 4, 26, 8); g.fillStyle = FX.rgba(ARC, 0.18); g.fillRect(x + 8, y - 2, 10, 4); } // coil studs
         g.strokeStyle = FX.rgba(ARC, 0.07); g.lineWidth = 2; for (const k of [-0.28, 0.28]) { g.beginPath(); g.moveTo(40, y + h * k); g.lineTo(W - 40, y + h * k); g.stroke(); }
@@ -756,7 +756,7 @@
         for (let y = 80; y < H - 60; y += 160) { g.fillStyle = '#21150f'; g.fillRect(x - w / 2, y, w, 8); }
         for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,122,42,' + U.rand(0.03, 0.09) + ')'; g.beginPath(); g.ellipse(x + U.rand(-w * 0.35, w * 0.35), U.rand(60, H - 60), U.rand(6, 18), U.rand(10, 40), 0, 0, U.TAU); g.fill(); }
         g.save(); g.beginPath(); g.rect(x - w / 2 - 22, 40, 12, H - 80); g.rect(x + w / 2 + 10, 40, 12, H - 80); g.clip();
-        g.strokeStyle = PAL.hazard; g.globalAlpha = 0.45; g.lineWidth = 5; for (let y = 0; y < H; y += 20) { g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y + 24); g.stroke(); }
+        g.strokeStyle = PAL.hazard; g.globalAlpha = sc.haz32 ? 0.08 : 0.45; g.lineWidth = 5; for (let y = 0; y < H; y += 20) { g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y + 24); g.stroke(); }
         g.restore(); g.globalAlpha = 1;
       }
       for (let i = 0; i < 10; i++) { const x = U.rand(140, W - 260), y = U.rand(140, H - 260); g.strokeStyle = 'rgba(90,58,36,0.35)'; g.lineWidth = 4; g.strokeRect(x, y, 140, 140); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 140, y + 140); g.moveTo(x + 140, y); g.lineTo(x, y + 140); g.stroke(); } // press stamps
@@ -791,7 +791,7 @@
       if (ch.st === 'idle') continue;
       const x0 = ch.x - ch.w / 2, y0 = viewY0(), hgt = viewY1() - y0;
       if (ch.st === 'warn') {
-        const k = 1 - ch.t / LL.V14.slag.warn;
+        const k = 1 - ch.t / ch.T;
         c.fillStyle = FX.rgba(PAL.telegraph, 0.08 + 0.1 * k + 0.06 * Math.sin(G.time * 16)); c.fillRect(x0, y0, ch.w, hgt);
         c.fillStyle = FX.rgba(MOLTEN, 0.35); c.fillRect(x0, y0, ch.w * k, hgt); // fill sweep shows time to surge
         c.strokeStyle = FX.rgba(PAL.telegraph, 0.9); c.lineWidth = 2; c.setLineDash([12, 8]); c.lineDashOffset = -G.time * 40; c.strokeRect(x0, y0, ch.w, hgt); c.setLineDash([]);

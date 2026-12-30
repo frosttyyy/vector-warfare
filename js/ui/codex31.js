@@ -17,7 +17,8 @@
     for (const b of LL.BOSSES) put(b.name, 'boss:' + b.id); for (const s of LL.SECTORS) put(s.name, 'sector:' + s.id);
     for (const k in LL.ENEMIES) put(LL.ENEMIES[k].name, cap(k)); for (const k in LL.VARIANTS) put(LL.VARIANTS[k].name, cap(LL.VARIANTS[k].base + '@' + LL.VARIANTS[k].color));
     for (const k in LL.B19.SPEC) put(LL.B19.SPEC[k].name, 'spec:' + k); for (const k in LL.F22.SQUADS) put(LL.F22.SQUADS[k].name, 'foes:' + k); for (const k in LL.F22.TANK) put(LL.F22.TANK[k].name, 'field:' + k); for (const k in LL.F22.OBJ) put(LL.F22.OBJ[k].name, 'field:' + k);
-    for (const [n, p] of [['Crown Guard', 'gun:sovereign'], ['Meridian Triad', 'gun:nullmeridian'], ['Terminus', 'sat:x'], ['Rotation', 'mode:rush'], ['Raid clock', 'mode:raid'], ['Dungeon Expedition', 'mode:dungeon'], ['Supply Crates', 'bay:techc'], ['Secondary slot', 'gun:scatter'], ['Line / lane', 'tele:line'], ['Circle / safe cell', 'tele:circle'], ['Ring / wave', 'tele:ring'], ['Sweep beam', 'tele:sweep'], ['Seeker missile', 'tele:seek'], ['Canister rewards', 'field:can'], ['MINI-BOSSES', 'boss:mini'], ['Artifact strength', 'arti:gunsight'], ['Extinction', 'threat:5'], ['Swarm Mode', 'mode:swarm'], ['Raid cycles', 'mode:raid']]) put(n, p);
+    for (const k in LL.H32.DEF) put(LL.H32.DEF[k].name, 'haz:' + k);
+    for (const [n, p] of [['Mag-Rail Currents', 'tele:line'], ['Slag Surges', 'tele:line'], ['Distortion Rifts', 'tele:circle'], ['Crown Guard', 'gun:sovereign'], ['Meridian Triad', 'gun:nullmeridian'], ['Terminus', 'sat:x'], ['Rotation', 'mode:rush'], ['Raid clock', 'mode:raid'], ['Dungeon Expedition', 'mode:dungeon'], ['Supply Crates', 'bay:techc'], ['Secondary slot', 'gun:scatter'], ['Line / lane', 'tele:line'], ['Circle / safe cell', 'tele:circle'], ['Ring / wave', 'tele:ring'], ['Sweep beam', 'tele:sweep'], ['Seeker missile', 'tele:seek'], ['Canister rewards', 'field:can'], ['MINI-BOSSES', 'boss:mini'], ['Artifact strength', 'arti:gunsight'], ['Extinction', 'threat:5'], ['Swarm Mode', 'mode:swarm'], ['Raid cycles', 'mode:raid']]) put(n, p);
     return N;
   };
   const SLOTS = { 'primary weapon': 'gun:pulse', core: 'piece:std/core', plating: 'piece:std/plating', thruster: 'piece:std/thruster', gauntlets: 'piece:std/gauntlets', optics: 'piece:std/optics' };
@@ -28,7 +29,7 @@
     [/dungeon expedition/, kv('hardened cells=mod:containment;chain feed=mod:coil;hot-loaded rounds=mod:thermite;keen-eye optics=mod:optics;field plating=piece:std/plating;breaching charge=part:breach;salvage drip=mod:magnet;overpressure=mod:tank;finisher protocol=card:s/execute;bulkhead field=field:wall;scrappers cut=card:s/fieldsalvage;overclocked servos=mod:servo;volatile atmosphere=field:fuel;reinforced bulkheads=field:wall;emergency lighting=mode:dungeon;short rations=field:crate;elite cell=foe:aegis;quiet deck=foe:stalker')],
     [/marked/, kv('bracket fire=tele:circle;pinning lances=tele:line;seeker pack=tele:seek')],
     [/^overdrive/, kv('charging=card:s/overloop;burst=card:s/overflow')],
-    [/./, kv('segmented armor gates=boss:colossus;adaptive frequency shields=foe:aegis;null field=boss:nullarch;apex commander=boss:vulcan9;slag + mag-rail=tele:line;commander armour=boss:juggernaut;sector 04–06 commanders=boss:halberd;twin fusion=gun:nullmeridian;overcrit=mod:optics;fragments and drops=arti:tungsten;tree layout=spec:baseline+;build presets=gun:sovereign;end-game xp=mode:raid;threat lock=threat:4;operation length=mode:swarm')]
+    [/./, kv('segmented armor gates=boss:colossus;adaptive frequency shields=foe:aegis;null field=boss:nullarch;apex commander=boss:vulcan9;commander armour=boss:juggernaut;sector 04–06 commanders=boss:halberd;twin fusion=gun:nullmeridian;overcrit=mod:optics;fragments and drops=arti:tungsten;tree layout=spec:baseline+;build presets=gun:sovereign;end-game xp=mode:raid;threat lock=threat:4;operation length=mode:swarm')]
   ];
   const picOf = (sec, name, card) => {
     const n = low(name), s = low(sec);
@@ -37,7 +38,7 @@
     if (/operator classes|class mastery/.test(s)) { const k = Object.keys(LL.OPERATORS).find(x => n.startsWith(low(LL.OPERATORS[x].name))); return k ? 'op:' + k : null; }
     if (/slot (perks|mastery)|gear modifiers/.test(s)) return SLOTS[n] || null;
     if (/named mythic kits/.test(s)) return SLOTS[card.dataset.slot] || null;
-    if (s === 'cover') { if (n === 'bulkhead') return 'field:wall'; if (n === 'supply crate') return 'field:crate'; }
+    if (s === 'cover') { if (n === 'blast screen') return 'field:wall'; if (n === 'supply crate') return 'field:crate'; }
     if (/routes|deployment terms/.test(s)) return null; // these keep the icons they have on Deploy
     if (/ascendant perks/.test(s)) { const c = card.querySelector('.cls'); return SLOTS[low((c ? c.textContent : '').split(' · ')[0])] || null; }
     for (const [re, M] of ABOUT) if (re.test(s) && M[n]) return M[n];

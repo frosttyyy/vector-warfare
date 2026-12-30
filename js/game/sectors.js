@@ -16,13 +16,13 @@
       weights: W8({ skitterer: 0.8, rammer: 0.9, hulk: 0.8, aegis: 1.2, sniper: 1.6, hopper: 0.7, medic: 0.8, stalker: 1, turret: 1.7, brood: 1.5, sapper: 0.6 }),
       bosses: ['valiant', 'juggernaut', 'valiant', 'carrier'], loot: { cores: [1, 2], gearMin: 3, mythic: 0.15, parts: 1 },
       desc: 'Zero-G hangar deck. Turret nests, marksmen and drone carriers.', hazardName: 'Mag-Rail Currents',
-      hazardTxt: 'Three magnetic rail-lanes pulse a sideways current every few seconds, shoving hostiles, hostile rounds, your rounds and you.' },
+      hazardTxt: 'One of three magnetic lanes pulses a sideways current and carries off hostiles, hostile rounds and your rounds. Your boots hold the deck.' },
     { id: 'munitions', name: 'Munitions & Plasma Foundry', num: '05', tier: 5, rec: 115000, hp: 108, dmg: 1.7, reward: 4.6, eliteChance: 0.18, unlock: 'drydock', hazard: 'slag',
       floor: { base: '#17120f', plate: [38, 30, 25], mark: '#5a3a24', accent: '#ff7a2a' },
       weights: W8({ skitterer: 1.1, rammer: 1.5, hulk: 1.8, aegis: 1.4, sniper: 0.7, hopper: 1.7, medic: 1, stalker: 0.6, turret: 0.8, brood: 0.7, sapper: 1.3 }),
       bosses: ['vulcan9', 'colossus', 'vulcan9', 'valiant'], loot: { cores: [2, 3], gearMin: 3, mythic: 0.3, parts: 1 },
       desc: 'Shell presses and plasma casting lines. Heavy armor, artillery and kamikaze hoppers.', hazardName: 'Slag Surges',
-      hazardTxt: 'Marked slag channels flood with molten surges after a telegraph, burning hostiles and the Operator alike.' },
+      hazardTxt: 'One marked slag channel at a time floods with molten metal, burning hostiles and the Operator alike.' },
     { id: 'blacksite', name: 'Black-Site Anomaly Vault', num: '06', tier: 6, rec: 260000, hp: 285, dmg: 2.1, reward: 6.2, eliteChance: 0.22, unlock: 'munitions', hazard: 'rift',
       floor: { base: '#0e0d0e', plate: [27, 25, 27], mark: '#4a2422', accent: '#e8483a' },
       weights: W8({ skitterer: 0.9, rammer: 1, hulk: 0.9, aegis: 1.1, sniper: 1.2, hopper: 0.8, medic: 1.3, stalker: 2, turret: 0.9, brood: 1.2, sapper: 0.8 }),
@@ -42,7 +42,7 @@
     gates: [0.75, 0.5, 0.25], phaseInv: 1.2, shockR: 340,
     freq: { first: 7, every: 16, perSeg: 2, aoeCut: 0.6, pylonHp: 0.025, exposed: 3, exposedMul: 1.25 },
     battery: 0.05, totem: 0.03, totemHeal: 0.008, decoyHp: 0.004,
-    rail: { lanes: [0.22, 0.5, 0.78], h: 150, idle: 4.4, warn: 1.2, pulse: 2.6, push: 300, shot: 520, player: 170 },
+    rail: { lanes: [0.22, 0.5, 0.78], h: 150, idle: 4.4, warn: 1.2, pulse: 2.6, push: 300, shot: 520 },
     slag: { chans: [0.17, 0.39, 0.61, 0.83], w: 120, every: 6.2, warn: 1.6, flood: 2.8, dmg: 14, enemyPct: 0.18 },
     rift: { every: [10, 14], warn: 1.6, cap: 10 }
   };
@@ -69,18 +69,18 @@
   const pDmg = base => base * (1 + 0.07 * (G.wave - 1)) * (G.diff.dmg || 1) * (G.sector.dmg || 1);
   const tellOnce = (hz, txt) => { if (!hz.told) { hz.told = true; LL.UI.banner(txt, 1.6); } };
   function updRail(hz, dt) {
-    const R = V.rail, P = G.player;
+    const R = V.rail;
     for (const l of hz.lanes) {
       l.t -= dt;
-      if (l.st === 'idle' && l.t <= 0) { l.st = 'warn'; l.t = R.warn; l.dir = Math.random() < 0.5 ? -1 : 1; play('railhum'); }
+      if (l.st === 'idle' && l.t <= 0 && hz.lanes.some(o => o !== l && o.st !== 'idle')) l.t = 1; // one lane at a time
+      if (l.st === 'idle' && l.t <= 0) { l.st = 'warn'; l.t = l.T = R.warn * LL.H32.slow(); l.dir = Math.random() < 0.5 ? -1 : 1; play('railhum'); }
       else if (l.st === 'warn' && l.t <= 0) { l.st = 'pulse'; l.t = R.pulse; tellOnce(hz, 'MAG-RAIL CURRENT'); G.shake(3); }
-      else if (l.st === 'pulse' && l.t <= 0) { l.st = 'idle'; l.t = R.idle + U.rand(0, 1.6); }
+      else if (l.st === 'pulse' && l.t <= 0) { l.st = 'idle'; l.t = (R.idle + U.rand(0, 1.6)) * LL.H32.slow(); }
       if (l.st !== 'pulse') continue;
       const y0 = l.y - l.h / 2, y1 = l.y + l.h / 2, dir = l.dir;
       for (const e of G.enemies) if (!e.dead && !e.boss && !e.attached && e.y > y0 && e.y < y1) e.x = U.clamp(e.x + dir * R.push * dt, G.B.x0 + 40, G.B.x1 - 40);
       for (const b of G.eshots) if (b.y > y0 && b.y < y1) b.vx = U.clamp(b.vx + dir * R.shot * dt, -900, 900);
       for (const s of G.shots) if (s.y > y0 && s.y < y1 && s.vx !== undefined && !s.orb) s.vx += dir * R.shot * 0.6 * dt;
-      if (P.y > y0 && P.y < y1 && P.dashT <= 0 && !LL.Loadout.anchored()) P.x = U.clamp(P.x + dir * R.player * dt, G.B.x0 + 40 + P.r, G.B.x1 - 40 - P.r);
       if (Math.random() < dt * 30) FX.add({ x: U.rand(G.cam.x - G.viewW / 2, G.cam.x + G.viewW / 2), y: U.rand(y0 + 10, y1 - 10), vx: dir * 900, vy: 0, life: 0.3, max: 0.3, size: 2, color: '#9fc4e8', drag: 0, kind: 'streak' });
     }
   }
@@ -88,9 +88,9 @@
     const Q = V.slag, P = G.player;
     hz.t -= dt;
     if (hz.t <= 0) {
-      hz.t = Q.every + U.rand(-0.6, 0.8);
-      const idle = hz.chans.map((c, i) => i).filter(i => hz.chans[i].st === 'idle' && i !== hz.last), n = G.wave >= 15 ? 2 : U.randi(1, 2);
-      U.shuffle(idle).slice(0, n).forEach(i => { const c = hz.chans[i]; c.st = 'warn'; c.t = Q.warn; hz.last = i; });
+      hz.t = (Q.every + U.rand(-0.6, 0.8)) * LL.H32.slow();
+      const idle = hz.chans.map((c, i) => i).filter(i => hz.chans[i].st === 'idle' && i !== hz.last);
+      U.shuffle(idle).slice(0, 1).forEach(i => { const c = hz.chans[i]; c.st = 'warn'; c.t = c.T = Q.warn * LL.H32.slow(); hz.last = i; });
       play('slag');
     }
     hz.tick -= dt; const tick = hz.tick <= 0; if (tick) hz.tick = 0.25;
@@ -123,11 +123,11 @@
     const Q = V.rift, P = G.player;
     hz.t -= dt;
     if (hz.t <= 0 && !G.boss) {
-      hz.t = U.rand(Q.every[0], Q.every[1]);
+      hz.t = U.rand(Q.every[0], Q.every[1]) * LL.H32.slow();
       let live = 0; for (const e of G.enemies) if (e.rift && !e.dead) live++;
       if (live < Q.cap) {
         const a = Math.random() * U.TAU, d = U.rand(380, 560);
-        hz.rifts.push({ x: U.clamp(P.x + Math.cos(a) * d, G.B.x0 + 120, G.B.x1 - 120), y: U.clamp(P.y + Math.sin(a) * d, G.B.y0 + 120, G.B.y1 - 120), t: 0, T: Q.warn, done: false, life: Q.warn + 1.2 });
+        hz.rifts.push({ x: U.clamp(P.x + Math.cos(a) * d, G.B.x0 + 120, G.B.x1 - 120), y: U.clamp(P.y + Math.sin(a) * d, G.B.y0 + 120, G.B.y1 - 120), t: 0, T: Q.warn * LL.H32.slow(), done: false, life: Q.warn * LL.H32.slow() + 1.2 });
         play('railhum');
       }
     }

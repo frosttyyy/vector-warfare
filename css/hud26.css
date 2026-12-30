@@ -61,8 +61,8 @@
 
 /* ---- commander ---- */
 #hud.b26 #bossbar{border:0;background:none;padding:0;box-shadow:none;transform:translateX(-50%)}
-#hud.b26 .bbhead{padding:0;gap:14px;justify-content:center;align-items:baseline}#hud.b26 .bbcrest{display:none}
-#hud.b26 #boss-name{white-space:nowrap;font:600 32px/.95 var(--head);letter-spacing:.05em;color:#f8f4ea;text-transform:uppercase;text-shadow:0 2px 8px #000}
+#hud.b26 .bbhead{padding:0 0 0 12px;gap:14px;justify-content:safe center;align-items:baseline}#hud.b26 .bbcrest{display:none}
+#hud.b26 #boss-name{white-space:nowrap;font:600 30px/.95 var(--head);letter-spacing:.03em;color:#f8f4ea;text-transform:uppercase;text-shadow:0 2px 8px #000}
 #hud.b26 #boss-pct{font:600 20px/1 var(--ovh);color:#ff8a92}#hud.b26 #boss-ttk{white-space:nowrap;font:600 15px/1 var(--ovt);letter-spacing:0;color:#d8d2c4;background:none;border:0;padding:0}
 #hud.b26 #raid-clock{font:600 20px/1 var(--ovh);background:none;border:0;padding:0}
 #hud.b26 #boss-dmg{margin:0 0 6px;gap:22px;justify-content:center;font:600 15px/1 var(--ovt)}#hud.b26 #boss-dmg i{font:500 14px/1 var(--ovt);letter-spacing:0;color:#a39d90;text-transform:lowercase}#hud.b26 #boss-dmg i::first-letter{text-transform:uppercase}#hud.b26 #boss-dmg b{font:600 15px/1 var(--ovt);color:#f4f1e8;letter-spacing:0}

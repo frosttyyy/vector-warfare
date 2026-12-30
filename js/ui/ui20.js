@@ -39,7 +39,7 @@
   CP.field22 = () => {
     const secs = k => LL.SECTORS.filter(s => (F.LAYOUT[s.id] || {}).kind === k).map(s => s.num).join(', ');
     return cx.sec('Cover', 'Stands in Sector Ops and Swarm Mode. The field is restocked after every commander.') + '<div class="cgrid sm">' +
-      card('#8e9a9c', UI.glyph('status'), 'Bulkhead', 'Cover', 'Stops hostile rounds and ground units. Your own rounds pass over it.', [['Strength', F.WALL_HP + ' hits'], ['Rammers', 'A charge into a bulkhead stuns the Rammer for 1.2 s'], ['Commanders', 'Walk straight through']]) +
+      card('#8e9a9c', UI.glyph('status'), 'Blast screen', 'Cover', 'A taut mesh on two posts that stops hostile rounds. You, hostiles and your own rounds pass through it.', [['Strength', F.WALL_HP + ' hits'], ['Rammers', 'A charge into the frame stuns the Rammer for 1.2 s'], ['Per map', '3, or 6 on the Hollowline Front']]) +
       card('#c9b48a', UI.glyph('status'), 'Supply crate', 'Breakable', 'Opens when you touch or shoot it.', [['Holds', 'Scrap, XP shards or a Med-Pack']]) +
       Object.entries(F.TANK).map(([k, T]) => card(T.col, UI.glyph('status'), T.name, 'Breakable · Sectors ' + secs(k), T.txt, [['Fuse', F.FUSE + ' s after ' + F.TANK_HP + ' hits'], ['Hull taken', Math.round(T.hull * 100) + '% of a hostile, ' + Math.round(T.hull * 60) + '% of an Elite'], ['Commanders', 'Take the status only']])).join('') + '</div>' +
       cx.sec('Hostile squads', 'From wave 3 in Sector Ops, some hostiles arrive in formation. A squad is paid for out of the normal spawns, so it does not add Hull to the wave.') + '<div class="cgrid sm">' +
