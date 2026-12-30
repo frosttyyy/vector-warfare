@@ -109,6 +109,7 @@
     return '<div class="atrack ' + (k === 'e' ? 'sol' : 'vd') + '"><div class="atrack-h"><b>' + (k === 'e' ? 'Divine Track' : 'Void Track') + '</b><span>' + LL.rank(r) + ' / V</span></div><div class="anodes">' + nodes + '</div><small class="note">' + (LL.Grade.isSSS && LL.Grade.isSSS(it) ? LL.sssTxt(it) : it.slot === 'weapon' ? (LL.SS_TRACK_TXT || TRACK_TXT.weapon) : TRACK_TXT.gear)[k] + '</small></div>';
   };
   UI.ssgBase = UI.ssgBase || {};
+  UI.trackText = it => LL.Grade.isSSS && LL.Grade.isSSS(it) ? LL.sssTxt(it) : it.slot === 'weapon' ? (LL.SS_TRACK_TXT || TRACK_TXT.weapon) : TRACK_TXT.gear;
   UI.forgeTabHTML = () => {
     const sv = S(), a = sv.account, c = LL.SS_FORGE, cg = LL.SS_GEAR_FORGE, ok = LL.Forge.canForge(), fv = UI.forgeView || 'weapon';
     const ing = (label, cls, have, need, note) => '<div class="ingr ' + cls + '"><span class="ingr-ic"></span><div><label>' + label + '</label><b class="' + (have >= need ? 'okc' : 'noc') + '">' + fmt(have) + '<small> / ' + fmt(need) + '</small></b>' + meter(have, need, cls) + '<small class="note">' + note + '</small></div></div>';

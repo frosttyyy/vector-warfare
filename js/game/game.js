@@ -62,7 +62,7 @@
   G.weaponDef = w => w.evo ? LL.EVOLVED[LL.WEAPONS[w.id].evo] : LL.WEAPONS[w.id];
 
   G.recalc = (initial) => {
-    const p = G.passives, g = G.gear, m = G.meta, acc = LL.Save.data.account.level, L = k => p[k] || 0;
+    const p = G.passives, g = G.gear, m = G.meta, acc = LL.Save.lvlSum(), L = k => p[k] || 0;
     const prevMax = G.stats ? G.stats.maxHp : LL.BASE_HULL;
     G.stats = {
       dmg: 1 + g.dmg + 0.08 * L('thermite') + 0.01 * (acc - 1) + m.dmg,
@@ -525,9 +525,11 @@
       report = { kind, xp, scrap, bank: { kept: [], salvaged: [], scrap: 0 }, lost: R.gear.slice() };
       play('death');
     }
-    save.account.xp += report.xp;
-    report.levelsGained = 0;
-    while (save.account.xp >= LL.Save.acctXpNeed(save.account.level)) { save.account.xp -= LL.Save.acctXpNeed(save.account.level); save.account.level++; report.levelsGained++; }
+    const up = LL.Save.addXp(save.account, report.xp), LV = LL.Save.LV; report.levelsGained = up.levels; report.paragon = up.paragon;
+    if (up.paragon) { // Paragon supply
+      const n = Math.floor(save.account.pg / LV.EVERY) - Math.floor((save.account.pg - up.paragon) / LV.EVERY);
+      save.account.keys += 2 * up.paragon; save.account.designs += 10 * up.paragon; if (n) { save.account.solaris = (save.account.solaris || 0) + n; save.ascension.cores += n; } report.pgCores = n;
+    }
     save.stats.kills += G.kills;
     save.stats.bestWave = Math.max(save.stats.bestWave, G.wave);
     report.raid = raid; report.portal = R.portal;

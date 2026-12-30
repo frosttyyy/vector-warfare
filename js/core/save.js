@@ -1,6 +1,11 @@
 // VECTOR WARFARE v2.0.1 — save persistence through LL.Platform.storage (schema 20; v13 was never used, v1.3 shipped on v12) + JSON export/import (vector-warfare-save.json)
 (function (LL) {
   const KEY = 'vectorwarfare.save.v20', LEGACY_KEYS = ['vectorwarfare.save.v19', 'vectorwarfare.save.v18', 'vectorwarfare.save.v17', 'vectorwarfare.save.v16', 'vectorwarfare.save.v15', 'vectorwarfare.save.v14', 'vectorwarfare.save.v12', 'vectorwarfare.save.v11', 'lastlight.save.v3']; // v1.4: new key; older keys are read once and left untouched as backups
+  const LV = {
+    CAP: 100, PER: 2, PG: 3, EVERY: 5, // Perk Points per level and per Paragon level; every 5th Paragon level pays 1 Reset Core and 1 Solaris
+    need: l => Math.round(120 * Math.pow(l, 1.35)), pgNeed: p => Math.round(75000 * Math.pow(1 + p * 0.12, 1.6)),
+    points: a => a.level * LV.PER + (a.pg || 0) * LV.PG
+  };
   const U = LL.U;
 
   const defaults = () => ({
@@ -108,8 +113,12 @@
     as.keepRollAbove = U.clamp(+as.keepRollAbove || 0, 0, 100);
     d.account.level = Math.max(1, Math.floor(+d.account.level || 1));
     d.account.xp = Math.max(0, +d.account.xp || 0);
+    d.account.pg = Math.max(0, Math.floor(+d.account.pg || 0));
+    if (d.account.level > LV.CAP) { // v2.7.0: levels past 100 are Paragon levels now, with the Reset Cores they would have paid
+      const up = d.account.level - LV.CAP; d.account.pg += up; d.account.level = LV.CAP; d.account.xp = 0; if (d.ascension && typeof d.ascension === 'object') d.ascension.cores = (+d.ascension.cores || 0) + Math.floor(up / LV.EVERY);
+    }
     d.account.scrap = Math.max(0, Math.floor(+d.account.scrap || 0));
-    if (spent > d.account.level) d.skills = {}; // corrupted/over-spent tree -> full refund
+    if (spent > LV.points(d.account)) d.skills = {}; // corrupted/over-spent tree -> full refund
     d.settings.volume = U.clamp(+d.settings.volume, 0, 1);
     d.settings.shake = U.clamp(+d.settings.shake, 0, 1);
     // v6: VFX intensity, game speed, mode/raid/portal selections, raid progress, grounded name remap
@@ -250,9 +259,19 @@
     copyToTest() { if (main) this.data = sanitize(JSON.parse(JSON.stringify(main.data))); },
     closeTest() { if (!main) return; this.save(); this.data = main.data; this.blocked = main.blocked; main = null; },
     reset() { this.data = sanitize(null); this.blocked = false; this.save(); },
-    acctXpNeed(lvl) { return Math.round(120 * Math.pow(lvl, 1.35)); },
-    // Perk points: 1 per account level (retroactive), minus ranks spent
-    perkTotal() { return this.data.account.level; },
+    // Account levels end at LV.CAP. After that XP fills Paragon levels (account.pg), which cost far more and stay through a Core Ascension.
+    acctXpNeed: LV.need, LV,
+    xpNeed(a) { return a.level < LV.CAP ? LV.need(a.level) : LV.pgNeed(a.pg || 0); },
+    xpTotal(a) { let t = a.xp || 0; for (let l = 1; l < (a.level || 1); l++) t += LV.need(l); for (let p = 0; p < (a.pg || 0); p++) t += LV.pgNeed(p); return t; },
+    // pays XP into the account; returns { levels, paragon } gained
+    addXp(a, xp) {
+      const r = { levels: 0, paragon: 0 }; a.xp += Math.max(0, xp || 0);
+      for (let n = this.xpNeed(a); a.xp >= n; n = this.xpNeed(a)) { a.xp -= n; if (a.level < LV.CAP) { a.level++; r.levels++; } else { a.pg = (a.pg || 0) + 1; r.paragon++; } }
+      return r;
+    },
+    lvlSum(a) { a = a || this.data.account; return a.level + (a.pg || 0); }, // for everything that counts both
+    // Perk Points come from the levels, minus ranks spent
+    perkTotal() { return LV.points(this.data.account); },
     perkSpent() { return Object.values(this.data.skills).reduce((a, b) => a + b, 0); },
     rank(id) { return this.data.skills[id] || 0; },
     sectorUnlocked(id) { const sc = LL.sector(id); return !sc.unlock || !!(this.data.progress.sectors[sc.unlock] && this.data.progress.sectors[sc.unlock].cleared); },

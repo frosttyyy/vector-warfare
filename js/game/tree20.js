@@ -336,6 +336,6 @@
     { const m = d.ascension.nodes, fuel = T.RODS.reduce((a, k) => a + (m[k] | 0), 0), st = T.STAGES.filter(s => fuel >= s.at), sl = st.reduce((a, s) => a + s.slot, 0); let n = 0; for (const k in T.CELL) if (m[k] && ++n > sl) delete m[k]; if (st.length < T.STAGES.length) delete m.k_burn; }
     // over-spent (account level dropped, e.g. after Core Ascension): refund the web first
     const spentAtlas = Object.values(d.atlas.n).reduce((a, r) => a + r, 0);
-    if (LL.Tree && LL.Tree.spentOf && LL.Tree.spentOf(d.skills || {}) + spentAtlas > (d.account ? d.account.level : 1)) d.atlas.n = {};
+    if (LL.Tree && LL.Tree.spentOf && LL.Tree.spentOf(d.skills || {}) + spentAtlas > (d.account ? LL.Save.LV.points(d.account) : 1)) d.atlas.n = {};
   };
 })(window.LL);

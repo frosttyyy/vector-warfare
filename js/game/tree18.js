@@ -90,7 +90,7 @@
   T18.buy = k => { const d = T18.data(), c = T18.cost(); if (!T18.TRACKS[k] || d.xp < c) return false; d.xp -= c; d.ranks[k] = (d.ranks[k] | 0) + 1; LL.Save.save(); return true; };
   T18.buyTo = k => { let n = 0; const goal = (Math.floor(T18.ranks()[k] / T18.STEP) + 1) * T18.STEP; while (T18.ranks()[k] < goal && T18.buy(k)) n++; return n; }; // up to the next milestone
   T18.respec = () => { const d = T18.data(); let n = T18.total(), refund = 0; while (n > 0) { n--; refund += Math.round(2500 * Math.pow(1.09, n)); } d.xp += refund; d.ranks = {}; LL.Save.save(); return refund; };
-  const totXp = a => { let t = a.xp || 0; for (let l = 1; l < (a.level || 1); l++) t += LL.Save.acctXpNeed(l); return t; };
+  const totXp = a => LL.Save.xpTotal(a);
   const baseEnd = G.endRun;
   G.endRun = (...a) => {
     const acc = S().account, before = totXp(acc);

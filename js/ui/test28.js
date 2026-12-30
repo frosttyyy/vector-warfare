@@ -87,7 +87,7 @@
     const run = inRun(), grade = w => w.sss ? 'SSS' : w.ss ? 'SS' : w.sgrade ? 'S' : '', rank = { SSS: 0, SS: 1, S: 2, '': 3 }, a = S().account;
     const list = T.weapons().sort((x, y) => rank[grade(LL.WEAPONS[x])] - rank[grade(LL.WEAPONS[y])] || LL.WEAPONS[x].name.localeCompare(LL.WEAPONS[y].name));
     return panel('Progress', 'Everything here changes the test save only.', row(btn('test28', 'unlockAll', 'Unlock everything', run) + btn('test28', 'supplies', 'Fill supplies', run)) +
-        '<div class="srow2"><div class="srl"><b>Account Level</b><small>Skill points follow it</small></div>' + segRadio('tlv', 'testlv', [[25, '25'], [60, '60'], [110, '110'], [200, '200']], a.level) + '</div>' +
+        '<div class="srow2"><div class="srl"><b>Account Level</b><small>Skill points follow it</small></div>' + segRadio('tlv', 'testlv', [[25, '25'], [60, '60'], [100, '100'], [125, 'Paragon 25'], [200, 'Paragon 100'], [600, 'Paragon 500']], a.level + (a.pg || 0)) + '</div>' +
         '<div class="srow2"><div class="srl"><b>Reactor Cores</b></div>' + segRadio('tco', 'testco', [[0, '0'], [30, '30'], [70, '70'], [200, '200']], S().ascension.cores) + '</div>') +
       panel('In a run', run ? 'Applies as soon as you resume.' : 'Pause a run and open Settings to use the buttons.', tgl('testgod', T.god, 'Invincible', 'Hostiles cannot take Hull or shield.') + tgl('testfull', T.full, 'Charges always full', 'Overdrive and Temporal Energy refill at once.') +
         row(btn('testRun', 'levels', '+5 levels', !run) + btn('testRun', 'commander', 'Call commander', !run) + btn('testRun', 'waves', 'Skip 10 waves', !run) + btn('testRun', 'clear', 'Clear the field', !run) + btn('testRun', 'boss', 'Commander to 10%', !run))) +
@@ -117,7 +117,7 @@
     if (!/^test/.test(k)) return baseSet2 ? baseSet2(k, el, st) : false;
     if (!T.on) return true;
     if (k === 'testgod') T.god = !!el.checked; if (k === 'testfull') T.full = !!el.checked;
-    if (k === 'testlv' && !inRun()) { S().account.level = +el.value; S().account.xp = 0; S().skills = {}; S().atlas = { n: {} }; Save.data = Save.clean(S()); }
+    if (k === 'testlv' && !inRun()) { S().account.level = Math.min(100, +el.value); S().account.pg = Math.max(0, +el.value - 100); S().account.xp = 0; S().skills = {}; S().atlas = { n: {} }; Save.data = Save.clean(S()); }
     if (k === 'testco' && !inRun()) { S().ascension.cores = +el.value; Save.data = Save.clean(S()); }
     return true;
   };

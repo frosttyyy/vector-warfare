@@ -354,7 +354,7 @@
     if (!ext) out.frag = Math.floor(out.frag / 2);
     return out;
   };
-  const opXpOf = a => { let t = a.xp || 0; for (let l = 1; l < (a.level || 1); l++) t += LL.Save.acctXpNeed(l); return t; };
+  const opXpOf = a => LL.Save.xpTotal(a);
   const baseEnd = G.endRun;
   G.endRun = (...args) => {
     const kind = args[0], sv = S(), op = opId(), lv0 = B.opLevel(op), before = opXpOf(sv.account), mul = B.xpMul();

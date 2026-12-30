@@ -170,7 +170,33 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 ### v2.7.0 Update
 
-A new passive tree, a redesigned Foundry, redesigned Operator Specializations, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
+A new passive tree, a redesigned Foundry, redesigned Operator Specializations, Paragon levels, a rebuilt Forge, a livelier Deploy screen, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
+
+**Account levels and Paragon**
+- **Level cap:** Account Level ends at 100. After that your XP fills Paragon levels, which have no end and cost far more: Paragon 1 needs 75,000 XP, Paragon 10 about 242,000 and Paragon 50 about 1.64 million.
+- **More points:** every Account Level gives 2 Perk Points instead of 1, and every Paragon level gives 3. Points for the levels you already have are added at once.
+- **Paragon rewards:** each level also gives +1% damage, 2 Keys and 10 Designs. Every 5th one gives 1 Reset Core and 1 Solaris Core.
+- **Dedication stays:** Core Ascension resets Account Level but never your Paragon level.
+- **Old saves:** levels above 100 become Paragon levels, together with the Reset Cores they would have paid.
+- **Display:** the top bar shows your Paragon level once you reach level 100, and the results screen lists what each new one paid.
+
+**Icons for everything you own**
+- **New icons:** Power, Scrap, Keys, Designs, Divine Cores, Void Cores and Solaris Cores each have their own detailed icon.
+- **Where:** the top bar, the Forge, upgrade buttons, crate prices, contracts, milestones and the results screen.
+
+**Inventory**
+- **Scrolling items:** the item grid scrolls and no longer has pages. Nothing around it moves, and it keeps its place when you select or equip an item.
+- **Fusion bench:** Fusion now shows the chosen pieces in sockets with the result and its price below. Click a socket to take a piece out.
+
+**Forge (redesigned)**
+- **The furnace:** the recipe is a working picture. Your cores hang over the furnace, their channels fill as far as your supply reaches, and the piece waits over the anvil. Forging lights the whole hall.
+- **One layout for all three views:** Weapons, Equipment and Celestial show their pieces in one row with one detail panel below. It lists what is missing.
+- **Core supply and upgrade nodes:** these share the right side. Pick any SS or SSS piece to see both of its tracks with the price of every rank.
+
+**Deploy**
+- **A view per mode:** a gunship over the city, a closing swarm, a bunker corridor, the raid boss, a line of commanders and the weekly orders.
+- **Sector view:** the chosen sector fills a wide, moving picture with its description, best wave and loot.
+- **Effects:** embers rise on the difficulty plates and grow with the difficulty, a charge runs along the open insertion waves, and the launch plate has hazard rails and a passing light.
 
 **Foundry (redesigned skill tree)**
 - **New screen:** the tree runs from left to right. Central Ignition feeds three lines: Ballistics (guns and critical hits), Reactor (status and cooldowns) and Hull (Hull, shield and salvage). Each line has six steps: Groundwork, Upgrades, Doctrine, Keystone, Mastery and Capstone.
@@ -1809,6 +1835,7 @@ Open minor and medium issues in v2.7.0. Critical and major bugs are fixed as the
 | Performance | Crowded waves take about 25% longer to draw than in v2.6.0 when the browser has no graphics acceleration. | The same draw time as v2.6.0. |
 | Performance | At 5x speed with a maxed build and a full field, the frame rate can still drop below 60 FPS. | A steady 60 FPS at every speed. |
 | Balance | The Foundry Doctrine and Specialization Method bonuses are checked in tests only, and displayed Power counts only a part of them. | Verified by playtesting, and counted in Power. |
+| Balance | Two Perk Points per level make levels 1 to 100 stronger than before, and the Paragon XP curve is checked by calculation only. | Verified by playtesting. |
 | Balance | The harder early game and routes are checked with a simulated player only. | Verified by playtesting. |
 | Balance | Two SSS weapons, Temporal Energy and the reworked older weapons are checked in simulation only. | Verified by playtesting. |
 | Balance | v2.0 to v2.6 numbers (kill chain upgrades, Overdrive, Class Mastery, signature traits, Deployment Terms, Routes, Atlas, Reactor Core, artifact Links, weapon reworks, Hollowline scaling, squads, objectives, class abilities, bounties, Weekly Operation modifiers and scaling) come from simulation and a damage benchmark only. | Verified by playtesting. |

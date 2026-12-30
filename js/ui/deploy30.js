@@ -1,0 +1,56 @@
+// VECTOR WARFARE v2.7.0 — the Deploy screen: a view per mode, a wide view of the chosen sector and heat on the difficulty plates.
+// It only adds pictures to what ui4, ui253 and ui26 built. Kinds: mode:<id>, pano:<sector>, threat:<1..5>.
+(function (LL) {
+  const { UI, U, FX, Pic } = LL, K = LL.Vit.kit, { mix, canvas, seeded, path, vert } = K, TAU = U.TAU, memo = {};
+  const glow = (c, k, x, y, r, a) => { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, Math.max(0, a)); FX.drawGlow(c, k, x, y, r); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; };
+  const poly = (c, p, f, l, w) => { path(c, p); if (f) { c.fillStyle = f; c.fill(); } if (l) { c.strokeStyle = l; c.lineWidth = w || 1; c.stroke(); } };
+  const once = (k, w, h, s, f) => { k += '@' + s; if (memo[k]) return memo[k]; const [cv, g] = canvas(w, h, s); if (!g) return null; f(g, seeded(23 + k.length)); return (memo[k] = cv); };
+  const COL = { sector: '#dc942e', swarm: '#80b44c', dungeon: '#4384d2', raid: '#d23a50', rush: '#d4688e', weekly: '#8254c0' };
+  const sky = (g, col) => { g.fillStyle = vert(g, 0, 122, mix('#0d0b10', col, 0.34), mix('#0c0a0e', col, 0.14), '#070609'); g.fillRect(0, 0, 186, 122); };
+  // what stands still in each view, 186 x 122, the title covers the lowest third
+  const STILL = {
+    sector: (g, r) => { sky(g, COL.sector); for (const [d, y] of [[0.42, 70], [0.2, 84]]) { g.fillStyle = mix('#0b090c', COL.sector, d * 0.7); let x = -4; while (x < 190) { const w = 12 + r() * 20, h = 12 + r() * 30; g.fillRect(x, y - h, w, h + 60); if (r() > 0.55) g.fillRect(x + w * 0.4, y - h - 11, 2.4, 11); x += w + 1; } } g.fillStyle = 'rgba(255,214,140,.7)'; for (let i = 0; i < 26; i++) g.fillRect(4 + r() * 178, 50 + r() * 36, 1.7, 1.2); },
+    swarm: g => { sky(g, COL.swarm); g.fillStyle = '#080a07'; g.fillRect(0, 74, 186, 50); g.strokeStyle = 'rgba(128,180,76,.16)'; g.beginPath(); for (let i = -9; i < 10; i++) { g.moveTo(93 + i * 8, 74); g.lineTo(93 + i * 34, 122); } for (const y of [79, 88, 102]) { g.moveTo(0, y); g.lineTo(186, y); } g.stroke(); },
+    dungeon: g => { sky(g, COL.dungeon); for (let i = 0; i < 5; i++) { const k = 1 - i * 0.19, w = 92 * k, h = 62 * k, y = 46 + i * 1.5; poly(g, [[93 - w, y + h], [93 - w, y - h * 0.45], [93 - w * 0.62, y - h], [93 + w * 0.62, y - h], [93 + w, y - h * 0.45], [93 + w, y + h]], mix(i % 2 ? '#0c0d12' : '#171a22', COL.dungeon, 0.1 + i * 0.045), '#050609', 1.4); } poly(g, [[79, 60], [79, 42], [86, 34], [100, 34], [107, 42], [107, 60]], '#05070b', '#6fa6e6', 1.2); },
+    raid: g => { sky(g, COL.raid); g.fillStyle = 'rgba(0,0,0,.35)'; for (let x = 0; x < 186; x += 15) g.fillRect(x, 0, 7, 122); },
+    rush: g => { sky(g, COL.rush); g.fillStyle = 'rgba(255,255,255,.05)'; for (let i = -2; i < 8; i++) poly(g, [[i * 34, 0], [i * 34 + 15, 0], [i * 34 + 45, 60], [i * 34 + 15, 122], [i * 34, 122], [i * 34 + 30, 60]], 'rgba(255,255,255,.035)'); },
+    weekly: g => { sky(g, COL.weekly); g.save(); g.translate(93, 44); g.rotate(-0.06); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-49, -33, 104, 78); g.fillStyle = vert(g, -36, 42, '#cfc4a8', '#a3977c', '#6d6350'); g.fillRect(-52, -36, 104, 78); g.fillStyle = 'rgba(40,30,20,.55)'; for (let i = 0; i < 5; i++) g.fillRect(-44, -8 + i * 8, 40 - (i % 3) * 7, 2.4); g.fillRect(-44, -29, 58, 5); g.fillRect(-44, -20, 34, 3); g.fillStyle = '#2b2620'; g.fillRect(4, -16, 42, 40); g.fillStyle = '#4a463f'; g.fillRect(-16, -42, 32, 10); g.fillStyle = '#8d877a'; g.fillRect(-10, -45, 20, 6); g.restore(); }
+  };
+  const bug = (c, x, y, s, blink) => { poly(c, [[x - 9 * s, y + 5 * s], [x - 6 * s, y - 4 * s], [x, y - 7 * s], [x + 6 * s, y - 4 * s], [x + 9 * s, y + 5 * s], [x + 3 * s, y + 3 * s], [x, y + 7 * s], [x - 3 * s, y + 3 * s]], '#0b100a', 'rgba(170,225,105,.6)', 0.8); if (blink) { c.fillStyle = '#d8ff9a'; c.fillRect(x - 3.6 * s, y - 1.5 * s, 2.4 * s, 1.5 * s); c.fillRect(x + 1.2 * s, y - 1.5 * s, 2.4 * s, 1.5 * s); } };
+  Pic.kinds.mode = (c, w, h, id, t, o) => {
+    if (!STILL[id]) id = 'sector'; const col = COL[id], z = Math.max(w / 186, h / 122), q = o.still, T = q ? 1.7 : t; c.save(); c.scale(z, z); const im = once('mode' + id, 186, 122, Math.max(1, Math.round(o.s * z * 2) / 2), STILL[id]); if (im) c.drawImage(im, 0, 0, 186, 122);
+    if (id === 'sector') { // a gunship crosses the city, its lamp sweeps the roofs
+      const x = 93 + Math.sin(T * 0.31) * 62, y = 24 + Math.sin(T * 0.9) * 2, d = Math.cos(T * 0.31) > 0 ? 1 : -1, a = Math.sin(T * 0.8) * 16; const g = c.createLinearGradient(0, y, 0, 92); g.addColorStop(0, 'rgba(255,236,190,.5)'); g.addColorStop(1, 'rgba(255,236,190,0)'); poly(c, [[x + d * 5, y + 4], [x + a + 17, 92], [x + a - 17, 92]], g); poly(c, [[x + d * 15, y], [x + d * 8, y - 5], [x - d * 7, y - 5], [x - d * 21, y - 8], [x - d * 21, y - 3], [x - d * 7, y + 4], [x + d * 9, y + 5]], '#070608', 'rgba(255,220,150,.6)', 0.8); c.fillStyle = 'rgba(240,226,190,.55)'; const b = q ? 20 : 20 * Math.abs(Math.sin(T * 31)); c.fillRect(x - b, y - 8, b * 2, 1); if ((T * 1.4) % 1 < 0.16) glow(c, '#ff4a3a', x - d * 20, y - 6, 9, 1);
+    } else if (id === 'swarm') { for (let i = 0; i < 26; i++) { const u = i / 26, s = 0.6 + u * 1.7, y = 26 + u * 48 + Math.sin(T * (2 + (i % 3)) + i) * 1.6, x = ((i * 71.3) % 200) - 7 + Math.sin(T * 0.7 + i * 2) * 5 * s; bug(c, x, y, s, (T * 0.5 + i * 0.37) % 1 > 0.06); } glow(c, col, 93, 40, 100, 0.4);
+    } else if (id === 'dungeon') { const f = 0.7 + 0.3 * Math.sin(T * 2.1); glow(c, '#7ab8ff', 93, 48, 40, 0.75 * f); c.fillStyle = '#dcecff'; c.fillRect(92, 36, 2, 24); for (let i = 0; i < 4; i++) { const k = 1 - i * 0.19, a = (T * 1.3 - i * 0.3) % 1, on = a < 0.4 ? 1 : 0.35; for (const s of [-1, 1]) { const x = 93 + s * 80 * k; c.fillStyle = 'rgba(150,200,255,' + on + ')'; c.fillRect(x - 1, 32 + i * 3, 2.4 * k, 12 * k); glow(c, '#5a9ae8', x, 38 + i * 2, 16 * k, 0.6 * on); } }
+    } else if (id === 'raid') { c.save(); c.translate(39, -12); Pic.kinds.boss(c, 108, 108, 'crucible', T, { s: o.s * z, still: q, lx: o.lx, ly: o.ly, rage: 1 }); c.restore(); const g = c.createLinearGradient(0, 0, 186, 0); for (const [a, k] of [[0, 1], [0.21, 1], [0.36, 0], [0.64, 0], [0.79, 1], [1, 1]]) g.addColorStop(a, FX.rgba('#1a0a10', k)); c.fillStyle = g; c.fillRect(0, 0, 186, 122);
+    } else if (id === 'rush') { const L = ['warden', 'vulcan9', 'juggernaut', 'valiant', 'halberd', 'colossus'], v = q ? 0.2 : (T * 0.16) % 6; for (let i = -1; i < 4; i++) { const n = Math.floor(v) + i, x = (i - v % 1) * 66 + 26; c.save(); c.translate(x, 8); path(c, [[0, 0], [62, 0], [62, 66], [0, 66]]); c.clip(); Pic.kinds.boss(c, 62, 66, L[(n + 60) % 6], T + i, { s: o.s * z, still: q, lx: o.lx, ly: o.ly }); c.restore(); c.strokeStyle = '#050406'; c.lineWidth = 2; c.strokeRect(x, 8, 62, 66); }
+    } else { const u = q ? 0.4 : (T * 0.35) % 1; c.save(); c.translate(93, 44); c.rotate(-0.06); path(c, [[4, -16], [46, -16], [46, 24], [4, 24]]); c.clip(); glow(c, '#a07ae0', 25, 4, 30, 0.8); c.strokeStyle = 'rgba(220,196,255,' + (1 - u) + ')'; c.lineWidth = 1.2; c.beginPath(); c.arc(25, 4, 3 + u * 24, 0, TAU); c.stroke(); c.fillStyle = '#f0e2ff'; c.fillRect(24, 3, 2.4, 2.4); c.restore(); c.save(); c.translate(68, 50); c.rotate(-0.32); c.strokeStyle = 'rgba(190,40,50,.85)'; c.lineWidth = 2.2; c.strokeRect(-21, -8, 42, 16); c.fillStyle = 'rgba(190,40,50,.85)'; for (let i = 0; i < 4; i++) c.fillRect(-16 + i * 8.6, -3.500, 6, 7); c.restore(); }
+    const g = c.createLinearGradient(0, 50, 0, 122); g.addColorStop(0, 'rgba(6,5,8,0)'); g.addColorStop(0.45, 'rgba(6,5,8,.86)'); g.addColorStop(1, 'rgba(6,5,8,.97)'); c.fillStyle = g; c.fillRect(0, 50, 186, 72); c.restore();
+  };
+  const DUST = { foundry: '#ffb45a', cryo: '#dceff8', reactor: '#ff8a6a', drydock: '#dbe6ff', munitions: '#ffd36b', blacksite: '#ff9a9a', shipbreak: '#ffd9a0', deepbore: '#ff8a3a', zeropoint: '#ffffff', hollowline: '#d8c4a0' };
+  // the sector tile, mirrored into a wide view, with weather and a slow scan
+  Pic.kinds.pano = (c, w, h, id, t, o) => {
+    const P = h * 170 / 60, q = o.still, n = Math.ceil(w / P) + 1; for (let i = 0; i < n; i++) { c.save(); const x = w - (i + 1) * P + (q ? 0 : Math.sin(t * 0.12) * 14 + 14); if (i % 2) { c.translate(x + P, 0); c.scale(-1, 1); } else c.translate(x, 0); Pic.kinds.sector(c, P, h, id, t + i * 3.1, Object.assign({}, o, { live: 1 })); c.restore(); }
+    const col = DUST[id] || DUST.foundry, cold = id === 'cryo' || id === 'zeropoint'; if (!q) for (let i = 0; i < 46; i++) { const u = (t * (0.05 + (i % 7) * 0.014) + i * 0.137) % 1, x = (i * 97.3 + t * (cold ? -22 : 9)) % w, y = cold ? u * h : h - u * h; c.fillStyle = FX.rgba(col, Math.sin(u * Math.PI) * 0.75); c.fillRect((x + w) % w, y, i % 4 ? 1.6 : 2.6, i % 4 ? 1.6 : 2.6); }
+    const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(7,6,10,.96)'); g.addColorStop(0.3, 'rgba(7,6,10,.82)'); g.addColorStop(0.62, 'rgba(7,6,10,.12)'); g.addColorStop(0.8, 'rgba(7,6,10,.1)'); g.addColorStop(1, 'rgba(7,6,10,.8)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  };
+  // embers: more, faster and redder with every step
+  const HEAT = ['#d6b864', '#e08a3a', '#f0643a', '#ff4a4a', '#ff3a5e'];
+  Pic.kinds.threat = (c, w, h, id, t, o) => {
+    const k = U.clamp(id | 0, 1, 5), col = HEAT[k - 1], T = o.still ? 4 : t; c.clearRect(0, 0, w, h); glow(c, col, w * 0.72, h + 8, 40 + k * 26, 0.16 + k * 0.08 + 0.05 * Math.sin(T * (1 + k * 0.6)));
+    for (let i = 0; i < 3 + k * 7; i++) { const u = (T * (0.08 + k * 0.035 + (i % 5) * 0.02) + i * 0.191) % 1, x = w * 0.34 + (i * 41.7) % (w * 0.66) + Math.sin(T * 1.6 + i * 2) * 5; c.fillStyle = FX.rgba(i % 4 ? col : mix(col, '#ffffff', 0.6), Math.sin(u * Math.PI) * 0.9); const s = 1.2 + (i % 3) * 0.6; c.fillRect(x, h - u * (h + 6), s, s * (1 + k * 0.22)); }
+  };
+  if (typeof document === 'undefined' || !document.getElementById('screens') || !document.getElementById('screens').querySelectorAll) return;
+
+  const base = UI.arr26; UI.arr26 = (scr, f) => {
+    if (base) base(scr, f); if (!f.classList.contains('dep3')) return; const q = s => f.querySelector(s), qa = s => [...f.querySelectorAll(s)];
+    for (const b of qa('.dmode')) b.insertAdjacentHTML('afterbegin', Pic.html('mode:' + (b.classList.contains('wk254') ? 'weekly' : b.dataset.id), 'md30'));
+    qa('.ddiff').forEach((b, i) => b.insertAdjacentHTML('afterbegin', Pic.html('threat:' + (i + 1), 'th30')));
+    const line = q('.dsl254'), grid = q('.dsectors'); if (line && grid) { // the briefing: name, what waits there, best wave and loot over the sector itself
+      const box = document.createElement('div'); box.className = 'sb30 ' + [...line.classList].filter(x => /253/.test(x)).join(' '); box.dataset.g = line.dataset.g; line.classList.remove('g253', 'off253'); line.before(box); box.innerHTML = Pic.html('pano:foundry', 'pn30'); box.append(line);
+      const cv = box.firstChild, on = q('.dsect.on') || q('.dsect'), show = id => { if (id) cv.dataset.pic = 'pano:' + id; }; show(on && on.dataset.id); for (const b of qa('.dsect')) { b.addEventListener('mouseenter', () => show(b.dataset.id)); b.addEventListener('focus', () => show(b.dataset.id)); } grid.addEventListener('mouseleave', () => show(on && on.dataset.id));
+    }
+    const go = q('.launch'); if (go) go.insertAdjacentHTML('beforeend', '<i class="lz30"></i>');
+  };
+})(window.LL);

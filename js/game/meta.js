@@ -109,7 +109,7 @@
   };
   // Pre-run stat snapshot (starting loadout: 1 weapon at Lv.1, no passives)
   M.preRunStats = () => {
-    const g = LL.Gear.aggregate(S()), b = M.bonus(), acc = S().account.level;
+    const g = LL.Gear.aggregate(S()), b = M.bonus(), acc = LL.Save.lvlSum();
     return {
       dmg: (1 + g.dmg + 0.01 * (acc - 1) + b.dmg) * LL.Ascend.dmgMul() * (b.dmgMul || 1), rate: 1 + g.rate + b.rate,
       crit: 0.05 + g.crit + b.crit,

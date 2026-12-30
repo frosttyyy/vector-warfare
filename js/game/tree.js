@@ -65,7 +65,7 @@
     if (!d.grants.v14tree) { const raw = T.raw && typeof T.raw === 'object' ? T.raw : {}; d.skills = {}; d.grants.v14tree = true; d.grants.v14treeNote = Object.values(raw).some(v => +v > 0); }
     T.raw = null;
     const sk = d.skills || {};
-    if (!T.valid(sk) || T.spentOf(sk) > d.account.level) d.skills = {};
+    if (!T.valid(sk) || T.spentOf(sk) > LL.Save.LV.points(d.account)) d.skills = {};
   };
 
   // ---------- Stat effects ----------

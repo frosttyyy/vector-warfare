@@ -14,7 +14,7 @@
   // A. Rewards, contracts, milestones
   // =====================================================================================================
   const PAYN = { scrap: ['Scrap', ''], keys: ['Keys', 'key'], designs: ['Designs', ''], solar: ['Divine', 'dv'], voidc: ['Void', 'vd'], solaris: ['Solaris', 'sl'] };
-  UI.payHTML = pay => '<span class="pay21">' + Object.keys(PAYN).filter(k => pay[k]).map(k => '<i class="' + PAYN[k][1] + '"><b class="num">+' + fmt(pay[k]) + '</b> ' + PAYN[k][0] + '</i>').join('') + '</span>';
+  UI.payHTML = pay => '<span class="pay21">' + Object.keys(PAYN).filter(k => pay[k]).map(k => '<i class="' + PAYN[k][1] + '">' + (UI.curIcon ? UI.curIcon(PAYN[k][0].toLowerCase().split(' ')[0]) : '') + '<b class="num">+' + fmt(pay[k]) + '</b> ' + PAYN[k][0] + '</i>').join('') + '</span>';
   const bar = (k, cls) => '<div class="mtr' + (cls ? ' ' + cls : '') + '"><i style="width:' + (U.clamp(k, 0, 1) * 100).toFixed(1) + '%"></i></div>';
   const contractRow = s => {
     const c = L.contracts()[s], can = L.canSwap(s);
