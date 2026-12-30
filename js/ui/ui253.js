@@ -81,7 +81,7 @@
   // ---------------- 2. pages ----------------
   const isGrid = e => /grid|flex/.test(getComputedStyle(e).display) && e.children.length > 1, CAP = '.cap,.cxsec,h3,.sthead0';
   const FLOW = [ // [list, column it stands in (space below the list is kept free), children that stay on every page]
-    ['.cxbody', null, '.sort20'], ['.a3-l'], ['.a3-m'], ['.tpclist', '.tpl'], ['.tpgrid', '.tpr'], ['.tpm'], ['.ftab>.fcol:first-child', null, '.fview'], ['.ftab>.fcol.side'], ['.scards', '.one253>div'], ['.ucards', '.one253>div'], ['.art19 .agrid19'],
+    ['.cxbody', null, '.sort20'], ['.a3-l'], ['.a3-m'], ['.tpclist', '.tpl'], ['.tpgrid', '.tpr'], ['.tpm:not(.t31)'], ['.ftab>.fcol:first-child', null, '.fview'], ['.ftab>.fcol.side'], ['.scards', '.one253>div'], ['.ucards', '.one253>div'], ['.art19 .agrid19'],
     ['.mlg21'], ['.lgrid'], ['.dsectors'], ['.wcards0'], ['.spanels'], ['.hist21'], ['.rgr21'], ['.ddlist'], ['.srows'], ['.cbanners']
   ];
   const last = e => { const k = [...e.children].filter(x => shown(x) && getComputedStyle(x).position !== 'absolute'); return k.length ? k[k.length - 1] : null; };

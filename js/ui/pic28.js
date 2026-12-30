@@ -180,7 +180,7 @@
   };
   let last = 0; const loop = now => {
     if (typeof requestAnimationFrame === 'undefined') return; requestAnimationFrame(loop); if (now - last < 33) return; last = now; if (G.state === 'run') return;
-    for (const el of document.querySelectorAll('#screens canvas[data-pic]')) { if (!el.offsetParent) continue; const live = /^(sector|threat)/.test(el.dataset.pic) ? el.closest('.on,:hover') : 1; if (el._p && (still() || !live) && el._w === el.clientWidth) continue; Pic.draw(el, now / 1000, { live }); el._p = 1; el._w = el.clientWidth; }
+    for (const el of document.querySelectorAll('#screens canvas[data-pic]')) { if (!el.offsetParent) continue; const live = /^(sector|threat)/.test(el.dataset.pic) || el.dataset.idle ? el.closest('.on,.sel,:hover') : 1; if (el._p && (still() || !live) && el._w === el.clientWidth) continue; Pic.draw(el, now / 1000, { live }); el._p = 1; el._w = el.clientWidth; }
   };
   if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(loop);
   // in a match: the commander next to its bar. It looks at the Operator, flinches when hit and cracks as its Hull falls.

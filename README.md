@@ -172,6 +172,16 @@ Versions are numbered `v<major>.<minor>.<patch>`. Each minor version shipped in 
 
 A new passive tree, a redesigned Foundry, redesigned Operator Specializations, Paragon levels, a rebuilt Forge, a livelier Deploy screen, a rebuilt Reactor Core, milestones for Command Ranks, live pictures across the game, four soundtracks, rebuilt sound effects, a harder early game and a test mode. This version is not released yet.
 
+**Sets, artifacts, Tech-Parts and level-up cards**
+- **Pictures:** all 20 weapons, every set piece, Mythic Unique, SS-Grade piece, artifact, Tech-Part and Support Module now have their own detailed picture.
+- **Tactical Sets:** each set shows its full suit of gear. Pieces you wear are lit, pieces you own are dimmer, and missing pieces are dark outlines. All seven sets stay in view at the top.
+- **Set pieces:** you can now equip a set piece or a Unique right from this screen.
+- **Mythic Uniques and Command Sets:** all nine Uniques fit on one page, and both Command Sets show which pieces count and which are missing.
+- **Artifact rack:** your three equipped artifacts stand on a rack, with a cable that lights up when a Link is active. The selected artifact gets a large picture with its level, effect and next level.
+- **Slot Mastery and presets:** each slot shows the gear you wear in it, with its level and both milestones on one bar.
+- **Tech-Parts:** the weapon lies on a bench with its three sockets on it, and fitted parts sit on the weapon. Equal parts share one tile with a count.
+- **Level-up cards:** each card shows the weapon or module, one short line, the numbers that change from now to next, and what it evolves into. The full text is in the hover pop-up. Upgrades that you can take once have moving scenes.
+
 **Account levels and Paragon**
 - **Level cap:** Account Level ends at 100. After that your XP fills Paragon levels, which have no end and cost far more: Paragon 1 needs 75,000 XP, Paragon 10 about 242,000 and Paragon 50 about 1.64 million.
 - **More points:** every Account Level gives 2 Perk Points instead of 1, and every Paragon level gives 3. Points for the levels you already have are added at once.
